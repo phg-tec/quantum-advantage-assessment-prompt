@@ -1,0 +1,317 @@
+{
+ "written_assessment": "Z18-1 — Grover's quantum search algorithm (L. K. Grover, \"Quantum mechanics helps in searching for a needle in a haystack\", PRL 79:325, 1997, arXiv:quant-ph/9605043), source contract of the Quantum Algorithm Zoo entry \"Searching\". LLM assessment, pending human review.\n\nVerdict: Established advantage, with a polynomial (quadratic) speedup. This verdict holds in the query model of the source contract and nowhere else. The task is to find the unique marked input w of a Boolean oracle f: {1,…,N} → {0,1}, under the promise that f(w) = 1 for exactly one w. The required output is w itself, a classical index of ⌈log2 N⌉ bits. Accuracy is exact identification, and the success probability is a fixed constant (taken here as at least 2/3, or 1 − δ for fixed δ). The comparator is every classical randomized algorithm with query access to f, which makes this a task-wide statement within the oracle model. On the classical side, an algorithm that makes T queries can find a uniformly placed winner with probability at most (T+1)/N. It therefore needs L_C = (1 − δ)N − 1 queries, and a deterministic scan achieves U_C = N − 1. This is an own derivation from the standard averaging argument; Grover's abstract [S1] states the same bound in the form \"N/2 queries for probability 1/2\". On the quantum side, Grover's iteration uses U_Q ≈ (π/4)√N oracle queries per run [S1]. Boyer–Brassard–Høyer–Tapp give the closed-form success probability, so a constant number of runs, each checked with one classical query, reaches any fixed δ [S3]. Bennett–Bernstein–Brassard–Vazirani prove that every quantum algorithm needs L_Q = Ω(√N) queries [S2], and [S3] shows that Grover's algorithm is within about a factor 2 of optimal. The two bounds therefore pin the query-model ratio to Θ(√N) from both sides: L_C/U_Q = Ω(√N) and U_C/L_Q = O(√N). Since C_Q = C_C^(1/2+o(1)), g = 1/2 and k = 2: a quadratic speedup. This matches the Zoo label \"Polynomial\" and its description, \"Ω(N) classical queries, O(√N) quantum queries, optimal\". The nominal claim survives exactly as a query-model claim.\n\nThe end-to-end comparison is Indeterminate, because the source never specifies how the oracle is implemented. In the circuit model the quantum cost is Θ(√N)·[G_f + O(log N)] logical operations. Here G_f is the gate cost of one coherent call to f, and the O(log N) term covers the Hadamard layers and the n-qubit reflection about the mean (diffusion). Preparation (O(log N) gates) and measurement of n = ⌈log2 N⌉ qubits per run are negligible by comparison. The classical comparator costs Θ(N)·C_f word-RAM operations, where C_f is the classical cost of evaluating f. The end-to-end type is therefore fixed by the ratio between G_f and C_f, and the sources do not supply it. Consider a predicate computed by a circuit of size polylog(N) with a matching classical cost, such as checking a candidate assignment. Then the quadratic reduction survives up to polylogarithmic factors. Even in that case, the comparator becomes the best classical algorithm for the structured problem rather than brute force. For 3-SAT, for example, the Zoo cites Ambainis [133], who applies amplitude amplification to Schöning-type algorithms. Now consider an oracle that is a lookup into an explicit N-entry classical table. Proposition 3 transfers the classical randomized query bound R_δ(f) = Ω(N) to every hybrid procedure that receives the data through controller-issued reads. That gives an O(1) ceiling, set by a shared interface bottleneck. These alternatives change the Input or Instances field and are therefore listed as candidate variants, not assessed.\n\nBecause the advantage is supported, the limiting-mechanism label is \"None\". The dominant cost in the query model is the Θ(√N) oracle calls. Three cautions limit how far the conclusion extends. First, the unknown oracle-implementation cost blocks any end-to-end certificate. Second, the speedup is only quadratic, so fault-tolerant and error-correction overheads in physical time can push any crossover to very large N. This point comes from literature that was not consulted here (Babbush et al., 2021). Third, there is classical competition whenever the oracle has exploitable structure. Three data would sharpen the end-to-end result: the gate cost of the oracle together with the classical cost of evaluating f on the same instance family, a declared access architecture for any data-backed oracle (active lookup or a QRAM assumption), and the best classical algorithm for the structured problem the oracle encodes.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z18-1",
+    "Algorithm": "Grover's quantum search algorithm (Grover 1996/1997, arXiv:quant-ph/9605043), unique-winner version, with success analysis of Boyer–Brassard–Høyer–Tapp",
+    "Family": "Searching (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given oracle access to f:{1..N}->{0,1} with exactly one w such that f(w)=1, output w.",
+    "Input access": "Coherent (reversible) oracle O_f|x>|b> = |x>|b XOR f(x)> for the quantum side; classical query access to f(x) for the classical side; oracle implementation not specified by the source.",
+    "Output and accuracy": "Classical index w (ceil(log2 N) bits), exact identification, success probability at least a fixed constant (2/3, or 1-delta for fixed delta).",
+    "Quantum primitive / cost": "About (pi/4)sqrt(N) Grover iterations per run (oracle plus diffusion); O(log 1/delta) runs, each verified with one classical query; O(sqrt(N) log 1/delta) queries plus O(sqrt(N) log N) non-oracle gates; oracle gate cost G_f not specified.",
+    "Classical comparator / cost": "Every classical randomized query algorithm: tight Theta(N) queries (lower bound (1-delta)N-1 from the averaging/Yao argument; deterministic scan uses N-1 queries).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model (coherent oracle, calls counted as unit cost), task-wide against all classical randomized query algorithms; unique-winner promise, constant success probability, M=1. End-to-end comparison Indeterminate because the oracle implementation is unspecified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "None in the query model: the Zoo's Omega(N) classical versus O(sqrt N) quantum queries, optimal, is confirmed as a tight Theta(sqrt N) query separation (quadratic, g=1/2). The claim does not extend to end-to-end work without an oracle implementation cost.",
+    "Scientific cautions": "(1) The oracle cost is uncharged; with an explicit N-entry table as the oracle, Proposition 3 gives an O(1) end-to-end ceiling (shared interface bottleneck). (2) For a structured predicate (e.g. SAT), the relevant classical comparator is the best structured algorithm, not brute force (classical competition; see Ambainis [133]). (3) The quadratic speedup is fragile in physical time under fault-tolerance overheads (Babbush et al. 2021, not consulted). (4) Classical lower bound is an own derivation of the standard argument, consistent with Grover's stated N/2 bound.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:quant-ph/9605043; arXiv:quant-ph/9701001; arXiv:quant-ph/9605034; doi:10.1103/PhysRevLett.79.325",
+    "Speedup ceiling": "Query model: S = O(sqrt N) from U_C = N-1 and L_Q = Omega(sqrt N) (BBBV), tight with the lower ratio. End-to-end: no ceiling determined (depends on oracle implementation).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query complexity in the coherent-oracle model (oracle calls counted, implementation uncharged); worst-case cost at fixed constant success probability.",
+    "Type evidence": "L_C = (1-delta)N - 1, U_C = N-1; U_Q = O(sqrt(N) log 1/delta), L_Q = Omega(sqrt N); S = Theta(sqrt N) = C_C^{1/2}; g = 1/2, k = 2 (quadratic).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Search and witness finding (classification proposed; taxonomy supplement not supplied)",
+    "subfamily": "Unstructured oracle search with a unique marked element (amplitude amplification)"
+   },
+   "nominal_claim": {
+    "statement": "We are given an oracle with N allowed inputs, one winner w; classically Omega(N) queries are required; Grover's algorithm uses O(sqrt N) queries, which is optimal.",
+    "source": "Quantum Algorithm Zoo, entry 'Searching', citing [48] Grover and [216] Bennett-Bernstein-Brassard-Vazirani",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Queries"
+   },
+   "contract": {
+    "task": "Find the unique marked element w of f:{1..N}->{0,1}",
+    "claim_under_test": "Quantum query complexity O(sqrt N) versus classical Omega(N), i.e. a quadratic query-model speedup",
+    "input": {
+     "classical": "Black-box query access to f(x), one query per evaluation",
+     "quantum": "Coherent oracle O_f (bit or phase form) and its use in superposition; implementation not specified"
+    },
+    "output": "Classical index w",
+    "accuracy": "Exact (output must equal w)",
+    "reliability": "Success probability >= 1 - delta, delta fixed constant (e.g. 1/3)",
+    "instances": {
+     "N": "Number of allowed oracle inputs (search-space size)",
+     "family": "All f with exactly one marked input",
+     "parameters_and_scaling": "n = ceil(log2 N) index bits; data register q = n qubits plus one oracle ancilla (plus O(n) ancillas for the multi-controlled reflection if used); epsilon: exact; delta fixed; number of winners t = 1 fixed; M = 1."
+    },
+    "workload": "One search on one oracle (M=1); repetitions only for success amplification",
+    "resource": {
+     "measure": "Oracle queries (primary); end-to-end logical work also assessed",
+     "statistic": "Worst case over admissible instances, at fixed success probability"
+    },
+    "comparator": "All classical randomized query algorithms (best documented method: exhaustive or random-order querying, Theta(N))",
+    "route": "Grover iteration (H^n preparation, (pi/4)sqrt N applications of oracle plus diffusion, measurement), repeated with classical verification"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable (oracle supplied)",
+      "evidence": "Contract"
+     },
+     "number_of_runs": "R_C = 1",
+     "cost_per_run": {
+      "expression": "At most N-1 queries plus O(N) word-RAM instructions for index control",
+      "unit": "queries (word operations listed separately)",
+      "conditions": "Deterministic sequential scan; under the promise, the last element need not be queried",
+      "evidence": "Own derivation"
+     },
+     "postprocessing": "0",
+     "total": {
+      "expression": "Theta(N) queries; lower bound (1-delta)N - 1 for any randomized algorithm (T queries find a uniformly random winner with probability <= (T+1)/N)",
+      "unit": "queries",
+      "evidence": "Own derivation from the standard averaging argument; consistent with S1 abstract (N/2 for probability 1/2)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Grover circuit for given N is instance-independent apart from the oracle",
+      "case": "(i) instance-independent compilation, reported separately; oracle synthesis (iii) not specified by the source",
+      "evidence": "S1"
+     },
+     "number_of_runs": "R_Q = O(log 1/delta), a constant for fixed delta; each run's candidate checked with one classical query",
+     "cost_per_run": {
+      "preparation": "Hadamard on n = ceil(log2 N) qubits plus ancilla in |->: O(log N) gates",
+      "primitive": "floor(pi/(4 theta)) ~ (pi/4)sqrt N oracle calls (charged as queries) plus diffusion of O(log N) gates each (with ancillas): O(sqrt(N) log N) non-oracle gates; oracle implementation cost G_f per call not specified (null)",
+      "measurement": "n single-qubit measurements: O(log N)",
+      "evidence": "S1 (O(sqrt N) steps), S3 (closed-form success probability sin^2((2k+1)theta), sin^2 theta = 1/N)"
+     },
+     "postprocessing": "One classical verification query per run plus O(log N) word operations",
+     "total": {
+      "expression": "Queries: O(sqrt(N) log 1/delta) = Theta(sqrt N) for fixed delta. Logical work: Theta(sqrt N)[G_f + O(log N)], G_f unknown",
+      "unit": "queries; logical operations",
+      "evidence": "S1, S3; oracle implementation missing"
+     },
+     "shared_dependencies": "The oracle f is common to both sides; its per-call implementation cost (G_f quantum, C_f classical) multiplies the query counts and is not charged in the query model. Verification queries are counted once, under quantum postprocessing."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic query-model speedup for unique-winner search",
+     "comparator": "All classical randomized query algorithms",
+     "L_C": "(1-delta)N - 1 queries (lower, all classical procedures; own derivation)",
+     "U_C": "N - 1 queries (upper, deterministic scan)",
+     "L_Q": "Omega(sqrt N) queries (lower, all quantum procedures; S2; S3 shows Grover within ~factor 2)",
+     "U_Q": "O(sqrt(N) log 1/delta) queries (upper, Grover route; S1, S3)",
+     "inequality_for_S": "Omega(sqrt N) = L_C/U_Q <= S <= U_C/L_Q = O(sqrt N)",
+     "propositions_used": "Evidence-to-claim matrix (L_C with U_Q; U_C with L_Q)",
+     "scope": "Coherent-oracle query model, task-wide on the classical side",
+     "assumptions": "Unique-winner promise, fixed constant success probability, oracle calls of unit cost",
+     "verdict": "Established advantage",
+     "ceiling": "O(sqrt N)",
+     "type": "Polynomial",
+     "g": 0.5,
+     "k": 2,
+     "justification": "The classical lower bound applies to every randomized query algorithm and is linear in N. Grover's route uses Theta(sqrt N) queries, so S = Omega(sqrt N). BBBV's lower bound caps S at O(sqrt N). Hence S = Theta(sqrt N) = C_C^{1/2}: g = 1/2, a quadratic speedup."
+    },
+    {
+     "claim": "End-to-end logical-work speedup",
+     "comparator": "Classical evaluation of f by exhaustive search, Theta(N) C_f operations",
+     "L_C": null,
+     "U_C": "O(N C_f) word operations",
+     "L_Q": null,
+     "U_Q": "O(sqrt N (G_f + log N)) logical operations",
+     "inequality_for_S": "Not derivable: G_f and C_f unspecified",
+     "propositions_used": "None applicable without an oracle implementation (Proposition 3 would apply under an explicit-table variant)",
+     "scope": "Reference machine, end-to-end",
+     "assumptions": "Oracle implementation not specified",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source states its result in queries only. Without a gate cost for the oracle and a matching classical evaluation cost, neither the ratio nor its type can be fixed. The comparison therefore stays in the query model."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (quantum processing)",
+      "cost": "Theta(sqrt N) queries (times G_f in gate model)",
+      "S_j": "Theta(sqrt N) in query model"
+     },
+     {
+      "name": "Diffusion and Hadamard gates (quantum processing)",
+      "cost": "O(sqrt(N) log N) gates",
+      "S_j": "Not comparable in query model; Omega(sqrt(N)/log N) against N word operations if C_f = O(1)"
+     },
+     {
+      "name": "Preparation",
+      "cost": "O(log N) gates per run",
+      "S_j": "Omega(N/log N)"
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(log N) per run",
+      "S_j": "Omega(N/log N)"
+     },
+     {
+      "name": "Classical verification and postprocessing",
+      "cost": "O(1) queries plus O(log N) word operations per run",
+      "S_j": "Omega(N/log N)"
+     }
+    ],
+    "dominant_component": "Oracle queries: Theta(sqrt N) against classical Theta(N) queries",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None controlling in the query model",
+     "Potential interface bottleneck (per-query data access) if the oracle is an explicit table (candidate variant)",
+     "Potential classical competition for structured predicates",
+     "Potential quantum overhead (fault tolerance) in physical time"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "L. K. Grover, Quantum mechanics helps in searching for a needle in a haystack, Phys. Rev. Lett. 79(2):325-328, 1997",
+     "identifier": "arXiv:quant-ph/9605043; doi:10.1103/PhysRevLett.79.325",
+     "locator": "Abstract (arXiv v3)",
+     "result": "O(sqrt N) steps for unstructured search; classical needs N/2 lookups for probability 1/2; within a small constant of optimal",
+     "status": "Provided and consulted (arXiv abstract page only)"
+    },
+    {
+     "id": "S2",
+     "reference": "C. H. Bennett, E. Bernstein, G. Brassard, U. Vazirani, Strengths and weaknesses of quantum computing, SIAM J. Comput. 26(5):1524-1540, 1997",
+     "identifier": "arXiv:quant-ph/9701001",
+     "locator": "Abstract (relative to a random oracle, NP not in o(2^{n/2}) quantum time; tight by Grover)",
+     "result": "Omega(sqrt N) quantum query lower bound for search (hybrid argument)",
+     "status": "Provided and consulted (abstract only)"
+    },
+    {
+     "id": "S3",
+     "reference": "M. Boyer, G. Brassard, P. Høyer, A. Tapp, Tight bounds on quantum searching, Fortschr. Phys. 46:493-505, 1998",
+     "identifier": "arXiv:quant-ph/9605034; doi:10.1002/(SICI)1521-3978(199806)46:4/5<493::AID-PROP493>3.0.CO;2-P",
+     "locator": "Abstract",
+     "result": "Closed-form success probability after any number of iterations; algorithm for an unknown number of solutions; Grover within ~factor 2 of optimal",
+     "status": "Provided and consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "Quantum Algorithm Zoo, entry 'Searching'",
+     "identifier": "quantumalgorithmzoo.org",
+     "locator": "Entry 'Searching'",
+     "result": "Nominal claim: Polynomial speedup, Omega(N) classical versus O(sqrt N) quantum queries",
+     "status": "Provided in input; not separately fetched"
+    },
+    {
+     "id": "S5",
+     "reference": "A. Ambainis, Quantum search algorithms, SIGACT News 35(2):22-35, 2004",
+     "identifier": "arXiv:quant-ph/0504012",
+     "locator": null,
+     "result": "Quadratic speedup over the best classical 3-SAT algorithm via amplitude amplification (per Zoo description)",
+     "status": "Provided as citation only; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "G. Brassard, P. Høyer, M. Mosca, A. Tapp, Quantum amplitude amplification and estimation, AMS Contemp. Math. 305, 2002",
+     "identifier": "arXiv:quant-ph/0005055",
+     "locator": null,
+     "result": "Generalization to amplitude amplification and estimation",
+     "status": "Provided as citation only; not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "C. Zalka, Grover's quantum searching algorithm is optimal, Phys. Rev. A 60:2746, 1999",
+     "identifier": "arXiv:quant-ph/9711070",
+     "locator": null,
+     "result": "Exact optimality of Grover's iteration count (supporting tightness of L_Q)",
+     "status": "Not provided; not consulted (cited from background knowledge)"
+    },
+    {
+     "id": "S8",
+     "reference": "R. Babbush et al., Focus beyond quadratic speedups for error-corrected quantum advantage, PRX Quantum 2:010103, 2021",
+     "identifier": "arXiv:2011.04149",
+     "locator": null,
+     "result": "Fault-tolerance overheads can erase quadratic speedups in physical time at practical sizes",
+     "status": "Not provided; not consulted (caution only)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation cost G_f (and matching classical evaluation cost C_f)",
+     "reason": "The source states the result in queries only",
+     "evidence_needed": "A gate-level oracle construction for a declared instance family, with the classical cost of evaluating f on the same family"
+    },
+    {
+     "field": "End-to-end speedup type",
+     "reason": "Depends on G_f/C_f and on the data-access architecture",
+     "evidence_needed": "An oracle implementation, or a declared access model (active lookup, QRAM assumption, or succinct circuit)"
+    },
+    {
+     "field": "Full-text locators for S1-S3",
+     "reason": "Only arXiv abstract pages were consulted",
+     "evidence_needed": "Theorem/equation locators from the full texts"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z18-1",
+   "field": "Input",
+   "change": "The oracle is a lookup into an explicit N-entry classical table held in the controller's memory (active lookup or controller-issued loading).",
+   "expected_effect": "Proposition 3 transfers R_delta = Omega(N) reads to every hybrid procedure, and an active lookup costs O(N) per query. End-to-end cost is Omega(N) on both sides, giving an O(1) ceiling (shared interface bottleneck)."
+  },
+  {
+   "based_on": "Z18-1",
+   "field": "Input",
+   "change": "Preloaded coherent memory (QRAM) with polylog(N) per-access cost assumed.",
+   "expected_effect": "The quadratic speedup could survive per query under an unproven hardware assumption (named-hypothesis type (b)). Charging the Theta(N) memory build for M=1 restores a bounded ratio."
+  },
+  {
+   "based_on": "Z18-1",
+   "field": "Instances",
+   "change": "Oracle given as a polylog(N)-size classical circuit (e.g. an NP verifier or 3-SAT predicate over 2^n assignments).",
+   "expected_effect": "The gate-model quadratic speedup survives up to polylog factors against brute force. The comparator becomes the best structured classical algorithm (e.g. Schöning for 3-SAT), so the speedup becomes quadratic relative to that algorithm via amplitude amplification [133]."
+  },
+  {
+   "based_on": "Z18-1",
+   "field": "Comparator",
+   "change": "Best structured classical algorithm (e.g. Schöning-type 3-SAT) instead of exhaustive querying.",
+   "expected_effect": "Classical cost falls below N; the separation is measured against it (quadratic over best-known via amplitude amplification, per Ambainis [133])."
+  },
+  {
+   "based_on": "Z18-1",
+   "field": "Instances",
+   "change": "Unknown number t >= 1 of winners (BBHT).",
+   "expected_effect": "Expected O(sqrt(N/t)) quantum versus Theta(N/t) classical queries; the quadratic type is unchanged; the cost statistic becomes expected cost."
+  },
+  {
+   "based_on": "Z18-1",
+   "field": "Resource",
+   "change": "Physical time on fault-tolerant hardware.",
+   "expected_effect": "Large constant-factor overheads (error correction, slow logical gates) can push the crossover beyond practical N, though the asymptotic type is unchanged under the appendix proposition."
+  }
+ ]
+}

@@ -1,0 +1,405 @@
+{
+ "written_assessment": "V70-1 — Gaussian Boson Sampling (Hamilton et al., PRL 119, 170501 (2017), arXiv:1612.01199). This is an LLM assessment pending human review.\n\nVerdict: Advantage under a named hypothesis. The task is to sample photon-number patterns from the output of a Haar-random M-mode linear interferometer T. The interferometer is fed K = N single-mode squeezed vacua of equal squeezing r, with M ≥ N² modes. The relevant sector is N photon pairs (2N photons) in collision-free outputs, where Pr(n̄) = |σ_Q|^(-1/2)|Haf(B_S)|² with B = T(⊕tanh r)Tᵗ (S1, Eqs. (10)–(11)). The required accuracy is total-variation distance at most ε. The comparator is the whole class of classical procedures on the reference machine. The best documented member of that class is the exact loop-hafnian chain-rule sampler of Quesada et al. (S4). It costs O(m n³ 2^{n/2}) per sample for n photons in m modes (S4, Sec. III), which here is O(M N³ 2^N) for n = 2N. That improves the earlier O(m n³ 2^n) exact sampler (S5) by a quadratic factor. Hafnian evaluation underlies it at O(n³ 2^{n/2}) (S3), and Bulmer et al. add constant-factor and collision-aware improvements (S6).\n\nAll of these are classical upper bounds. No classical lower bound exists, either unconditionally or for a specified best-known algorithm. The quantum side has only an upper bound, and only on the photonic route. The favorable statement therefore rests on two kinds of premise:\n- (a) Complexity hypotheses. These are non-collapse of the polynomial hierarchy, plus the source's conjecture that multiplicative approximation of hafnians of Gaussian matrices is #P-hard. The source also conjectures that additive and multiplicative approximation are polynomially equivalent, which is the anticoncentration-type premise. The source says hardness of approximate GBS is \"left open\" (S1).\n- (b) An interface or hardware premise. An ideal, lossless photonic device is assumed to realise the sampler to TV error ε at polynomial cost.\n\nLater work cited in the search results restates premise (a) for related contracts. Grier et al. (S7) show hardness of bipartite GBS for M = Θ(N²) under the permanent-of-Gaussians and anticoncentration conjectures. Deshpande et al. (S8) rely on a random-matrix \"hiding\" conjecture. Neither result removes the conjectural status. Under these premises the hypothesis-qualified advantage type is Superpolynomial, in the limsup sense that rules out polynomial-time classical samplers. The query-model and end-to-end types remain Not determined.\n\nThe input and output conditions do not change the classical side's exponential upper bound. Both procedures read the explicit O(M²)-entry description of T and the squeezing parameters. Both deliver a classical sample, so no output conversion is needed.\n\nThe quantum route's costs depend on the photonic implementation, and the source does not give them in the reference machine's gate model. My own derivations on the photonic route, not taken from the sources, are as follows:\n- Construction: decomposing T into O(M²) beam splitters costs O(M³) = O(N⁶) classical arithmetic, charged once per instance.\n- Run cost: each run prepares K = N squeezers, applies O(M²) passive elements and makes M detections.\n- Number of runs: the probability of exactly N pairs follows the negative binomial of Eq. (12). With K = N and sinh² r = 2 it is Θ(N^{-1/2}), so a postselected sample needs O(√N) runs.\n- Collision-free fraction: this is Θ(1) when M = Θ(N²). It is a bosonic-birthday estimate.\n\nSo U_Q = poly(N) on the photonic route under premise (b). A qubit implementation on the reference coprocessor is not costed by any consulted source. It would need truncated squeezed-state preparation and linear-optics compilation, and it would have to show error within ε. No oracle is involved, so the comparison is not a query-model statement. Query complexity is not a defined measure for this task, so the query-model type stays Not determined. The dominant polynomial component of the quantum account is the per-instance construction (interferometer compilation, O(N⁶)). Within a polynomial factor it is shared in kind, because the classical sampler also reads T. It does not limit the hypothesis-qualified advantage.\n\nThree things would sharpen the result:\n- An end-to-end gate-level cost for a fault-tolerant qubit realisation, or an accepted physical-cost model for the photonic device, to discharge premise (b).\n- Proofs of the hafnian/permanent-of-Gaussians and anticoncentration conjectures, to discharge premise (a).\n- A published lower bound on the best-known exact sampler's running time, together with a matched quantum gate cost. With both, an \"Advantage over best-known classical methods\" certificate could be issued for exact sampling. Without them that comparison remains Indeterminate.\n\nComparison with the nominal claim. The source calls GBS \"classically hard-to-solve\" and #P-hard. That claim holds for computing output probabilities and for exact sampling, the latter under PH non-collapse. For the ε-approximate sampling task that a physical device can actually perform, the claim survives only as hypothesis-qualified: the discrepancy lies in the contract and model, not in a classical algorithm. The source also claims \"exponential\" advantages in generation probability and measurement time over postselected Fock boson sampling and scattershot boson sampling (S1, Eq. (14)). Those are quantum-versus-quantum comparisons, outside the classical comparison, and are listed as candidate variants. Finally, the realistic regime of lossy experimental devices is a different instance family. There, classical methods exploiting loss (S9) and benchmark efficient samplers (S6) compete strongly, so the conclusion above is limited to ideal, lossless or low-loss instances.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V70-1",
+    "Algorithm": "Gaussian Boson Sampling (Hamilton, Kruse, Sansoni, Barkhofen, Silberhorn, Jex, PRL 119, 170501 (2017), arXiv:1612.01199)",
+    "Family": "Boson sampling / quantum computational advantage (sampling)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Sample photon-number patterns from the output of a Haar-random M-mode linear interferometer T fed with K = N equally squeezed single-mode vacua. The hardness sector is N photon pairs (2N photons) in collision-free outputs, with Pr(n̄) = |σ_Q|^(-1/2)|Haf(B_S)|² and B = T(⊕ tanh r)Tᵗ.",
+    "Input access": "Explicit classical description: the M×M unitary T (O(M²) complex entries) and the squeezing parameters r_j, held in classical memory. On the quantum route the controller configures the interferometer (O(M²) beam-splitter and phase settings) and K squeezers. Neither side has oracle access.",
+    "Output and accuracy": "One classical sample (a photon-count pattern), drawn from a distribution within total-variation distance ε of the ideal GBS distribution. Exact sampling and computing probabilities are separate contracts (see the candidate variants).",
+    "Quantum primitive / cost": "Photonic route: prepare K = N squeezers, apply an M-mode passive interferometer of O(M²) elements and depth O(M), then photon-number (or threshold, in the collision-free sector) detection on M modes. Postselecting on N pairs takes O(√N) expected runs (own derivation from Eq. (12)). Per-instance compilation of T into beam splitters costs O(M³) classical arithmetic. Total poly(N) with M = Θ(N²), under the ideal-device premise. The qubit gate cost on the reference coprocessor is not documented.",
+    "Classical comparator / cost": "Best documented: the exact chain-rule loop-hafnian sampler of Quesada et al. (PRX Quantum 3, 010306), O(m n³ 2^{n/2}) per sample for n photons in m modes, which is O(M N³ 2^N) for n = 2N (upper bound, selected implementation). It builds on the O(n³ 2^{n/2}) hafnian algorithm of Björklund–Gupt–Quesada and on the Bulmer et al. improvements. The earlier exact sampler costs O(m n³ 2^n). No unconditional classical lower bound exists. Hardness of approximate sampling is conjectural.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Scope: all admissible classical procedures (class-wide statement), relative to (a) complexity hypotheses: non-collapse of the polynomial hierarchy, #P-hardness of multiplicative approximation of hafnians of Gaussian matrices (S1, conjecture 1), and polynomial equivalence of additive and multiplicative approximation, i.e. anticoncentration (S1, conjecture 2); variants for bipartite GBS use the permanent-of-Gaussians and anticoncentration conjectures (S7) or a hiding conjecture (S8). It also depends on (b) a hardware/interface premise: an ideal, lossless photonic device (or an equivalent qubit implementation) samples within TV ε at poly(N) cost. Conditions: Haar-random T, M ≥ N² (M = Θ(N²)), K = N, equal squeezing, constant or inverse-polynomial ε, one sample (M_workload = 1). Evidence: S1 Eqs. (6), (7), (10)–(12), (14) and the conjectures; S4 Sec. III; S3; S6; S7; S8.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The source calls GBS 'classically hard-to-solve' and '#P-hard'. #P-hardness applies to computing hafnian probabilities, and to exact sampling under PH non-collapse. For ε-approximate sampling the source itself leaves hardness open, so the nominal hardness survives only under named complexity conjectures plus the ideal-device premise. It does not survive as a certified query-model or end-to-end type. The 'exponential' advantages in generation probability and measurement time are relative to postselected Fock and scattershot boson sampling, i.e. quantum-to-quantum, not classical.",
+    "Scientific cautions": "1) No classical lower bound, conditional or not, certifies a growth rate; the Superpolynomial label is hypothesis-qualified (limsup convention: rules out polynomial-time classical samplers). 2) The photonic device is not the qubit coprocessor of the reference machine; no consulted source gives a gate-level cost, including truncation of squeezed states and compilation error to within ε. 3) Photon loss and noise change the instance family: classical methods exploiting loss (S9) and efficiently samplable benchmark distributions (S6) compete strongly for experimental parameters. 4) Hardness evidence is strongest for M = Θ(N²) collision-free; for M = O(N) with collisions it is only partial (S7). 5) The O(√N) postselection overhead and the Θ(1) collision-free fraction are own derivations or heuristics. 6) Validation of samples is not part of the contract and is itself classically hard in general.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1103/PhysRevLett.119.170501; arXiv:1612.01199",
+    "Speedup ceiling": "No nontrivial ceiling established. No quantum lower bound valid for all procedures is combined with a classical upper bound; the only classical bound is U_C = O(M N³ 2^N) per sample (S4), so the ceiling is at most exponential.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Hypothesis-qualified type: end-to-end logical work per sample (classical word-RAM vs ideal photonic sampler counted in elementary optical operations and detections), worst case over the Haar-random instance family. There is no oracle, so no query-model type is defined.",
+    "Type evidence": "Classical best-known upper bound O(M N³ 2^N) per sample (S4) vs quantum photonic upper bound poly(N) (own derivation from S1 under the ideal-device premise). If, under the named conjectures, the classical cost is superpolynomial, then g = 1 in the limsup sense. No lower bound certifies g or the limit.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None. Audit promises: classical explicit input (T, r) on both sides, a classical sample as output, and total-variation accuracy ε in the regime M = Θ(N²), K = N stated by the source."
+   },
+   "taxonomy": {
+    "task_family": "Sampling",
+    "subfamily": "Gaussian boson sampling (random photonic sampling, hafnian-based output distribution)"
+   },
+   "nominal_claim": {
+    "statement": "Gaussian Boson Sampling is a classically hard-to-solve problem using squeezed states as a non-classical resource. Output probabilities are given by hafnians (#P-hard), and the protocol gives significant (exponential) advantages in generation probability and measurement time over existing photonic boson-sampling protocols.",
+    "source": "S1 (abstract; Eqs. (6), (11), (14); hardness discussion)",
+    "claimed_type": "Superpolynomial (implicit: no efficient classical algorithm); exponential relative to postselected Fock boson sampling in generation probability",
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Approximate sampling from the GBS output distribution of K = N single-mode squeezed states through a Haar-random M-mode interferometer, with photon-number detection.",
+    "claim_under_test": "No classical procedure samples within TV ε in time polynomial in N, while the quantum (photonic) route does so in poly(N).",
+    "input": {
+     "classical": "Explicit T (M×M unitary) and squeezing parameters r_j in classical memory.",
+     "quantum": "The same explicit data, which the controller uses to configure K squeezers and an M-mode interferometer (decomposed into O(M²) beam splitters and phases). There is no coherent oracle or QRAM."
+    },
+    "output": "One classical photon-count pattern (sample).",
+    "accuracy": "Total-variation distance ≤ ε from the ideal GBS distribution (fixed constant or inverse polynomial in N).",
+    "reliability": "The sampler's output distribution is within ε in TV; no separate failure probability beyond this is stated.",
+    "instances": {
+     "N": "Number of photon pairs in the hardness sector (2N photons); also the number of squeezers K = N.",
+     "family": "Haar-random T, M ≥ N² modes (M = Θ(N²) assessed), equal squeezing r with mean pair number ≈ N, collision-free outputs dominant.",
+     "parameters_and_scaling": "M = Θ(N²) (varies with N); K = N; r fixed (sinh² r = 2 gives mean N pairs for K = N, own derivation); ε fixed or 1/poly(N); output length O(M log N) bits per sample (or 2N mode indices); workload = 1 sample; input size n = O(M²) words = O(N⁴)."
+    },
+    "workload": "One sample on one instance (M_workload = 1). The per-instance construction (interferometer decomposition) is charged once.",
+    "resource": {
+     "measure": "End-to-end logical work per sample (classical instructions; on the quantum side, elementary optical operations and detections under the ideal-device premise). Physical time is not assessed.",
+     "statistic": "Worst case over the instance family; expected number of runs for the postselected sector."
+    },
+    "comparator": "All admissible classical procedures (class-wide), with the best documented exact sampler (S4: O(m n³ 2^{n/2})) as the reference upper bound.",
+    "route": "Ideal lossless photonic GBS device as in S1. A qubit-coprocessor route is not documented."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(M²) reads of T plus O(M²) arithmetic to form the covariance / B matrix; case (iii) data-dependent",
+      "unit": "word-RAM operations",
+      "conditions": "explicit input",
+      "evidence": "own derivation from S1 Eq. (10) and S4 Sec. III"
+     },
+     "number_of_runs": {
+      "expression": "1 run per sample (exact sampler)",
+      "unit": "runs",
+      "conditions": "exact up to a photon-number cutoff (S4 Appendix A)",
+      "evidence": "S4"
+     },
+     "cost_per_run": {
+      "expression": "O(m n³ 2^{n/2}), i.e. O(M N³ 2^N) with n = 2N photons and m = M modes",
+      "unit": "arithmetic operations (finite-precision implementation assumed, polylog overhead)",
+      "conditions": "pure Gaussian state; loop-hafnian chain rule; upper bound for the selected implementation",
+      "evidence": "S4 Sec. III; S3 (hafnian O(n³ 2^{n/2}))"
+     },
+     "postprocessing": {
+      "expression": "O(M) to write the sample",
+      "unit": "word operations",
+      "conditions": "none",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_C = O(M N³ 2^N) = O(N⁵ 2^N) per sample for M = Θ(N²); no lower bound",
+      "unit": "word-RAM operations",
+      "conditions": "upper bound only",
+      "evidence": "S4, S3, S6"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "O(M³) = O(N⁶) classical arithmetic to decompose T into O(M²) beam splitters and phases (Reck/Clements type); case (ii)/(iii) instance-dependent compilation, charged once",
+      "unit": "word-RAM operations",
+      "conditions": "standard interferometer decomposition; not costed in S1",
+      "evidence": "own derivation (assumption on the decomposition method)"
+     },
+     "number_of_runs": {
+      "expression": "R = O(√N) expected runs per postselected N-pair sample (peak of the negative binomial P_K(N), Eq. (12), with K = N, sinh² r = 2); R = 1 if the full distribution is sampled; collision-free fraction Θ(1) for M = Θ(N²)",
+      "unit": "runs",
+      "conditions": "ideal device; postselection on the hardness sector",
+      "evidence": "own derivation from S1 Eq. (12); collision-free estimate is a heuristic"
+     },
+     "cost_per_run": {
+      "preparation": "K = N squeezed-vacuum preparations; O(M²) controller settings issued once if the configuration persists across runs",
+      "primitive": "O(M²) passive optical elements, depth O(M); no oracle calls (no query model)",
+      "measurement": "M photon-number (or threshold) detections and O(M) classical readout per run",
+      "expression": "O(M²) = O(N⁴) elementary optical operations per run",
+      "unit": "elementary optical operations (premise (b))",
+      "conditions": "ideal lossless device",
+      "evidence": "own derivation from S1 protocol description"
+     },
+     "postprocessing": {
+      "expression": "O(M) per run to check the photon number and record the pattern; O(R·M) total",
+      "unit": "word operations",
+      "conditions": "none",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_Q = O(N⁶ + √N·N⁴) = O(N⁶) per sample on the photonic route, under premise (b); qubit reference-machine gate cost not determined",
+      "unit": "logical operations under the ideal-device premise",
+      "conditions": "ideal device, Haar-random T, M = Θ(N²)",
+      "evidence": "own derivation from S1"
+     },
+     "shared_dependencies": "Reading T (O(M²) entries) is common to both accounts and is charged once in each: in classical construction and in quantum construction. Interferometer settings are charged in quantum construction and not again per run."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial separation in end-to-end work per approximate (TV ε) sample against all classical procedures",
+     "comparator": "All admissible classical procedures; reference upper bound S4",
+     "L_C": null,
+     "U_C": "O(M N³ 2^N) per sample (S4), upper bound, selected implementation",
+     "L_Q": null,
+     "U_Q": "poly(N) (O(N⁶) including construction) on the ideal photonic route; own derivation under premise (b)",
+     "inequality_for_S": "No certified inequality; S_E2E ≤ U_C/L_Q is undefined (L_Q missing); S_E2E ≥ L_C/U_Q is undefined (L_C missing). Under the hypotheses, no poly-time classical sampler exists, so S_E2E is superpolynomial along a subsequence (limsup).",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees only, so a named-premise verdict is required for a favorable statement"
+     ],
+     "scope": "Class-wide, conditional on named conjectures",
+     "assumptions": [
+      "(a) PH does not collapse",
+      "(a) #P-hardness of multiplicative approximation of |Haf|² for Gaussian matrices (S1 conjecture)",
+      "(a) additive/multiplicative equivalence / anticoncentration (S1 conjecture; cf. S7, S8)",
+      "(b) an ideal photonic device (or a qubit realisation) samples within TV ε at poly(N) cost"
+     ],
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "None established",
+     "type": "Superpolynomial (hypothesis-qualified)",
+     "g": "1 (limsup, hypothesis-qualified)",
+     "k": null,
+     "justification": "S1 links GBS output probabilities to hafnians (Eq. (11)) and argues that exact sampling is hard. Approximate-sampling hardness rests on two stated conjectures plus PH non-collapse. The best documented classical sampler is exponential (S4), but no lower bound exists. The quantum route is polynomial only on an ideal photonic device. The favorable result therefore holds only under named premises of types (a) and (b)."
+    },
+    {
+     "claim": "Certificate against the best-known classical sampler",
+     "comparator": "Quesada et al. exact loop-hafnian sampler (S4)",
+     "L_C": null,
+     "U_C": "O(M N³ 2^N) per sample (S4)",
+     "L_Q": null,
+     "U_Q": "poly(N) photonic route (premise (b)); qubit gate cost not determined",
+     "inequality_for_S": "L_bk/U_Q is unavailable: no published lower bound or tight cost for S4's algorithm at TV accuracy ε, and no reference-machine U_Q",
+     "propositions_used": [
+      "Best-known certificate rule"
+     ],
+     "scope": "Procedure-relative (S4 algorithm)",
+     "assumptions": [
+      "Ideal device"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The published bound for S4 is an upper bound. A lower bound derived from its subset-sum structure would be an own derivation and cannot supply L_bk. Approximate samplers at TV ε may also beat exact ones, and they have no cost analysis at this accuracy. The best-known certificate is therefore not issued."
+    },
+    {
+     "claim": "Query-model comparison",
+     "comparator": "Not applicable (no oracle in the contract)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable",
+     "propositions_used": [],
+     "scope": "No oracle model is defined by the source",
+     "assumptions": [],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The task uses explicit classical input and has no designated oracle, so no query-model speedup is defined. The type field remains Not determined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "construction (interferometer decomposition, reading T)",
+      "cost": "O(M³) = O(N⁶) classical arithmetic (own derivation)",
+      "S_j": "undetermined (C_C known only as an upper bound O(N⁵ 2^N))"
+     },
+     {
+      "name": "preparation (squeezers)",
+      "cost": "O(N) per run × O(√N) runs",
+      "S_j": "undetermined"
+     },
+     {
+      "name": "quantum processing (passive interferometer)",
+      "cost": "O(M²) = O(N⁴) per run × O(√N) runs = O(N^4.5)",
+      "S_j": "undetermined"
+     },
+     {
+      "name": "extraction (M detectors, postselection)",
+      "cost": "O(M) per run × O(√N) runs = O(N^2.5)",
+      "S_j": "undetermined"
+     },
+     {
+      "name": "classical processing",
+      "cost": "O(M√N)",
+      "S_j": "undetermined"
+     }
+    ],
+    "dominant_component": "Construction: per-instance interferometer compilation, O(N⁶) classical work (polynomial; it does not limit the hypothesis-qualified advantage)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism for the hypothesis-qualified advantage",
+     "Unestablished complexity conjectures (premise a)",
+     "Unestablished ideal-device / qubit-implementation cost (premise b)",
+     "Potential classical competition under loss/noise (different instance family; S6, S9)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "C. S. Hamilton, R. Kruse, L. Sansoni, S. Barkhofen, C. Silberhorn, I. Jex, Gaussian Boson Sampling, Phys. Rev. Lett. 119, 170501 (2017)",
+     "identifier": "doi:10.1103/PhysRevLett.119.170501; arXiv:1612.01199",
+     "locator": "Eqs. (1), (6), (7), (10), (11), (12), (14); hardness section (two conjectures, PH collapse); regime M ≥ N², K ≈ N",
+     "result": "Defines GBS, the hafnian probability formula, the regime, the conjectural hardness of approximate sampling, and the quantum-to-quantum generation-rate comparisons",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv full-text rendering)"
+    },
+    {
+     "id": "S2",
+     "reference": "R. Kruse et al., Detailed study of Gaussian boson sampling, Phys. Rev. A 100, 032326 (2019)",
+     "identifier": "doi:10.1103/PhysRevA.100.032326; arXiv:1801.07488",
+     "locator": null,
+     "result": "Extended analysis (displaced squeezed states, general Gaussian states)",
+     "status": "Seen in search results only; not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "A. Björklund, B. Gupt, N. Quesada, A faster hafnian formula for complex matrices and its benchmarking on a supercomputer, ACM J. Exp. Algorithmics (2019)",
+     "identifier": "doi:10.1145/3325111; arXiv:1805.12498",
+     "locator": "Abstract",
+     "result": "Hafnian and loop hafnian of an n×n complex matrix in O(n³ 2^{n/2}) time (upper bound)",
+     "status": "Abstract consulted via search results"
+    },
+    {
+     "id": "S4",
+     "reference": "N. Quesada, R. S. Chadwick, B. A. Bell, J. M. Arrazola, T. Vincent, H. Qi, R. García-Patrón, Quadratic speed-up for simulating Gaussian boson sampling, PRX Quantum 3, 010306 (2022)",
+     "identifier": "doi:10.1103/PRXQuantum.3.010306; arXiv:2010.15595",
+     "locator": "Sec. III (algorithm, O(m N³ 2^{N/2}) for pure states); Appendix A (exactness); Discussion (cutoff error)",
+     "result": "Best documented exact classical GBS sampler (upper bound); quadratic improvement over the O(m N³ 2^N) earlier sampler",
+     "status": "Consulted (ar5iv full text)"
+    },
+    {
+     "id": "S5",
+     "reference": "Exact simulation of Gaussian Boson Sampling in polynomial space and exponential time (Quesada and Arrazola)",
+     "identifier": "arXiv:1908.08068",
+     "locator": "As cited in S4 (Ref. [33])",
+     "result": "Earlier exact sampler with cost O(m N³ 2^N)",
+     "status": "Seen in search results and cited in S4; not consulted directly"
+    },
+    {
+     "id": "S6",
+     "reference": "J. F. F. Bulmer et al., The boundary for quantum advantage in Gaussian boson sampling, Sci. Adv. 8, eabl9236 (2022)",
+     "identifier": "doi:10.1126/sciadv.abl9236; arXiv:2108.01622",
+     "locator": "Abstract",
+     "result": "Faster loop-hafnian methods; simulation estimates for experiments up to 100 modes and 92 photons; an efficiently samplable distribution that passes validation tests",
+     "status": "Abstract consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "D. Grier, D. J. Brod, J. M. Arrazola, M. B. de Andrade Alonso, N. Quesada, The complexity of bipartite Gaussian boson sampling, Quantum 6, 863 (2022)",
+     "identifier": "arXiv:2110.06964",
+     "locator": "Abstract",
+     "result": "Hardness of approximate (bipartite) GBS for M = Θ(N²) under the permanent-of-Gaussians and anticoncentration conjectures; partial results for the collision regime",
+     "status": "Abstract seen via search results"
+    },
+    {
+     "id": "S8",
+     "reference": "A. Deshpande et al., Quantum computational advantage via high-dimensional Gaussian boson sampling, Sci. Adv. 8, eabi7894 (2022)",
+     "identifier": "doi:10.1126/sciadv.abi7894; arXiv:2102.12474",
+     "locator": "Abstract; supplementary (hiding conjecture)",
+     "result": "Hardness evidence for GBS up to a random-matrix hiding conjecture",
+     "status": "Abstract and supplement summary seen via search results"
+    },
+    {
+     "id": "S9",
+     "reference": "C. Oh, M. Liu, Y. Alexeev, B. Fefferman, L. Jiang, Classical algorithm for simulating experimental Gaussian boson sampling, Nat. Phys. (2024)",
+     "identifier": "doi:10.1038/s41567-024-02535-8; arXiv:2306.03709",
+     "locator": "Abstract",
+     "result": "Tensor-network classical sampler that is efficient for high-loss GBS and competitive with experiments (different instance family)",
+     "status": "Seen via search results only"
+    },
+    {
+     "id": "S10",
+     "reference": "S. Aaronson, A. Arkhipov, The computational complexity of linear optics",
+     "identifier": null,
+     "locator": "As cited in S1",
+     "result": "Permanent-of-Gaussians and anticoncentration conjectures; additive-error sampling hardness framework",
+     "status": "Cited in S1; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum end-to-end cost on the reference machine",
+     "reason": "S1 specifies a photonic device; there is no qubit gate-level realisation, truncation error analysis or compilation cost",
+     "evidence_needed": "A gate-level construction (squeezed-state preparation, linear optics) with error ≤ ε and its cost, or an accepted cost model for photonic operations"
+    },
+    {
+     "field": "Classical lower bound (L_C)",
+     "reason": "No unconditional or class-wide lower bound for approximate GBS sampling",
+     "evidence_needed": "Proof of the hafnian/permanent-of-Gaussians and anticoncentration conjectures (gives a conditional bound), or an unconditional lower bound"
+    },
+    {
+     "field": "L_bk for the best-known sampler",
+     "reason": "Only upper bounds are published for S4 and S6",
+     "evidence_needed": "A published tight cost or lower bound for the best-known sampler at TV accuracy ε"
+    },
+    {
+     "field": "Best approximate classical sampler at TV ε",
+     "reason": "Approximate samplers for ideal Haar-random GBS at TV ε have no cost analysis in the consulted sources",
+     "evidence_needed": "Cost analysis of approximate classical GBS samplers in the ideal M = Θ(N²) regime"
+    },
+    {
+     "field": "Postselection overhead and collision-free fraction",
+     "reason": "Not stated quantitatively in S1; own derivation and heuristic used",
+     "evidence_needed": "Explicit analysis of the post-selection probability and of the collision-free probability for M = Θ(N²) with 2N photons"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V70-1",
+   "field": "Accuracy",
+   "change": "Exact sampling (or multiplicative-error probability estimation) instead of TV-ε approximate sampling",
+   "expected_effect": "Classical hardness would rest only on PH non-collapse via the #P-hardness of hafnians (Stockmeyer-type argument). However, a physical or finite-gate-set quantum route cannot sample exactly, so the quantum upper bound becomes the open question."
+  },
+  {
+   "based_on": "V70-1",
+   "field": "Instances",
+   "change": "Lossy and noisy GBS with transmission η < 1 and realistic squeezing (experimental regime)",
+   "expected_effect": "Classical samplers that exploit loss (S9) and efficient benchmark distributions (S6) may become polynomial or competitive, which would remove the separation (classical competition)."
+  },
+  {
+   "based_on": "V70-1",
+   "field": "Instances",
+   "change": "High-collision regime M = O(N) (Jiuzhang-type configurations)",
+   "expected_effect": "The hardness evidence is only partial (S7). The classical cost depends on the collision pattern (repeated-row speed-ups, S6), which may narrow the exponent."
+  },
+  {
+   "based_on": "V70-1",
+   "field": "Route",
+   "change": "Fault-tolerant qubit implementation on the reference coprocessor instead of an ideal photonic device",
+   "expected_effect": "Would replace premise (b) with an explicit polynomial gate cost, including truncation and synthesis overhead, and could make an end-to-end account possible."
+  },
+  {
+   "based_on": "V70-1",
+   "field": "Output",
+   "change": "Threshold-detector outputs (torontonian probabilities) instead of photon-number-resolving outputs",
+   "expected_effect": "The classical cost changes to torontonian-based samplers. The hardness premises would need restating for the new distribution."
+  },
+  {
+   "based_on": "V70-1",
+   "field": "Comparator",
+   "change": "Postselected Fock boson sampling or scattershot boson sampling devices (the quantum-to-quantum generation-rate comparison of S1, Eq. (14))",
+   "expected_effect": "This is not a classical comparison and falls outside the classical-advantage scope. It concerns the photon generation probability ratio ((K−N)/(K−1))^N and the measurement time."
+  },
+  {
+   "based_on": "V70-1",
+   "field": "Output",
+   "change": "Estimation tasks built on GBS samples (e.g. graph-feature probabilities, dense subgraph heuristics) with additive accuracy",
+   "expected_effect": "The output becomes an estimate. Classical Monte Carlo or quantum-inspired estimators may match the sample-based quantum estimator, so the advantage could vanish or become bounded."
+  }
+ ]
+}

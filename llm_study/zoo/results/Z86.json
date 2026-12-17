@@ -1,0 +1,320 @@
+{
+ "written_assessment": "Z86-1 — Chen–Liu–Zhandry filtering algorithm for average-case SIS^∞ (source contract). Verdict: No claimed advantage within scope, with negative tier (i) route-specific. The task is average-case SIS^∞. The input is a uniformly random matrix A in Z_q^{n×m}, given explicitly. Here q > c is a polynomially large prime, c is a constant integer, the bound is β = (q−c)/2 and the matrix width is m ∈ Ω((q−c)^3·n^{c+1}·q·log q). The output is an explicit nonzero x ∈ Z^m with ‖x‖∞ ≤ β and Ax ≡ 0 (mod q), succeeding with constant probability. The comparator is the deterministic classical algorithm of Kothari, O'Donnell and Wu (arXiv:2510.07515, Theorems 1.13 and 4.18). The resource is end-to-end logical work on the reference machine. The Quantum Algorithm Zoo labels the entry \"Exponential\". That label rests on the source's statement that no classical polynomial-time algorithm was known (CLZ, arXiv:2108.11015, abstract, Theorem 2/Theorem 38, Remark 3). Remark 3 already notes that Gaussian elimination solves the problem classically when q = Ω(n), so the claim originally applied only to q = o(n). KOW now solve average-case A-CIS, which includes SIS^∞ with s = (q−k)/2, in deterministic poly(m, q) time. Their success probability is at least 1 − ε over the random matrix, with the sample bound m ≥ C·log q·n^{k−1} for k ≥ 3 and q > 5, or for k = 3 and q = 5. KOW state that this dequantizes every SIS^∞ and CIS problem in the CLZ paper (abstract; Table 1).\n\nMy own parameter check: since q is an odd prime and β must be an integer, c must be odd. The case c = 1 gives β = (q−1)/2, which is solved by Gaussian elimination. Every non-trivial CLZ instance therefore has c = k ≥ 3, odd, with q > c, and so lies in the hypotheses of KOW Theorem 1.13. CLZ's required width exceeds KOW's threshold. The extra columns can be ignored by running on a uniformly random submatrix and padding the solution with zeros. Both procedures therefore solve the same task with the same instances, output and reliability, at cost poly(n). Neither published bound gives an explicit polynomial degree or a matching lower bound.\n\nThe bounds are as follows. U_Q = poly(n) (CLZ Theorem 2). U_C = poly(m, q) = poly(n) (KOW). Any procedure that writes the explicit m-component output pays L_out = Ω(m) word writes. This gives the ceiling S_E2E ≤ U_C/L_out = poly(n)/Ω(m). Because log m = Θ(log C_C), this excludes a superpolynomial speedup (g = 1) for any quantum procedure under this output contract. The claimed type is excluded for the evaluated route and, through the output bound, for every procedure with the same output. The verdict still carries tier (i), because the ceiling is polynomial, not O(1) or polylogarithmic, so the universal tiers (ii) and (iii) are not met. Whether any polynomial advantage remains is Indeterminate. Settling it would need explicit exponents for the CLZ circuit and for KOW, plus a quantum lower bound. KOW claim their classical running time is even faster than CLZ's at comparable m. They also report a refined runtime of roughly n^{ω−1}·m·polylog in Section 5.1, which I could not tie to the exact theorem. If that refinement applies, the ceiling tightens to S = Õ(n^{ω−1}).\n\nThere is no designated oracle here: A is explicit classical data. The query-model type is therefore Not determined, and so is the end-to-end type. The quantum route's cost is dominated, at an unspecified polynomial degree, by four parts. These are classically controlled loading of A (computing u^T A, Θ(nm) controlled modular additions per run), the per-coordinate filtering unitaries on q-dimensional registers, the coherent Arora–Ge/linearization step that erases the secret u, and the QFT over Z_q^m. The controlling mechanism is classical competition: a newer classical algorithm removes the superpolynomial separation. This is a change of classical baseline, not an interface cost. The nominal \"Exponential\" label survives neither in a query model nor end to end. It held only against the classical methods documented in 2021 (Gaussian elimination for q = Ω(n), and the folklore composite-modulus algorithm in CLZ Appendix A, Theorem 48). The Zoo itself notes that the CLZ regime does not threaten cryptographic parameter sets. Ducas–Engelberts–Loyer (arXiv:2503.23238) address SIS^∞ at β = q/polylog(n) in subexponential time, which is a different regime and not the comparator here. Sources consulted: the Zoo entry, CLZ on arXiv/ar5iv (Theorem 2, Remark 3, Definition 1, Section 3.1, Theorem 38, Appendix A Theorem 48), the ePrint abstract, KOW v3 on arXiv HTML (Theorems 1.4, 1.11–1.13, 4.18, Sections 5.1 and 5.3, Table 1), and the Ducas–Engelberts–Loyer abstract. Regev (cs/0304005) and Aharonov–Ta-Shma (quant-ph/0301023) were seen cited only, not consulted. This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z86-1",
+    "Algorithm": "Chen–Liu–Zhandry quantum filtering algorithm for average-case SIS^∞ with polynomial prime modulus, β=(q−c)/2 and very wide matrix (arXiv:2108.11015, Theorem 2 / Theorem 38; EUROCRYPT 2022)",
+    "Family": "Lattice Problems by Filtering (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Average-case SIS^∞: given uniformly random A ∈ Z_q^{n×m}, find nonzero x ∈ Z^m with ‖x‖∞ ≤ β=(q−c)/2 and Ax ≡ 0 (mod q).",
+    "Input access": "Explicit classical matrix A (n·m entries of ⌈log2 q⌉ bits) in the controller's memory; the quantum route loads it through classically controlled modular additions computing u^T A; no oracle.",
+    "Output and accuracy": "Explicit classical vector x of m components in [−β,β], exactly satisfying Ax ≡ 0 mod q (verifiable); constant success probability over A and internal coins.",
+    "Quantum primitive / cost": "QFT-based SIS↔LWE-state reduction (Regev; Aharonov–Ta-Shma) plus filtering measurements and a coherent Arora–Ge/linearization step to erase the secret u, then QFT over Z_q^m and measurement; poly(n) gates for polynomial q (CLZ Theorem 2), with the exponent not stated; at least Ω(m) for the explicit output.",
+    "Classical comparator / cost": "Kothari–O'Donnell–Wu deterministic classical algorithm for average-case A-CIS/SIS^∞ (arXiv:2510.07515, Theorems 1.13/4.18): poly(m,q) time, success ≥1−ε over random H, valid for m ≥ C·log q·n^{k−1} (k≥3, q>5, or k=3, q=5), which covers the CLZ regime; earlier: Gaussian elimination for q=Ω(n) (CLZ Remark 3).",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "End-to-end logical work on the reference machine for the CLZ route against the KOW classical algorithm, in CLZ's full parameter regime (constant odd c≥3, polynomial prime q>c, m ≥ Ω((q−c)^3 n^{c+1} q log q)), average case over uniform A, constant reliability. The superpolynomial (claimed exponential) speedup is excluded. Whether a polynomial speedup remains is Indeterminate.",
+    "Limiting mechanism": "Classical competition",
+    "Nominal-claim discrepancy": "The Zoo's 'Exponential' label does not survive, either as a query-model type (no oracle model) or end to end. KOW give a polynomial-time classical algorithm for every non-trivial CLZ instance. The label held only against the classical baseline documented in 2021, and only for q = o(n): CLZ Remark 3 already shows classical Gaussian elimination works for q = Ω(n).",
+    "Scientific cautions": "(1) The mapping from CLZ c to KOW k (c odd, c=k≥3), the triviality of c=1, and the zero-padding argument for larger m are my own derivations. (2) Neither CLZ nor KOW states an explicit polynomial degree, so no polynomial speedup or slowdown is certified. KOW's claim that their classical algorithm is faster at comparable m, and the refined Õ(n^{ω−1}m) runtime from their Section 5.1, were read but not tied to the exact theorem. (3) Superpolynomial speedup is excluded for every quantum procedure with explicit m-component output, via L_out=Ω(m). The tier is still (i), because no O(1) or polylog ceiling is available. (4) CLZ's LWE-state and EDCP results are different contracts and are not assessed here. (5) KOW's success probability is over the random input matrix. CLZ's theorem does not state a success probability; Section 3.1 gives ≥1/2 for a sub-algorithm.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:2108.11015; IACR ePrint 2021/1093; DOI 10.1007/978-3-031-07082-2_14 (seen in search results, not consulted); comparator arXiv:2510.07515",
+    "Speedup ceiling": "S_E2E ≤ U_C/L_out = poly(m,q)/Ω(m) = poly(n). This gives g ≤ 1−Ω(1), so superpolynomial speedup is excluded for any procedure writing the explicit output. If KOW's reported Õ(n^{ω−1}·m) runtime applies, S_E2E = Õ(n^{ω−1}).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (word-RAM instructions plus logical gates) on the reference machine with explicit input; there is no designated oracle, so no query model applies.",
+    "Type evidence": "Both U_Q (CLZ Theorem 2) and U_C (KOW Theorem 1.13) are poly(n) with unspecified degrees, and no matching lower bounds exist beyond L_out=Ω(m). g=1 is excluded. g is otherwise undetermined in [0,1); k cannot be derived.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Algebraic and lattice search problems",
+    "subfamily": "Average-case short integer solution (SIS^∞) with explicit random matrix"
+   },
+   "nominal_claim": {
+    "statement": "Chen, Liu and Zhandry obtained polynomial-time quantum algorithms for some lattice problems that do not have known polynomial-time classical solutions, in a parameter regime that does not break the main post-quantum cryptosystems; the filtering technique improves the QFT-based SVP/CVP-dual reductions to achieve quantum advantage.",
+    "source": "Quantum Algorithm Zoo, entry 'Lattice Problems by Filtering', citing [498] CLZ, [78] Regev, [5] Aharonov–Ta-Shma",
+    "claimed_type": "Exponential (superpolynomial)",
+    "claimed_resource": "Running time (polynomial quantum time against no known polynomial classical time)"
+   },
+   "contract": {
+    "task": "Average-case SIS^∞_{n,m,q,β}: find nonzero x ∈ Z^m, ‖x‖∞ ≤ β=(q−c)/2, Ax ≡ 0 (mod q), with A uniform in Z_q^{n×m}.",
+    "claim_under_test": "Superpolynomial (exponential) end-to-end speedup of the CLZ quantum algorithm over the best documented classical method.",
+    "input": {
+     "classical": "Explicit matrix A in memory (n·m words of O(log q) bits).",
+     "quantum": "Same explicit A; the coprocessor receives A-dependent information only through controller-issued operations (for example, controlled additions computing u^T A)."
+    },
+    "output": "Explicit classical vector x ∈ Z^m (m components).",
+    "accuracy": "Exact: ‖x‖∞ ≤ β, x≠0, Ax≡0 mod q (efficiently verifiable).",
+    "reliability": "Constant success probability (≥ 2/3 after O(1) repetitions with verification), over uniform A and internal randomness.",
+    "instances": {
+     "N": "n (lattice dimension / number of rows)",
+     "family": "Uniformly random A ∈ Z_q^{n×m}",
+     "parameters_and_scaling": "c: constant integer (odd; c≥3 non-trivial). q: polynomially large prime, q>c (the advantage was claimed for q=o(n); q=Ω(n) is classically easy per CLZ Remark 3). m ∈ Ω((q−c)^3·n^{c+1}·q·log q) ⊆ poly(n). β=(q−c)/2. Input bits n·m·⌈log q⌉ = poly(n). Output length m. M=1."
+    },
+    "workload": "One instance (M=1), O(1) repetitions with classical verification.",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations plus logical gates/measurements)",
+     "statistic": "Worst case over internal coins, with success probability over the average-case instance distribution"
+    },
+    "comparator": "Kothari–O'Donnell–Wu deterministic poly(m,q) classical algorithm for average-case CIS/SIS^∞ (arXiv:2510.07515, Theorems 1.13, 4.18)",
+    "route": "CLZ: SIS-state preparation via QFT from LWE-like states, filtering measurements, coherent Arora–Ge erasure of u, QFT over Z_q^m, measurement (arXiv:2108.11015, Sections 1.1.1, 3, 6)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii) is trivial: A is supplied explicitly. Reading A costs ≤ n·m word reads, included in the run.",
+     "number_of_runs": "1 (deterministic; success ≥ 1−ε over random A for m ≥ C(c)·log(q/ε)·log(1/ε)·n^{k−1}) [S5 Theorem 4.18]",
+     "cost_per_run": "poly(m,q) word operations [S5 Theorem 1.13, source result]. Reported refinement roughly n^{ω−1}·m·polylog [S5 Section 5.1, attribution to this theorem unverified]. Larger m is handled by restricting to a submatrix and zero-padding (own derivation).",
+     "postprocessing": "0 (x written during the run; Ω(m) writes included)",
+     "total": "U_C = poly(m,q) = poly(n) (upper bound, specific implementation; average case)."
+    },
+    "quantum": {
+     "construction": "Case (iii): the A-dependent instruction list (controlled modular additions of rows of A into the error registers) has length Θ(n·m) operations up to polylog(q) factors; per-coordinate filtering unitaries on q-dimensional registers have instance-independent structure and cost poly(q) each (case (ii) synthesis on O(log q) qubits). Exact cost not given in source.",
+     "number_of_runs": "O(1) for constant success with classical verification of Ax≡0; per-run success not stated in Theorem 2 (Section 3.1 gives ≥1/2 for the sub-algorithm) [S2].",
+     "cost_per_run": {
+      "preparation": "Superpositions over u ∈ Z_q^n and f-weighted states on m coordinates: Θ(m·poly(q)) gates; loading u^T A: Θ(n·m·polylog q) classically controlled gates (charged by implementation, no oracle).",
+      "primitive": "QFT over Z_q per coordinate, filtering unitaries mapping ψ_y to |0⟩ on m coordinates, coherent (reversible) Arora–Ge/linearization to compute and erase u, final QFT over Z_q^m: poly(n) total, exponent unspecified [S2 Theorem 2, Theorem 38].",
+      "measurement": "Measure m registers of O(log q) qubits: Θ(m log q) single-qubit measurements; classical readout Ω(m) word writes."
+     },
+     "postprocessing": "Classical verification of Ax ≡ 0 mod q and of the norm bound: O(n·m) word operations per candidate.",
+     "total": "U_Q = poly(n) (source result, exponent unspecified); L_Q ≥ L_out = Ω(m) word writes for the explicit output (Proposition 1 output bound). Loading of A is charged once per run inside preparation; the coherent Arora–Ge step is charged to the primitive only."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial (exponential) end-to-end speedup",
+     "comparator": "KOW classical algorithm [S5]",
+     "L_C": null,
+     "U_C": "poly(m,q) = poly(n) (upper bound, specific procedure, average case) [S5 Theorem 1.13]",
+     "L_Q": "Ω(m) word writes (output requirement, valid for every procedure with explicit output) — Proposition 1, own derivation",
+     "U_Q": "poly(n) [S2 Theorem 2]",
+     "inequality_for_S": "S_E2E ≤ U_C/L_out = poly(m,q)/Ω(m)",
+     "propositions_used": [
+      "Proposition 1 (output ceiling)",
+      "Matrix: U_C with L_Q"
+     ],
+     "scope": "Every quantum procedure delivering the explicit m-component output, in the CLZ parameter regime, average case",
+     "assumptions": "c odd ≥3 (c=1 trivial); q polynomial prime; KOW's thresholds are met by CLZ's m (own derivation with zero-padding)",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "Polynomial: S ≤ poly(n); g ≤ 1−Ω(1)",
+     "type": "Not determined",
+     "g": "Excluded g=1; otherwise undetermined",
+     "k": null,
+     "justification": "KOW give a deterministic poly(m,q)-time classical algorithm for average-case CIS with |A|=q−k+1, which contains SIS^∞ with β=(q−c)/2 for odd c=k≥3, at m ≥ C log q n^{k−1}, below CLZ's requirement. Since U_C is polynomial in n and any procedure must write m≥n output words, S_E2E is at most polynomial and cannot be superpolynomial in the classical cost."
+    },
+    {
+     "claim": "Polynomial end-to-end speedup (residual question)",
+     "comparator": "KOW classical algorithm [S5]",
+     "L_C": null,
+     "U_C": "poly(m,q)",
+     "L_Q": "Ω(m)",
+     "U_Q": "poly(n)",
+     "inequality_for_S": "Only upper guarantees on both sides; no L_C",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone"
+     ],
+     "scope": "CLZ route vs KOW",
+     "assumptions": "None beyond the source theorems",
+     "verdict": "Indeterminate",
+     "ceiling": "As above",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Neither the CLZ circuit cost nor the KOW runtime has an explicit polynomial degree with a matching lower bound. KOW claim their classical runtime is faster at comparable m, but that is not a lower bound on CLZ."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "Not applicable (no oracle)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable",
+     "propositions_used": [],
+     "scope": "No designated oracle; input is an explicit matrix",
+     "assumptions": null,
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source states no query model; the comparison is made in end-to-end work only."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Loading A (controlled computation of u^T A)",
+      "cost": "Θ(n·m·polylog q) per run",
+      "S_j": "poly(m,q)/(n·m), polynomial at most"
+     },
+     {
+      "name": "State preparation and filtering unitaries",
+      "cost": "m·poly(q)",
+      "S_j": "Undetermined polynomial"
+     },
+     {
+      "name": "Coherent Arora–Ge/linearization erasure of u",
+      "cost": "poly(n), degree unspecified (linear system with roughly n^{c} unknowns)",
+      "S_j": "Undetermined; possibly <1"
+     },
+     {
+      "name": "QFT over Z_q^m and measurement/readout",
+      "cost": "Θ(m·polylog q) gates; Ω(m) writes",
+      "S_j": "≤ poly(m,q)/m"
+     },
+     {
+      "name": "Classical verification",
+      "cost": "O(n·m)",
+      "S_j": "≤ poly(m,q)/(n·m)"
+     }
+    ],
+    "dominant_component": "Not determined from the sources (likely the coherent Arora–Ge/linearization step, unverified). The controlling fact is that the classical cost poly(m,q) is itself polynomial.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Classical competition (KOW dequantization; Gaussian elimination for q=Ω(n))",
+     "Interface: the explicit output of m words gives a universal Ω(m) floor used for the ceiling"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Lattice Problems by Filtering'",
+     "identifier": "https://quantumalgorithmzoo.org/#lattice_filtering",
+     "locator": "Entry text and references [498], [78], [5]",
+     "supports": "Nominal claim, 'Exponential' label",
+     "status": "consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "Y. Chen, Q. Liu, M. Zhandry, Quantum algorithms for variants of average-case lattice problems via filtering, EUROCRYPT 2022, pp. 372–401",
+     "identifier": "arXiv:2108.11015 (v2); read via ar5iv HTML",
+     "locator": "Abstract; Definition 1; Theorem 2 and Remark 3 (Section 1.1.1); Section 3.1 (success ≥1/2 for sub-algorithm); Theorem 38 (Section 6); Appendix A Theorem 48 (folklore composite-modulus classical algorithm)",
+     "supports": "Quantum route, poly(n) upper bound, parameter regime, classical baselines known in 2021",
+     "status": "consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "Same paper, IACR ePrint",
+     "identifier": "ePrint 2021/1093",
+     "locator": "Abstract page",
+     "supports": "Version/abstract confirmation",
+     "status": "consulted (abstract page only; PDF returned 403)"
+    },
+    {
+     "id": "S4",
+     "reference": "Springer EUROCRYPT 2022 chapter",
+     "identifier": "DOI 10.1007/978-3-031-07082-2_14",
+     "locator": null,
+     "supports": "Bibliographic identification",
+     "status": "seen in search results, not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "R. Kothari, R. O'Donnell, K. Wu, No exponential quantum speedup for SIS^∞ anymore",
+     "identifier": "arXiv:2510.07515 (v3, revised 5 Mar 2026)",
+     "locator": "Abstract; Theorems 1.4, 1.11 (restating CLZ), 1.12, 1.13; Table 1; Theorem 4.18 (Section 4.6); Section 5.1 (runtime refinement, open problems); Section 5.3",
+     "supports": "Classical comparator U_C = poly(m,q) for average-case CIS/SIS^∞ covering the CLZ regime; dequantization claim",
+     "status": "consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "L. Ducas, L. Engelberts, J. Loyer, Wagner's algorithm provably runs in subexponential time for SIS^∞",
+     "identifier": "arXiv:2503.23238",
+     "locator": "Abstract",
+     "supports": "Classical SIS^∞ at β=q/polylog(n) in exp(O(n/log log n)) time; different regime, not used as comparator",
+     "status": "consulted (abstract only)"
+    },
+    {
+     "id": "S7",
+     "reference": "O. Regev, Quantum computation and lattice problems, FOCS 2002",
+     "identifier": "arXiv:cs/0304005",
+     "locator": null,
+     "supports": "QFT-based reduction ingredient",
+     "status": "cited only, not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "D. Aharonov, A. Ta-Shma, Adiabatic quantum state generation and statistical zero knowledge, STOC 2003",
+     "identifier": "arXiv:quant-ph/0301023",
+     "locator": null,
+     "supports": "QFT-based reduction ingredient",
+     "status": "cited only, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "U_Q explicit exponent",
+     "reason": "CLZ Theorem 2 states only polynomial time",
+     "evidence_needed": "Gate-level cost of the filtering and coherent Arora–Ge erasure as a function of n, m, q, c"
+    },
+    {
+     "field": "U_C explicit exponent and applicability of the Õ(n^{ω−1}m) refinement",
+     "reason": "KOW Theorem 1.13 states poly(m,q); the Section 5.1 refinement was not tied to the exact theorem",
+     "evidence_needed": "Explicit runtime statement for the KOW CIS algorithm at CLZ parameters"
+    },
+    {
+     "field": "L_Q beyond output size",
+     "reason": "No quantum lower bound for SIS^∞ in this regime; common-witness sensitivity of the explicit input is unverified (sparse-support solutions may survive single-entry changes)",
+     "evidence_needed": "An input-interface lower bound (Proposition 2/3) or a task-specific quantum lower bound"
+    },
+    {
+     "field": "Per-run success probability of the CLZ SIS^∞ algorithm",
+     "reason": "Not stated in Theorem 2/38",
+     "evidence_needed": "Explicit success-probability statement in CLZ Section 6"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z86-1",
+   "field": "Comparator",
+   "change": "Use the classical methods documented when CLZ appeared (Gaussian elimination for q=Ω(n) per Remark 3; the folklore composite-modulus algorithm, Appendix A Theorem 48) instead of KOW, restricted to q=o(n)",
+   "expected_effect": "No polynomial-time classical upper bound is documented for prime q=o(n), so the historical favorable comparison returns. There is still no L_bk, so the result could reach at most a qualified or Indeterminate statement against those procedures."
+  },
+  {
+   "based_on": "Z86-1",
+   "field": "Resource",
+   "change": "Compare explicit polynomial degrees (gate count of the CLZ circuit against KOW's Õ(n^{ω−1}m)-type runtime) at matched m",
+   "expected_effect": "Could settle whether a polynomial quantum speedup, parity or a classical advantage holds; the ceiling would tighten to Õ(n^{ω−1}) if the refined KOW runtime applies."
+  },
+  {
+   "based_on": "Z86-1",
+   "field": "Input",
+   "change": "CLZ's second task: LWE given LWE-like quantum states (S|LWE⟩) with polynomial modulus and bounded-uniform or Laplace errors, with the classical side receiving classical LWE samples",
+   "expected_effect": "Quantum-state input against classical samples changes the access model. A comparison would need the minimal classical interface and a sample-access classical comparator, which could change the verdict."
+  },
+  {
+   "based_on": "Z86-1",
+   "field": "Instances",
+   "change": "Narrow-matrix regime m=O(n) (Yamakawa–Zhandry / OPI-type constrained problems) where KOW's classical methods (m ≥ Ω(n^2)) do not apply",
+   "expected_effect": "Removes the KOW comparator; CLZ also does not apply at this width, so a different quantum route would be needed."
+  },
+  {
+   "based_on": "Z86-1",
+   "field": "Instances",
+   "change": "Worst-case A instead of uniformly random A",
+   "expected_effect": "CLZ and KOW Theorem 1.13 are average-case results; KOW worst-case theorems cover only s=⌊q/(2k)⌋, so the comparison would change."
+  },
+  {
+   "based_on": "Z86-1",
+   "field": "Instances",
+   "change": "CLZ's extrapolated dihedral coset problem (EDCP) result with its stated parameters",
+   "expected_effect": "A different task with quantum-state input; requires its own classical interface and comparator."
+  }
+ ]
+}

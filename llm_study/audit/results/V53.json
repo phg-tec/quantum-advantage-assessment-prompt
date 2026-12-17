@@ -1,0 +1,312 @@
+{
+ "written_assessment": "Record V53-1: Regev's polynomial-space dihedral HSP algorithm (arXiv:quant-ph/0406151v1). This is an LLM assessment pending human review.\n\nVerdict: Established advantage in the black-box (oracle) query model. The speedup type is superpolynomial (g = 1). The task is the dihedral hidden subgroup problem over D_N with N = 2^n. An oracle f on D_N is constant on the cosets of a hidden reflection subgroup H = {(0,0),(1,d)} and distinct on different cosets, and the output is the classical value d in {0,…,N−1}. The comparator is the whole class of classical randomized algorithms with the same black-box access, measured in oracle queries (worst-case or average expected count, bounded error). From the ar5iv rendering of the source [S1]: §2.2 uses Ettinger–Høyer to reduce to a single reflection, and §2.1 states the N = 2^n assumption, with a claimed but unproven extension to general N. The intro and §3 give the bound: running time 2^{O(√(log N·log log N))} = 2^{O(√(n log n))} in poly(log N) space. The quantum query count is not stated as a theorem. It is inferred: §3 says the pipeline uses l^{O(k)} = 2^{O(√(n log n))} input states, and each needs one oracle call. Each such state is prepared with O(n) gates for the uniform superposition, one query, one measurement and a quantum Fourier transform over Z_N, giving the qubit |0⟩+e^{2πi d y/N}|1⟩ with y known. In the combination step, classical brute force over 2^{l+4} subsets runs at time 2^{O(l)} with l = O(√(n log n)). The bits of d are then read one at a time by halving the group, which adds only a factor of n. On the classical side, Kuperberg's peer-reviewed paper [S2] says in §1 that any classical algorithm needs on the order of N^{1/2} queries on average. Its abstract gives O(√N) classical query complexity. The lower bound is stated there without proof. In this record it is backed by a standard birthday argument, which I derived myself and which can be checked: with no collision f(x,0)=f(x+d,1) among q queries, each pair of queries rules out at most one value of d, so the success probability is at most O(q²/N). The birthday collision search gives the matching upper bound U_C = O(√N). So C_C = Θ(√N) = 2^{n/2} and U_Q = 2^{O(√(n log n))} = N^{o(1)}. Then S_query ≥ 2^{n/2 − O(√(n log n))}, and log S / log C_C → 1, so g = 1.\n\nWithin the oracle model the conclusion also holds for oracle-relative logical work, with each oracle call counted as one operation. Regev's time bound covers the quantum gates and the classical brute-force combinations, and every classical procedure spends at least one operation per query. So the superpolynomial separation also holds for work relative to the oracle. The claim does not extend end to end. The source gives no implementation of f, so the type stays in the query model and the end-to-end type is Not determined. If f were given as an explicit polynomial-size circuit, for example from Regev's reduction from lattice problems to the dihedral coset problem (cited in [S1]), the classical black-box lower bound would no longer apply. The comparison would then need the best-known classical algorithm for the underlying structured problem. That is a different contract and is listed as a candidate variant. Gate set and topology do not change the type, because the circuit width is poly(n). Compilation of the circuit is independent of the instance, and the adaptive classical decisions are charged to the primitive.\n\nNo limiting mechanism removes the advantage, so the label is None. Within the quantum account the controlling cost is the combination pipeline: 2^{O(√(n log n))} input states, each costing one query plus poly(n) gates, combined by 2^{O(l)} classical brute-force steps. This cost belongs to the quantum route only. It is of order N^{o(1)}, set against a classical cost of Θ(N^{1/2}). The nominal claim was not given in the input. The source's own claim is a comparison between quantum algorithms: the same subexponential time as Kuperberg's algorithm, up to a √(log log N) factor in the exponent, in polynomial rather than 2^{O(√log N)} space. It makes no classical comparison of its own, so the classical baseline comes from [S2]. The following data are missing: an explicit success probability (the source says only \"very high probability\"; the controller can check a candidate d with O(1) queries), the constants in the exponent, a formal published proof of the Ω(√N) classical bound, the extension to general N, and an oracle implementation for any end-to-end claim. Two related algorithms would change the time/space trade-off but not the type: Kuperberg's original algorithm [S2] (2^{O(√log N)} time and space) and his 2013 collimation sieve [S3] (2^{O(√log N)} time, O(log N) quantum space, 2^{O(√log N)} classical space).",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V53-1",
+    "Algorithm": "Regev polynomial-space subexponential-time dihedral HSP algorithm (Regev 2004, arXiv:quant-ph/0406151v1)",
+    "Family": "Hidden subgroup problem (non-abelian: dihedral group / hidden shift)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Dihedral hidden subgroup problem on D_N, N = 2^n: given oracle f on D_N constant and distinct on cosets of a hidden reflection subgroup H = {(0,0),(1,d)}, output d exactly (general subgroups reduce to this case via Ettinger–Høyer, as cited in S1 §2.2).",
+    "Input access": "Black-box oracle f: D_N -> S, which hides H by being constant and distinct on cosets. Quantum: coherent (unitary) oracle queries on superpositions over D_N. Classical: classical oracle queries on group elements. Oracle implementation not specified, so oracle calls are counted as queries.",
+    "Output and accuracy": "Exact classical value d in {0,...,N-1} (n bits); bounded error (audit promise: success probability >= 2/3; S1 says only 'very high probability').",
+    "Quantum primitive / cost": "Per input state: uniform superposition over D_N, 1 oracle query, measurement of the function register, QFT over Z_N (poly(n) gates), giving |0>+exp(2πi d y/N)|1> with y known. A pipeline of k = O(sqrt(n/log n)) levels combines groups of l+4 states (l = O(sqrt(n log n))) using quantum arithmetic, measurement and 2^{O(l)} classical brute force. The bits of d are read one at a time by halving the group. Total: 2^{O(sqrt(n log n))} = 2^{O(sqrt(log N log log N))} time and (inferred) queries, in poly(n) space (S1, Intro and §3).",
+    "Classical comparator / cost": "All classical randomized black-box algorithms. Lower bound: Omega(sqrt N) queries (S2 §1, stated without proof; my own birthday-argument derivation). Upper bound: birthday collision search with O(sqrt N) queries (S2 abstract 'O(sqrt N)'), plus O(sqrt N log N) word operations if sorting is used. Tight: Theta(sqrt N) queries.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query complexity in the black-box oracle model, against every classical randomized black-box algorithm (task-wide within this model), for N = 2^n, injective coset-hiding oracle, exact output, bounded error. The same holds for oracle-relative logical work (each oracle call = 1 operation). End-to-end work with an implemented oracle is not determined.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "No catalogue claim was supplied. The source (S1) claims subexponential time 2^{O(sqrt(log N log log N))} in polynomial space. Its comparison is with Kuperberg's algorithm (2^{O(sqrt(log N))} time and space), not with classical computation. The classical comparison (Theta(sqrt N) queries) comes from S2. Measured against that baseline, the speedup is superpolynomial in the query model only. It is not established end to end, because the oracle is not implemented. Regev's time exponent is slightly worse than Kuperberg's (an extra sqrt(log log N) factor); the gain is in space.",
+    "Scientific cautions": "(1) The Omega(sqrt N) classical lower bound is stated in S2 §1 without a proof. This record supports it with my own birthday/collision derivation (with q queries and no collision, the success probability is <= O(q^2/N) + O(1/N)); it is not a published theorem located in a consulted source. (2) S1 states no formal theorem. The query count is inferred from the number of input states (l^{O(k)}), and the success probability is not quantified. (3) N = 2^n is assumed. S1 says the method can be modified for general N but gives no proof. (4) g = 1 although the quantum cost is not polylogarithmic: C_Q = 2^{O(sqrt(n log n))} = C_C^{o(1)}. (5) The black-box lower bound does not cover structured oracles (for example, oracles from lattice reductions), so no end-to-end or structured-instance claim follows. (6) Time and space: classical collision search can probably be done with small memory (Pollard-rho style). This was not verified and does not affect the query separation.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Query model: S <= U_C/L_Q = O(sqrt N), using the trivial L_Q >= 1. No tighter ceiling is documented in the consulted sources. End to end: no ceiling established.",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle query complexity (black-box D_N oracle, bounded error, expected/worst-case queries); also oracle-relative logical work with unit-cost oracle calls",
+    "Type evidence": "C_C = Theta(sqrt N) = 2^{n/2} queries (S2 §1 lower-bound statement and abstract upper bound; own birthday derivation). U_Q = 2^{O(sqrt(n log n))} queries and time (S1 §3). log S/log C_C >= 1 - O(sqrt(n log n))/(n/2) -> 1, so g = 1 (k undefined; superpolynomial).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None beyond the source's own assumptions: N = 2^n, injective coset-hiding oracle, reflection subgroup after the Ettinger–Høyer reduction, and bounded error (success probability >= 2/3 added as an audit promise)."
+   },
+   "taxonomy": {
+    "task_family": "Hidden structure finding in algebraic oracles (hidden subgroup problem)",
+    "subfamily": "Non-abelian HSP: dihedral group / abelian hidden shift; classical output is the hidden reflection parameter d"
+   },
+   "nominal_claim": {
+    "statement": "Not specified in the input. The source states a subexponential time algorithm for the dihedral HSP with running time 2^{O(sqrt(log N log log N))} and polynomial space, modifying Kuperberg's 2^{O(sqrt(log N))}-time, superpolynomial-space algorithm.",
+    "source": "S1 (abstract, Introduction, §3)",
+    "claimed_type": null,
+    "claimed_resource": "Time (and implicitly queries) and space; comparison against Kuperberg's quantum algorithm, not against classical computation"
+   },
+   "contract": {
+    "task": "Find the hidden reflection subgroup H = {(0,0),(1,d)} of D_N (N = 2^n), i.e. output d.",
+    "claim_under_test": "A quantum algorithm with 2^{O(sqrt(log N log log N))} queries/time and poly(log N) space versus classical black-box algorithms needing Theta(sqrt N) queries: superpolynomial query separation.",
+    "input": {
+     "classical": "Classical black-box queries f(g) for g in D_N; oracle hides H (constant on cosets, distinct across cosets).",
+     "quantum": "Coherent oracle U_f |g>|z> = |g>|z xor f(g)> on superpositions over D_N; implementation unspecified (charged as a query)."
+    },
+    "output": "Classical n-bit value d.",
+    "accuracy": "Exact.",
+    "reliability": "Bounded error, success probability >= 2/3 (audit promise; S1 says 'very high probability'). A candidate d can be checked with O(1) classical queries using the coset-distinctness of f.",
+    "instances": {
+     "N": "N = |rotation subgroup| = 2^n; group order 2N; n = log2 N bits of d.",
+     "family": "All d in Z_N and all oracles f that hide {(0,0),(1,d)} (injective on cosets).",
+     "parameters_and_scaling": "N grows; error target exact; delta fixed constant; S1 internal parameters k = O(sqrt(n/log n)), l = O(sqrt(n log n)) grow with n; output length n bits; M = 1."
+    },
+    "workload": "M = 1: one hidden d, one oracle.",
+    "resource": {
+     "measure": "Oracle queries (primary); oracle-relative logical work with unit-cost oracle calls (secondary); end-to-end work with implemented oracle (not determined)",
+     "statistic": "Worst-case input, expected (or high-probability) number of queries for bounded-error success"
+    },
+    "comparator": "All classical randomized black-box algorithms (lower bound Omega(sqrt N) queries); best documented upper bound: birthday collision search, O(sqrt N) queries.",
+    "route": "Regev 2004 pipeline: Kuperberg-type sieve without a 'pile', with combinations of l+4 qubits under brute-force classical control, then bit-by-bit recovery of d by halving."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None per instance (case (i) not needed; the oracle is supplied).",
+     "number_of_runs": "R_C = 1 (the birthday search succeeds with constant probability; O(1) repetitions for a fixed delta).",
+     "cost_per_run": "Query O(sqrt N) random elements (x,0) and (y,1); detect a collision f(x,0) = f(y,1), which reveals d. Queries: O(sqrt N). Logical work: O(sqrt N log N) with sorting/hashing, O(sqrt N) words of memory. Evidence: S2 abstract (O(sqrt N)); standard birthday analysis (own derivation).",
+     "postprocessing": "O(1) arithmetic to compute d from the collision; verification O(1) queries.",
+     "total": "U_C = O(sqrt N) queries; L_C = Omega(sqrt N) queries for every classical algorithm (S2 §1 statement; own derivation). Tight Theta(sqrt N) = Theta(2^{n/2})."
+    },
+    "quantum": {
+     "construction": "Case (i): the circuit templates (uniform superposition, QFT over Z_{2^n}, arithmetic for <b,y> mod 2^l) depend only on n and are compiled once, outside the per-instance account. There is no data-dependent construction (case (iii)), because the oracle is supplied as a black box.",
+     "number_of_runs": "n stages (one per bit of d, by group halving); each stage uses 2^{O(sqrt(n log n))} input states; O(1) repetitions for the target delta (failure probability not quantified in S1).",
+     "cost_per_run": "preparation: per input state, O(n) gates for the superposition over D_N + 1 oracle query (charged as a query) + measurement of the function register + QFT over Z_N with poly(n) gates. Total 2^{O(sqrt(n log n))} queries and 2^{O(sqrt(n log n))} gates. primitive: pipeline of k levels; each combination acts on l+4 qubits, computes <b,y> mod 2^l, measures, and uses 2^{O(l)} classical brute-force work to find the matching subset pair (intra-run classical control charged here). Total 2^{O(sqrt(n log n))} (S1 §3). measurement: final Hadamard-basis measurement of |0>+exp(πi d)|1> for each recovered bit: O(1) per stage, O(n) total.",
+     "postprocessing": "Assemble the n bits and optionally verify d with O(1) queries: O(n) classical work.",
+     "total": "U_Q = 2^{O(sqrt(n log n))} = 2^{O(sqrt(log N log log N))} queries and oracle-relative logical work; space poly(n) (S1 Intro and §3). The query count is inferred from the number of input states. Shared dependencies: each oracle call is counted once, in preparation; the classical brute force is counted once, in the primitive; the factor n for the stages is absorbed in the exponent."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial reduction in oracle queries for the dihedral HSP",
+     "comparator": "All classical randomized black-box algorithms",
+     "L_C": "Omega(sqrt N) queries (S2 §1 statement; own birthday derivation), valid for every classical black-box procedure",
+     "U_C": "O(sqrt N) queries (birthday collision search; S2 abstract)",
+     "L_Q": "Trivial >= 1 (no nontrivial quantum lower bound consulted)",
+     "U_Q": "2^{O(sqrt(log N log log N))} queries (inferred from S1 §3 sample count)",
+     "inequality_for_S": "S_query >= L_C/U_Q = 2^{n/2 - O(sqrt(n log n))}; S_query <= U_C/L_Q = O(sqrt N)",
+     "propositions_used": "Evidence-to-claim matrix: classical L_C with quantum U_Q; Proposition 3 does not apply (coherent-oracle contract; the black-box classical lower bound is used directly in its own access model)",
+     "scope": "Black-box oracle model, N = 2^n, injective coset-hiding oracles, exact output, bounded error",
+     "assumptions": "The classical lower bound as stated in S2 (unproven there; own derivation supplied); the query count of S1 inferred from the number of states; constant success probability attainable",
+     "verdict": "Established advantage",
+     "ceiling": "O(sqrt N) (trivial)",
+     "type": "Superpolynomial",
+     "g": "1",
+     "k": null,
+     "justification": "Classical black-box algorithms need Theta(sqrt N) = 2^{n/2} queries. Regev's route uses 2^{O(sqrt(n log n))} = N^{o(1)} queries. The lower ratio diverges with log S/log C_C -> 1, so g = 1. The lower bound covers every classical black-box algorithm, so the certificate is task-wide within the oracle model."
+    },
+    {
+     "claim": "Superpolynomial reduction in oracle-relative logical work (unit-cost oracle calls)",
+     "comparator": "All classical randomized black-box algorithms",
+     "L_C": "Omega(sqrt N) operations (each query is at least one operation)",
+     "U_C": "O(sqrt N log N) word operations (birthday search with sorting)",
+     "L_Q": "Trivial >= 1",
+     "U_Q": "2^{O(sqrt(n log n))} operations, including the classical brute-force combinations and poly(n)-gate QFTs (S1 §3 running time)",
+     "inequality_for_S": "S_work >= 2^{n/2 - O(sqrt(n log n))}",
+     "propositions_used": "Evidence-to-claim matrix (L_C/U_Q); appendix proposition on gate sets and topology (poly(n) width, so a polylog overhead only)",
+     "scope": "Oracle model with unit-cost oracle",
+     "assumptions": "As above",
+     "verdict": "Established advantage",
+     "ceiling": "O(sqrt N log N)",
+     "type": "Superpolynomial",
+     "g": "1",
+     "k": null,
+     "justification": "Same exponents as in the query model. The non-query quantum and classical-control work stays 2^{O(sqrt(n log n))}."
+    },
+    {
+     "claim": "End-to-end speedup with an implemented oracle",
+     "comparator": "Best classical method for the structured instance family (unspecified)",
+     "L_C": null,
+     "U_C": "O(sqrt N · G_f) if the generic birthday search is used with an oracle cost G_f",
+     "L_Q": null,
+     "U_Q": "2^{O(sqrt(n log n))} · G_f(n) if each oracle call costs G_f gates",
+     "inequality_for_S": "Not available",
+     "propositions_used": "None applicable",
+     "scope": "End-to-end work on the reference machine",
+     "assumptions": "Oracle implementation not specified by S1",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source gives no oracle implementation. With an explicit oracle, the black-box classical lower bound no longer applies and no classical lower bound for structured instances is available. The end-to-end type therefore stays Not determined, and the main verdict stays in the query model."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Preparation (oracle queries + superposition + QFT)",
+      "cost": "2^{O(sqrt(n log n))} queries × poly(n) gates",
+      "S_j": ">= 2^{n/2 - O(sqrt(n log n))}"
+     },
+     {
+      "name": "Primitive (combination pipeline with classical brute force 2^{O(l)} per combination)",
+      "cost": "2^{O(sqrt(n log n))}",
+      "S_j": ">= 2^{n/2 - O(sqrt(n log n))}"
+     },
+     {
+      "name": "Measurement (Hadamard-basis readout per bit)",
+      "cost": "O(n) plus readouts within the pipeline",
+      "S_j": "2^{Omega(n)}"
+     },
+     {
+      "name": "Classical postprocessing (bit assembly, verification)",
+      "cost": "O(n)",
+      "S_j": "2^{Omega(n)}"
+     }
+    ],
+    "dominant_component": "Primitive / preparation: the 2^{O(sqrt(n log n))} states and combinations of the pipeline (same exponent; constants unspecified), against classical C_C = Theta(2^{n/2}) queries",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting within the oracle model",
+     "Quantum-route cost N^{o(1)} from the sieve pipeline (specific to the route; does not erode g = 1)",
+     "End-to-end extension blocked by the unspecified oracle implementation (interface; not decided)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "O. Regev, 'A Subexponential Time Algorithm for the Dihedral Hidden Subgroup Problem with Polynomial Space', arXiv:quant-ph/0406151v1 (2004)",
+     "identifier": "arXiv:quant-ph/0406151; DOI 10.48550/arXiv.quant-ph/0406151",
+     "locator": "Abstract; Introduction (main bound 2^{O(sqrt(log N log log N))}, poly(log N) space, comparison with Kuperberg, lattice connection); §2.1 (N = 2^n assumption, pipeline); §2.2 (Ettinger–Høyer reduction, qubit states, bit-by-bit recovery); §3 (k, l parameters, l^{O(k)} states, brute-force combination)",
+     "result": "Quantum upper bound U_Q, space bound, route description",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML rendering; the PDF stream was not readable)"
+    },
+    {
+     "id": "S2",
+     "reference": "G. Kuperberg, 'A subexponential-time quantum algorithm for the dihedral hidden subgroup problem', SIAM J. Comput. 35 (2005) 170–188",
+     "identifier": "arXiv:quant-ph/0302112",
+     "locator": "Abstract (classical query complexity O(sqrt N)); §1 (statement that any classical algorithm requires on the order of N^{1/2} queries on average; Theorem 1.1: 2^{O(sqrt log N)} time/queries/space); §3 Theorem 3.1; §5 general N",
+     "result": "Classical L_C and U_C statements; alternative quantum route",
+     "status": "Consulted (arXiv abstract and ar5iv rendering); not provided in the input"
+    },
+    {
+     "id": "S3",
+     "reference": "G. Kuperberg, 'Another subexponential-time quantum algorithm for the dihedral hidden subgroup problem', TQC 2013, LIPIcs 22, 20–34",
+     "identifier": "arXiv:1112.3333",
+     "locator": "Abstract",
+     "result": "Alternative route: exp(O(sqrt log N)) time, O(log N) quantum space, exp(O(sqrt log N)) classical space; QRACM trade-offs",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "Ettinger–Høyer reduction of the dihedral HSP to a reflection subgroup (cited in S1 as 'EttingerHoyerDihedral')",
+     "identifier": null,
+     "locator": "Cited in S1 §2.2",
+     "result": "Reduction of general subgroups to the case H = {(0,0),(1,d)}",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "O. Regev, lattice problems and the dihedral coset problem (cited in S1 Introduction as [9])",
+     "identifier": null,
+     "locator": "Cited in S1 Introduction",
+     "result": "An efficient dihedral HSP algorithm (under conditions) implies quantum algorithms for lattice problems; relevant to candidate variants",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "'Deterministic Algorithms for the Hidden Subgroup Problem'",
+     "identifier": "arXiv:2110.00827",
+     "locator": "Search-result snippet only",
+     "result": "Attributes the Omega(sqrt N) classical query bound for the dihedral HSP to Kuperberg",
+     "status": "Seen in search results; full text not readable"
+    },
+    {
+     "id": "S7",
+     "reference": "Ettinger, Høyer, Knill, 'The quantum query complexity of the hidden subgroup problem is polynomial'",
+     "identifier": "arXiv:quant-ph/0401083",
+     "locator": "Search-result title only",
+     "result": "Polynomial quantum query upper bound for the HSP (information-theoretic, with no efficient time); context for the query-versus-time distinction",
+     "status": "Seen in search results; not consulted"
+    },
+    {
+     "id": "D1",
+     "reference": "Own derivation: birthday/collision argument",
+     "identifier": null,
+     "locator": "This record",
+     "result": "For uniformly random d and an injective hiding f, q classical queries without a collision across the two cosets each rule out at most q^2 values of d, so success <= O(q^2/N) + O(1/N) and q = Omega(sqrt N); birthday search attains O(sqrt N)",
+     "status": "Own derivation, consistent with S2"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound proof",
+     "reason": "S2 states the Omega(sqrt N) bound without proof; no published theorem with a locator was consulted",
+     "evidence_needed": "A published proof (theorem and locator) of the randomized classical query lower bound for the dihedral HSP / hidden shift, or acceptance of the birthday derivation D1"
+    },
+    {
+     "field": "Quantum success probability and query count",
+     "reason": "S1 has no formal theorem; it says 'very high probability' and gives counts only as 2^{O(.)}",
+     "evidence_needed": "An explicit failure-probability bound and query count with constants for the pipeline (or a verification-and-repeat analysis)"
+    },
+    {
+     "field": "General N",
+     "reason": "S1 assumes N = 2^n and only asserts that a modification exists",
+     "evidence_needed": "An explicit construction and analysis for arbitrary N (cf. S2 §5)"
+    },
+    {
+     "field": "Oracle implementation / end-to-end cost",
+     "reason": "The oracle is a black box; no gate cost G_f is given, and no classical bound exists for structured oracles",
+     "evidence_needed": "A concrete oracle family with gate cost, and the best classical algorithm with its cost for that family"
+    },
+    {
+     "field": "Quantum query lower bound L_Q",
+     "reason": "Only the trivial bound was used",
+     "evidence_needed": "A quantum query lower bound for the dihedral HSP, to tighten the ceiling"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V53-1",
+   "field": "Input",
+   "change": "Replace the black-box oracle with an explicitly given polynomial-size circuit for f (for example, instances arising from Regev's reduction of lattice problems to the dihedral coset problem, S5)",
+   "expected_effect": "The black-box Omega(sqrt N) classical lower bound no longer applies. The quantum cost becomes 2^{O(sqrt(n log n))}·G_f. The comparator becomes the best-known classical algorithm for the structured problem, likely moving the verdict to Indeterminate or to a named-hypothesis verdict."
+  },
+  {
+   "based_on": "V53-1",
+   "field": "Input",
+   "change": "Dihedral coset problem with a failure parameter (noisy coset states) instead of a perfect oracle",
+   "expected_effect": "The quantum route must tolerate corrupted input states. Costs and correctness depend on the failure rate, and classical comparator access must be redefined."
+  },
+  {
+   "based_on": "V53-1",
+   "field": "Route",
+   "change": "Kuperberg 2005 (S2): 2^{O(sqrt log N)} time, queries and quantum space; or Kuperberg 2013 collimation sieve (S3): 2^{O(sqrt log N)} time, O(log N) quantum space, 2^{O(sqrt log N)} classical space, optionally with QRACM",
+   "expected_effect": "Slightly better time exponent; the query-model type stays Superpolynomial (g = 1). The space accounting and the QRACM interface assumptions change."
+  },
+  {
+   "based_on": "V53-1",
+   "field": "Resource",
+   "change": "Space (quantum plus classical memory) or time-space product as the resource",
+   "expected_effect": "Regev's poly(log N) space would be compared with classical collision search, which may achieve small memory with O(sqrt N) time (Pollard-rho style, unverified). Separate time-space trade-off analysis required."
+  },
+  {
+   "based_on": "V53-1",
+   "field": "Instances",
+   "change": "General N (not a power of 2)",
+   "expected_effect": "S1 claims a modification without proof, and S2 §5 treats general N for Kuperberg's route. The exponent constants may change; the type is likely unchanged."
+  },
+  {
+   "based_on": "V53-1",
+   "field": "Resource",
+   "change": "End-to-end work with the oracle charged at its implementation cost",
+   "expected_effect": "Requires G_f. For generic black-box oracles realized as an N-entry table lookup, a per-call O(N) cost would remove the advantage (an interface bottleneck specific to the quantum route), while poly(n)-size oracles preserve the quantum exponent."
+  }
+ ]
+}

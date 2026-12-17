@@ -1,0 +1,319 @@
+{
+ "written_assessment": "Z06-1: Hallgren's quantum class-group algorithm for constant-degree number fields (Hallgren, STOC 2005; doi:10.1145/1060590.1060660). This is an LLM assessment pending human review.\n\nVerdict: Indeterminate. The task is to compute the ideal class group Cl(O) of the ring of integers O of a constant-degree number field K = Q(θ), and the measure is end-to-end logical work on the reference machine. The output is a classical list of generating ideals together with a complete relation lattice (equivalently, the Smith normal form and its generators). The size parameter is N = ⌈log2|Δ|⌉, where Δ is the field discriminant, and the degree d is fixed. Hallgren gives a quantum algorithm for this task that runs in time polynomial in N [S2, abstract; S5, Sec. V.G]. The Zoo's label \"Superpolynomial\" [S1] compares this bound with the best documented classical methods, all of which are subexponential:\n- Buchmann's algorithm, with a heuristic cost of L_Δ(1/2, 1.7+o(1)) for fixed degree under GRH [S6, cited via S8 and secondary literature].\n- The Hafner–McCurley algorithm, with a proven expected cost of L_Δ(1/2, √2+o(1)) under ERH, but only for imaginary quadratic fields [S7, cited].\n- Biasse–Fieker, with a heuristic cost of L_Δ(2/3+ε) under GRH [S8].\n- A 2025 algorithm that provably runs in probabilistic subexponential time under ERH for arbitrary number fields [S9, abstract].\n\nHere L_Δ(1/2, c) = exp((c+o(1))·√(ln|Δ| ln ln|Δ|)) = exp(Θ(√(N log N))), which is superpolynomial in N. Every one of these comparisons pairs a quantum upper bound with a classical upper bound or a heuristic estimate. Under the decision rules, upper guarantees alone leave the verdict Indeterminate:\n- No lower bound L_C is known for every classical algorithm.\n- No published lower bound L_bk exists on the cost of the best-known algorithm. Buchmann's cost is heuristic, and the proven Hafner–McCurley bound is an upper bound that covers only a subfamily.\n- Verified evidence for a published reduction from a standard hardness assumption to this task was not found. Integer factoring reduces to Pell's equation, which is a special case of the unit group, not of the class group [S2 abstract; S5 Sec. V.E].\n\nThe access and output conditions affect both sides in the same way. The field is supplied as explicit classical data. This audit fixes it as a Z-basis of O, because computing O from a defining polynomial requires finding the square part of disc(f). That step costs a subexponential factorization classically but is polynomial with Shor's algorithm, so it is listed as a candidate variant. Both sides must read the input of poly(N) bits and write a classical output of poly(N) words: the number of generators is O(N²) under Bach's bound, and since |Cl| ≤ |Δ|^O(1) the relations have poly(N)-bit entries [S4, Intro; S5, Sec. V.G]. These interface costs are polynomial and cannot erode a separation between poly(N) and subexponential cost.\n\nWithin the quantum account, the steps are:\n- Construction: compiling a poly(N)-size circuit, case (ii), which is absorbed in the execution cost.\n- Preparation: a superposition over a discretized domain in R^m.\n- Primitive: coherent evaluation of an ideal-valued function that hides a lattice, using reduced-ideal arithmetic, followed by a QFT. All of this is implemented explicitly by poly(N) gates, so there is no unimplemented oracle and no query-model separation to report.\n- Measurement and post-processing: a polynomial number of repetitions to cover an inverse-polynomial success probability, then classical lattice reconstruction and Hermite/Smith normal forms.\n\nThe exponent of the polynomial and the success probability could not be verified, because the primary PDF was not text-readable through the tools available. Both sides also depend on GRH. The quantum algorithm needs it to obtain a polynomial-size generating set, namely the prime ideals of norm ≤ 12 log²|Δ| (Bach) [S5, Sec. V.G; S4, Intro], and the classical comparators are GRH/ERH-conditional or heuristic.\n\nNo component of the quantum account is shown to limit the comparison, so the limiting mechanism is \"Not applicable\". The interface ceiling S ≤ U_C / max{L_in, L_out} = L_Δ(1/2, ·)/poly(N) does not exclude a superpolynomial gap. The nominal superpolynomial speedup therefore survives only as a comparison with the best-known classical upper bounds and heuristic estimates; it is not certified as an end-to-end or query-model type. The discrepancy comes from the classical baseline: the claim rests on the absence of a known polynomial-time classical algorithm, not on a classical lower bound.\n\nAny of the following would sharpen the verdict:\n- A published, locatable reduction from integer factoring to class-group computation in a constant-degree family. For example, in imaginary quadratic fields ambiguous classes reveal factors of the discriminant; this is well known but was not verified here with a locator. Such a reduction would move the record to \"Advantage under a named hypothesis\" (factoring ∉ BPP, plus GRH for the quantum route).\n- A published lower bound on the running time of a specified best-known classical algorithm.\n- An explicit polynomial degree and success probability for Hallgren's route, which would enable finite-size statements.\n\nThe arbitrary-degree algorithm of Biasse and Song [S3] (polynomial in d and log|Δ|, class group under GRH [S4, Cor. 1]) is a different route and instance family. It is listed as a candidate variant.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z06-1",
+    "Algorithm": "Hallgren's quantum algorithm for computing the class group of a constant-degree number field (Hallgren, STOC 2005, doi:10.1145/1060590.1060660)",
+    "Family": "Class Group (Quantum Algorithm Zoo, algebraic and number-theoretic algorithms)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given a constant-degree number field K=Q(θ) with ring of integers O, compute Cl(O): a set of generating ideals and a complete relation lattice (Smith normal form, so the group structure and the class number are determined).",
+    "Input access": "Explicit classical data: a Z-basis of O (equivalently a defining polynomial of θ with the maximal order supplied), with poly(N) input bits for fixed degree d. Both sides read it from classical memory, and the quantum coprocessor receives it only through controller-issued gates. There is no black-box oracle: the hidden-subgroup function (reduced-ideal arithmetic) is implemented as a circuit.",
+    "Output and accuracy": "Exact classical output: generators (prime ideals in HNF) and relations of Cl(O). The result is correct under GRH, which is used for the generating set of prime ideals of norm ≤ 12 log²|Δ| (Bach). Bounded-error success probability, amplified by repetition.",
+    "Quantum primitive / cost": "Hidden-subgroup/period finding over a discretized R^m with an ideal-valued hiding function plus a QFT; poly(log|Δ|) gates for constant degree [S2 abstract; S5 Sec. V.G]. The exponent and success probability were not verified. Classical post-processing (lattice reconstruction, HNF/SNF) is polynomial.",
+    "Classical comparator / cost": "Best documented: Buchmann's subexponential algorithm, heuristic L_Δ(1/2,1.7+o(1)) under GRH for fixed degree [S6 via S8/secondary]. Hafner–McCurley: proven expected L_Δ(1/2,√2+o(1)) under ERH, imaginary quadratic only [S7]. Biasse–Fieker: heuristic L_Δ(2/3+ε) under GRH, arbitrary degree [S8]. A 2025 ERH-rigorous probabilistic subexponential algorithm for arbitrary fields [S9]. All are upper bounds or heuristics; no classical lower bound is known.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the reference machine; constant-degree number fields, N=⌈log2|Δ|⌉; worst-case expected cost; the quantum route assumes GRH and the comparators are GRH/ERH-conditional or heuristic. Only upper bounds exist on both sides (U_Q=poly(N), U_C=L_Δ(1/2,·)); no L_C, no L_bk, no verified reduction from a standard hardness hypothesis.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The Zoo's 'Superpolynomial' label survives only as a comparison with the best-known subexponential classical upper bounds and heuristic estimates. It is not certified as an end-to-end or query-model type, because no classical lower bound or published lower bound on the best-known algorithm exists, and no hardness reduction was verified. The source of the discrepancy is the classical baseline.",
+    "Scientific cautions": "(1) The quantum algorithm's completeness relies on GRH (Bach's bound) [S5 Sec. V.G]; the classical comparators are also GRH/ERH-conditional or heuristic. (2) Factoring reduces to Pell's equation (unit group), not directly to the class-group task as stated [S2, S5 Sec. V.E]. A reduction from factoring via ambiguous classes in imaginary quadratic fields is folklore, but was not verified with a locator and is not used here. (3) If only a defining polynomial is supplied, computing O needs the square part of disc(f), which is factoring-hard classically. (4) The polynomial degree and success probability of Hallgren's route were not verified (primary PDF unreadable), so no finite-size or crossover statement is possible. (5) Classical verification of a claimed class group without GRH is not known to be efficient.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Only the trivial interface ceiling S ≤ U_C/max{L_in,L_out} = L_Δ(1/2,·)/poly(N) (input and output of poly(N) size). It does not exclude a superpolynomial separation; no informative ceiling.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (classical word operations plus logical gates/measurements); there is no designated oracle, so no query model is defined by the source.",
+    "Type evidence": "Only the upper bounds U_Q=poly(N) [S2,S5] and U_C=exp(O(√(N log N))) (heuristic/ERH-conditional) [S6–S9] are available. They would give g=1 if the classical cost were tight, but no L_C or L_bk supports it.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Degree d fixed, the maximal order O supplied by an explicit Z-basis (excluding classical computation of O from a defining polynomial), and classical output of generators and relations of Cl(O) under GRH."
+   },
+   "taxonomy": {
+    "task_family": "Algebraic and number-theoretic problems",
+    "subfamily": "Class-group computation in number fields (hidden subgroup over R^m)"
+   },
+   "nominal_claim": {
+    "statement": "A quantum computer can find a set of generators for the class group of the ring of integers of any constant-degree number field, given a description of θ, in time poly(log|O|) [Hallgren]; Biasse–Song is also polynomial in d. No polynomial-time classical algorithm is known.",
+    "source": "Quantum Algorithm Zoo, entry 'Class Group', citing [50] Hallgren STOC 2005 and [329] Biasse–Song SODA 2016",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Running time (end-to-end time, polynomial vs. best-known classical)"
+   },
+   "contract": {
+    "task": "Compute generators and relations (structure) of Cl(O) for a constant-degree number field.",
+    "claim_under_test": "A superpolynomial end-to-end speedup of Hallgren's quantum algorithm over the best documented classical algorithms.",
+    "input": {
+     "classical": "Explicit Z-basis of O (poly(N) bits) in word-RAM memory.",
+     "quantum": "The same explicit data, loaded into the coprocessor by controller-issued gates; the hiding function is computed reversibly from it."
+    },
+    "output": "Classical list of generating ideals (HNF) and relation matrix/SNF of Cl(O).",
+    "accuracy": "Exact (correct group structure), under GRH for the generating set.",
+    "reliability": "Success probability ≥ 2/3 (bounded error), amplifiable by repetition.",
+    "instances": {
+     "N": "N = ⌈log2|Δ|⌉ (bit size of the discriminant)",
+     "family": "Number fields of constant degree d",
+     "parameters_and_scaling": "d fixed; input size poly(N); |Cl(O)| ≤ |Δ|^O(1), so output entries have poly(N) bits; O(N²) generators under Bach's bound; M=1."
+    },
+    "workload": "One field (M=1); repetitions of the quantum circuit are included.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine",
+     "statistic": "Worst-case input, expected cost over internal randomness"
+    },
+    "comparator": "Best documented classical method: Buchmann L_Δ(1/2) heuristic (GRH); Hafner–McCurley rigorous ERH (imaginary quadratic); Biasse–Fieker; ERH-rigorous subexponential [S9].",
+    "route": "Hallgren 2005: HSP over discretized R^m with reduced-ideal hiding function, QFT, classical post-processing."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): reading the explicit basis, poly(N); computing the factor base of prime ideals up to the Bach bound (polynomial factorization mod small primes), poly(N).",
+     "number_of_runs": "1 (Las Vegas/Monte Carlo with internal repetitions included)",
+     "cost_per_run": "Buchmann: heuristic L_Δ(1/2,1.7+o(1)) = exp(Θ(√(N log N))) under GRH [S6 via S8]; Hafner–McCurley: proven expected L_Δ(1/2,√2+o(1)) under ERH, imaginary quadratic [S7]; [S9]: provable probabilistic subexponential under ERH, exponent not verified. All are upper bounds or heuristic.",
+     "postprocessing": "Linear algebra on the relation matrix (HNF/SNF), included in the subexponential bound.",
+     "total": "U_C = L_Δ(1/2, O(1)) (heuristic or ERH-conditional upper bound); no L_C, no L_bk."
+    },
+    "quantum": {
+     "construction": "Case (ii): generation and compilation of a poly(N)-gate circuit of polylog-width relative to the classical cost, absorbed in execution; case (iii): reading the explicit basis, poly(N).",
+     "number_of_runs": "R_Q = poly(N) to reach constant success probability (the inverse-polynomial per-run success probability was not verified for the class-group algorithm).",
+     "cost_per_run": {
+      "preparation": "Uniform superposition over a discretized grid in R^m (m = O(d)), poly(N) gates.",
+      "primitive": "Reversible evaluation of the ideal-valued hiding function (reduced-ideal arithmetic on explicit data), charged by implementation as poly(N) gates, with no unimplemented oracle; QFT over the grid, poly(N).",
+      "measurement": "Computational-basis measurement of O(d·poly(N)) qubits per run."
+     },
+     "postprocessing": "Classical lattice reconstruction from approximate dual-lattice samples, relation assembly, HNF/SNF: poly(N).",
+     "total": "U_Q = poly(N) logical operations under GRH [S2 abstract; S5 Sec. V.G]; exponent not specified in the consulted material.",
+     "shared_dependencies": "Input reading and output writing (poly(N)) and the GRH-based generating set are common to both accounts and are charged once on each side."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup",
+     "comparator": "Best documented classical algorithms (Buchmann; Hafner–McCurley; Biasse–Fieker; [S9])",
+     "L_C": null,
+     "U_C": "L_Δ(1/2,O(1)) = exp(O(√(N log N))), heuristic (Buchmann) or ERH-conditional ([S7] subfamily, [S9])",
+     "L_Q": "Ω(N) input reading (trivial interface bound, own derivation; common-witness sensitivity not formally verified)",
+     "U_Q": "poly(N) under GRH",
+     "inequality_for_S": "Only S ≤ U_C/L_Q = L_Δ(1/2,·)/N is available; no lower inequality S ≥ L_C/U_Q or L_bk/U_Q.",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling, trivial)",
+      "Evidence-to-claim matrix: upper guarantees alone → Indeterminate"
+     ],
+     "scope": "End-to-end logical work; constant-degree fields; GRH on the quantum side; heuristic/ERH-conditional classical bounds.",
+     "assumptions": [
+      "GRH (quantum completeness; Bach bound)",
+      "Maximal order supplied explicitly"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "Non-informative: L_Δ(1/2,·)/poly(N)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both sides have only upper guarantees. The classical L(1/2) costs are heuristic or proven upper bounds; no published lower bound on any classical algorithm, including the best-known one, exists; and no published reduction from a standard hardness hypothesis to the class-group task was verified. So the evidence-to-claim matrix gives Indeterminate."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "Not defined",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable: the source defines no designated oracle; the hiding function is implemented explicitly.",
+     "propositions_used": [],
+     "scope": "No query model",
+     "assumptions": [],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The algorithm works on explicit data, so a query-model comparison is not defined by the source."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction/compilation and input reading",
+      "cost": "poly(N)",
+      "S_j": "U_C/poly(N), not certified"
+     },
+     {
+      "name": "Quantum processing (HSP over R^m, QFT) with repetitions",
+      "cost": "poly(N) (exponent unverified)",
+      "S_j": "U_C/poly(N), not certified"
+     },
+     {
+      "name": "Measurement/extraction",
+      "cost": "poly(N)",
+      "S_j": "U_C/poly(N), not certified"
+     },
+     {
+      "name": "Classical post-processing (lattice reconstruction, SNF)",
+      "cost": "poly(N)",
+      "S_j": "U_C/poly(N), not certified"
+     }
+    ],
+    "dominant_component": "Quantum processing with repetitions (polynomial; exact exponent not verified). It is compared with the classical upper bound L_Δ(1/2,O(1)); no component limits the comparison.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism identified; the open issue is the lack of a classical lower bound (classical baseline evidence)."
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Class Group'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Class Group'",
+     "supports": "Nominal claim, superpolynomial label, references [50],[329]",
+     "status": "consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "S. Hallgren, Fast quantum algorithms for computing the unit group and class group of a number field, STOC 2005, pp. 468–474",
+     "identifier": "doi:10.1145/1060590.1060660",
+     "locator": "Abstract (via sciweavers.org mirror); author PDF https://www.cse.psu.edu/~sjh26/units-stoc.pdf fetched but text not extractable",
+     "supports": "Polynomial-time quantum algorithms for unit group and class group in constant degree; factoring reduces to Pell's equation",
+     "status": "provided; abstract consulted; full text not readable"
+    },
+    {
+     "id": "S3",
+     "reference": "J.-F. Biasse and F. Song, Efficient quantum algorithms for computing class groups and solving the principal ideal problem in arbitrary degree number fields, SODA 2016, pp. 893–902",
+     "identifier": "doi:10.1137/1.9781611974331.ch64",
+     "locator": "Publisher page returned 403; content known via S4",
+     "supports": "Arbitrary-degree extension (candidate variant)",
+     "status": "provided; not directly consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "J.-F. Biasse, F. Song et al., An efficient quantum algorithm for computing S-units and its applications, arXiv:2510.02280 (also IACR ePrint 2025/1797)",
+     "identifier": "arXiv:2510.02280",
+     "locator": "Intro ('Previous work', 'Our contribution'); Theorem 1; Corollary 1; Sec. 2.1",
+     "supports": "Hallgren's algorithm is polynomial for fixed degree; class-group computation is polynomial-time quantum under GRH; |Cl| ≤ |Δ|^O(1); Bach bound 12 log²|Δ| under GRH; no known classical polynomial algorithms",
+     "status": "consulted (HTML, first part)"
+    },
+    {
+     "id": "S5",
+     "reference": "A. M. Childs and W. van Dam, Quantum algorithms for algebraic problems, Rev. Mod. Phys. 82, 1 (2010)",
+     "identifier": "arXiv:0812.0380",
+     "locator": "Sec. V.A, V.E, V.G",
+     "supports": "Efficient quantum decomposition of the class group for constant degree assuming GRH; generators found in polynomial time under GRH; factoring reduces to Pell's equation; classical algorithms superpolynomial",
+     "status": "consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S6",
+     "reference": "J. Buchmann, A subexponential algorithm for the determination of class groups and regulators of algebraic number fields, Séminaire de Théorie des Nombres, Paris 1988–89, Progr. Math., Birkhäuser, 1990",
+     "identifier": null,
+     "locator": "Cited via S8 and secondary literature (heuristic L_Δ(1/2,1.7+o(1)), fixed degree, GRH)",
+     "supports": "Best-known classical comparator for fixed degree (heuristic)",
+     "status": "cited only, not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "J. L. Hafner and K. S. McCurley, A rigorous subexponential algorithm for computation of class groups, J. Amer. Math. Soc. 2 (1989)",
+     "identifier": null,
+     "locator": "Cited via secondary sources: expected L_|Δ|(1/2,√2) under ERH, imaginary quadratic fields",
+     "supports": "Proven ERH-conditional subexponential upper bound for the imaginary quadratic subfamily",
+     "status": "cited only, not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "J.-F. Biasse and C. Fieker, Subexponential class group and unit group computation in large degree number fields, LMS J. Comput. Math. 17(A) (2014) 385–403",
+     "identifier": "doi:10.1112/S1461157014000345",
+     "locator": "Abstract (via search results)",
+     "supports": "Heuristic L_Δ(2/3+ε) under GRH for all fields; Buchmann L(1/2) for fixed degree",
+     "status": "abstract seen via search; not fully consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "Rigorous methods for computational number theory, arXiv:2512.01588 (2025)",
+     "identifier": "arXiv:2512.01588",
+     "locator": "Abstract",
+     "supports": "First provably probabilistic subexponential algorithm (under ERH) for class and unit groups of arbitrary number fields",
+     "status": "consulted (abstract only)"
+    },
+    {
+     "id": "S10",
+     "reference": "H. Wang and Z. Ma, Quantum algorithms for unit group and principal ideal problem, arXiv:1004.1269",
+     "identifier": "arXiv:1004.1269",
+     "locator": "Abstract",
+     "supports": "Follow-up constant-degree work building on Hallgren",
+     "status": "consulted (abstract only)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound L_C or L_bk",
+     "reason": "Only heuristic or proven upper bounds on classical class-group algorithms are documented",
+     "evidence_needed": "A published lower bound on the cost of a specified best-known algorithm, or a class-wide classical lower bound"
+    },
+    {
+     "field": "Hardness premise",
+     "reason": "No verified, locatable published reduction from integer factoring (or another standard hypothesis) to class-group computation in constant degree",
+     "evidence_needed": "A published reduction with a locator (e.g. via ambiguous classes of imaginary quadratic orders), which would allow 'Advantage under a named hypothesis'"
+    },
+    {
+     "field": "Quantum gate-count exponent and success probability",
+     "reason": "The primary paper's PDF was not text-extractable with the available tools",
+     "evidence_needed": "Explicit theorem from Hallgren 2005 stating the polynomial degree in log|Δ| and the per-run success probability"
+    },
+    {
+     "field": "Input interface (maximal order)",
+     "reason": "The Zoo says 'given a description of θ'; whether O must be computed is not verified from the primary source",
+     "evidence_needed": "Hallgren 2005's input statement; the cost of computing O from a defining polynomial on both sides"
+    },
+    {
+     "field": "Exponent of the ERH-rigorous classical bound [S9]",
+     "reason": "Only the abstract was consulted",
+     "evidence_needed": "The main theorem of arXiv:2512.01588"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z06-1",
+   "field": "Route; Instances",
+   "change": "Use the Biasse–Song (SODA 2016) algorithm for number fields of arbitrary (growing) degree d, cost polynomial in d and log|Δ| under GRH [S3,S4 Cor. 1]",
+   "expected_effect": "Extends the family to growing degree; the classical comparators become Biasse–Fieker L(2/3+ε) heuristic or the [S9] ERH-rigorous subexponential algorithm; the upper-bound-only structure remains"
+  },
+  {
+   "based_on": "Z06-1",
+   "field": "Comparator",
+   "change": "Replace the heuristic Buchmann comparator with the ERH-rigorous probabilistic subexponential algorithm of arXiv:2512.01588",
+   "expected_effect": "Gives a proven (ERH-conditional) classical upper bound U_C; it is still not a lower bound, so the comparison stays upper-bound-only"
+  },
+  {
+   "based_on": "Z06-1",
+   "field": "Input",
+   "change": "Supply only a defining polynomial of θ (maximal order not given)",
+   "expected_effect": "Both sides must compute O; classically this needs the square part of disc(f) (factoring-hard, subexponential), while quantumly it is polynomial via Shor; adds a factoring-type term to the classical construction"
+  },
+  {
+   "based_on": "Z06-1",
+   "field": "Instances",
+   "change": "Restrict to imaginary quadratic fields (d=2, Δ<0)",
+   "expected_effect": "The comparator becomes Hafner–McCurley (proven expected L(1/2,√2) under ERH); a published reduction from factoring via ambiguous forms could support a hypothesis-qualified verdict"
+  },
+  {
+   "based_on": "Z06-1",
+   "field": "Output",
+   "change": "Require only the class number h(O), or a discrete logarithm or principal-ideal test in Cl(O)",
+   "expected_effect": "Changes the output length to O(N) bits; the classical subexponential comparators and the polynomial quantum cost remain, with different reduction relationships to factoring and Pell's equation"
+  },
+  {
+   "based_on": "Z06-1",
+   "field": "Reliability; Accuracy",
+   "change": "Require output certified without GRH",
+   "expected_effect": "Neither side is known to certify the full class group efficiently without GRH; this would likely raise both costs and could remove the polynomial quantum guarantee"
+  }
+ ]
+}

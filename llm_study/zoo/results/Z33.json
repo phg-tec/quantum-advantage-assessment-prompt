@@ -1,0 +1,363 @@
+{
+ "written_assessment": "Z33-1: Farhi–Goldstone–Gutmann–Sipser (FGGS) invariant exact quantum algorithm for ordered search (insertion into an ordered list), arXiv:quant-ph/9901059. This is an LLM assessment pending human review.\n\nVerdict: Established advantage of Bounded type, in the query model only. The task is to find the insertion position of a target x in a sorted list of N positions. Access is through a coherent comparison oracle, the answer must be exact (zero error), and cost is measured as the worst-case number of oracle queries. The classical comparator is binary search. CLP 2007 (Sec. I) and Carolan et al. 2025 (abstract) show that binary search's ⌈log2 N⌉ comparison queries are optimal among deterministic classical algorithms. My own information-theoretic derivation (Yao's principle plus the Kraft inequality on a uniform target) extends a floor of log2 N queries, worst case and expected, to zero-error randomized classical algorithms. So L_C = log2 N holds for the whole admissible classical class under this exact contract.\n\nFGGS recast the problem as a translation-invariant one and found exact 3-query invariant algorithms up to list size 52. Applying the 52-position algorithm recursively gives U_Q = 3⌈log_52 N⌉ ≈ 0.526 log2 N queries. The FGGS abstract (consulted) states \"fewer than 0.53 log N\". The exact formula is taken from CLP Sec. I and II.C (consulted), because the FGGS PDF text could not be read. This gives S_queries ≥ log2 N / (3⌈log_52 N⌉) → log2 52 / 3 ≈ 1.90 asymptotically. Høyer–Neerbek–Shi (ICALP 2001, Theorem 1, consulted on ar5iv) prove that every exact quantum query algorithm needs more than (1/π)(ln N − 1) ≈ 0.221 log2 N queries. Childs–Lee (2008, abstract consulted) show that the adversary method, including negative weights, cannot improve the leading coefficient 1/π. With U_C = ⌈log2 N⌉ this gives S_queries ≤ π/ln 2 + o(1) ≈ 4.53, valid for every exact quantum procedure with the same oracle. The query-model speedup is therefore Θ(1), between about 1.90 and 4.53 for this route. This matches the range Høyer–Neerbek state in quant-ph/0009032. It is a certified constant factor, and any growing quantum speedup in queries is excluded for all procedures (ceiling O(1)). The nominal Zoo claim (\"Constant factor\", 0.53 log2 N against log2 N) survives without discrepancy as a query-model statement.\n\nEnd to end, the comparison is Indeterminate. The sources specify neither the oracle implementation (a phase oracle that compares x with the i-th list element, on an index register of about log2(2N) qubits) nor the gate cost of the non-query unitaries U_t of the recursive construction. CLP Sec. II.C states only that the U_t can be rebuilt from the polynomials. For a bounded advantage the appendix proposition does not protect the result, because polylogarithmic or even constant gate-level overheads can cancel a factor of 1.9–4.5. A certificate would need concrete gate counts with constants for the oracle and the U_t, set against binary search's ⌈log2 N⌉ oracle evaluations plus O(log N) word operations. The quantum circuit depends only on N (instance-independent compilation, case (i)), and preparation and measurement cost O(log N) operations with a single exact run. The controlling cost is the Θ(log N) oracle-query count, which both sides pay. Its common floor (the information-theoretic bound classically, the weighted-adversary bound quantumly) is why the advantage is bounded.\n\nChanging the input to an explicit list in classical memory would activate Proposition 3. Every hybrid procedure would then need about the randomized classical query complexity, Θ(log N) reads, which wipes out the constant factor in reads. Implementing the coherent oracle by direct active lookup over an N-entry table would make each query cost O(N). Both changes are listed as candidate variants and are not given verdicts. The Zoo's statement that the best known exact algorithm uses 0.433 log2 N (CLP 2007) is out of date: Carolan et al. (arXiv:2503.21090) give an exact algorithm with 5 log_7265 n ≈ 0.390 log2 n queries. This does not affect the headline FGGS record.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z33-1",
+    "Algorithm": "Farhi–Goldstone–Gutmann–Sipser invariant exact quantum algorithm for insertion into an ordered list (3-query base algorithm for 52 positions, iterated recursively; 3⌈log_52 N⌉ ≈ 0.526 log2 N queries), arXiv:quant-ph/9901059",
+    "Family": "Oracular (Quantum Algorithm Zoo entry 'Ordered Search')",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Ordered search: given coherent oracle access to a sorted list of N positions and a target x, return the insertion index of x (equivalently the first index i where the monotone Boolean string x_i = [x ≤ y_i] equals 1).",
+    "Input access": "Coherent comparison (phase) oracle on an index register of ~log2(2N) qubits (FGGS translation-invariant formulation; CLP Eq. 6; HNS Sec. 2). The classical side gets the same oracle as a classical comparison query. Oracle implementation is unspecified; costs are charged as queries.",
+    "Output and accuracy": "Classical index in {0,…,N−1} (⌈log2 N⌉ bits), exact (success probability 1 after a fixed number of queries).",
+    "Quantum primitive / cost": "Recursive translation-invariant exact algorithm with 3⌈log_52 N⌉ ≈ 0.526 log2 N queries, worst case (fixed count). Non-query unitaries U_t have no published gate counts.",
+    "Classical comparator / cost": "Binary search: ⌈log2 N⌉ queries, deterministic and exact. Optimal among deterministic algorithms (CLP Sec. I; Carolan et al. 2025 abstract). Zero-error randomized classical algorithms need ≥ log2 N queries, worst case and expected (own derivation: Yao principle + Kraft inequality).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Bounded",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Task-wide in the oracle/query model for exact (zero-error) procedures. Classical lower bound log2 N holds for every classical procedure. Quantum upper bound is from the FGGS route. Quantum lower bound (1/π)(ln N − 1) (HNS Thm 1) holds for every exact quantum query algorithm. Worst-case query count; asymptotic in N. Constant-factor advantage S_queries ∈ [≈1.90, ≈4.53] as N → ∞. End-to-end comparison Indeterminate (oracle and U_t implementation costs missing).",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "None in the query model. The Zoo's constant-factor claim (0.53 log2 N vs classical log2 N) is reproduced as a certified Bounded query-model speedup (≈1.90×, ceiling π/ln2 ≈ 4.53×). It is not established end to end because oracle and non-query gate costs are unspecified. Side note: the Zoo's 'best known deterministic 0.433 log2 N' (CLP 2007) is superseded by 0.390 log2 n (Carolan et al. 2025).",
+    "Scientific cautions": "(1) A bounded speedup is not protected by the gate-set/topology proposition: constant or polylogarithmic gate-level overheads (reversible comparator oracle, synthesis of the non-query unitaries U_t on ~log2(2N) qubits) can cancel a factor of 1.9–4.5, so no end-to-end or physical-time claim follows. (2) With ceilings in 3⌈log_52 N⌉ vs ⌈log2 N⌉, the ratio is not monotone at small N and can be ≤ 1 for some small N (e.g. N ≤ 8). The finite-size crossover was not derived. (3) The classical randomized lower bound is my own derivation, not a source result. (4) Under bounded error, both sides keep Θ(log N) floors (HNS Thm 1 for ε > 0; Fano classically), but the constants depend on ε. That is a different Reliability contract. (5) For explicit classical data (Prop. 3) or an active-lookup oracle, the advantage disappears or reverses (candidate variants). (6) The FGGS full text was not machine-readable. The 3⌈log_52 N⌉ formula and the 52-size base case are verified through CLP Sec. I/II.C and the HNS/Høyer–Neerbek introductions.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Query model, exact, worst case: S_queries ≤ ⌈log2 N⌉ / ((1/π)(ln N − 1)) → π/ln 2 ≈ 4.53, i.e. O(1). Valid for every exact quantum query algorithm (HNS Thm 1; adversary-optimal per Childs–Lee). End-to-end ceiling not established without oracle cost models.",
+    "Query-model speedup type": "Bounded",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle/query model: worst-case number of comparison-oracle queries, exact output.",
+    "Type evidence": "L_C = log2 N (all exact classical procedures; deterministic ⌈log2 N⌉ from CLP Sec. I; randomized zero-error by own derivation). U_Q = 3⌈log_52 N⌉ ≈ 0.526 log2 N (FGGS via CLP Sec. I). L_Q = (1/π)(ln N − 1) ≈ 0.221 log2 N (HNS Thm 1). U_C = ⌈log2 N⌉ (binary search). Hence 1.90 ≲ S_queries ≲ 4.53 asymptotically: S = Θ(1), no divergence, g undefined (bounded), k not applicable.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Search (two-level taxonomy not supplied; label assigned by analyst)",
+    "subfamily": "Ordered search / insertion point in a sorted list, classical index output"
+   },
+   "nominal_claim": {
+    "statement": "Classically, the best possible algorithm is binary search which takes log2 N queries. Farhi et al. showed that a quantum computer can achieve this using 0.53 log2 N queries; best known deterministic 0.433 log2 N; lower bound (ln 2/π) log2 N; randomized expected < (1/3) log2 N.",
+    "source": "Quantum Algorithm Zoo, entry 'Ordered Search' (refs [39], [103], [219], [24], [10])",
+    "claimed_type": "Constant factor",
+    "claimed_resource": "Oracle queries"
+   },
+   "contract": {
+    "task": "Given a target x and a sorted list (N insertion positions), output the index where x fits.",
+    "claim_under_test": "FGGS exact quantum algorithm uses ≈0.53 log2 N queries vs classical log2 N: a constant-factor reduction in query count.",
+    "input": {
+     "classical": "Comparison oracle: query i returns whether x ≤ y_i (CLP Eq. 1); unit cost per query.",
+     "quantum": "Coherent phase oracle G_j|i⟩ = g_j(i)|i⟩ on the translation-invariant extension over Z/2N (CLP Eqs. 3–6), equivalent to the HNS oracle O_x|z;i⟩ = (−1)^{x_i}|z;i⟩ on a monotone Boolean string. Implementation unspecified."
+    },
+    "output": "Classical index (⌈log2 N⌉ bits) from a computational-basis measurement.",
+    "accuracy": "Exact (zero error).",
+    "reliability": "Success probability 1 after a fixed number of queries.",
+    "instances": {
+     "N": "Number of insertion positions (FGGS: insertion into N−1 ordered items; CLP: N items; ±1 difference immaterial).",
+     "family": "All sorted lists and targets (all monotone Boolean strings with leftmost-1 answer).",
+     "parameters_and_scaling": "N grows. Accuracy fixed at exact. δ = 0. Element bit-length b does not enter the query count. Output length ⌈log2 N⌉ bits. M = 1."
+    },
+    "workload": "One search (M = 1), single exact run.",
+    "resource": {
+     "measure": "Oracle queries (query model). End-to-end logical work assessed only as a status.",
+     "statistic": "Worst case (fixed query count). Classical randomized floor also holds in expectation."
+    },
+    "comparator": "Binary search (deterministic, ⌈log2 N⌉ queries), optimal among exact classical procedures.",
+    "route": "FGGS recursive invariant algorithm: 3 queries per factor of 52, total 3⌈log_52 N⌉ queries."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable (oracle supplied; no instance-dependent construction)",
+      "unit": "operations",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic, exact)",
+      "evidence": "own derivation"
+     },
+     "cost_per_run": {
+      "expression": "⌈log2 N⌉ oracle queries + O(log N) word operations for index arithmetic",
+      "unit": "queries (query model); word-RAM operations plus unspecified oracle evaluation cost c_f per query end to end",
+      "evidence": "S2 Sec. I (query count); own derivation (word operations)"
+     },
+     "postprocessing": {
+      "expression": "0",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "⌈log2 N⌉ queries; end to end ⌈log2 N⌉·c_f + O(log N) with c_f unspecified",
+      "conditions": "comparison oracle at unit query cost",
+      "evidence": "S2, S6"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Base 3-query invariant algorithm for 52 positions found numerically. The recursive circuit for size N depends only on N (x and list enter only through the oracle).",
+      "case": "(i) instance-independent compilation, reported as an up-front cost, not charged per instance; gate-level size not documented",
+      "evidence": "S1 abstract; S2 Sec. II.C"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = 1 (exact)",
+      "evidence": "S1 abstract ('succeed exactly'); S2 Sec. I"
+     },
+     "cost_per_run": {
+      "preparation": {
+       "expression": "Initialize index register of ~⌈log2(2N)⌉ qubits; O(log N) gates (own derivation; exact initial state not documented)",
+       "evidence": "own derivation"
+      },
+      "primitive": {
+       "expression": "3⌈log_52 N⌉ ≈ 0.526 log2 N oracle queries, charged as queries. Non-query unitaries U_t: gate count not documented (reconstructable from polynomials, S2 Sec. II.C).",
+       "oracle_charging": "queries (implementation unspecified)",
+       "evidence": "S2 Sec. I; S1 abstract (<0.53 log N)"
+      },
+      "measurement": {
+       "expression": "Computational-basis measurement of ~log2 N qubits; O(log N) operations",
+       "evidence": "S2 Sec. II.B (orthogonal final states); own derivation for count"
+      }
+     },
+     "postprocessing": {
+      "expression": "O(log N) classical operations to read the index (possibly with a translation offset)",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "3⌈log_52 N⌉ queries (query model). End to end: 3⌈log_52 N⌉·c_O + G_U(N) + O(log N), with oracle cost c_O and non-query gate count G_U unknown.",
+      "conditions": "exact, worst case",
+      "evidence": "S1, S2"
+     },
+     "shared_dependencies": "Both sides charge each comparison once as an oracle query. The index-register preparation/measurement and the classical readout are counted once in the quantum account. The x-dependence enters only through the oracle and is not double-counted as construction."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Constant-factor reduction in worst-case oracle queries for exact ordered search",
+     "comparator": "Binary search; lower bound for all exact classical procedures",
+     "L_C": "log2 N (deterministic ⌈log2 N⌉: S2 Sec. I, source result, tight; zero-error randomized worst case/expected ≥ log2 N: own derivation), valid for every classical procedure",
+     "U_C": "⌈log2 N⌉ (binary search, selected implementation, tight)",
+     "L_Q": "(1/π)(ln N − 1) ≈ 0.221 log2 N for every exact quantum query algorithm (S3 Thm 1, source result). Adversary-optimal leading constant (S4).",
+     "U_Q": "3⌈log_52 N⌉ ≈ 0.526 log2 N (FGGS route; S1 abstract, S2 Sec. I)",
+     "inequality_for_S": "L_C/U_Q ≤ S_queries ≤ U_C/L_Q, giving ≈1.90 ≲ S_queries ≲ π/ln2 ≈ 4.53 as N → ∞",
+     "propositions_used": "Evidence-to-claim matrix (both-sided bounds); query lower bounds in the coherent-oracle access model",
+     "scope": "Task-wide in the query model for exact procedures (classical lower bound covers all classical procedures; ceiling covers all exact quantum procedures)",
+     "assumptions": "Coherent comparison oracle at unit query cost; exact output; worst-case statistic; asymptotic N",
+     "verdict": "Established advantage",
+     "ceiling": "O(1); ≤ π/ln2 + o(1) ≈ 4.53",
+     "type": "Bounded",
+     "g": null,
+     "k": null,
+     "justification": "Every exact classical procedure needs ≥ log2 N queries, while FGGS uses 3⌈log_52 N⌉ ≈ 0.526 log2 N, so S ≥ ≈1.90 asymptotically. HNS Thm 1 forces every exact quantum algorithm to use > (1/π)(ln N − 1) queries against binary search's ⌈log2 N⌉, so S ≤ ≈4.53. Both bounds are constants above 1, so S = Θ(1): a certified bounded query-model advantage, with growing speedups excluded for all procedures."
+    },
+    {
+     "claim": "End-to-end logical work on the reference machine",
+     "comparator": "Binary search with oracle evaluated by the controller",
+     "L_C": null,
+     "U_C": "⌈log2 N⌉·c_f + O(log N) (c_f unspecified)",
+     "L_Q": "≥ (1/π)(ln N − 1) operations if each oracle call costs ≥ 1 operation (own derivation); actual oracle cost unknown",
+     "U_Q": null,
+     "inequality_for_S": "Not evaluable: oracle implementation cost c_O and non-query gate count G_U are missing",
+     "propositions_used": "Step 4 oracle charging; appendix gate-set proposition (does not protect a bounded type)",
+     "scope": "FGGS route",
+     "assumptions": "none beyond query model",
+     "verdict": "Indeterminate",
+     "ceiling": "O(c_f) if quantum oracle calls cost ≥ 1 operation; not established in general",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The sources give no gate-level implementation for the oracle or the U_t. For a constant-factor advantage, constant and polylog overheads are decisive, so no end-to-end type or sign can be inferred."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (instance-independent compilation of recursive circuit)",
+      "cost": "Up-front, case (i); not per-instance",
+      "S_j": "Not applicable"
+     },
+     {
+      "name": "Preparation (index register)",
+      "cost": "O(log N) gates (own derivation)",
+      "S_j": "Not defined in query model"
+     },
+     {
+      "name": "Quantum processing: oracle queries",
+      "cost": "3⌈log_52 N⌉ ≈ 0.526 log2 N queries",
+      "S_j": "≈1.90 (vs ⌈log2 N⌉ classical queries)"
+     },
+     {
+      "name": "Quantum processing: non-query unitaries U_t",
+      "cost": "Unknown (not documented)",
+      "S_j": "Unknown"
+     },
+     {
+      "name": "Measurement and classical readout",
+      "cost": "O(log N) operations",
+      "S_j": "Not defined in query model"
+     }
+    ],
+    "dominant_component": "Oracle queries (query model): 3⌈log_52 N⌉ vs classical ⌈log2 N⌉ queries. End-to-end dominant component unknown (oracle implementation and U_t gate counts missing).",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "No limiting mechanism for the supported (bounded) query-model advantage.",
+     "Bounded type is controlled by the Θ(log N) query floor that both sides pay (classical information-theoretic bound; quantum weighted-adversary bound HNS Thm 1, adversary-optimal per Childs–Lee).",
+     "End-to-end extension blocked by unspecified oracle implementation and non-query gate costs (potential quantum overhead / per-query access interface)."
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "E. Farhi, J. Goldstone, S. Gutmann, M. Sipser, Invariant quantum algorithms for insertion into an ordered list (1999)",
+     "identifier": "arXiv:quant-ph/9901059",
+     "locator": "Abstract (consulted). PDF text not machine-readable in this run.",
+     "result": "Translation-invariant exact algorithms; iteration gives fewer than 0.53 log N queries; o(log N) open.",
+     "status": "provided; consulted (abstract only)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. M. Childs, A. J. Landahl, P. A. Parrilo, Quantum algorithms for the ordered search problem via semidefinite programming, Phys. Rev. A 75, 032335 (2007)",
+     "identifier": "doi:10.1103/PhysRevA.75.032335; arXiv:quant-ph/0608161",
+     "locator": "Sec. I (deterministic classical ⌈log2 N⌉; FGGS 3⌈log_52 N⌉ ≈ 0.526 log2 N; HNS bound); Sec. II.A–B (oracle, exactness, Eqs. 1, 3–6); Sec. II.C (k = 3 solutions up to N = 52; U_t from polynomials); Sec. IV Eq. 40 (4 log_605 N ≈ 0.433 log2 N)",
+     "result": "Classical deterministic tight bound; FGGS query count; improved exact route; no gate-level analysis.",
+     "status": "provided; consulted (abstract and ar5iv full text)"
+    },
+    {
+     "id": "S3",
+     "reference": "P. Høyer, J. Neerbek, Y. Shi, Quantum complexities of ordered searching, sorting, and element distinctness, ICALP 2001, LNCS 2076, pp. 346–357",
+     "identifier": "doi:10.1007/3-540-48224-5_29; arXiv:quant-ph/0102078",
+     "locator": "Theorem 1 (Sec. 1; proof Sec. 3.2); Sec. 2 (oracle model); Sec. 4 Thm 13 (log3 N + O(1) exact algorithm)",
+     "result": "Every quantum algorithm with error ≤ ε needs ≥ (1 − 2√(ε(1−ε)))(1/π)(H_N − 1) queries; exact: > (1/π)(ln N − 1).",
+     "status": "provided; consulted (abstract and ar5iv full text)"
+    },
+    {
+     "id": "S3b",
+     "reference": "P. Høyer, J. Neerbek, Bounds on quantum ordered searching (2000)",
+     "identifier": "arXiv:quant-ph/0009032",
+     "locator": "Abstract/introduction (ar5iv)",
+     "result": "Same lower bound; states the implied constant-factor speedup range ≈1.9–4.6 given the 0.526 log2 N exact algorithm.",
+     "status": "not in Zoo list; consulted (ar5iv)"
+    },
+    {
+     "id": "S4",
+     "reference": "A. M. Childs, T. Lee, Optimal quantum adversary lower bounds for ordered search, ICALP 2008",
+     "identifier": "arXiv:0708.3396",
+     "locator": "Abstract",
+     "result": "Best adversary bound (including negative weights) for symmetrized ordered search is (1/π) ln n + O(1).",
+     "status": "provided; consulted (abstract only)"
+    },
+    {
+     "id": "S5",
+     "reference": "M. Ben-Or, A. Hassidim, Quantum search in an ordered list via adaptive learning (2007)",
+     "identifier": "arXiv:quant-ph/0703231",
+     "locator": "Abstract",
+     "result": "Error-free quantum algorithm with expected query complexity < (log2 n)/3.",
+     "status": "provided; consulted (abstract only)"
+    },
+    {
+     "id": "S6",
+     "reference": "J. Carolan, A. M. Childs, M. Kovacs-Deak, L. Schaeffer, Translation-invariant quantum algorithms for ordered search are optimal (2025)",
+     "identifier": "arXiv:2503.21090",
+     "locator": "Abstract (v2)",
+     "result": "Exact classical ⌈log2 n⌉; exact 5-query algorithm for length 7265 giving 5 log_7265 n ≈ 0.390 log2 n; translation-invariant algorithms optimal among bounded-error k-query algorithms.",
+     "status": "found by search; consulted (abstract only)"
+    },
+    {
+     "id": "S7",
+     "reference": "Quantum Algorithm Zoo, entry 'Ordered Search'",
+     "identifier": null,
+     "locator": "Entry text supplied in INPUT",
+     "result": "Nominal claim 'Constant factor'.",
+     "status": "provided in INPUT; not fetched"
+    },
+    {
+     "id": "S8",
+     "reference": "A. Ambainis, lower bound (1/12) log2 N − O(1) for ordered search; E. Farhi et al., log N/(2 log log N) lower bound",
+     "identifier": null,
+     "locator": "Cited in S3 Sec. 1 and S1 abstract",
+     "result": "Earlier, weaker quantum lower bounds.",
+     "status": "seen cited only"
+    },
+    {
+     "id": "D1",
+     "reference": "Own derivation",
+     "identifier": null,
+     "locator": "This record",
+     "result": "Zero-error randomized classical algorithms need ≥ log2 N queries in expectation on a uniform target (Yao principle + Kraft inequality on binary decision trees with N leaves), hence also in the worst case.",
+     "status": "own derivation"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum primitive gate cost",
+     "reason": "No gate count for the non-query unitaries U_t of the recursive FGGS construction on ~log2(2N) qubits (S2 Sec. II.C gives only reconstruction from polynomials).",
+     "evidence_needed": "Explicit circuit and gate count, with constants, for the U_t at each recursion level."
+    },
+    {
+     "field": "Oracle implementation",
+     "reason": "Comparison phase oracle (with translation-invariant extension over Z/2N) has no specified implementation or cost on either side.",
+     "evidence_needed": "Reversible comparator and list-access implementation cost c_O versus classical comparison cost c_f, for a declared data model (implicit/structured list, QRAM, or active lookup)."
+    },
+    {
+     "field": "End-to-end speedup type",
+     "reason": "A bounded advantage is sensitive to constant and polylog overheads, which the gate-set proposition does not neutralize.",
+     "evidence_needed": "Matched end-to-end operation counts with constants for both procedures."
+    },
+    {
+     "field": "FGGS primary text locators",
+     "reason": "FGGS PDF could not be parsed; the 3⌈log_52 N⌉ formula is verified via S2 and S3/S3b.",
+     "evidence_needed": "Theorem/section locator in quant-ph/9901059 for the 52-position 3-query algorithm and its recursion."
+    },
+    {
+     "field": "Finite-size crossover",
+     "reason": "Ceiling effects make the ratio non-monotone at small N.",
+     "evidence_needed": "Exact query counts per N for FGGS with smallest-base choices and the corresponding binary-search counts."
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z33-1",
+   "field": "Route",
+   "change": "Replace FGGS by the exact 5-query/7265-position recursive algorithm of Carolan et al. (arXiv:2503.21090), 5 log_7265 n ≈ 0.390 log2 n queries (or CLP's 4 log_605 N ≈ 0.433 log2 N).",
+   "expected_effect": "Query lower ratio improves to ≈2.56 (≈2.31 for CLP). Still bounded by the same π/ln2 ≈ 4.53 ceiling; type stays Bounded in queries."
+  },
+  {
+   "based_on": "Z33-1",
+   "field": "Resource",
+   "change": "Expected query count (zero-error, Las Vegas) instead of worst case; route Ben-Or–Hassidim (arXiv:quant-ph/0703231), expected < (1/3) log2 N.",
+   "expected_effect": "Classical expected floor stays log2 N (own derivation), so the expected-query factor is > 3. Still bounded by an adversary-type ceiling, if HNS-type bounds are confirmed for the expected statistic."
+  },
+  {
+   "based_on": "Z33-1",
+   "field": "Reliability",
+   "change": "Bounded error ε (quantum) and δ (classical) instead of exact.",
+   "expected_effect": "Classical floor ≈ (1−δ) log2 N − O(1) (Fano); quantum floor (1−2√(ε(1−ε)))(1/π)(H_N−1) (HNS Thm 1). Speedup remains Θ(1), with ε-dependent constants."
+  },
+  {
+   "based_on": "Z33-1",
+   "field": "Input",
+   "change": "Sorted list stored explicitly in classical memory (word-RAM), with the coprocessor receiving data only through controller-issued reads.",
+   "expected_effect": "Proposition 3: every hybrid procedure needs ≥ R_δ(f) = Θ(log N) reads (≈ log2 N up to (1−δ) factors), matching binary search's O(log N). The constant-factor query advantage disappears in reads; bounded ceiling O(1)."
+  },
+  {
+   "based_on": "Z33-1",
+   "field": "Input",
+   "change": "Coherent oracle implemented by direct active-circuit lookup over an explicit N-entry table (b-bit words).",
+   "expected_effect": "Each quantum query costs O(N·b) operations, so the quantum route costs Θ(N log N) against classical O(log N): the ratio tends to zero. Only a QRAM or architecture assumption with polylog access cost could restore a comparison."
+  },
+  {
+   "based_on": "Z33-1",
+   "field": "Resource",
+   "change": "End-to-end logical work for an implicitly defined list (y_i computed by a polylog-size circuit), charging reversible comparator oracle and U_t gates.",
+   "expected_effect": "Both sides scale as Θ(log N)·polylog; the sign and size of the constant factor depend on reversible-oracle and U_t overheads. Type at most Bounded; possibly no advantage."
+  }
+ ]
+}

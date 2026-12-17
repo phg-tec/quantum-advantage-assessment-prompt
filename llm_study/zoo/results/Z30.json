@@ -1,0 +1,350 @@
+{
+ "written_assessment": "Z30-1. Akmal–Jin quantum algorithm for the Longest Common Substring (LCS), Theorem 3.1 of arXiv:2110.09696 (SODA 2022; Algorithmica 85, 2023). This is an LLM assessment pending human review. Verdict: Established advantage, in the query model. The algorithm computes the LCS of two strings of length at most n over a polynomially bounded integer alphabet, given oracle access to the symbols. It is compared with every bounded-error randomized classical query algorithm, and the resource is the worst-case number of oracle queries at success probability at least 2/3. Theorem 3.1 of the defining paper [S2] gives U_Q = Õ(n^{2/3}) queries. The algorithm solves the threshold-d decision version with an MNRS quantum walk that uses string synchronizing sets and generalized difference covers, and recovers the length (and witness positions) by binary search over d (Section 2.2). On the classical side, reading all 2n symbols and building a suffix tree (Weiner; Farach for integer alphabets, cited in Section 1.3 of [S2]) gives U_C = 2n queries and O(n) word-RAM work. The matching classical lower bound L_C = Ω(n) holds for every randomized classical algorithm. It is my own derivation from a standard result, and it can be checked: with s = 1^n and t = x ∈ {0,1}^n, the LCS is at least 1 exactly when OR(x) = 1, so the randomized complexity Θ(n) of OR transfers. It agrees with the statement in [S3] that LCS needs Ω̃(n) classical time even when only approximated. Le Gall and Seddighin also prove a quantum lower bound of Ω(n^{2/3}) queries. It covers all quantum procedures, holds even for constant-factor approximation (Theorem 7.1, alphabet of size 2n), and holds as Ω̃(n^{2/3}) for binary strings (Theorem 7.2). It rests on a reduction from element distinctness. Jin and Nogler's bound Ω(n^{2/3}/d^{1/6}) at d = 1 confirms it [S4]. Together these bounds give n^{1/3}/polylog(n) ≤ S_queries ≤ O(n^{1/3}). The speedup is therefore Polynomial in queries, with g = 1/3 and degree k = 3/2, and it is tight up to polylogarithmic factors.\n\nThe input, output and accuracy conditions are matched on both sides. Both sides access the same strings through the same oracle: coherent queries for the quantum procedure, classical queries for the comparator. The output is an exact scalar length of O(log n) bits, optionally with a pair of witness positions. The reliability target is the same bounded error, and it can be amplified with O(log n) repetitions, which the Õ notation absorbs. The binary search over d and the majority vote add only O(log n) factors, so the classical post-processing and the measurement cost do not limit the result. In the query model the controlling cost is the oracle queries made inside the element-distinctness-style quantum walk. They are matched against the classical need to inspect Ω(n) symbols. The nominal Zoo claim (a polynomial query speedup over linear classical query complexity) survives without discrepancy as a query-model type.\n\nThe end-to-end comparison is not determined, and this record does not certify it. Two premises make the time bound in [S2] (Õ(n^{2/3}) \"query and time complexity\") favourable. First, each oracle call costs one unit. Second, quantum random access to working memory also costs one unit (Section 2.3 of [S2]); QRAM is not part of the reference machine, so this is an unproven interface or hardware assumption. Without QRAM, every access to the walk's polynomial-size data structure would need its circuit implementation charged, for example O(m) gates per access for an active lookup over m words. The Zoo's remark that the bounds are \"realizable using polynomial-size quantum circuits\" does not supply a gate count of Õ(n^{2/3}). Two data would sharpen the result: (i) an implementation of the string oracle on the reference machine, and (ii) a gate-level, QRAM-free cost for the walk's data structure. There is also a candidate variant that is not assessed here: the strings are stored explicitly in classical memory. In that case Proposition 3 transfers the Ω(n) randomized query lower bound to every hybrid procedure, and against the O(n) suffix-tree algorithm this would give an O(1) ceiling, a shared interface bottleneck.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z30-1",
+    "Algorithm": "Akmal–Jin quantum algorithm for Longest Common Substring (MNRS quantum walk with string synchronizing sets and generalized difference covers), Theorem 3.1 of S. Akmal and C. Jin, 'Near-Optimal Quantum Algorithms for String Problems', SODA 2022 / Algorithmica 85:2260–2317 (2023), arXiv:2110.09696",
+    "Family": "Quantum Algorithm Zoo entry 'Substring and String Rotation Problems' (Zoo section label not verified)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given two strings s, t of length ≤ n over a polynomially bounded integer alphabet, output the length of their longest common substring (contiguous) and optionally witness positions",
+    "Input access": "Oracle access to the symbols: quantum side has coherent oracles O_s|i,b> = |i, b ⊕ s[i]> (and likewise for t) at unit cost per query; classical side makes classical queries to the same oracles",
+    "Output and accuracy": "Exact LCS length (O(log n)-bit scalar), witness positions obtainable by binary search; bounded error, success probability ≥ 2/3, amplifiable to 1 − 1/poly(n) with O(log n) repetitions",
+    "Quantum primitive / cost": "MNRS quantum walk (element-distinctness style) over anchor positions from string synchronizing sets / generalized difference covers, LCP checks, binary search over threshold d; Õ(n^{2/3}) queries (Theorem 3.1); the source's time bound of Õ(n^{2/3}) assumes unit-cost QRAM",
+    "Classical comparator / cost": "All bounded-error randomized classical query algorithms: L_C = Ω(n) queries (own derivation via reduction from OR_n; consistent with Le Gall–Seddighin's Ω̃(n) classical statement); upper bound read all 2n symbols + suffix tree (Weiner 1973; Farach 1997 for integer alphabets), O(n) queries and O(n) word-RAM work",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model with the string oracle as the task-defining access model, worst-case query count at bounded error, compared with every randomized classical query algorithm (task-wide in queries). Polynomially bounded alphabet. Exact LCS length. End-to-end logical work is not certified: oracle implementation and QRAM cost unspecified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "None in the query model: the Zoo's polynomial query speedup (Õ(n^{2/3}) vs linear) survives as a query-model Polynomial type with g = 1/3 (k = 3/2), tight up to polylog. The end-to-end type is not determined. The source's time bound needs unit-cost QRAM and unit-cost oracle calls, which the Zoo entry itself flags.",
+    "Scientific cautions": "Õ hides polylog factors (binary search over d, amplification, synchronizing-set machinery); they do not change g. The classical Ω(n) query lower bound is an own derivation from the standard randomized OR lower bound (s = 1^n, t = x), not a theorem stated in the consulted sources. Le Gall–Seddighin state Ω̃(n) classical time informally. Their Theorems 7.1/7.2 are phrased as 'time' lower bounds but come from the element-distinctness query lower bound, so they are query lower bounds. The Ω(n^{2/3}) quantum lower bound uses an alphabet of size 2n (Ω̃ for binary). The time bound Õ(n^{2/3}) assumes QRAM to working memory (Section 2.3 of arXiv:2110.09696). 'Realizable using polynomial-size circuits' does not imply Õ(n^{2/3}) gates. If the strings are explicit classical data, Proposition 3 transfers Ω(n) reads to every hybrid procedure (candidate variant).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Query model: S_queries ≤ U_C/L_Q = O(n)/Ω(n^{2/3}) = O(n^{1/3}). End-to-end: no ceiling established for the oracle contract. An explicit-classical-data variant would have an O(1) ceiling via Proposition 3 (not assessed).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Worst-case number of oracle queries to the symbol oracles, bounded error (2/3), randomized classical vs bounded-error quantum query algorithms",
+    "Type evidence": "L_C/U_Q = Ω(n)/Õ(n^{2/3}) = Ω̃(n^{1/3}) and U_C/L_Q = O(n)/Ω(n^{2/3}) = O(n^{1/3}); with C_C = Θ(n), g = lim log S / log C_C = 1/3, k = 1/(1−g) = 3/2 (polylog factors vanish in the limit). Sources: Theorem 3.1 of arXiv:2110.09696; Theorems 7.1/7.2 of arXiv:2010.12122; own OR-reduction for L_C.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "String problems with oracle input (exact combinatorial optimization over strings)",
+    "subfamily": "Longest common substring — scalar length output (with optional witness positions)"
+   },
+   "nominal_claim": {
+    "statement": "Given oracle access to the symbols of strings of length at most n over a polynomially bounded integer alphabet, several string optimization problems admit polynomial quantum query speedups over their worst-case linear classical query complexity; Akmal and Jin obtain Õ(n^{2/3}) queries for the longest common substring and the longest repeated substring. Published time bounds assume QRAM.",
+    "source": "Quantum Algorithm Zoo, entry 'Substring and String Rotation Problems' (citing [575] Akmal–Jin, building on [573] Le Gall–Seddighin and [574] Wang–Ying)",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Queries (time bounds in a QRAM model)"
+   },
+   "contract": {
+    "task": "Longest Common Substring: given s, t ∈ Σ^{≤n}, Σ = [1..|Σ|], |Σ| ≤ n^{O(1)}, output max ℓ such that s and t share a common substring of length ℓ (optionally positions)",
+    "claim_under_test": "Polynomial reduction in worst-case query complexity: quantum Õ(n^{2/3}) vs classical linear",
+    "input": {
+     "classical": "Classical query access to s[i], t[i] (one query returns one O(log n)-bit symbol)",
+     "quantum": "Coherent oracles O_s, O_t mapping |i,b> → |i, b ⊕ s[i]> (resp. t[i]), unit cost per query"
+    },
+    "output": "Exact LCS length as a classical integer (O(log n) bits); witness positions via binary search",
+    "accuracy": "Exact",
+    "reliability": "Success probability ≥ 2/3 (boostable to 1 − 1/poly(n) with O(log n) repetitions)",
+    "instances": {
+     "N": "n = maximum string length (input = 2 strings of ≤ n symbols, O(log n) bits each)",
+     "family": "All pairs of strings of length ≤ n over a polynomially bounded integer alphabet",
+     "parameters_and_scaling": "b = O(log n) bits per symbol; alphabet size ≤ n^{O(1)}; exact output (ε = 0); δ = 1/3 fixed; output length O(log n) bits; M = 1; threshold d is internal (binary-searched), not an instance parameter"
+    },
+    "workload": "One LCS computation on one input pair (M = 1)",
+    "resource": {
+     "measure": "Oracle queries (query model); end-to-end logical work reported as not determined",
+     "statistic": "Worst case over inputs, bounded error"
+    },
+    "comparator": "All bounded-error randomized classical query algorithms (lower bound Ω(n)); best upper bound: read all symbols + linear-time suffix tree (Weiner 1973; Farach 1997)",
+    "route": "Akmal–Jin Theorem 3.1: binary search over d; for each d, MNRS quantum walk over anchors from string synchronizing sets / generalized difference covers; small d via element distinctness"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 in the query model; no instance-dependent construction",
+      "case": "not applicable",
+      "evidence": "Contract definition"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic algorithm)",
+      "evidence": "S2 Section 1.3 (classical linear-time algorithms cited)"
+     },
+     "cost_per_run": {
+      "expression": "2n queries + O(n) word-RAM operations (generalized suffix tree, Farach for integer alphabets)",
+      "unit": "queries; word-RAM operations",
+      "conditions": "polynomially bounded integer alphabet",
+      "evidence": "S7, S8 as cited in S2 Section 1.3 (not consulted directly)"
+     },
+     "postprocessing": {
+      "expression": "O(n) (deepest node with leaves from both strings) — included in suffix-tree run",
+      "evidence": "standard; S2 Section 1.3"
+     },
+     "total": {
+      "expression": "Upper: O(n) queries and O(n) logical work. Lower: Ω(n) randomized queries for every classical algorithm",
+      "unit": "queries / word-RAM operations",
+      "evidence": "Upper: S7/S8 via S2. Lower: own derivation (OR_n reduction: s = 1^n, t = x, LCS ≥ 1 ⇔ OR(x) = 1) from R(OR_n) = Θ(n) [S11]; consistent with S3's Ω̃(n) classical statement"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Instance-independent circuit generation for the walk (depends only on n): up-front cost outside the per-instance account; no data-dependent construction because the oracle is supplied",
+      "case": "(i)",
+      "evidence": "S2 Section 2.3 model (time = queries + gates of input-independent unitaries)"
+     },
+     "number_of_runs": {
+      "expression": "O(log n) decision runs for binary search over d, times O(log n) for amplification to high probability (absorbed in Õ)",
+      "evidence": "S2 Section 2.2, 2.3"
+     },
+     "cost_per_run": {
+      "preparation": "Oracle calls charged as queries (implementation unspecified): Õ(n^{2/3}) per decision run, dominated by the MNRS walk's setup, update and checking queries",
+      "primitive": "MNRS quantum walk (Theorem 2.7 of S2) with anchors from string synchronizing sets / generalized difference covers, plus LCP computations; Õ(n^{2/3}) time in the source's QRAM model (unit-cost quantum random access to working memory); gate cost without QRAM not specified",
+      "measurement": "Measurement of the decision bit / O(log n)-bit outcome per run: O(log n)",
+      "unit": "queries (primary); gates under QRAM premise (secondary)",
+      "evidence": "S2 Theorem 3.1, Section 2.3, Theorem 2.7"
+     },
+     "postprocessing": {
+      "expression": "O(log n) classical control for binary search and majority vote",
+      "evidence": "S2 Section 2.2–2.3"
+     },
+     "total": {
+      "expression": "U_Q = Õ(n^{2/3}) queries; L_Q = Ω(n^{2/3}) queries for every quantum algorithm (alphabet size 2n; Ω̃(n^{2/3}) binary)",
+      "unit": "queries",
+      "evidence": "S2 Theorem 3.1; S3 Theorems 7.1, 7.2; S4 (d = 1 case)"
+     },
+     "shared_dependencies": "Queries made in the binary-search and amplification repetitions are counted once inside Õ(n^{2/3}). The oracle implementation cost is not charged (query model), so no gate cost is added to the query count. QRAM accesses belong to the primitive and are not counted as oracle queries."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial speedup in worst-case query complexity for exact LCS",
+     "comparator": "All bounded-error randomized classical query algorithms",
+     "L_C": "Ω(n) queries (own derivation via OR_n reduction; valid for every classical randomized algorithm)",
+     "U_C": "2n queries (read everything; then suffix tree)",
+     "L_Q": "Ω(n^{2/3}) queries, all quantum algorithms (S3 Thm 7.1; S4 at d = 1)",
+     "U_Q": "Õ(n^{2/3}) queries (S2 Thm 3.1)",
+     "inequality_for_S": "Ω(n)/Õ(n^{2/3}) ≤ S_queries ≤ O(n)/Ω(n^{2/3}), i.e. n^{1/3}/polylog(n) ≤ S_queries ≤ O(n^{1/3})",
+     "propositions_used": [
+      "Evidence-to-claim matrix: L_C/U_Q and U_C/L_Q"
+     ],
+     "scope": "Task-wide in the query model (all classical randomized and all quantum query algorithms), worst case, bounded error, polynomially bounded alphabet",
+     "assumptions": "Oracle access defines the task; unit cost per query on both sides",
+     "verdict": "Established advantage",
+     "ceiling": "O(n^{1/3})",
+     "type": "Polynomial",
+     "g": "1/3",
+     "k": "3/2",
+     "justification": "The quantum upper bound Õ(n^{2/3}) (Theorem 3.1 of S2) and the classical randomized lower bound Ω(n) are both valid in the same oracle model, for the same exact output at bounded error. The classical bound holds because a classical LCS algorithm on (1^n, x) decides OR(x). Their ratio diverges as n^{1/3}/polylog. The matching quantum lower bound Ω(n^{2/3}) and the classical 2n upper bound cap the ratio at O(n^{1/3}), so g = 1/3."
+    },
+    {
+     "claim": "End-to-end logical work on the reference machine",
+     "comparator": "Read all symbols + Farach suffix tree, O(n) word-RAM work",
+     "L_C": "Ω(n) operations under oracle access (each classical query is at least one operation)",
+     "U_C": "O(n) word-RAM operations",
+     "L_Q": null,
+     "U_Q": "Õ(n^{2/3}) only under unit-cost oracle calls and unit-cost QRAM (S2 Section 2.3); no reference-machine gate bound without QRAM",
+     "inequality_for_S": "Not established: U_Q on the reference machine is missing",
+     "propositions_used": [
+      "Appendix gate-set/topology proposition not applicable: width of walk data structure is polynomial, QRAM routing cost undeclared"
+     ],
+     "scope": "Specific route; reference machine without QRAM",
+     "assumptions": "Oracle implementation unspecified; QRAM to working memory is an unproven interface/hardware assumption",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source's time bound counts unit-cost QRAM operations and unit-cost oracle calls. Neither is an elementary operation of the reference machine. Without an oracle implementation and a QRAM-free gate count for the walk's data structure, no end-to-end upper bound exists, so the end-to-end type stays Not determined. Under the QRAM premise the time comparison would be favourable (Õ(n^{2/3}) vs Θ(n)), but that is not the main declared claim."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (loading/access) inside the MNRS walk, all repetitions",
+      "cost": "Õ(n^{2/3}) queries",
+      "S_j": "Θ̃(n^{1/3}) against C_C = Θ(n) queries"
+     },
+     {
+      "name": "Quantum processing (walk gates, LCP checks)",
+      "cost": "Õ(n^{2/3}) gates under unit-cost QRAM; unknown without QRAM",
+      "S_j": "Not a query-model component; unknown end-to-end"
+     },
+     {
+      "name": "Measurement / extraction",
+      "cost": "O(log n) per run, O(log² n) total",
+      "S_j": "Θ̃(n) (not limiting)"
+     },
+     {
+      "name": "Classical post-processing (binary search, majority vote)",
+      "cost": "O(log² n)",
+      "S_j": "Θ̃(n) (not limiting)"
+     }
+    ],
+    "dominant_component": "Oracle queries in the MNRS quantum walk: Õ(n^{2/3}) queries compared with the classical Θ(n) queries",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism for the query-model advantage. For the end-to-end extension, the oracle implementation (interface) and the unit-cost QRAM assumption (quantum overhead / unproven interface) are unresolved."
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Substring and String Rotation Problems'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text (speedup label 'Polynomial')",
+     "supports": "Nominal claim",
+     "status": "Consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "S. Akmal and C. Jin, Near-Optimal Quantum Algorithms for String Problems, SODA 2022; Algorithmica 85:2260–2317 (2023)",
+     "identifier": "arXiv:2110.09696",
+     "locator": "Theorem 3.1 (LCS Õ(n^{2/3}) query and time); Section 2.1 (alphabet); Section 2.2 (problem definition, binary search); Section 2.3 (oracle model, QRAM, time definition, success prob. 2/3); Theorem 2.7 (MNRS); Remark 3.8 (LRS); Section 1.3 (classical linear-time algorithms); Figure 1 (bounds table)",
+     "supports": "U_Q, model, output, classical upper bound references",
+     "status": "Consulted (ar5iv HTML rendering, first ~100k characters)"
+    },
+    {
+     "id": "S3",
+     "reference": "F. Le Gall and S. Seddighin, Quantum Meets Fine-Grained Complexity: Sublinear Time Quantum Algorithms for String Problems, Algorithmica 85(5):1251–1286 (2023)",
+     "identifier": "arXiv:2010.12122",
+     "locator": "Theorem 2.1 (LCS Õ(n^{5/6})); Theorem 7.1 (Ω(n^{2/3}) quantum lower bound, alphabet 2n, constant-factor approximation, via element distinctness); Theorem 7.2 (binary, Ω̃(n^{2/3})); introduction (classical Ω̃(n) and linear-time suffix-tree solutions)",
+     "supports": "L_Q; prior route; classical context",
+     "status": "Consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S4",
+     "reference": "C. Jin and J. Nogler, Quantum Speed-Ups for String Synchronizing Sets, Longest Common Substring, and k-mismatch Matching, ACM TALG 20(4):32 (2024)",
+     "identifier": "arXiv:2211.15945",
+     "locator": "Abstract: threshold-d LCS n^{2/3+o(1)}/d^{1/6} upper and Ω(n^{2/3}/d^{1/6}) lower bound",
+     "supports": "Confirms L_Q at d = 1; candidate variant on d",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S5",
+     "reference": "Q. Wang and M. Ying, Quantum Algorithm for Lexicographically Minimal String Rotation, Theory Comput. Syst. 68(1):29–74 (2024)",
+     "identifier": "arXiv:2012.09376",
+     "locator": null,
+     "supports": "Prior result for other problems in the entry",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "J. Allcock, J. Bao, A. Belovs, T. Lee, M. Santha, On the Quantum Time Complexity of Divide and Conquer, ICALP 2025, LIPIcs 334:9",
+     "identifier": "arXiv:2311.16401",
+     "locator": null,
+     "supports": "Longest substring without repeated symbols (other entry problem)",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "M. Farach, Optimal suffix tree construction with large alphabets, FOCS 1997",
+     "identifier": null,
+     "locator": null,
+     "supports": "Classical O(n) LCS for integer alphabets (as cited in S2 Section 1.3)",
+     "status": "Cited in S2, not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "P. Weiner, Linear pattern matching algorithms, SWAT 1973",
+     "identifier": null,
+     "locator": null,
+     "supports": "Classical linear-time LCS via suffix trees (as cited in S2)",
+     "status": "Cited in S2, not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "A. Ambainis, Quantum walk algorithm for element distinctness, SIAM J. Comput. 37(1) (2007)",
+     "identifier": "arXiv:quant-ph/0311001",
+     "locator": null,
+     "supports": "Element-distinctness walk used for small d (cited in S2)",
+     "status": "Cited in S2, not consulted"
+    },
+    {
+     "id": "S10",
+     "reference": "Element distinctness quantum query lower bound Ω(m^{2/3}) (Aaronson–Shi 2004 and follow-ups), invoked in S3 Section 7",
+     "identifier": null,
+     "locator": null,
+     "supports": "Basis of L_Q",
+     "status": "Cited in S3, not consulted"
+    },
+    {
+     "id": "S11",
+     "reference": "Randomized query complexity of OR_n is Θ(n) (standard; e.g. Buhrman–de Wolf survey, TCS 2002)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Own derivation of classical L_C = Ω(n)",
+     "status": "Standard result, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end quantum cost",
+     "reason": "The source's time bound assumes unit-cost QRAM to working memory and unit-cost oracle calls; neither is an elementary operation of the reference machine",
+     "evidence_needed": "Gate-level implementation of the symbol oracle and a QRAM-free gate count (with declared topology) for the walk's data structures"
+    },
+    {
+     "field": "Published classical randomized query lower bound",
+     "reason": "The consulted sources state linear classical complexity only informally (S3 intro: Ω̃(n) classical time); the Ω(n) query bound used here is an own derivation",
+     "evidence_needed": "An explicit published theorem, or human verification of the OR_n reduction (s = 1^n, t = x)"
+    },
+    {
+     "field": "Exact polylogarithmic factors in U_Q",
+     "reason": "Theorem 3.1 is stated with Õ",
+     "evidence_needed": "Explicit polylog exponent from the full proof of S2 (needed only for finite-size/crossover statements)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z30-1",
+   "field": "Input",
+   "change": "Strings stored explicitly in the classical memory of the reference machine (no coherent oracle). The coprocessor receives the symbols only through controller-issued operations after memory reads.",
+   "expected_effect": "Proposition 3 transfers the randomized query lower bound R_δ(LCS) = Ω(n) (OR_n reduction) to every hybrid procedure. With the O(n) Farach suffix-tree algorithm this gives an O(1) ceiling (expected No claimed advantage, (ii) universal; shared-interface bottleneck)."
+  },
+  {
+   "based_on": "Z30-1",
+   "field": "Resource",
+   "change": "End-to-end logical work (gates) on the reference machine without unit-cost QRAM, with a declared oracle implementation and topology",
+   "expected_effect": "Adds circuit-QRAM costs (up to O(m) gates per access to an m-word data structure) and oracle-implementation costs. The Õ(n^{2/3}) bound may not survive. The verdict depends on whether a QRAM-free walk implementation stays sublinear."
+  },
+  {
+   "based_on": "Z30-1",
+   "field": "Resource",
+   "change": "Time complexity in the source's QRAM model (unit-cost QRAM and oracle)",
+   "expected_effect": "Õ(n^{2/3}) vs Θ(n) classical time. The favourable result depends on an unproven interface/hardware assumption (QRAM)."
+  },
+  {
+   "based_on": "Z30-1",
+   "field": "Instances",
+   "change": "Threshold-d decision version with d = n^α growing with n (Jin–Nogler)",
+   "expected_effect": "Quantum cost falls to n^{2/3+o(1)}/d^{1/6}, reaching n^{1/2+o(1)} at d = n. The classical query complexity for large d is not documented in the consulted sources."
+  },
+  {
+   "based_on": "Z30-1",
+   "field": "Accuracy",
+   "change": "Constant-factor approximation of LCS",
+   "expected_effect": "The quantum lower bound Ω(n^{2/3}) still holds (S3 Thm 7.1). S3 states Ω̃(n) classical even for approximation. The query separation is expected to persist with the same exponent."
+  },
+  {
+   "based_on": "Z30-1",
+   "field": "Output",
+   "change": "Other problems in the same Zoo entry: longest repeated substring Õ(n^{2/3}); longest square substring Õ(√n); minimal rotation/suffix and longest Lyndon substring n^{1/2+o(1)}; longest palindromic substring Õ(√n); longest substring without repeated symbols Õ(n^{2/3})",
+   "expected_effect": "Separate algorithm–contract pairs, with query-model speedups of n^{1/3} or about n^{1/2} against linear classical query complexity. Each needs its own classical lower bound and QRAM/oracle accounting."
+  }
+ ]
+}

@@ -1,0 +1,353 @@
+{
+ "written_assessment": "Z08-1 — Cramer–Ducas–Peikert–Regev (CDPR16, Theorem 6.5), combined with the Biasse–Song quantum principal-ideal algorithm: approximate SVP on principal ideals of prime-power cyclotomic rings. LLM assessment pending human review.\n\nVerdict: Indeterminate. The task is approximate SVP in principal ideal lattices of Z[ζ_m] with m = p^k. The input is a principal ideal given as an explicit Z-basis in classical memory, with degree n = φ(m) = Θ(m). The output is a nonzero ideal element whose Euclidean norm, under the canonical embedding, is at most 2^{O(√n log n)}·λ1(I), with bounded failure probability. The comparison is in end-to-end logical work on the reference machine, against the best documented classical method. On the quantum side, the source proves a polynomial-time algorithm (CDPR16, Section 6, Theorem 6.5; arXiv/ePrint 2015/313). It runs the Biasse–Song quantum PIP algorithm to obtain some generator g. It then rounds the H-component of Log g modulo the log-cyclotomic-unit lattice: Theorem 6.3, a classical randomized step with an O(√m log m) sup-norm guarantee. Lemma 6.1 turns this into a generator of norm at most √φ(m)·exp(O(√m log m))·S(I), and λ1(I) = Ω(√m)·S(I). Because the decoding works with Log C directly, the class number h⁺(m) is not needed for this theorem. The h⁺ conjecture only affects the short-generator recovery of Section 4 (footnote 3) and the matching lower bound of Section 6.1. CDPR16 describes the Biasse–Song PIP algorithm as 'fully rigorous'. The oracle of the continuous hidden-subgroup step is an efficiently computable function of the input ideal. It is built as a reversible circuit, so there is no external oracle, and the query-model and gate-level accounts coincide. The quantum upper bound U_Q is poly(n, B), where B is the bit length of the basis entries. The degree of this polynomial is not stated: the full proofs of Biasse–Song appeared only in ePrint 2025/1797, which also gives no explicit degree.\n\nThe classical side has two competitive documented routes, and both are only upper bounds. (a) Schnorr's block-reduction hierarchy, which CDPR16 §1 cites ([Sch87]), trades time 2^{Õ(β)} for approximation factor 2^{Õ(n/β)}. With block size β = Θ(√n) this reaches 2^{O(√n log n)} in time 2^{O(√n)}·poly(n, B). The instantiation is an own derivation: for example, slide reduction (Gama–Nguyen 2008) uses a single-exponential SVP solver (Micciancio–Voulgaris 2010) in dimension β. (b) A classical PIP algorithm can be followed by the classical CDPR decoding. Biasse–Fieker runs in 2^{n^{2/3+o(1)}}, as cited in CDPR16 §1. The subfield algorithm of Biasse–Espitau–Fouque–Gélin–Kirchner (EUROCRYPT 2017; ePrint 2017/142) takes heuristic L_{|Δ|}(1/2) = 2^{Õ(√n)} time. The PHS19 algorithm (ePrint 2019/215) is heuristic. Even if its K-dependent exponential preprocessing is treated as instance-independent case (i), its classical query time at this factor is exp(Õ(n^{2/3})), so it is not more competitive. The best documented classical cost is therefore 2^{Õ(√n)}, against poly(n, B) quantum. If this upper bound were the true classical cost, log S / log C_C → 1, which is the Zoo's 'Superpolynomial' label. However, no published lower bound exists on the cost of any admissible classical algorithm, and none exists on the cost of the specific best-known algorithms; the Schnorr/BKZ and L(1/2) figures are upper bounds or heuristic estimates. No standard complexity hypothesis asserts classical hardness of Ideal-SVP at factors 2^{Õ(√n)}; lattice-based cryptography assumes hardness only at polynomial factors. The evidence therefore consists of classical and quantum upper guarantees alone. This rules out 'Established advantage', 'Advantage over best-known classical methods' and 'Advantage under a named hypothesis'.\n\nNo ceiling below the trivial one is available. Any procedure must read the explicit basis, so L_Q is at least about the input length, which gives only S_E2E ≤ 2^{O(√n)}·poly(n, B). No mechanism limits the comparison, because no comparison is decided. The controlling quantum component is the Biasse–Song continuous-HSP subroutine: its preparation, QFT sampling and the classical lattice post-processing that recovers the S-unit and generator. Its polynomial degree, success amplification and fixed-precision numerics are not quantified in the consulted material. The nominal 'Superpolynomial' claim survives only as a comparison with best-known classical upper bounds: quantum polynomial time against classical 2^{Õ(√n)}. It is not certified as a query-model or end-to-end type. The discrepancy comes from the classical baseline, for which no lower bound is available. Two kinds of evidence would sharpen the result. The first is a published lower bound, or tight cost, for the best-known classical algorithm, or a recognised hardness hypothesis for this approximation regime. Either would allow a best-known or named-hypothesis verdict. The second is an explicit polynomial degree and constants for the Biasse–Song route, which any finite-size statement would need. Scope of consulted sources: the Zoo entry, the CDPR16 full text (via a text proxy), and the abstracts of CDW (ePrint 2016/885), Biasse–Song (ePrint 2025/1797), BEFGK17 (ePrint 2017/142) and PHS19 (ePrint 2019/215). The Biasse–Song SODA'16 text, Regev09, DPW19, BR20 and the Schnorr, Gama–Nguyen and Micciancio–Voulgaris papers were not consulted directly. Reference [679] (an 'Anthropic' preprint, November 2026) could not be located; only an unverified secondary blog post mentions it.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z08-1",
+    "Algorithm": "CDPR16 quantum algorithm for 2^{O(√n log n)}-approximate SVP on principal ideals of prime-power cyclotomic rings (Cramer–Ducas–Peikert–Regev, EUROCRYPT 2016, Theorem 6.5), using the Biasse–Song quantum PIP/S-unit algorithm (SODA 2016) followed by classical rounding in the log-cyclotomic-unit lattice",
+    "Family": "Algebraically Structured Lattice Problems (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given a principal ideal I of Z[ζ_m] (m a prime power, n = φ(m)) by a Z-basis, output a nonzero v ∈ I with ||v|| ≤ γ·λ1(I), γ = 2^{O(√n log n)} (canonical embedding, Euclidean norm)",
+    "Input access": "Explicit classical Z-basis (n×n integer matrix, B bits per entry) and the field description (m) in classical memory; the quantum coprocessor receives information only through controller-issued gates (the HSP oracle function is computed by reversible circuits built from the input); the classical comparator reads the same basis",
+    "Output and accuracy": "Classical vector in I (explicit coordinates); approximation factor 2^{O(√m log m)} = 2^{O(√n log n)} relative to λ1(I); bounded failure probability (randomized; amplifiable by repetition since outputs are checkable for membership and their norms comparable)",
+    "Quantum primitive / cost": "Biasse–Song continuous-HSP (Fourier sampling) S-unit/PIP algorithm to find a generator g, then classical randomized rounding of Log g modulo Log C (CDPR16 Thm 6.3) and Lemma 6.1; total poly(n, B) gate-level/logical work, polynomial degree unspecified; no external oracle (query model coincides with gate model)",
+    "Classical comparator / cost": "Best documented: Schnorr block-reduction hierarchy (cited in CDPR16 §1, [Sch87]) at block size β = Θ(√n): time 2^{O(√n)}·poly(n,B) (upper bound, selected implementation; own instantiation via slide reduction + single-exponential SVP solver); alternative classical PIP (heuristic L_{|Δ|}(1/2) = 2^{Õ(√n)}, BEFGK17; Biasse–Fieker 2^{n^{2/3+o(1)}}) + CDPR classical decoding; PHS19 classical query time exp(Õ(n^{2/3})) after exponential preprocessing (not more competitive). No classical lower bound known.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work (worst-case input, bounded error) on the reference machine, task = 2^{O(√n log n)}-Ideal-SVP for principal ideals in prime-power cyclotomic fields with explicit basis input; quantum upper bound poly(n,B) (source theorem, CDPR16 Thm 6.5 with Biasse–Song) versus best-known classical upper bounds 2^{Õ(√n)}; neither a classical lower bound for all procedures nor a lower bound/tight cost for the best-known classical algorithm is available; no standard hardness hypothesis covers this approximation regime.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "Zoo label 'Superpolynomial' corresponds to polynomial quantum time versus best-known classical 2^{Õ(√n)} upper bounds (log S/log C_C → 1 if those bounds were tight). It is not certified as a query-model or end-to-end type because no classical lower bound or tight cost of the best-known classical algorithm is documented; the discrepancy source is the classical baseline.",
+    "Scientific cautions": "(1) The polynomial degree of the Biasse–Song algorithm is not stated (full proofs deferred to ePrint 2025/1797; earlier commentary called the degree hard to analyse), so no finite-size or crossover statement is possible. (2) CDPR16 calls the Biasse–Song PIP algorithm fully rigorous; Theorem 6.5 avoids the h⁺(m) conjecture by decoding in Log C, but the SG-recovery result (Section 4) and the matching worst-case lower bound on generator length (Lemma 6.2/Thm 6.8) use conjectures on h⁺(m). (3) The approximation factor 2^{O(√n log n)} is the same order as what Schnorr/BKZ-type reduction reaches in subexponential 2^{Õ(√n)} time, so the advantage is subexponential-versus-polynomial, not exponential. (4) The classical 2^{O(√n)} instantiation is an own derivation from the published Schnorr tradeoff; it supplies U_C only. (5) Extensions to arbitrary ideals (CDW21) rely on number-theoretic hypotheses and are a different contract. (6) Reference [679] could not be located as a primary source.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1007/978-3-662-49896-5_20; IACR ePrint 2015/313; doi:10.1137/1.9781611974331.ch64; IACR ePrint 2025/1797",
+    "Speedup ceiling": "Only the trivial interface ceiling: S_E2E ≤ U_C / L_in with U_C = 2^{O(√n)}·poly(n,B) and L_in ≥ about the input length (reading the explicit basis), i.e. S_E2E ≤ 2^{O(√n)}·poly(n,B); no polynomial or polylogarithmic ceiling",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the word-RAM + quantum coprocessor (no external oracle; query and gate accounts coincide)",
+    "Type evidence": "Upper bounds only: U_Q = poly(n,B) (CDPR16 Thm 6.5 + Biasse–Song), U_C = 2^{Õ(√n)} (Schnorr hierarchy; heuristic L(1/2) PIP). If U_C were tight, g = 1 (superpolynomial), but no L_C or L_bk certifies it.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Algebraic number theory and structured lattices",
+    "subfamily": "Approximate shortest vector in principal ideal lattices (prime-power cyclotomic)"
+   },
+   "nominal_claim": {
+    "statement": "For principal ideals in prime-power cyclotomic rings, quantum polynomial-time algorithms achieve an approximation factor exp(Õ(√n)) [596]; no polynomial-time classical algorithm is known for these general guarantees.",
+    "source": "Quantum Algorithm Zoo, entry 'Algebraically Structured Lattice Problems' (citing CDPR16 [596], Biasse–Song [329])",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Running time (quantum polynomial time versus no known classical polynomial-time algorithm)"
+   },
+   "contract": {
+    "task": "γ-Ideal-SVP restricted to principal ideals of Z[ζ_m], m = p^k",
+    "claim_under_test": "Quantum polynomial-time algorithm versus best-known classical algorithms (subexponential 2^{Õ(√n)}) for γ = 2^{O(√n log n)}; superpolynomial speedup in end-to-end work",
+    "input": {
+     "classical": "Explicit Z-basis of I (n×n integers, B bits each) and conductor m in classical memory; promise that I is principal",
+     "quantum": "Same explicit basis; coprocessor accesses it only through controller-issued gates; the continuous-HSP oracle (ideal arithmetic) is synthesized as a reversible circuit from the basis"
+    },
+    "output": "Classical explicit nonzero vector v ∈ I",
+    "accuracy": "||v|| ≤ 2^{O(√n log n)}·λ1(I) (canonical embedding, Euclidean norm)",
+    "reliability": "Success probability ≥ 2/3 (or any constant), amplifiable",
+    "instances": {
+     "N": "n = φ(m), the degree of the cyclotomic field (lattice dimension)",
+     "family": "All principal ideals of prime-power cyclotomic rings, worst case",
+     "parameters_and_scaling": "m = p^k with n = φ(m) = Θ(m) growing; B (entry bit length) varies independently and stays explicit (polynomial dependence on both sides); log|Δ_K| = O(n log n); γ = 2^{O(√n log n)} varies with n as fixed by the source; ε not applicable beyond γ; δ fixed constant; output length n integers; M = 1"
+    },
+    "workload": "Single instance, M = 1",
+    "resource": {
+     "measure": "End-to-end logical work (word operations plus logical gates/measurements)",
+     "statistic": "Worst case over inputs, bounded-error"
+    },
+    "comparator": "Best documented classical method: Schnorr/slide block reduction at β = Θ(√n) (2^{O(√n)}·poly); alternatives considered: heuristic L(1/2) classical PIP (BEFGK17) + CDPR decoding, Biasse–Fieker PIP, PHS19 with preprocessing",
+    "route": "Biasse–Song quantum PIP → CDPR16 Thm 6.3 rounding in Log C → Lemma 6.1 generator as output"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 beyond reading the basis (no instance-dependent preprocessing for block reduction); for the PHS19 alternative, exponential field-dependent preprocessing would be case (i) instance-independent, reported separately",
+      "case": "(iii) trivial / (i) for PHS19 preprocessing",
+      "evidence": "own derivation; PHS19 abstract [S7]"
+     },
+     "number_of_runs": "R_C = 1 (deterministic SVP solver variant) or O(1) with randomized sieving",
+     "cost_per_run": {
+      "expression": "poly(n,B) calls to an SVP solver in dimension β = Θ(√n), each 2^{O(β)}; total 2^{O(√n)}·poly(n,B)",
+      "unit": "word-RAM operations",
+      "conditions": "Schnorr time–approximation tradeoff 2^{Õ(β)} time for factor 2^{Õ(n/β)}; instantiation at β=Θ(√n) gives factor β^{O(n/β)} = 2^{O(√n log n)}",
+      "evidence": "[S2] CDPR16 §1 citing [Sch87]; [S10],[S11] (not consulted); own derivation"
+     },
+     "postprocessing": "0 (output is the first basis vector)",
+     "total": {
+      "expression": "U_C = 2^{O(√n)}·poly(n,B) (upper bound, selected implementation); heuristic alternative L_{|Δ|}(1/2) = 2^{Õ(√n)} via BEFGK17 PIP + classical CDPR decoding",
+      "direction": "upper",
+      "scope": "selected implementations; no lower bound for any classical procedure or for the specific best-known algorithm",
+      "evidence": "[S2],[S6],[S10],[S11]"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Synthesis of the reversible circuit computing the HSP function (ideal arithmetic / representation of ideals) from the basis: poly(n,B), absorbed by execution",
+      "case": "(iii) data-dependent, polynomial; (ii) compilation absorbed",
+      "evidence": "[S3],[S5] (BS16 details not consulted)"
+     },
+     "number_of_runs": "poly(n,B) Fourier-sampling runs (unspecified degree) plus constant-factor repetitions for amplification of the randomized rounding (CDPR16 Thm 6.3)",
+     "cost_per_run": {
+      "preparation": "Superposition over a discretized continuous domain; poly(n,B) gates",
+      "primitive": "Evaluation of the HSP function by reversible circuits + QFT; poly(n,B) gates; oracle charged at implementation cost (no external oracle)",
+      "measurement": "Computational-basis measurement of Fourier samples; poly(n,B)",
+      "evidence": "[S3],[S5]; CDPR16 §1 calls the BS PIP algorithm fully rigorous"
+     },
+     "postprocessing": {
+      "expression": "Classical lattice computations to recover the S-unit lattice/generator g; CDPR16 Thm 6.3 randomized rounding of the H-component of Log g in Log C with O(√m log m) sup-norm error; Lemma 6.1 bound; all poly(n,B)",
+      "evidence": "[S2] §6, Thm 6.3, Lemma 6.1, Cor 6.4"
+     },
+     "total": {
+      "expression": "U_Q = poly(n,B), degree unspecified",
+      "direction": "upper",
+      "scope": "this route",
+      "evidence": "[S2] Thm 6.5; [S3]; [S5]"
+     },
+     "shared_dependencies": "Reading the explicit basis is charged once on each side; the classical CDPR rounding is charged in quantum postprocessing and also appears in the classical PIP-based alternative; oracle-circuit gates are charged inside the primitive, not again in construction beyond synthesis."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup for 2^{O(√n log n)}-Ideal-SVP on principal ideals of prime-power cyclotomics",
+     "comparator": "Schnorr/slide block reduction at β=Θ(√n); heuristic L(1/2) classical PIP + CDPR decoding",
+     "L_C": null,
+     "U_C": "2^{O(√n)}·poly(n,B) (own derivation from Sch87 tradeoff cited in CDPR16 §1); heuristic 2^{Õ(√n)} (BEFGK17)",
+     "L_Q": "Ω(input length) only (reading the basis), not formally established via common-witness sensitivity",
+     "U_Q": "poly(n,B) (CDPR16 Thm 6.5 + Biasse–Song)",
+     "inequality_for_S": "No lower ratio available; S_E2E ≤ U_C/L_Q ≤ 2^{O(√n)}·poly(n,B)",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone → Indeterminate",
+      "Proposition 1 (trivial interface ceiling only)"
+     ],
+     "scope": "End-to-end logical work, worst case, bounded error, explicit-basis input",
+     "assumptions": "Biasse–Song PIP polynomial time (rigorous per CDPR16 §1 and ePrint 2025/1797); no h⁺ assumption needed for Thm 6.5",
+     "verdict": "Indeterminate",
+     "ceiling": "Trivial: 2^{O(√n)}·poly(n,B)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both sides are supported only by upper bounds; no classical lower bound, no published tight cost or lower bound for the best-known classical algorithm, and no standard complexity hypothesis for classical hardness at factor 2^{Õ(√n)}. Hence no ratio certification is possible. If the classical upper bound 2^{Õ(√n)} were tight, g = 1."
+    },
+    {
+     "claim": "Query-model comparison",
+     "comparator": "Same",
+     "L_C": null,
+     "U_C": "Same as end-to-end",
+     "L_Q": null,
+     "U_Q": "poly(n,B)",
+     "inequality_for_S": "Not applicable separately: no designated external oracle; the HSP function is computed by circuits, so query and gate accounts coincide",
+     "propositions_used": [
+      "Step 0: query model coincides with gate model only when oracle is implemented"
+     ],
+     "scope": "Same",
+     "assumptions": "Same",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "There is no source-level oracle separation; the comparison reduces to the end-to-end account, which is Indeterminate."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (oracle-circuit synthesis from basis)",
+      "cost": "poly(n,B)",
+      "S_j": "U_C/poly = 2^{O(√n)} (upper estimate only)"
+     },
+     {
+      "name": "Loading/preparation",
+      "cost": "poly(n,B)",
+      "S_j": "2^{O(√n)} (upper estimate only)"
+     },
+     {
+      "name": "Quantum processing (HSP function evaluation + QFT, all runs)",
+      "cost": "poly(n,B), degree unspecified",
+      "S_j": "2^{O(√n)} (upper estimate only)"
+     },
+     {
+      "name": "Extraction (Fourier-sample measurements)",
+      "cost": "poly(n,B)",
+      "S_j": "2^{O(√n)} (upper estimate only)"
+     },
+     {
+      "name": "Classical postprocessing (S-unit/generator recovery, CDPR rounding)",
+      "cost": "poly(n,B)",
+      "S_j": "2^{O(√n)} (upper estimate only)"
+     }
+    ],
+    "dominant_component": "Not determined: the Biasse–Song HSP subroutine (quantum processing with its classical post-processing) is presumed dominant, but the polynomial degrees are not documented; compared against classical 2^{Õ(√n)} (upper bound only)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism decided; cautions: unquantified polynomial degree (quantum overhead), absence of classical lower bound (classical baseline evidence gap)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Algebraically Structured Lattice Problems'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text and reference list [596],[597],[329],[599],[598],[600],[679],[681]",
+     "result": "Nominal claim (Superpolynomial; exp(Õ(√n)) in quantum polynomial time for principal ideals)",
+     "status": "provided and consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "R. Cramer, L. Ducas, C. Peikert, O. Regev, Recovering Short Generators of Principal Ideals in Cyclotomic Rings, EUROCRYPT 2016, pp. 559–585",
+     "identifier": "doi:10.1007/978-3-662-49896-5_20; IACR ePrint 2015/313",
+     "locator": "Abstract; §1 (Biasse–Song 'fully rigorous'; Biasse–Fieker 2^{n^{2/3+o(1)}}; Schnorr [Sch87] tradeoff; implications list); §4 Thm 4.1 and footnote 3 (h⁺ conjecture for SG recovery); §6 Lemma 6.1, Thm 6.3, Cor 6.4, Thm 6.5 (2^{O(√m log m)} approx-SVP in quantum poly time), Lemma 6.2/Thm 6.8 (generator-length lower bound)",
+     "result": "Quantum polynomial-time 2^{O(√n log n)}-approximate SVP on principal ideals; classical comparators cited",
+     "status": "provided and consulted (full text via text proxy of the author-hosted PDF)"
+    },
+    {
+     "id": "S3",
+     "reference": "J.-F. Biasse, F. Song, Efficient quantum algorithms for computing class groups and solving the principal ideal problem in arbitrary degree number fields, SODA 2016, pp. 893–902",
+     "identifier": "doi:10.1137/1.9781611974331.ch64",
+     "locator": "Theorem 1.3 (PIP), as cited by secondary sources",
+     "result": "Quantum polynomial-time PIP / S-unit computation",
+     "status": "provided; not consulted directly"
+    },
+    {
+     "id": "S4",
+     "reference": "R. Cramer, L. Ducas, B. Wesolowski, Short Stickelberger Class Relations and Application to Ideal-SVP (EUROCRYPT 2017) / Mildly Short Vectors in Cyclotomic Ideal Lattices in Quantum Polynomial Time (JACM 68(2), 2021)",
+     "identifier": "IACR ePrint 2016/885",
+     "locator": "Abstract",
+     "result": "Prior works solve SVP for principal ideals in quantum poly time at exp(Õ(√n)); extension to all ideals under a number-theoretic hypothesis",
+     "status": "provided; abstract consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "J.-F. Biasse, F. Song, detailed proofs of the SODA'16 quantum S-unit algorithm",
+     "identifier": "IACR ePrint 2025/1797",
+     "locator": "Abstract",
+     "result": "Confirms polynomial time for S-units, PIP, etc.; no explicit polynomial degree",
+     "status": "found by search; abstract consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "J.-F. Biasse, T. Espitau, P.-A. Fouque, A. Gélin, P. Kirchner, Computing Generator in Cyclotomic Integer Rings: A Subfield Algorithm for the Principal Ideal Problem in L(1/2), EUROCRYPT 2017, pp. 60–88",
+     "identifier": "IACR ePrint 2017/142",
+     "locator": "Abstract",
+     "result": "Heuristic classical L_{|Δ|}(1/2) PIP in prime-power cyclotomic fields",
+     "status": "found by search; abstract consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "A. Pellet-Mary, G. Hanrot, D. Stehlé, Approx-SVP in Ideal Lattices with Pre-processing, EUROCRYPT 2019",
+     "identifier": "IACR ePrint 2019/215",
+     "locator": "Abstract",
+     "result": "Heuristic classical query time exp(Õ((log|Δ|)^{max(2/3,1−2α)})) for factor exp(Õ((log|Δ|)^{α+1}/n)) after exponential preprocessing",
+     "status": "provided; abstract consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "L. Ducas, M. Plançon, B. Wesolowski, On the Shortness of Vectors to Be Found by the Ideal-SVP Quantum Algorithm, CRYPTO 2019; O. Bernard, A. Roux-Langlois, Twisted-PHS, ASIACRYPT 2020",
+     "identifier": "IACR ePrint 2019/234; IACR ePrint 2020/1081",
+     "locator": null,
+     "result": "Heuristic refinements (not used for bounds)",
+     "status": "provided; not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "O. Regev, On Lattices, Learning with Errors, Random Linear Codes, and Cryptography, JACM 56(6), 2009; '[679] Anthropic, Galactic quasi-polynomial quantum algorithms for integral and module lattices, preprint Nov 2026'",
+     "identifier": null,
+     "locator": null,
+     "result": "Related primitives/extensions (not used for this contract); [679] not located as a primary source",
+     "status": "provided; not consulted"
+    },
+    {
+     "id": "S10",
+     "reference": "C.-P. Schnorr, A hierarchy of polynomial time lattice basis reduction algorithms, Theoretical Computer Science 53, 1987; N. Gama, P. Q. Nguyen, Finding short lattice vectors within Mordell's inequality, STOC 2008",
+     "identifier": null,
+     "locator": "Block-reduction time–approximation tradeoff",
+     "result": "Classical U_C via block size β",
+     "status": "cited in S2 (Sch87) / known reference; not consulted"
+    },
+    {
+     "id": "S11",
+     "reference": "D. Micciancio, P. Voulgaris, A deterministic single exponential time algorithm for most lattice problems based on Voronoi cell computations, STOC 2010",
+     "identifier": null,
+     "locator": null,
+     "result": "SVP in dimension β in 2^{O(β)} time (oracle for block reduction)",
+     "status": "known reference; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound L_C or L_bk",
+     "reason": "No published lower bound on classical procedures or on the cost of the best-known classical algorithms (Schnorr/BKZ at β=Θ(√n); L(1/2) PIP) exists in the consulted material",
+     "evidence_needed": "A published tight cost or lower bound for the best-known classical algorithm, or a recognised hardness hypothesis for 2^{Õ(√n)}-Ideal-SVP"
+    },
+    {
+     "field": "Quantum polynomial degree and constants",
+     "reason": "Biasse–Song (SODA'16; ePrint 2025/1797) gives polynomial time without explicit degree",
+     "evidence_needed": "Explicit gate/logical-work bound for the continuous-HSP S-unit/PIP algorithm, including precision and amplification"
+    },
+    {
+     "field": "Exact polylog factor in classical instantiation",
+     "reason": "The 2^{O(√n)} classical bound is an own instantiation of the Schnorr tradeoff",
+     "evidence_needed": "A published analysis of block reduction reaching 2^{O(√n log n)} approximation with its running time"
+    },
+    {
+     "field": "Biasse–Song hypotheses",
+     "reason": "The SODA'16 text was not consulted; CDPR16 calls it fully rigorous, but class-group-related results in this line often use GRH",
+     "evidence_needed": "Theorem statement of BS16 Thm 1.3 / ePrint 2025/1797 on PIP hypotheses"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z08-1",
+   "field": "Instances",
+   "change": "Arbitrary (non-principal) ideals and arbitrary cyclotomic conductors (CDW17/CDW21)",
+   "expected_effect": "Quantum route remains polynomial but relies on number-theoretic hypotheses (Stickelberger relations / class-group distribution); the verdict could become a named-hypothesis case, with the same subexponential classical upper bounds"
+  },
+  {
+   "based_on": "Z08-1",
+   "field": "Output",
+   "change": "Short-generator recovery (SG-PIP) under a distributional promise (CDPR16 Thm 4.1) instead of approx-SVP",
+   "expected_effect": "Classical comparator becomes classical PIP (heuristic L(1/2), Biasse–Fieker 2^{n^{2/3+o(1)}}) + classical decoding; quantum polynomial time depends on the h⁺(m) conjecture"
+  },
+  {
+   "based_on": "Z08-1",
+   "field": "Accuracy",
+   "change": "Polynomial approximation factor (e.g. O(n)) for ideals/modules, as claimed by reference [679] with quasipolynomial quantum time",
+   "expected_effect": "Classical best-known cost becomes 2^{Θ̃(n)}-type (sieving/enumeration), quantum quasipolynomial with very large auxiliary lattices; requires locating and verifying [679]"
+  },
+  {
+   "based_on": "Z08-1",
+   "field": "Comparator",
+   "change": "PHS19 / Twisted-PHS classical algorithms with field-dependent exponential preprocessing treated as instance-independent (case (i))",
+   "expected_effect": "Classical query time exp(Õ(n^{2/3})) at this factor in the PHS19 abstract, not better than block reduction; would only matter for other tradeoff points"
+  },
+  {
+   "based_on": "Z08-1",
+   "field": "Resource",
+   "change": "Physical time or concrete logical gate counts at specific n",
+   "expected_effect": "Requires explicit Biasse–Song polynomial degree and fault-tolerance costs; currently unavailable, so finite-size comparisons cannot be made"
+  },
+  {
+   "based_on": "Z08-1",
+   "field": "Route",
+   "change": "Heuristic refinements of the rounding step (DPW19) yielding better concrete approximation factors",
+   "expected_effect": "Improves constants and factors heuristically; does not provide classical lower bounds, so the comparison status is unlikely to change"
+  }
+ ]
+}

@@ -1,0 +1,292 @@
+{
+ "written_assessment": "V12-1 — q-means (Kerenidis, Landman, Luongo, Prakash, NeurIPS 2019, arXiv:1812.03584): one δ-k-means iteration with classical centroid output from a dataset stored in a KP-tree/QRAM structure. This is an LLM assessment, pending human review.\n\nVerdict: No claimed advantage within scope, negative tier (iii) conditional. The task is one approximate Lloyd iteration (δ-k-means, S1 Sec. 1.3). Given N data vectors v_i in R^d with 1 ≤ ||v_i||^2 ≤ η and k current centroids, the procedure returns k classical centroids. Each centroid must lie within δ/2 of the mean of a cluster whose labels are δ-admissible, and every cluster has size Ω(N/k). The comparator is the dequantized ℓ2-sampling algorithm of Cornelissen, Doriguello, Luongo and Tang (S2, Theorem 11). The resource is per-iteration logical work, with each access to the data structure charged at the logarithmic cost both sources assume; the bounds are also checked in query counts.\n\nThe source gives the quantum side QRAM access to the data (S1 Thm. 2.3) and compares its running time with classical Lloyd's O(kNd) per iteration (S1 Sec. 1.2 and abstract). Following step 1(d), the classical interface is fixed as an audit promise. The classical side gets access to the same KP-tree structure that underlies the QRAM, which provides entry, norm and ℓ2-sampling access (S2 Def. 9). The output is the k·d centroid coordinates in classical form.\n\nq-means runs in Õ(kd(η/δ^2)κ(V)(μ(V)+kη/δ) + k^2(η^1.5/δ^2)κ(V)μ(V)) per iteration with high probability (S1 Thm. 5.1), which is polylogarithmic in N. S2 Thm. 11 solves the stricter (ε,0)-k-means, with exact labels, in O((||V||^2/N + ||V||_{2,1}^2/N^2)·k^2 d/ε^2·(k+log(Nd))·log(k/δ_f)), where ε = δ/2 and δ_f is the failure probability. Because 1 ≤ ||v_i||^2 ≤ η, this is O(η k^2 d (k+log Nd) log(k/δ_f)/δ^2) (own derivation), which is also polylogarithmic in N. S2 Sec. 1.1 says so directly: the classical algorithm matches q-means' logarithmic dependence on N. The nominal exponential-in-N saving therefore holds only against Lloyd's algorithm, which reads all the data. It is not an advantage over the best documented classical method for the same access structure. The controlling mechanism is classical competition: the KP-tree that makes q-means sublinear also gives the classical side sampling access, so the relevant structure is shared by both procedures.\n\nS2 (Result 1, Thm. 21) proves query lower bounds for computing ε-accurate centroids from entry and norm queries. The quantum bound is Ω(min{(||V||_F/√N)kd/ε, Nd}) and the randomized classical bound is Ω(min{(||V||_F^2/N)kd/ε^2, Nd}). Because ||V||_F/√N ≥ 1, every quantum procedure under this access model makes at least Ω(kd/δ) queries once N exceeds roughly k/δ, and each query costs at least one operation. Combining this with the classical upper bound gives S ≤ U_C/L_Q = O(η k (k+log Nd) log(k/δ_f)/δ) (own derivation from S1 Thm. 5.1 normalisation and S2 Thms. 11 and 21). For fixed k, d, η and δ this ceiling is polylogarithmic in N, which excludes the claimed N^c and exponential-in-N speedups for every quantum algorithm with this access.\n\nThe exclusion is task-wide only to the extent that S2's lower bound covers the full KP-tree interface. Thm. 21 is stated for entry and norm queries on a centroid task with a given partition, which S2 calls easier than k-means. The KP-tree also exposes partial sums of squared entries, and whether the hard instance stays hard under that richer access was not verified. The route-specific ceiling is independent of this point. The q-means route itself performs vector-state tomography with on the order of d/δ^2 repetitions per centroid (S1 Thm. 2.5, Alg. 1 Step 4), which gives S ≤ O(η k (k+log Nd) log(k/δ_f)) for that route.\n\nBecause the classical cost is itself polylogarithmic in N, log C_C is not Ω(log N). The ceiling therefore does not fix a classical-cost-relative exponent g, so both type fields remain Not determined. In query counts, the dependence on N is polylogarithmic on both sides, and no certified separation in any parameter follows for the original q-means. The classical lower bound Ω(kd/δ^2) is smaller than q-means' upper bound, which contains κ(V), μ(V) and an η^2 k^2 d/δ^3 term. In k alone, q-means' upper bound grows as k^2 d and the classical upper bound as k^3 d, but these are two upper bounds, so the comparison in k is undecided. S2 reports that its own classical algorithm is suboptimal in k and d.\n\nEnd to end from explicitly supplied raw data, building the QRAM costs O(log^2 N) per entry (S1 Thm. 2.3), so the q-means route needs Ω(Nd) writes. Lloyd's algorithm costs O(kNd) per iteration. The end-to-end ratio is therefore at most O(kT) against T Lloyd iterations, and O(polylog) against the dequantized method once its structure is built. This ceiling applies only to the q-means route. It is not universal: a single changed point moves a centroid by O(k√η/N), which is below δ for large N, so common-witness sensitivity fails and Proposition 2 gives no Ω(Nd) floor for all procedures.\n\nThe data that would sharpen the result are:\n- a lower bound covering the full KP-tree/QRAM interface;\n- a classical lower bound in k and d;\n- the scaling of κ(V) and μ(V) along the data family;\n- a physical cost model for QRAM.\n\nThe improved quantum algorithm in S2 (Thms. 14 and 17) is a different route, with a claimed quadratic improvement in 1/ε and ||V||/√N. It is listed as a candidate variant and not assessed here.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V12-1",
+    "Algorithm": "q-means (Kerenidis, Landman, Luongo, Prakash; NeurIPS 2019; arXiv:1812.03584v2)",
+    "Family": "Not assigned (new case; no historical label supplied). Descriptive: quantum machine learning, clustering",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "One δ-k-means iteration (approximate Lloyd step): given N vectors in R^d with 1 ≤ ||v_i||^2 ≤ η and k current centroids, output k new centroids, each within δ/2 of the mean of a cluster with δ-admissible labels (S1 Sec. 1.3); clusters of size Ω(N/k).",
+    "Input access": "Data matrix V stored in a KP-tree. Quantum side: QRAM queries and state preparation in O(polylog(Nd)) per access, an architecture assumption (S1 Thm. 2.3). Classical side (audit promise): classical entry, norm and ℓ2-sampling access to the same structure, O(log Nd) per operation (S2 Def. 9). Construction: O(log^2 N) per inserted entry, shared and reusable.",
+    "Output and accuracy": "k classical centroid vectors (k·d numbers), each with ℓ2 error < δ/2 to the mean of a δ-admissible clustering; labels are not output. Success with high probability (S1 sub-results: 1-1/poly(d) and 1-2Δ); the classical algorithm uses failure probability δ_f.",
+    "Quantum primitive / cost": "Coherent distance estimation and minimum finding, quantum linear algebra for centroid states, and vector-state tomography with QRAM write-back. Per iteration Õ(kd(η/δ^2)κ(V)(μ(V)+kη/δ) + k^2(η^1.5/δ^2)κ(V)μ(V)), polylogarithmic in N (S1 Thm. 5.1). QRAM access is charged at its assumed polylog cost.",
+    "Classical comparator / cost": "Dequantized ℓ2-sampling (ε,0)-k-means (S2 Thm. 11): O((||V||^2/N + ||V||_{2,1}^2/N^2)·k^2 d/ε^2·(k+log Nd)·log(k/δ_f)), at most O(η k^2 d (k+log Nd) log(k/δ_f)/δ^2) with ε = δ/2 (upper bound, selected implementation). Randomized classical query lower bound Ω(min{(||V||_F^2/N)kd/ε^2, Nd}) (S2 Thm. 21). Source-stated baseline: Lloyd's O(kNd) per iteration (S1 Sec. 1.2).",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(iii) conditional",
+    "Logical scope": "Per-iteration logical work and queries with KP-tree/QRAM-backed access shared by both sides. Exclusion: a speedup polynomial or exponential in N is excluded for every quantum procedure under S2's entry/norm query model, with k, d, η, δ fixed. The route-specific exclusion holds for q-means irrespective of that model.",
+    "Limiting mechanism": "Classical competition",
+    "Nominal-claim discrepancy": "The source claims running time polylogarithmic in N against classical O(kNd) per iteration, an exponential saving in N. This survives only against Lloyd's full-scan algorithm, not against the best documented comparator under the same data structure (S2 Thm. 11, also polylog in N). It survives neither as a query-model type nor as an end-to-end type. Source of the discrepancy: the classical baseline; the explicit-data loading cost compounds it end to end.",
+    "Scientific cautions": "(1) S2 Thm. 21 is proved for entry and norm query access on a centroid task with a given partition, which S2 calls easier than (ε,τ)-k-means. Coverage of the full KP-tree interface (partial sums of squared entries) was not verified; the route-specific ceiling does not depend on it. (2) Mapping δ-k-means to (ε,τ) = (δ/2, δ) follows S2's attribution; an (ε,0) output also satisfies δ-k-means. (3) κ(V) and μ(V) (μ ≤ ||V||_F) may grow with the data family; S1's well-clusterable regime (Thm. 5.2) removes them. (4) QRAM with polylog access time is an unproven hardware assumption. (5) Classical cost is polylog in N, so the polylog ceiling does not fix g. (6) The source contains internal inconsistencies about η normalisation (Def. 1 sets η ≤ 1). (7) End to end from raw explicit data, the q-means route pays Ω(Nd) QRAM construction; this is own derivation from S1 Thm. 2.3.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Task-wide, under the S2 Thm. 21 access model: S = O(η k (k+log Nd) log(k/δ_f)/δ), polylogarithmic in N for fixed k, d, η, δ. Route-specific for q-means: S = O(η k (k+log Nd) log(k/δ_f)). End to end from raw data, for the q-means route: S_E2E = O(kT) against T Lloyd iterations and O(polylog Nd) against the dequantized method including its construction.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Per-iteration queries to the KP-tree/QRAM structure and logical work with polylog-cost structure access; end-to-end logical work from raw data reported separately.",
+    "Type evidence": "Both sides are polylogarithmic in N (S1 Thm. 5.1; S2 Thm. 11). The upper ratio is polylog in N and log C_C is not Ω(log N), so g is not determined. No diverging lower ratio exists: the classical lower bound Ω(kd/δ^2) is below q-means' upper bound.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None. Audit promise per step 1(d): classical side receives classical entry, norm and sampling access to the same KP-tree data structure, and the output is k classical centroids."
+   },
+   "taxonomy": {
+    "task_family": "Machine learning / data analysis",
+    "subfamily": "Clustering: approximate Lloyd (k-means) iteration with classical centroid output"
+   },
+   "nominal_claim": {
+    "statement": "q-means outputs with high probability a good approximation of the k centroids, with running time per iteration only polylogarithmic in N, offering substantial savings compared to classical k-means (O(kdN) per iteration).",
+    "source": "S1 abstract, Sec. 1.2, Sec. 1.4 Result 1, Thm. 5.1",
+    "claimed_type": "Superpolynomial (exponential) in N per iteration",
+    "claimed_resource": "Per-iteration running time with data in QRAM"
+   },
+   "contract": {
+    "task": "One δ-k-means iteration: from V and the current centroids, output new centroids within δ/2 of the means of a δ-admissible clustering.",
+    "claim_under_test": "q-means per-iteration cost grows asymptotically more slowly in N (and overall) than the best classical method for the same task and access.",
+    "input": {
+     "classical": "V in classical memory in the KP-tree structure; entry, norm and ℓ2-sampling access at O(log Nd) each (S2 Def. 9); current centroids are classical.",
+     "quantum": "QRAM access to the same KP-tree: |i>|0> to |i>|v_i> and the norm superposition, at O(polylog Nd) each (S1 Thm. 2.3), an architecture assumption."
+    },
+    "output": "k classical centroid vectors in R^d; labels not required.",
+    "accuracy": "||c_j - mean of cluster j|| < δ/2, with labels δ-admissible (S1 Sec. 1.3).",
+    "reliability": "High probability, taken as constant or 1/poly failure δ_f on both sides.",
+    "instances": {
+     "N": "Number of data points",
+     "family": "1 ≤ ||v_i||^2 ≤ η; cluster sizes Ω(N/k); general V (S1 Thm. 5.1)",
+     "parameters_and_scaling": "N grows. k, d, η, δ are fixed for the ceiling statement and otherwise kept explicit. κ(V) and μ(V) are data-dependent with unspecified dependence on N. δ_f is constant."
+    },
+    "workload": "M = 1: one iteration on one dataset; construction of the shared structure is charged once and reported separately.",
+    "resource": {
+     "measure": "Logical work on the reference machine with structure access at its assumed log-cost; also query count",
+     "statistic": "Worst case over admissible instances, with the stated success probability"
+    },
+    "comparator": "Best documented: S2 Thm. 11 dequantized ℓ2-sampling algorithm. Also considered: Lloyd's O(kNd) (S1) and S2 Thm. 12 (dimension-free (ε,τ) variant).",
+    "route": "Original q-means (S1 Alg. 1, Thm. 5.1)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): KP-tree built from data, O(log^2 N) per entry, O(Nd log^2 N) total (own derivation from S1 Thm. 2.3). It is shared with the quantum side and outside the per-iteration account.",
+     "number_of_runs": "1 randomized run; success amplification included via the log(k/δ_f) factor",
+     "cost_per_run": "O((||V||^2/N + ||V||_{2,1}^2/N^2)·k^2 d/ε^2·(k+log Nd)·log(k/δ_f)), at most O(η k^2 d (k+log Nd) log(k/δ_f)/δ^2) (S2 Thm. 11; bound via ||V||^2/N ≤ η and ||V||_{2,1}^2/N^2 ≤ η is own derivation)",
+     "postprocessing": "Included in Thm. 11 (averaging sampled contributions)",
+     "total": "Per iteration O(η k^2 d (k+log Nd) log(k/δ_f)/δ^2): an upper bound, polylog in N. Lower bound Ω(min{(||V||_F^2/N)kd/δ^2, Nd}) randomized queries (S2 Thm. 21)."
+    },
+    "quantum": {
+     "construction": "Case (iii): the same KP-tree/QRAM, O(Nd log^2 N) when built from raw data (S1 Thm. 2.3); shared, so outside the per-iteration account. Instance-independent circuit compilation (case i) is not reported in S1.",
+     "number_of_runs": "Tomography repetitions: on the order of d log d/δ^2 (norm-rescaled) copies per centroid for k centroids (S1 Thm. 2.5, Alg. 1 Step 4), with coherent amplitude estimation inside each run.",
+     "cost_per_run": {
+      "preparation": "QRAM queries at polylog(Nd) each (assumption, S1 Thm. 2.3)",
+      "primitive": "Distance estimation Õ(kη/δ) (S1 Thm. 4.1), minimum finding, and quantum linear algebra with κ(V)μ(V) dependence (S1 Thm. 2.4)",
+      "measurement": "Vector-state tomography (S1 Thm. 2.5); QRAM write-back of k·d centroid entries"
+     },
+     "postprocessing": "Classical reconstruction of k centroids from tomography counts, O(kd log d/δ^2)-type",
+     "total": "Õ(kd(η/δ^2)κ(V)(μ(V)+kη/δ) + k^2(η^1.5/δ^2)κ(V)μ(V)) per iteration (S1 Thm. 5.1): an upper bound with oracle calls charged at the QRAM assumption. Task-wide quantum query lower bound Ω(min{(||V||_F/√N)kd/δ, Nd}) (S2 Thm. 21)."
+    },
+    "shared_dependencies": "KP-tree construction appears once and is shared. Tomography repetitions multiply the per-copy preparation and primitive cost already inside Thm. 5.1 and are not charged again."
+   },
+   "comparisons": [
+    {
+     "claim": "Per-iteration speedup in N (nominal exponential) and overall",
+     "comparator": "S2 Thm. 11 dequantized algorithm on the same KP-tree structure",
+     "L_C": "Ω(min{(||V||_F^2/N)kd/δ^2, Nd}) randomized queries (S2 Thm. 21; given-partition task); lower bound, every classical procedure in the query model",
+     "U_C": "O(η k^2 d (k+log Nd) log(k/δ_f)/δ^2) (S2 Thm. 11 plus own norm bound); upper bound, selected implementation",
+     "L_Q": "Task-wide: Ω(min{(||V||_F/√N)kd/δ, Nd}), at least Ω(kd/δ) for N greater than about k/δ (S2 Thm. 21). Route: at least on the order of k·d/δ^2 tomography copies (own derivation from S1 Thm. 2.5).",
+     "U_Q": "Õ(kd(η/δ^2)κ(μ+kη/δ) + k^2 η^1.5 κμ/δ^2) (S1 Thm. 5.1)",
+     "inequality_for_S": "S ≤ U_C/L_Q = O(η k (k+log Nd) log(k/δ_f)/δ) task-wide; S ≤ O(η k (k+log Nd) log(k/δ_f)) for the q-means route. L_C/U_Q = O(1) or vanishing, so there is no lower certificate.",
+     "propositions_used": "Evidence-to-claim matrix (U_C with L_Q); ceiling levels (polylog ceiling)",
+     "scope": "Every quantum procedure in S2's entry/norm query model (task-wide part); the q-means route (route part); k, d, η, δ fixed for the polylog-in-N statement",
+     "assumptions": "Cluster sizes Ω(N/k); 1 ≤ ||v_i||^2 ≤ η; QRAM and KP-tree access at log cost; S2's lower bound transfers from the given-partition task to δ-k-means as S2 states",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "Polylogarithmic in N (task-wide under the S2 model)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both procedures cost polylog N per iteration. S2's quantum lower bound Ω(kd/δ), set against the classical upper bound, leaves at most a polylog(N)·poly(k, η, 1/δ) ratio, which excludes N^c and exponential-in-N speedups. Because C_C itself is polylog in N, g is not fixed. In other parameters only upper bounds are compared, which is undecided."
+    },
+    {
+     "claim": "End-to-end speedup from explicitly supplied raw data (construction charged once)",
+     "comparator": "Lloyd's algorithm O(kNd) per iteration (S1), or S2 Thm. 11 with an O(Nd log) structure build",
+     "L_C": null,
+     "U_C": "O(Nd log^2 N) + O(η k^2 d (k+log Nd) log(k/δ_f)/δ^2) (own derivation from S1 Thm. 2.3 and S2 Thm. 11), or O(kNd) per Lloyd iteration",
+     "L_Q": "Ω(Nd) for the q-means route, since every entry must be written into QRAM (own derivation from S1 Thm. 2.3); route-specific only",
+     "U_Q": "O(Nd log^2 N) + U_Q per iteration",
+     "inequality_for_S": "S_E2E ≤ O(polylog Nd) against the dequantized method; S_E2E ≤ O(kT) against T Lloyd iterations",
+     "propositions_used": "Route-specific ceiling via construction lower bound; Proposition 2 not applicable (common-witness sensitivity fails because a single point shifts a centroid by O(k√η/N) < δ)",
+     "scope": "q-means route only",
+     "assumptions": "Raw data supplied explicitly; QRAM construction at O(log^2 N) per entry",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(polylog) or O(kT), route-specific",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The q-means route must load all Nd entries, while the classical comparator spends the same order of work or less. There is no universal Ω(Nd) floor, so this bounds only the evaluated route."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Shared KP-tree/QRAM construction",
+      "cost": "O(Nd log^2 N), once; shared",
+      "S_j": "Outside the per-iteration account; end-to-end S_j = O(polylog) against the dequantized method"
+     },
+     {
+      "name": "Data access (QRAM queries)",
+      "cost": "polylog(Nd) per query, times the query count",
+      "S_j": "Polylog-in-N ratio; not a separator"
+     },
+     {
+      "name": "Quantum processing (distance estimation, linear algebra)",
+      "cost": "Õ with κ(V)μ(V) and kη/δ factors",
+      "S_j": "Can be below 1 when κ(V) or μ(V) is large"
+     },
+     {
+      "name": "Extraction (tomography plus write-back)",
+      "cost": "About k·d log d/δ^2 copies times the per-copy cost",
+      "S_j": "At most O(η k (k+log Nd) log(k/δ_f))"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(kd log d/δ^2)",
+      "S_j": "O(polylog)·poly(k, η)"
+     }
+    ],
+    "dominant_component": "Extraction via tomography repetitions times per-copy linear-algebra cost (the kd·η/δ^2·κ(μ+kη/δ) term of S1 Thm. 5.1), compared with the classical O(η k^2 d (k+log Nd)/δ^2)",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Classical competition (controlling): the dequantized ℓ2-sampling algorithm uses the same data structure and is also polylog in N",
+     "Route-specific interface bottleneck: tomography repetitions, and Ω(Nd) QRAM construction end to end",
+     "Quantum overhead: κ(V) and μ(V) factors from quantum linear algebra",
+     "Unfavorable scaling: possible growth of κ(V) and μ(V) along the data family (unspecified)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "I. Kerenidis, J. Landman, A. Luongo, A. Prakash, q-means: A quantum algorithm for unsupervised machine learning, NeurIPS 32 (2019)",
+     "identifier": "arXiv:1812.03584 (v2)",
+     "locator": "Abstract; Sec. 1.2 (Lloyd O(kNd)); Sec. 1.3 (δ-k-means); Thm. 2.3 (QRAM); Thm. 2.4; Thm. 2.5 (tomography); Def. 1; Thm. 4.1; Alg. 1; Thm. 5.1; Thm. 5.2",
+     "result": "Quantum per-iteration cost, task definition, access assumption, source comparator",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML; the PDF could not be parsed)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Cornelissen, J. F. Doriguello, A. Luongo, E. Tang, Do you know what q-means? (v1 by Doriguello, Luongo, Tang)",
+     "identifier": "arXiv:2308.09701 (v3, 17 Jul 2025)",
+     "locator": "Abstract; Sec. 1 and 1.1 (Fact 1, Result 1); Sec. 2.1 Defs. 9 and 10; Thm. 11; Thm. 12; Thms. 14 and 17; Thm. 21",
+     "result": "Dequantized classical upper bound, classical and quantum query lower bounds, improved quantum algorithm",
+     "status": "Consulted (arXiv abstract and HTML v3); found by search, not provided"
+    },
+    {
+     "id": "S3",
+     "reference": "I. Kerenidis, A. Prakash, Quantum recommendation systems (KP-tree/QRAM)",
+     "identifier": null,
+     "locator": null,
+     "result": "KP-tree data structure underlying S1 Thm. 2.3",
+     "status": "Cited in S1 and S2; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "E. Tang, dequantized recommendation systems algorithm",
+     "identifier": null,
+     "locator": null,
+     "result": "Discussed in S1 Sec. 1.1 as a dequantization precedent",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "A. Nayak, F. Wu, quantum query complexity of approximating the median and related statistics",
+     "identifier": null,
+     "locator": "S2 Fact 19",
+     "result": "Hamming-weight approximation bounds used in S2 Thm. 21",
+     "status": "Cited in S2; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Task-wide quantum lower bound",
+     "reason": "S2 Thm. 21 covers entry and norm queries on a given-partition centroid task. Coverage of the full KP-tree interface (partial-sum queries, state preparation) and of δ-k-means with centroid input was not verified.",
+     "evidence_needed": "Lower-bound proof under the full QRAM/KP-tree access model for (δ/2, δ)-k-means"
+    },
+    {
+     "field": "Classical lower bound in k and d",
+     "reason": "S2 reports its classical algorithm is suboptimal in k and d; q-means' k^2 against classical k^3 is a comparison of upper bounds only",
+     "evidence_needed": "A tight classical bound in k and d"
+    },
+    {
+     "field": "κ(V) and μ(V) scaling",
+     "reason": "Data-dependent quantities with dependence on N not specified",
+     "evidence_needed": "Characterisation along the instance family"
+    },
+    {
+     "field": "QRAM implementation cost",
+     "reason": "Polylog access time is assumed, not derived on the reference machine",
+     "evidence_needed": "Active or passive QRAM cost model with topology"
+    },
+    {
+     "field": "Explicit success probability of S1 Thm. 5.1",
+     "reason": "Thm. 5.1 states only 'with high probability'",
+     "evidence_needed": "Union-bound account over subroutines"
+    },
+    {
+     "field": "Classical sampling-structure construction cost in S2",
+     "reason": "Not stated in the consulted excerpts; O(Nd log^2 N) is own derivation from S1 Thm. 2.3",
+     "evidence_needed": "Explicit construction bound"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V12-1",
+   "field": "Route",
+   "change": "Replace original q-means with the improved quantum algorithm of S2 (Thm. 14 for (ε,0); Thm. 17 for (ε,τ)), which uses no quantum linear algebra or tomography",
+   "expected_effect": "Quantum cost Õ((√k||V||/√N + √d||V||_{2,1}/N)k^{3/2}d/ε(√k+log N)), quadratically better in 1/ε and ||V||/√N than the S2 classical bound. Against the classical lower bound Ω((||V||_F^2/N)kd/ε^2), this may certify a parameter-regime polynomial advantage in ε in the query model."
+  },
+  {
+   "based_on": "V12-1",
+   "field": "Input",
+   "change": "Raw data supplied explicitly in classical memory with no prebuilt KP-tree; construction charged",
+   "expected_effect": "The q-means route pays Ω(Nd) QRAM construction. Classical uniform row sampling with rejection on norms may be sublinear in N (own conjecture), so S_E2E would be bounded or vanishing for the q-means route."
+  },
+  {
+   "based_on": "V12-1",
+   "field": "Instances",
+   "change": "k grows with δ, η, κ(V), μ(V) fixed, or S1's well-clusterable regime (Thm. 5.2)",
+   "expected_effect": "q-means upper bound about k^2 d (or k^2 d η^2.5/δ^3) against classical upper bound k^3 d; undecided without a classical lower bound in k"
+  },
+  {
+   "based_on": "V12-1",
+   "field": "Output",
+   "change": "Require explicit cluster labels for all N points",
+   "expected_effect": "Output lower bound Ω(N) on both sides gives an interface ceiling, bounded up to logarithmic factors"
+  },
+  {
+   "based_on": "V12-1",
+   "field": "Comparator",
+   "change": "Lloyd's full-scan O(kNd) per iteration (the source's stated baseline)",
+   "expected_effect": "Exponential-in-N gap between upper bounds against that specific procedure only; not a best-known certificate, because S2 Thm. 11 dominates Lloyd"
+  },
+  {
+   "based_on": "V12-1",
+   "field": "Resource",
+   "change": "Physical elapsed time with a QRAM hardware model",
+   "expected_effect": "Requires QRAM operation time, parallelism and topology; may add polynomial routing costs"
+  },
+  {
+   "based_on": "V12-1",
+   "field": "Workload",
+   "change": "Full clustering to convergence (T iterations) with construction charged once",
+   "expected_effect": "Construction O(Nd log^2 N) shared; per-iteration ratio unchanged, end-to-end ratio bounded by construction relative to T·polylog terms"
+  }
+ ]
+}

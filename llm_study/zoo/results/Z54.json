@@ -1,0 +1,305 @@
+{
+ "written_assessment": "Record Z54-1: Search with wildcards, the Pretty-Good-Measurement algorithm of Ambainis and Montanaro (arXiv:1210.1148, QIC 14:439–453, 2014). This is an LLM assessment pending human review.\n\nVerdict: Established advantage, with a polynomial (quadratic) type, in the query model. The task is to identify an unknown n-bit string x. Access is through a subset-equality (\"wildcard\") oracle Q_x(S, y) = [x_S = y], with S ⊆ [n] and y ∈ {0,1}^|S|. The quantum algorithm calls it coherently as |S⟩|y⟩|z⟩ ↦ |S⟩|y⟩|z ⊕ Q_x(S, y)⟩ [S1, Sec. 1.2]. The comparator is the class of all randomized classical query algorithms using the same oracle. Every classical query returns one bit and the output carries n bits. An information-theoretic argument [S1, Sec. 1; S3, Sec. 1] therefore gives L_C = Ω(n) queries for bounded error, valid for the whole classical class. Querying each position with S = {i} matches it (U_C = n, deterministic and exact). The headline quantum route [S1, Theorem 1, Sec. 2–3] works as follows:\n• It learns O(√n) bits directly.\n• It then runs O(√n) stages. Each stage enlarges the learned subset from n_{s−1} = ⌈n_s − √n_s⌉ to n_s positions, guesses the new bits with a Pretty Good Measurement on the states |ψ_x^k⟩ = C(n,k)^{−1/2} Σ_{|S|=k} |S⟩|x_S⟩, and gets O(1) expected Hamming error (Lemma 3).\n• It checks each guess with one subset-equality query and repairs each error by binary search with ⌈log n_s⌉ queries.\nThis gives U_Q = O(√n log n) expected queries on the worst-case input. Truncating the run at a constant multiple of its expectation (Markov's inequality) gives a bounded-error worst-case bound of O(√n log n), so S_queries ≥ L_C/U_Q = Ω(√n/log n). With C_C = Θ(n), the exponent is g = 1/2 and the degree k = 2. The quantum lower bound Ω(√n), from Zhang's strong weighted adversary [S1, Lemma 6, Sec. 5], caps the query separation at O(√n). It is therefore exactly quadratic up to a logarithmic factor for the headline algorithm. According to Cornelissen et al. [S3], the factor is removed by Belovs (Comput. Complex. 2015) [S2] and by their own bounded-set result Θ(n/√k) at k = n.\n\nThe catalogue's \"Θ(√n)\" survives as a query-model statement, with two corrections:\n• The cited paper [167] proves only O(√n log n) (expected) against Ω(√n). The tight O(√n) needs Belovs [S2], whom the entry does not cite. In the arXiv text of [S2] that I read (ar5iv), search with wildcards is only called \"resolved\" and the O(√n) bound is not stated explicitly. I could not locate where it is proved and took the attribution from [S3]. My guess at the mechanism, a specialisation of the tight combinatorial-group-testing bound, is my own inference.\n• The claim concerns queries only. It does not change the type: g = 1/2 either way.\n\nThe end-to-end comparison is Indeterminate (type Not determined). Neither source specifies how the oracle is implemented, so each oracle call stays a unit query and no gate or time comparison follows from them. On the quantum side, the paper gives no gate or time bound for the Lemma 3 Pretty Good Measurement. That measurement is defined through ρ^(−1/2) over 2^n states. It is independent of the instance, so it is an up-front compilation cost, but its synthesis cost is unknown and could be exponential if done by generic unitary synthesis. The quantum queries act on subsets of size about n − √n, and their cost under any concrete oracle implementation is unknown. These are the missing data.\n\nMy own derivation gives one shared cost, from the output interface. The output is an explicit n-bit string. Information about x reaches the controller only through oracle answers or measurement outcomes, each worth O(1) bits. Any procedure that is correct with constant probability on uniformly random x must therefore perform Ω(n) operations on the reference machine. This is also Ω(n/w) word writes under Proposition 1. The classical route costs n·T_C(1) + O(n), where T_C(1) is the classical cost of one singleton-oracle call. Hence S_E2E ≤ O(T_C(1)). If a singleton call costs O(1) or polylog n, the end-to-end speedup is at most bounded or polylogarithmic, even though the separation is quadratic in queries. A polynomial end-to-end advantage needs oracle calls whose cost grows polynomially in n, and quantum wildcard queries that are not much more expensive than classical singleton calls. This output-extraction cost is paid by both procedures. Because it limits only the end-to-end extension and not the certified query separation, it is reported in the diagnosis and cautions; the Limiting mechanism label is None.\n\nTwo data would settle the end-to-end question: a declared oracle implementation, with per-call costs as functions of |S| on both sides, and a gate-level construction of the Lemma 3 measurement.\n\nSources consulted:\n• [S1] Ambainis–Montanaro, arXiv HTML v4: abstract, Theorem 1, Section 2, Lemma 3, Lemma 6.\n• [S2] Belovs, arXiv:1311.6777: abstract and introduction (the ar5iv rendering).\n• [S3] Cornelissen, Mande, Patro, Raja, Sanyal, arXiv:2511.04669 (also LIPIcs TQC 2026): abstract and Sections 1 and 1.2.3.\n\nThe Quantum Algorithm Zoo entry is known here only from the text supplied in the input. I did not fetch it.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z54-1",
+    "Algorithm": "Ambainis–Montanaro quantum algorithm for search with wildcards (Pretty Good Measurement plus binary-search error correction), arXiv:1210.1148v4, Quantum Inf. Comput. 14(5-6):439-453 (2014), Theorem 1",
+    "Family": "Oracular (Quantum Algorithm Zoo entry 'Search with Wildcards')",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Identify a hidden n-bit string x exactly (with bounded error) using subset-equality (wildcard) queries Q_x(S,y)=[x_S=y].",
+    "Input access": "Black-box wildcard oracle with an unspecified implementation. The quantum side uses the coherent bit oracle |S>|y>|z> -> |S>|y>|z xor Q_x(S,y)>; the classical side uses the same oracle on classical inputs. Each call is charged as one query.",
+    "Output and accuracy": "An explicit n-bit classical string equal to x. Exact identification with success probability >= 2/3 (the AM route is zero-error with expected cost; truncating it gives bounded error).",
+    "Quantum primitive / cost": "Learn O(√n) bits directly, then run O(√n) stages, each a PGM guess (Lemma 3) with O(1) expected errors, one verification query and O(log n) queries per repaired error. Total O(√n log n) expected queries on the worst-case input [S1, Theorem 1]; tight Θ(√n) via Belovs [S2] as attributed by [S3]; quantum lower bound Ω(√n) [S1, Lemma 6]. Gate or time cost is not given.",
+    "Classical comparator / cost": "All randomized classical query algorithms: Ω(n) queries by an information-theoretic argument (each answer is 1 bit) [S1, Sec. 1; S3, Sec. 1]. Tight with n singleton queries S={i}, a deterministic exact upper bound. Θ(n) queries.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model of the wildcard oracle, task-wide: the classical lower bound Ω(n) holds for every randomized classical query algorithm. Statistic: worst-case input, bounded error (AM bound in expected queries, convertible to worst-case by truncation). Separation Ω(√n/log n) for the AM route, Θ(√n) with the tight bound. The end-to-end comparison is indeterminate because the oracle implementation and the PGM gate cost are unspecified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo states quantum query complexity Θ(√n) 'as shown in [167]'. [167] proves O(√n log n) expected queries and an Ω(√n) lower bound; the tight O(√n) is due to Belovs (Comput. Complex. 2015) per [S3], not cited by the entry. The quadratic (polynomial, k=2) query-model type survives unchanged. The claim is query-only; no end-to-end type is supported by the sources.",
+    "Scientific cautions": "(1) The result is a query-model separation with a black-box oracle; per-call implementation costs are unspecified. (2) No gate or time analysis of the Lemma 3 PGM over 2^n states exists in [S1]. It is instance-independent (up-front cost), but its synthesis cost is unknown. (3) Own derivation: the n-bit explicit output forces Ω(n) operations for every procedure. Hence S_E2E <= O(T_C(1)), where T_C(1) is the classical cost of one singleton-oracle call, so a polynomial end-to-end speedup requires oracle calls with polynomially growing cost. (4) The tight O(√n) attribution to Belovs is taken from [S3]; the arXiv text of [S2] I consulted only calls the problem 'resolved' and I did not locate an explicit statement. (5) The AM cost is an expectation on the worst-case input; the zero-error reading of the verification loop is my interpretation of Section 2.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1210.1148; arXiv:1311.6777; arXiv:2511.04669",
+    "Speedup ceiling": "Queries: S_queries <= U_C/L_Q = n/Ω(√n) = O(√n), from the AM adversary lower bound. End-to-end: S_E2E <= O(T_C(1)) by the output interface (own derivation; Ω(n) operations needed to deliver n bits). This is bounded or polylogarithmic if a singleton oracle call costs O(1) or polylog(n) classically.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle queries to the wildcard oracle (unit cost per call, worst-case input, bounded error)",
+    "Type evidence": "L_C = Ω(n) (all classical algorithms) and U_Q = O(√n log n) [S1] give S >= Ω(√n/log n); L_Q = Ω(√n) [S1] and U_C = n give S <= O(√n). Hence log S/log C_C -> 1/2: g = 1/2, k = 2 (quadratic). With Belovs's O(√n) [S2 via S3], S = Θ(√n).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Learning or identification of a hidden string from oracle queries",
+    "subfamily": "Search with wildcards (subset-equality oracle), explicit string output"
+   },
+   "nominal_claim": {
+    "statement": "Classically, this problem has query complexity Θ(n). As shown in [167], the quantum query complexity of this problem is Θ(√n). The quadratic speedup is achieved through the Pretty Good Measurement rather than amplitude amplification or quantum walks.",
+    "source": "Quantum Algorithm Zoo, entry 'Search with Wildcards', citing [167] Ambainis and Montanaro, QIC 14(5-6):439-453 (2014), arXiv:1210.1148",
+    "claimed_type": "Polynomial (quadratic)",
+    "claimed_resource": "Queries"
+   },
+   "contract": {
+    "task": "Given oracle access to Q_x for an unknown x in {0,1}^n, output x.",
+    "claim_under_test": "Quantum query complexity Θ(√n) (headline route O(√n log n)) versus classical Θ(n): a quadratic query reduction.",
+    "input": {
+     "classical": "Classical calls to the wildcard oracle Q_x(S,y) for any S ⊆ [n] and y in {0,1}^|S|; implementation unspecified, unit cost per call.",
+     "quantum": "Coherent bit oracle |S>|y>|z> -> |S>|y>|z xor Q_x(S,y)> [S1, Sec. 1.2]; implementation unspecified, unit cost per call."
+    },
+    "output": "Explicit classical n-bit string x.",
+    "accuracy": "Exact (all n bits correct).",
+    "reliability": "Success probability >= 2/3 (bounded error). The AM algorithm is zero-error with expected cost (my reading of the verification loop); a bounded-error worst-case bound follows by truncation.",
+    "instances": {
+     "N": "n = length of the hidden string",
+     "family": "All x in {0,1}^n (worst case; no input distribution)",
+     "parameters_and_scaling": "n is the only size parameter. Error and failure probability are fixed constants. Query sets are unrestricted (any S ⊆ [n]). Output length n grows with N."
+    },
+    "workload": "M = 1: one hidden string, one identification.",
+    "resource": {
+     "measure": "Oracle queries (query model); end-to-end operation count reported as indeterminate",
+     "statistic": "Worst-case input; expected queries for the AM route, worst-case queries after truncation; bounded error"
+    },
+    "comparator": "All randomized classical query algorithms (information-theoretic Ω(n) lower bound), matched by n singleton queries.",
+    "route": "Ambainis–Montanaro PGM-based staged algorithm [S1, Sec. 2-3]"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable (oracle supplied; no instance construction)",
+      "evidence": "Contract"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic, exact)",
+      "evidence": "Own derivation"
+     },
+     "cost_per_run": {
+      "expression": "n oracle queries with S = {i}, y = 1, plus O(n) word operations; end-to-end n·T_C(1) + O(n), with T_C(1) unspecified",
+      "unit": "queries; reference-machine operations",
+      "conditions": "Any x",
+      "evidence": "S1 Sec. 1 (matching lower bound); own derivation for the upper bound"
+     },
+     "postprocessing": {
+      "expression": "O(n/w) word writes of the output, w = O(log n)",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "Θ(n) queries (tight, all classical algorithms); end-to-end Θ(n·T_C(1) + n) for this procedure",
+      "unit": "queries / operations",
+      "evidence": "S1, S3 (lower bound); own derivation (upper bound)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Synthesis of the Lemma 3 PGM unitaries for each stage (depend on n and k only): unknown",
+      "case": "(i) instance-independent compilation, reported as an up-front cost; synthesis cost unknown and possibly exponential under generic unitary synthesis",
+      "evidence": "S1 Lemma 3 (definition via ρ^{-1/2}); no implementation given"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = 1 (one adaptive run with mid-circuit measurements; zero-error with expected cost, or truncated at a constant multiple of the expectation for bounded error)",
+      "evidence": "S1 Sec. 2; truncation is my own derivation via Markov's inequality"
+     },
+     "cost_per_run": {
+      "preparation": "Uniform superposition over n_0-subsets with n_0 = O(√n), plus subset lifting between stages (no queries); gate cost not given in S1",
+      "primitive": "Stage 0: n_0 = O(√n) queries. Stages 1..l, l = O(√n): one PGM (Lemma 3), 1 verification query, and O(log n) queries per error with O(1) expected errors. Total O(√n log n) expected queries. Oracle calls are charged as queries; implementation not given.",
+      "measurement": "PGM outcomes per stage; final readout of n bits, Ω(n) single-qubit measurements or classical oracle answers (own derivation)",
+      "expression": "O(√n log n) expected queries; gate count unknown",
+      "evidence": "S1 Theorem 1, Sec. 2"
+     },
+     "postprocessing": {
+      "expression": "Classical control of the binary-search repairs: O(√n log n) expected word operations (own estimate); output writes O(n/w)",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "Queries: O(√n log n) expected [S1], O(√n) [S2 via S3], Ω(√n) [S1 Lemma 6]. End-to-end: >= Ω(n) operations (output information bound); upper bound unknown.",
+      "unit": "queries / operations",
+      "evidence": "S1, S3; own derivation for Ω(n)"
+     },
+     "shared_dependencies": "The oracle is a common black box: both sides are charged one unit per call in the query model. The n-bit output extraction is a shared requirement and is charged once per procedure (classical output writes, quantum measurements and writes)."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic reduction in oracle queries for identifying x",
+     "comparator": "All randomized classical query algorithms",
+     "L_C": "Ω(n) queries, bounded error, all classical algorithms (information-theoretic) [S1 Sec. 1; S3 Sec. 1]",
+     "U_C": "n queries, deterministic (singleton queries)",
+     "L_Q": "Ω(√n) queries, bounded error, all quantum algorithms (Zhang's strong weighted adversary) [S1 Lemma 6, Sec. 5]",
+     "U_Q": "O(√n log n) expected queries on the worst-case input [S1 Theorem 1]; O(√n) [S2 as attributed by S3]",
+     "inequality_for_S": "Ω(√n/log n) <= S_queries <= O(√n); Θ(√n) with the Belovs bound",
+     "propositions_used": "Evidence-to-claim matrix: L_C/U_Q and U_C/L_Q",
+     "scope": "Query model of the wildcard oracle, task-wide on the classical side",
+     "assumptions": "Unit cost per oracle call on both sides; bounded error; worst-case input",
+     "verdict": "Established advantage",
+     "ceiling": "O(√n) queries",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "The classical lower bound covers every randomized classical query algorithm, and the AM upper bound grows as √n log n. The ratio therefore diverges as n^{1/2-o(1)} against C_C = Θ(n), giving g = 1/2. The quantum adversary lower bound shows the separation is no more than quadratic."
+    },
+    {
+     "claim": "End-to-end operation count on the reference machine",
+     "comparator": "n singleton queries plus output writes",
+     "L_C": "Ω(n) operations (information bound: each oracle answer is 1 bit)",
+     "U_C": "n·T_C(1) + O(n) operations, T_C(1) unspecified",
+     "L_Q": "Ω(n) operations (own derivation: n − O(1) bits of information needed, each measurement or oracle answer gives O(1) bits)",
+     "U_Q": "Unknown: per-query oracle implementation cost and PGM gate cost are not given",
+     "inequality_for_S": "S_E2E <= U_C/L_out = O(T_C(1))",
+     "propositions_used": "Proposition 1 (output interface ceiling) with an own information-theoretic L_out",
+     "scope": "Any procedure on the reference machine with this oracle and output",
+     "assumptions": "Oracle implementation unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": "O(T_C(1)): bounded or polylogarithmic if a classical singleton-oracle call costs O(1) or polylog(n)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "No quantum end-to-end upper bound exists because the oracle and PGM implementations are unspecified. The output requirement bounds every procedure by Ω(n) operations, so the end-to-end ratio is at most the classical per-call oracle cost. Whether a polynomial end-to-end speedup survives therefore depends on the missing oracle cost model."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (quantum processing)",
+      "cost": "O(√n log n) expected queries × unknown per-call cost T_Q(|S|), |S| up to n",
+      "S_j": "Θ̃(√n) in queries; end-to-end unknown"
+     },
+     {
+      "name": "PGM implementation (quantum processing / up-front construction)",
+      "cost": "Unknown (Lemma 3 over 2^n states)",
+      "S_j": "Unknown"
+     },
+     {
+      "name": "Output extraction (measurement and writes)",
+      "cost": "Ω(n) operations",
+      "S_j": "O(T_C(1))"
+     },
+     {
+      "name": "Classical control of the repairs",
+      "cost": "O(√n log n) expected",
+      "S_j": "Ω(√n/log n) relative to C_C >= n"
+     }
+    ],
+    "dominant_component": "In the query model, the oracle queries (O(√n log n)). End-to-end, it is undetermined; output extraction Ω(n) dominates whenever query and PGM costs are small, capping S_E2E at O(T_C(1)).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "The query-model advantage is supported (label None).",
+     "Shared output-extraction interface (n-bit explicit output) limits the end-to-end extension to O(T_C(1)).",
+     "PGM gate synthesis (quantum overhead) is unquantified."
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Ambainis, A. Montanaro, Quantum algorithms for search with wildcards and combinatorial group testing, Quantum Inf. Comput. 14(5-6):439-453 (2014)",
+     "identifier": "arXiv:1210.1148 (v4)",
+     "locator": "Abstract; Sec. 1 (problem definition, classical Ω(n) argument); Sec. 1.2 (oracle); Theorem 1; Sec. 2 (staged algorithm); Lemma 3 (PGM); Lemma 6 and Sec. 5 (Ω(√n) adversary bound)",
+     "supports": "U_Q = O(√n log n) expected queries; L_Q = Ω(√n); classical Ω(n); absence of a gate or time analysis",
+     "status": "Provided and consulted (arXiv abstract page and HTML v4)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Belovs, Quantum algorithms for learning symmetric juntas via the adversary bound, Computational Complexity 24(2):255-293 (2015)",
+     "identifier": "arXiv:1311.6777",
+     "locator": "Abstract and Sec. 1 (ar5iv rendering): wildcards mentioned only as 'resolved'; no explicit O(√n) statement located",
+     "supports": "Tight O(√n) upper bound for search with wildcards, as attributed by S3 (not verified directly)",
+     "status": "Consulted (abstract, ar5iv full text); not provided"
+    },
+    {
+     "id": "S3",
+     "reference": "A. Cornelissen, N. S. Mande, S. Patro, N. Raja, S. Sanyal, Quantum search with generalized wildcards (TQC 2026, LIPIcs vol. 389)",
+     "identifier": "arXiv:2511.04669; doi:10.4230/LIPIcs.TQC.2026.3",
+     "locator": "Abstract; Sec. 1 (classical information-theoretic Ω(n)); Sec. 1.2.3 (AM and Belovs attribution); Theorem 1.2 / Corollary 1.3 (Θ(n/√k) for |S| <= k)",
+     "supports": "Attribution of the tight O(√n) to Belovs; classical Ω(n); query-only nature (no explicit algorithms or time bounds)",
+     "status": "Consulted (abstract and introduction); not provided"
+    },
+    {
+     "id": "S4",
+     "reference": "Quantum Algorithm Zoo, entry 'Search with Wildcards'",
+     "identifier": null,
+     "locator": "Entry text as supplied in the INPUT",
+     "supports": "Nominal claim",
+     "status": "Provided in INPUT; not fetched"
+    },
+    {
+     "id": "S5",
+     "reference": "S. Zhang, strong weighted adversary method (cited in S1 as Theorem 5)",
+     "identifier": null,
+     "locator": "S1 Sec. 5",
+     "supports": "Basis of the Ω(√n) lower bound",
+     "status": "Cited only; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation",
+     "reason": "The wildcard oracle is a black box in all sources; per-call costs for |S| ≈ n (quantum) and |S| = 1 (classical) are unspecified",
+     "evidence_needed": "A declared oracle construction with gate or operation costs T_Q(|S|), T_C(|S|) on the reference machine"
+    },
+    {
+     "field": "Quantum gate complexity of the PGM (Lemma 3)",
+     "reason": "S1 defines the measurement via ρ^{-1/2} over 2^n states and gives no circuit or time bound",
+     "evidence_needed": "An explicit efficient implementation (e.g., via representation theory of the Johnson scheme) with gate count"
+    },
+    {
+     "field": "Locator for the tight O(√n) bound",
+     "reason": "Attributed to Belovs by S3, but not found explicitly in the consulted arXiv text of S2",
+     "evidence_needed": "Theorem or section in the journal version of S2, or the k = n case of S3 Corollary 1.3 verified in full text"
+    },
+    {
+     "field": "End-to-end quantum upper bound U_Q^E2E",
+     "reason": "Depends on the two items above",
+     "evidence_needed": "Combined oracle and PGM cost account"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z54-1",
+   "field": "Input",
+   "change": "Oracle realised from an explicitly stored x (memory lookup, cost Θ(|S|) per call on both sides)",
+   "expected_effect": "The task becomes reading x: classical O(n/w) to O(n), quantum Ω(n) (output plus access). Expected bounded ceiling; the quadratic query advantage disappears end to end."
+  },
+  {
+   "based_on": "Z54-1",
+   "field": "Input",
+   "change": "Oracle with uniform per-call cost T(n) independent of |S| on both sides (e.g., expensive verification procedure)",
+   "expected_effect": "S_E2E ≈ n·T/(√n·T + n + C_PGM) = min(√n, T) up to the PGM cost. A polynomial end-to-end speedup is possible if T grows polynomially and the PGM is efficient."
+  },
+  {
+   "based_on": "Z54-1",
+   "field": "Resource",
+   "change": "Gate complexity / end-to-end logical work including PGM synthesis",
+   "expected_effect": "Requires an explicit PGM circuit. Generic synthesis over n-qubit registers would be exponential and remove the advantage; an efficient structured implementation could keep it."
+  },
+  {
+   "based_on": "Z54-1",
+   "field": "Instances",
+   "change": "Restrict allowed query sets to |S| <= k (or contiguous blocks or prefixes) as in Cornelissen et al. (arXiv:2511.04669)",
+   "expected_effect": "Quantum query complexity Θ(n/√k) against classical Θ(n). The separation shrinks to Θ(√k) and is bounded for k = O(1)."
+  },
+  {
+   "based_on": "Z54-1",
+   "field": "Route",
+   "change": "Belovs adversary-based algorithm (O(√n) queries) instead of the AM PGM algorithm",
+   "expected_effect": "Removes the log n factor in queries; the type is unchanged (quadratic). It is non-constructive or unknown in gate cost."
+  },
+  {
+   "based_on": "Z54-1",
+   "field": "Output",
+   "change": "Combinatorial group testing (identify <= k marked items with OR queries), the companion task in the same source",
+   "expected_effect": "A different task: AM give O(k log k) quantum against classical Ω(k log(n/k)), later tightened to Θ(√k) (Belovs). It belongs to the Junta/Group Testing entry."
+  }
+ ]
+}

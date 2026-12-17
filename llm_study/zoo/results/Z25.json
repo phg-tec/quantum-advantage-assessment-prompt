@@ -1,0 +1,354 @@
+{
+ "written_assessment": "Z25-1: Reichardt's span-program / reflection-based formula evaluation (Reichardt, \"Reflections for quantum query algorithms\", SODA 2011, arXiv:1005.1601), applied to balanced binary AND-OR (NAND) trees. LLM assessment pending human review.\n\nVerdict: Established advantage, Polynomial, in the bounded-error query model. The task is to evaluate a balanced binary AND-OR (NAND) tree of depth d on N = 2^d input bits. The bits are accessed through a coherent bit oracle on the quantum side and through classical queries to the same input string on the classical side. The output is one decision bit with constant two-sided error. The comparator is the whole class of classical randomized bounded-error decision-tree algorithms. The record is an audit-restricted source-linked contract. The Quantum Algorithm Zoo entry carries the label \"Polynomial\" through Reichardt's Θ(√N) result [158], which is stated for formulas in general. Record 1 fixes the instance family to the balanced binary NAND tree, because that is the family on which the entry states its classical comparison (Ω(2^{0.753n})) and on which tight bounded-error bounds exist on both sides. Both bounds come from identified results:\n- Quantum upper bound. Reichardt's Theorem 1.3 [S1] states Q(f) = Θ(Adv±(f)) for every Boolean function. Childs–Kimmel–Kothari [S2, abstract and §1] give Θ(√N) quantum queries for any read-once {AND,OR,NOT} formula, citing Reichardt for the upper bound. Childs–Reichardt–Špalek–Zhang [S4] and Ambainis [S5] had already given O(√N) discrete queries for balanced binary NAND formulas.\n- Quantum lower bound. Barnum–Saks give Ω(√N) for every read-once formula, as cited in [S2].\n- Classical bounds. The randomized directional algorithm (Snir; Saks–Wigderson [S8]) has zero-error worst-case expected query cost Θ(N^α), with α = log2((1+√33)/4) ≈ 0.7537. Saks–Wigderson show this is optimal for zero-error algorithms. Santha [S9] extends the lower bound to bounded-error (Monte Carlo) algorithms on well-balanced read-once formulae with a factor (1−2δ). Stopping the Las Vegas algorithm at a constant multiple of its expected cost gives a matching bounded-error worst-case upper bound O(N^α), by Markov's inequality (own derivation).\n\nSo L_C/U_Q and U_C/L_Q are both Θ(N^{α−1/2}) = Θ(N^{0.2537}). The speedup is tight in queries: C_Q = C_C^{0.663}, so g = 1 − 1/(2α) ≈ 0.337 and the degree is k = 2α ≈ 1.507. The lower bound applies to every classical bounded-error query algorithm, so the certificate holds across the whole task within the query model. The query-model type is therefore Polynomial. It is not quadratic: the quadratic case belongs to the OR special case (Grover).\n\nThe end-to-end comparison is not determined. The source contract supplies the input as a black-box coherent oracle and specifies no implementation, so oracle calls are charged as queries and the result stays in the source's query model. Two further costs are unresolved:\n- Gate cost of the reflection. Reichardt's paper [S1, §2] states that the time to implement the input-independent reflection \"is unclear\".\n- Time-efficient routes. Childs et al. [S4] give N^{1/2+o(1)} time for any NAND formula. Reichardt [S6, S7] gives running time polylogarithmically above the query count \"after efficient preprocessing\". If those gates are counted with each oracle call at unit cost, the polynomial type would survive up to N^{o(1)} factors. That is a gate-level statement conditional on the oracle and on the preprocessing account, not a reference-machine end-to-end certificate.\n\nIf the N bits were instead stored explicitly in classical memory, Proposition 3 would charge every hybrid procedure at least R_δ(f) = Ω(N^{0.7537}) reads. That matches the classical upper bound and would give a bounded ceiling. This is listed as a candidate variant only. Within the query contract the dominant quantum cost is the Θ(√N) oracle calls; the O(1) repetitions and the one-bit readout are lower order. No limiting mechanism applies to the supported advantage. The unspecified oracle and reflection implementations are the data that would let the comparison be extended end to end.\n\nComparison with the nominal claim. The \"Polynomial\" label survives as a certified query-model type, and the measured degree is about 1.51 (g ≈ 0.337). There are four concrete discrepancies, all of contract or model type:\n1. The entry says Θ(√N) holds for \"any formula of O(1) fanin\". The sources support this for read-once {AND,OR,NOT} formulas [S2]. Formulas built from other constant-size gates, such as parity, need Θ(N) quantum queries [S2, §1], so the statement does not hold for arbitrary gate sets.\n2. The O(2^{0.5n}) time of Farhi et al. [S3] is in the continuous-time Hamiltonian oracle model. Turning it into discrete queries gives N^{1/2+o(1)} [27, as reported in S2]; O(√N) discrete queries come from [S4, S5, S1].\n3. The classical Ω(2^{0.753n}) bound is a zero-error result of Saks–Wigderson. It reaches bounded error only through Santha's transfer for well-balanced formulae.\n4. The entry says the algorithms are \"efficient in time complexity\". That holds only after preprocessing and for the query-to-gate overhead; it is not an end-to-end account.\n\nThe classical bounds and Barnum–Saks were checked only through secondary sources ([S2], [S12], search-indexed summaries). Their theorem locators remain missing data.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z25-1",
+    "Algorithm": "Span-program / reflection-based quantum formula evaluation (Reichardt, 'Reflections for quantum query algorithms', SODA 2011, arXiv:1005.1601; Q(f)=Θ(Adv±(f))), applied to read-once AND-OR (NAND) formulas: Θ(√N) queries",
+    "Family": "Formula Evaluation (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Evaluate a balanced binary AND-OR (NAND) tree of depth d on N = 2^d input bits x ∈ {0,1}^N; return f(x)",
+    "Input access": "Quantum: coherent bit oracle O_x|i,b> = |i, b⊕x_i> (black box, implementation unspecified). Classical: query access to x_i (decision-tree model); the formula's shape is fixed and known",
+    "Output and accuracy": "One classical decision bit f(x); two-sided error δ ≤ 1/3 (constant) on every input",
+    "Quantum primitive / cost": "Θ(√N) oracle queries: upper bound from Q = Θ(Adv±) [S1, Thm 1.3] with Adv±(NAND tree) = √N, and from O(√N) for balanced NAND formulas [S4, S5]; lower bound Ω(√N) from Barnum–Saks, as cited in [S2]. Gate cost of the input-independent reflection is 'unclear' [S1, §2]. Time-efficient routes: N^{1/2+o(1)} time [S4]; polylog overhead over the query count after efficient preprocessing [S6, S7]",
+    "Classical comparator / cost": "Randomized directional (alpha-beta) algorithm (Snir; Saks–Wigderson [S8]): zero-error Θ(N^α) expected queries, α = log2((1+√33)/4) ≈ 0.7537, optimal for zero error [S8]. Bounded-error lower bound (1−2δ)·Ω(N^α) for well-balanced read-once formulae (Santha [S9]). Truncation gives a bounded-error worst-case upper bound O(N^α) (own derivation). Bound valid for all classical randomized query algorithms",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Bounded-error query model with a coherent bit oracle. Instance family: balanced binary NAND/AND-OR trees, N = 2^d. Comparison against all classical randomized bounded-error decision-tree algorithms (task-wide in the query model). Tight speedup S_query = Θ(N^{0.2537}), g ≈ 0.337, k ≈ 1.507. The end-to-end reference-machine comparison is not determined because the oracle implementation and the reflection gate cost are unspecified",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo label 'Polynomial' survives as the certified query-model type, with degree k ≈ 1.51, not quadratic. Discrepancies: (1) 'any formula of O(1) fanin Θ(√N)' holds for read-once {AND,OR,NOT} formulas [S2]; formulas over other constant-size gates such as parity need Θ(N) quantum queries [S2, §1]. (2) Farhi et al.'s O(2^{0.5n}) is in the continuous-time Hamiltonian oracle model [S3]; discrete-query O(√N) comes from [S4, S5, S1]. (3) The classical Ω(2^{0.753n}) is the Saks–Wigderson zero-error bound, extended to bounded error by Santha for well-balanced formulae. (4) 'Efficient in time complexity' holds only after preprocessing and with oracle calls at unit cost, not as an end-to-end account",
+    "Scientific cautions": "The classical bounds (Saks–Wigderson, Santha, Heiman–Wigderson) and the Barnum–Saks quantum lower bound were verified only through secondary sources; theorem locators are missing. The instance family is restricted to balanced binary trees. For general read-once AND-OR formulas the classical bound Ω(N^0.51) (Heiman–Wigderson) is for zero error, and its bounded-error transfer was verified only for well-balanced formulae. Adv±(NAND tree) = √N is an own derivation from multiplicative composition (Adv±(NAND_2) = √2), consistent with [S2]. With explicit classical input, Proposition 3 would cap the end-to-end speedup at O(1). The query-to-gate overhead depends on preprocessing, whose cost is not accounted for in [S6, S7]. LLM assessment pending human review",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1005.1601; arXiv:1112.0548; arXiv:quant-ph/0702144; arXiv:quant-ph/0703015; arXiv:0704.3628; arXiv:0907.1622; arXiv:0907.1623; arXiv:2203.17168",
+    "Speedup ceiling": "Query model: S = Θ(N^{α−1/2}) = Θ(N^{0.2537}), tight (U_C/L_Q matches L_C/U_Q). End-to-end: no ceiling established under the coherent-oracle contract. Under an explicit-data variant, Proposition 3 would give an O(1) ceiling (not assessed)",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Bounded-error query complexity (worst-case number of oracle calls), coherent bit oracle vs classical randomized decision trees",
+    "Type evidence": "C_C = Θ(N^0.7537) [S8, S9]; C_Q = Θ(N^0.5) [S1, S2, S4, S5, Barnum–Saks via S2]. g = 1 − 0.5/0.7537 ≈ 0.337; k = 1/(1−g) = 2α ≈ 1.507",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Instances are restricted to balanced binary AND-OR (NAND) trees with N = 2^d leaves, the family on which the entry states the classical comparison, because the general Θ(√N) claim leaves free the formula shape that fixes the classical exponent."
+   },
+   "taxonomy": {
+    "task_family": "Boolean function evaluation (decision output)",
+    "subfamily": "Read-once AND-OR / NAND formula (game-tree) evaluation in the query model"
+   },
+   "nominal_claim": {
+    "statement": "By Reichardt's span-program formalism the quantum query complexity of any formula of O(1) fanin on N variables is Θ(√N); NAND trees on 2^n variables can be evaluated in time O(2^{0.5n}) by a continuous-time quantum walk, whereas classical computers require Ω(2^{0.753n}) queries. Speedup label: Polynomial",
+    "source": "Quantum Algorithm Zoo, entry 'Formula Evaluation' (refs [158], [38], [27], [8], [80], [159], [160])",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Queries (also time in many cases)"
+   },
+   "contract": {
+    "task": "Evaluate the balanced binary NAND (AND-OR) tree f_d on x ∈ {0,1}^N, N = 2^d",
+    "claim_under_test": "Quantum bounded-error query complexity Θ(√N) vs classical randomized Θ(N^0.7537): polynomial query-model speedup",
+    "input": {
+     "classical": "Query access to the bits x_i (one query per read); the formula's shape is fixed and known",
+     "quantum": "Coherent bit oracle O_x and its controlled use; implementation not specified by the source"
+    },
+    "output": "Single classical bit f(x)",
+    "accuracy": "Exact value (decision) with two-sided error",
+    "reliability": "Success probability ≥ 2/3 on every input (constant; Algorithm 1 of [S1] uses error 1/10)",
+    "instances": {
+     "N": "Number of input bits (leaves), N = 2^d",
+     "family": "Balanced binary AND-OR / NAND trees of depth d",
+     "parameters_and_scaling": "d = log2 N grows; fanin 2 fixed; δ fixed; output length 1 bit; M = 1; data-register width O(log N) for the tree walk plus ancillas"
+    },
+    "workload": "One formula on one input (M = 1)",
+    "resource": {
+     "measure": "Queries (oracle calls), bounded-error query complexity; end-to-end status recorded separately",
+     "statistic": "Worst case over inputs (classical zero-error bounds are worst-case expected; converted to bounded-error worst case)"
+    },
+    "comparator": "All classical randomized bounded-error decision-tree algorithms. Best-known: randomized directional algorithm (Snir; Saks–Wigderson)",
+    "route": "Reichardt's reflection / span-program algorithm [S1] (equivalent O(√N) routes: [S4], [S5])"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None. The formula's shape is fixed and implicit; no instance-dependent construction (case (i): none)",
+     "number_of_runs": "R_C = 1 (Las Vegas run truncated at c·E[cost] for bounded error)",
+     "cost_per_run": "Θ(N^0.7537) queries, worst case after truncation. Expression: (3·E-cost) with E-cost = Θ(((1+√33)/4)^d) [S8]. Word-RAM work O(N^0.7537) instructions for recursion bookkeeping (own estimate; O(log N) stack depth)",
+     "postprocessing": "0",
+     "total": "Θ(N^α) queries, α ≈ 0.7537. Upper bound: Saks–Wigderson directional algorithm plus Markov truncation (own derivation). Lower bound: Ω(N^α) zero-error [S8], with (1−2δ)Ω(N^α) bounded-error [S9] valid for all classical procedures"
+    },
+    "quantum": {
+     "construction": "Span-program / reflection operator for a fixed formula shape: instance-independent (case (i)), reported as up-front. Preprocessing for the time-efficient routes [S6, S7] is described as 'efficient', with its cost not quantified in the consulted abstracts",
+     "number_of_runs": "O(1) for constant δ",
+     "cost_per_run": {
+      "preparation": "Initialize O(log N) + O(1) qubits for the tree / span-program walk. The generic algorithm of [S1] states an n + O(log n)-qubit workspace for general f",
+      "primitive": "Θ(√N) oracle calls, charged as queries (implementation unspecified), alternated with an input-independent reflection whose gate cost is 'unclear' in [S1, §2]. Alternative routes: N^{1/2+o(1)} gates [S4]; polylog overhead after preprocessing [S6, S7]",
+      "measurement": "Phase-estimation / reflection test outcome giving 1 bit; O(1) gates per run"
+     },
+     "postprocessing": "Majority over O(1) runs: O(1)",
+     "total": "Queries: Θ(√N) [S1, S4, S5; lower bound Barnum–Saks via S2]. End-to-end on the reference machine: not determined (oracle implementation and reflection gates unspecified)",
+     "shared_dependencies": "The oracle call is counted once as a query on both sides; the classical query and the quantum oracle call refer to the same input string x. No construction is charged, because the formula's shape is instance-independent"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial quantum speedup in bounded-error queries for balanced binary NAND trees",
+     "comparator": "All classical randomized bounded-error decision-tree algorithms",
+     "L_C": "(1−2δ)·Ω(N^0.7537) bounded-error (Santha [S9], built on Saks–Wigderson [S8]); valid for all classical procedures",
+     "U_C": "O(N^0.7537) (directional algorithm [S8] with Markov truncation; own derivation)",
+     "L_Q": "Ω(√N) (Barnum–Saks, as cited in [S2]); valid for all quantum query procedures",
+     "U_Q": "O(√N) ([S1] Thm 1.3 with Adv± = √N; [S4]; [S5])",
+     "inequality_for_S": "Ω(N^0.2537) = L_C/U_Q ≤ S_query ≤ U_C/L_Q = O(N^0.2537)",
+     "propositions_used": "Evidence-to-claim matrix (L_C with U_Q; U_C with L_Q)",
+     "scope": "Task-wide in the query model, balanced binary NAND trees",
+     "assumptions": "Coherent bit oracle counted as unit cost; bounded error; classical bounded-error lower bound via Santha's transfer (secondary verification)",
+     "verdict": "Established advantage",
+     "ceiling": "Θ(N^0.2537) (tight)",
+     "type": "Polynomial",
+     "g": 0.337,
+     "k": 1.507,
+     "justification": "Both sides have matching lower and upper bounds in the same bounded-error query model. The ratio Θ(N^{α−1/2}) diverges, and log S / log C_C → 1 − 1/(2α) ≈ 0.337 ∈ (0,1)."
+    },
+    {
+     "claim": "End-to-end reference-machine speedup",
+     "comparator": "Same classical algorithm class on the reference machine",
+     "L_C": "Ω(N^0.7537) (queries lower-bound the work if each read costs ≥ 1 operation)",
+     "U_C": "O(N^0.7537) word-RAM operations with explicit or oracle access (own estimate)",
+     "L_Q": "Ω(√N) operations (each query ≥ 1 operation)",
+     "U_Q": "Not determined: oracle implementation unspecified; reflection gate cost 'unclear' [S1]; N^{1/2+o(1)} or polylog-overhead routes exclude the oracle and preprocessing [S4, S6, S7]",
+     "inequality_for_S": "Not determinable without U_Q in operations",
+     "propositions_used": "Step 0 / step 4 (oracle charged at implementation cost); Proposition 3 relevant only to the explicit-data variant",
+     "scope": "Reference machine",
+     "assumptions": "None beyond the source contract",
+     "verdict": "Indeterminate",
+     "ceiling": "None established under the coherent-oracle contract",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source contract supplies a black-box oracle with no implementation, so the quantum end-to-end upper bound is missing. With explicit classical data, Proposition 3 would force Ω(N^0.7537) reads and give a bounded ceiling, but that is a different contract (candidate variant)."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (query model)",
+      "cost": "Θ(√N) queries",
+      "S_j": "Θ(N^0.2537)"
+     },
+     {
+      "name": "Input-independent reflections / non-query gates",
+      "cost": "Unspecified in [S1]; N^{1/2+o(1)} in [S4]; Õ(√N) after preprocessing [S6, S7]",
+      "S_j": "Not determined (≥ N^{0.2537−o(1)} under [S4] gate counts)"
+     },
+     {
+      "name": "Measurement and repetitions",
+      "cost": "O(1)",
+      "S_j": "Θ(N^0.7537)"
+     },
+     {
+      "name": "Oracle implementation (end-to-end)",
+      "cost": "Unknown",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "Oracle queries, Θ(√N), compared with classical Θ(N^0.7537) queries (query model)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None for the supported query-model advantage",
+     "The end-to-end extension is blocked by the unspecified oracle implementation (interface, recorded in cautions)",
+     "Quantum overhead: reflection gate cost and preprocessing not quantified in [S1]"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S0",
+     "reference": "Quantum Algorithm Zoo, entry 'Formula Evaluation'",
+     "identifier": "https://quantumalgorithmzoo.org",
+     "locator": "Entry text as provided in the input",
+     "result": "Nominal claim and label 'Polynomial'",
+     "status": "Provided (text in input); not fetched"
+    },
+    {
+     "id": "S1",
+     "reference": "B. W. Reichardt, Reflections for quantum query algorithms, SODA 2011, pp. 560–569",
+     "identifier": "arXiv:1005.1601",
+     "locator": "Abstract; Theorem 1.3 (Q(f)=Θ(Adv±(f))); §2 (Algorithm 1, error 1/10; reflection time 'unclear'); Introduction (corollary for a large class of read-once formulas)",
+     "result": "Quantum upper bound via the adversary bound; time not established",
+     "status": "Consulted (arXiv abstract, ar5iv HTML)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. M. Childs, S. Kimmel, R. Kothari, The quantum query complexity of read-many formulas, ESA 2012",
+     "identifier": "arXiv:1112.0548",
+     "locator": "Abstract; §1 Introduction, para. 2 (O(√n) via Reichardt; Ω(√n) via Barnum–Saks [5]; parity remark; gate set {and, or, not})",
+     "result": "Θ(√N) for any read-once {AND,OR,NOT} formula; parity needs Θ(N)",
+     "status": "Consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S3",
+     "reference": "E. Farhi, J. Goldstone, S. Gutmann, A quantum algorithm for the Hamiltonian NAND tree, Theory of Computing 4:169–190, 2008",
+     "identifier": "arXiv:quant-ph/0702144",
+     "locator": "Abstract",
+     "result": "√N in the Hamiltonian oracle model, with a matching lower bound in that model",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S4",
+     "reference": "A. M. Childs, B. W. Reichardt, R. Špalek, S. Zhang, Every NAND formula of size N can be evaluated in time N^{1/2+o(1)} on a quantum computer (FOCS 2007 merged paper [8])",
+     "identifier": "arXiv:quant-ph/0703015",
+     "locator": "Abstract",
+     "result": "N^{1/2+o(1)} time for any NAND formula; O(√N) queries for (approximately) balanced formulas",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S5",
+     "reference": "A. Ambainis, A nearly optimal discrete query quantum algorithm for evaluating NAND formulas (FOCS 2007 merged paper [8])",
+     "identifier": "arXiv:0704.3628",
+     "locator": "Abstract",
+     "result": "O(√N) discrete queries for balanced binary NAND formulas",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S6",
+     "reference": "B. W. Reichardt, Faster quantum algorithm for evaluating game trees, SODA 2011, pp. 546–559",
+     "identifier": "arXiv:0907.1623",
+     "locator": "Abstract",
+     "result": "O(√n log n) queries; running time polylog greater after efficient preprocessing",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S7",
+     "reference": "B. W. Reichardt, Span-program-based quantum algorithm for evaluating unbalanced formulas, TQC 2011, LNCS 6745",
+     "identifier": "arXiv:0907.1622",
+     "locator": "Abstract",
+     "result": "Optimal query complexity for formulas whose subformula complexities are balanced; nearly time-optimal after efficient preprocessing",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S8",
+     "reference": "M. Saks, A. Wigderson, Probabilistic Boolean decision trees and the complexity of evaluating game trees, FOCS 1986, pp. 29–38",
+     "identifier": null,
+     "locator": "Not verified (secondary reports: arXiv:math/0405322 and arXiv:2203.17168)",
+     "result": "Zero-error randomized complexity Θ(((1+√33)/4)^d) = Θ(N^0.7537) for the balanced binary NAND tree; the directional algorithm is optimal",
+     "status": "Not consulted directly; secondary"
+    },
+    {
+     "id": "S9",
+     "reference": "M. Santha, On the Monte Carlo Boolean decision tree complexity of read-once formulae, Random Structures & Algorithms 6(1):75–88, 1995",
+     "identifier": null,
+     "locator": "Not verified (secondary report in arXiv:2203.17168)",
+     "result": "Bounded-error complexity ≥ (1−2δ) × zero-error complexity for (well-)balanced read-once AND-OR formulae",
+     "status": "Not consulted directly; secondary"
+    },
+    {
+     "id": "S10",
+     "reference": "R. Heiman, A. Wigderson, Randomized vs. deterministic decision tree complexity for read-once Boolean functions, Computational Complexity 1:311–329, 1991",
+     "identifier": "doi:10.1007/BF01212962",
+     "locator": "Main theorem (as reported in arXiv:2203.17168)",
+     "result": "R(f) = Ω(D(f)^0.51) = Ω(N^0.51) for every read-once function (zero-error model)",
+     "status": "Not consulted directly (publisher page access-redirected); secondary"
+    },
+    {
+     "id": "S11",
+     "reference": "H. Barnum, M. Saks, A lower bound on the quantum query complexity of read-once functions (cited as [5] in S2)",
+     "identifier": null,
+     "locator": "Not verified",
+     "result": "Ω(√N) quantum queries for read-once formulas",
+     "status": "Cited by S2; not consulted"
+    },
+    {
+     "id": "S12",
+     "reference": "Lower bounds for uniform read-once threshold formulae in the randomized decision tree model",
+     "identifier": "arXiv:2203.17168",
+     "locator": "Introduction and related-work passages; refs [7], [15], [16]",
+     "result": "Secondary statement of the Heiman–Wigderson, Saks–Wigderson and Santha results",
+     "status": "Consulted (HTML v4)"
+    },
+    {
+     "id": "S13",
+     "reference": "A. M. Childs, R. Cleve, S. P. Jordan, D. Yonge-Mallo, Discrete-query quantum algorithm for NAND trees, Theory of Computing 5:119–123, 2009",
+     "identifier": "arXiv:quant-ph/0702160",
+     "locator": "Not consulted",
+     "result": "Discrete-query N^{1/2+o(1)} conversion of Farhi et al. (as reported in S2)",
+     "status": "Provided in the input; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum end-to-end U_Q",
+     "reason": "The coherent oracle's implementation is unspecified, and [S1] states that the reflection gate cost is unclear",
+     "evidence_needed": "Oracle implementation model (explicit-data lookup, QRAM assumption or structured circuit) and the gate cost of the span-program reflection, including preprocessing"
+    },
+    {
+     "field": "Classical bounded-error lower bound locator",
+     "reason": "Santha's (1−2δ) transfer and Saks–Wigderson's Θ(N^0.7537) were verified only through secondary sources",
+     "evidence_needed": "Theorem statements and locators in Saks–Wigderson (FOCS 1986) and Santha (RSA 1995), confirming that the balanced binary NAND tree is in Santha's class"
+    },
+    {
+     "field": "Quantum lower bound locator",
+     "reason": "Barnum–Saks is cited only through [S2]",
+     "evidence_needed": "Barnum–Saks theorem statement (Ω(√N) for read-once formulas)"
+    },
+    {
+     "field": "Preprocessing cost of time-efficient routes",
+     "reason": "[S6, S7] say only 'efficient preprocessing'",
+     "evidence_needed": "Explicit preprocessing complexity, and whether it is instance-independent (case (i))"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z25-1",
+   "field": "Instances",
+   "change": "All read-once {AND,OR,NOT} formulas of size N (arbitrary shape and fanin) instead of balanced binary trees",
+   "expected_effect": "Quantum stays Θ(√N) [S2]. The classical side is Ω(N^0.51) zero-error (Heiman–Wigderson), but the bounded-error transfer was verified only for well-balanced formulae. If it holds, the speedup is polynomial with g between ≈0.02 and 0.5 depending on shape; otherwise the bounded-error comparison may be indeterminate for some shapes"
+  },
+  {
+   "based_on": "Z25-1",
+   "field": "Instances",
+   "change": "Read-once formulas over arbitrary constant-size gate sets (the Zoo's 'O(1) fanin' wording), e.g. parity/XOR formulas",
+   "expected_effect": "Quantum Θ(Adv±) can be Θ(N) (parity), matching classical Θ(N): bounded query speedup for such families; Θ(√N) is not general"
+  },
+  {
+   "based_on": "Z25-1",
+   "field": "Input",
+   "change": "Input bits stored explicitly in classical memory of the reference machine instead of a coherent oracle",
+   "expected_effect": "Proposition 3 forces every hybrid procedure to make R_δ(f) = Ω(N^0.7537) reads. With classical U_C = O(N^0.7537), the end-to-end ceiling would be O(1) (shared-interface bottleneck)"
+  },
+  {
+   "based_on": "Z25-1",
+   "field": "Resource",
+   "change": "Gate/time complexity with oracle calls at unit cost, including preprocessing (routes [S4], [S6], [S7])",
+   "expected_effect": "Quantum time N^{1/2+o(1)} or Õ(√N) after preprocessing; the polynomial type would likely persist up to subpolynomial factors if preprocessing is instance-independent"
+  },
+  {
+   "based_on": "Z25-1",
+   "field": "Input",
+   "change": "Hamiltonian (continuous-time) oracle model of Farhi et al. [S3]",
+   "expected_effect": "Θ(√N) evolution time in that model; comparison with classical queries requires a conversion (N^{1/2+o(1)} discrete queries, [27] as reported in S2)"
+  },
+  {
+   "based_on": "Z25-1",
+   "field": "Instances",
+   "change": "Read-many formulas (variables repeated), Childs–Kimmel–Kothari [101]",
+   "expected_effect": "Quantum O(min{N, √S, N^{1/2}G^{1/4}}) queries; the classical comparator and type must be re-derived"
+  },
+  {
+   "based_on": "Z25-1",
+   "field": "Instances",
+   "change": "NAND trees with a promise limiting the number of gates with unequal inputs (hidden structure) [164, 165, 269]",
+   "expected_effect": "Possible superpolynomial query separation under the promise"
+  },
+  {
+   "based_on": "Z25-1",
+   "field": "Output",
+   "change": "Non-Boolean MIN-MAX tree evaluation (Cleve–Gavinsky–Yonge-Mallo [29])",
+   "expected_effect": "Different output contract (value rather than a bit); the bounds are not fully characterized"
+  }
+ ]
+}

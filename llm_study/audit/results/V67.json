@@ -1,0 +1,457 @@
+{
+ "written_assessment": "LLM assessment pending human review. Corpus: Lloyd, Garnerone and Zanardi (LGZ) was provided. It was read through its arXiv version 1408.3106 (ar5iv rendering) because nature.com redirected to a login page. Four follow-up papers found by search were also consulted: Schmidhuber and Lloyd (PRX Quantum 4, 040349), Berry et al. (PRX Quantum 5, 010319; HTML read only up to about 100k characters, so Section IV.4 and Appendix G were not read), Apers, Gribling, Sen and Szabó (Quantum 7, 1202), and the abstract of Akhalwaya et al. (Quantum 9, 1901). Cade and Crichigno, Gyurik et al. and Crichigno and Kohler are known only as citations in these papers and were not consulted.\n\nV67-1 (source contract, audit-restricted). Verdict: Indeterminate. The task is to estimate the normalized Betti number beta_k/|S_k| of the Vietoris–Rips (clique) complex of n points at a given scale. The answer is a classical number with additive error eps and constant success probability. The point cloud or its distance matrix is held explicitly in classical memory; this replaces LGZ's qRAM, which LGZ say needs O(n^2) bits for the pairwise distances (ar5iv Introduction). The comparator is the best documented classical estimator for the same output and error notion: the path-integral algorithm of Apers et al. (Thm 1.1, Sec. 4). The restriction to this contract is needed because LGZ call delta a 'multiplicative accuracy' (Table 1 discussion), yet their procedure samples the fraction of zero eigenvalues of the combinatorial Laplacian. Schmidhuber and Lloyd (Sec. II, Eq. 16) point out that this mislabels an additive error on the normalized quantity. They restate the route's cost as O((n^3 kappa + n k^2 zeta_k^(-1/2))/eps^2), where kappa = lambda_max/lambda_min and zeta_k = |S_k|/C(n,k+1) is the fraction of possible k-simplices actually present. Under the classical-memory interface, the membership oracle needs O(k^2) distance look-ups per call (LGZ Step 1). Each look-up costs at most O(n^2) by active lookup, so the route remains poly(n) when kappa, 1/eps and 1/zeta_k are at most poly(n). The source's polynomial claim survives in the gate model under this regime, but only as an upper bound.\n\nThe classical side also has only upper bounds. For clique complexes, Apers et al. give a runtime of (n/lambda_hat)^{O(gamma^(-1/2) log(1/eps))} poly(n), with the same additive normalized output and high success probability. Their access assumptions are membership queries and uniform k-face sampling in poly(n) time; sampling is unnecessary for dense complexes. This runtime is poly(n) when gamma = Omega(1) and eps >= 1/poly(n) (with k = Omega(n)), or when gamma = Omega(1/log^2 n) and eps = Omega(1) (their Table 1). In those regimes the exponential separation claimed by LGZ in n does not arise. It also does not arise against LGZ's own classical baseline: O(2^n log(1/delta)) for all orders and O(C(n,k)^2) for Laplacian diagonalization are upper bounds for exact algorithms with a different output. When gamma and eps are inverse-polynomial, the only bounds are the quantum poly(n) upper bound and a superpolynomial classical upper bound. No classical lower bound or hardness result is documented for clique complexes. The DQC1-hardness cited by Apers et al. ([5, Thm 6], Cade–Crichigno) and by Berry et al. (Sec. II.2) covers general complexes or general Hermitian operators. Berry et al. state that it is unknown whether it extends to Betti numbers. Apers et al. leave the classical complexity for clique complexes open.\n\nUnder the evidence-to-claim rules, upper guarantees alone give Indeterminate, and no published reduction supports a named-hypothesis verdict for this instance family. No type is certified in either the query model or end to end. The limiting mechanism is not assigned because no comparison is decided. The input interface (O(n^2) distances) is polynomial and not controlling. The decisive quantities are the gap (kappa or gamma), the additive precision and the clique density zeta_k. Three kinds of evidence would settle the record: a classical lower bound or hardness reduction for normalized Betti estimation on clique or Vietoris–Rips complexes, a tight cost for the Apers et al. or Berry et al. path-integral estimators, or a matched end-to-end account at fixed (gamma, eps) scalings.\n\nV67-2 (controlled variant of V67-1). Changed fields: Input, Output and Accuracy (the requested task change is carried by Output). Verdict: No claimed advantage within scope, route-specific tier (i). The task is to compute the absolute Betti number beta_k to relative tolerance r with constant success probability. Both sides receive the explicit point cloud and the explicit boundary matrices of the complex. The comparator is an admissible upper bound that I derived and that is not a source result. Read the matrices (O(N) words) and compute ranks of the integer boundary matrices by Gaussian elimination over F_p for a random prime p of O(log D) bits. Then beta_k = |S_k| - rank(d_k) - rank(d_{k+1}), which costs U_C = O(N + D^3) word operations, with D = |S_{k-1}| + |S_k| + |S_{k+1}|. Its correctness argument: entries are 0 or ±1, Hadamard's bound limits the bit length of the minors to O(D log k), so a random prime chosen from a sufficiently large set preserves the rational rank with constant probability. It returns beta_k exactly over Q, so it meets any relative tolerance. The route is the one in V67-1, completed by quantum counting as restated by Schmidhuber and Lloyd (Eq. 20): O((1/r)(n^2 sqrt(C(n,k+1)/beta_k) + n kappa sqrt(|S_k|/beta_k))).\n\nThe changed output and accuracy force the route to estimate the kernel fraction p = beta_k/|S_k| to relative error r through a coherent amplitude oracle. The Bernoulli estimation bound then requires Omega(1/(r sqrt p)) = Omega(sqrt(|S_k|/beta_k)/r) calls, so this lower bound L_Q holds for the evaluated route. In the worst case over the declared family, instances with beta_k = O(1) are admissible and typical: Schmidhuber and Lloyd (Sec. V) report beta_k = O(n) almost surely for random Vietoris–Rips complexes. On such instances S_E2E <= U_C/L_Q = O(D^3 r sqrt(beta_k/|S_k|)). In the clique-dense regime with k = Theta(n), D = |S_k|^{1+o(1)}. Hence C_C <= |S_k|^{3+o(1)} and S <= C_C^{5/6+o(1)}, so g <= 5/6. This excludes the nominal exponential (superpolynomial) speedup for this route, but leaves a polynomial speedup of degree up to about 6 neither excluded nor certified. This is consistent with what Schmidhuber and Lloyd and Berry et al. report: about a quadratic speedup in typical cases, and super-quadratic speedups only with multiplicative error and growing Betti numbers. Berry et al. (Eq. 65) give Omega(|Cl_k|) as a lower bound on the cost of the best classical approaches they consider. A sparse black-box rank method (Wiedemann type, cited but not consulted) would tighten the ceiling to g <= 3/4.\n\nThe controlling cost is the coherent readout repetition factor sqrt(|S_k|/beta_k)/r imposed by the relative-error output. This is an interface (output-extraction) cost specific to the quantum route. It is not shared, because the classical comparator obtains beta_k exactly in time polynomial in the explicit input. Proposition 2 does not supply a task-wide floor here. The boundary operators are determined by the point cloud, so single-item changes leave the admissible family and common-witness sensitivity fails. A task-wide exclusion would need a quantum lower bound for every procedure. The NP-hardness of the decision beta_k > 0 and the #P-hardness of exact Betti numbers for clique-dense complexes (Schmidhuber and Lloyd, Thms 1 and 2) suggest that a poly(n)-time quantum procedure is unlikely unless NP is contained in BQP. However, they concern graph input, do not give a polynomial lower bound in N, and are recorded only as cautions. The verdict differs from V67-1 because the Output, Accuracy and Input fields changed. These changes add the sqrt(|S_k|/beta_k)/r repetition factor to the quantum account and make the classical problem polynomial in the explicit input size.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V67-1",
+    "Algorithm": "Quantum topological data analysis (Lloyd–Garnerone–Zanardi Betti-number algorithm)",
+    "Family": "Topological data analysis (historical family label not documented)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Estimate the normalized k-th Betti number beta_k/|S_k| of the Vietoris–Rips (clique) complex of n points at scale epsilon_scale",
+    "Input access": "Classical: n points / O(n^2) pairwise distances in classical memory. Quantum route: the same data accessed through controller-issued look-ups that replace LGZ's qRAM; membership test from O(k^2) distances; Grover search to prepare a uniform superposition over k-simplices",
+    "Output and accuracy": "Classical estimate of beta_k/|S_k| to additive error eps, success probability >= 2/3",
+    "Quantum primitive / cost": "Grover preparation of the simplex superposition plus phase estimation on the combinatorial Laplacian/Dirac operator, with sampling of the zero-eigenvalue fraction; O((n^3 kappa + n k^2 zeta_k^(-1/2))/eps^2) [S2 Eq.16], times at most O(n^2) per distance look-up under active lookup (own derivation); poly(n) for kappa, 1/eps, 1/zeta_k <= poly(n)",
+    "Classical comparator / cost": "Apers–Gribling–Sen–Szabó path-integral estimator: (n/lambda_hat)^{O(gamma^(-1/2) log(1/eps))} poly(n) for clique complexes [S4 Thm 1.1] (upper bound only); exact methods poly(|S_k|), e.g. O(C(n,k)^2) [S1]",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Gate-level logical work on the reference machine; clique/Vietoris–Rips complexes; additive normalized output; regime of interest gamma, eps inverse-polynomial and zeta_k >= 1/poly(n). Only upper bounds exist on both sides",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "LGZ claim an exponential speedup at multiplicative accuracy delta in time O(n^3/delta) (after dropping eta and zeta), against classical O(2^n log(1/delta)) or O(C(n,k)^2). The guarantee is actually additive on the normalized Betti number [S2 Eq.16]. The classical baseline is an exact algorithm with a different output. The best documented estimator for the matched output [S4] is polynomial when gamma = Omega(1) and eps >= 1/poly(n), so the exponential claim survives neither as a query-model nor as an end-to-end certified type",
+    "Scientific cautions": "DQC1-hardness is known only for general complexes or Hermitian operators [S6 via S4; S7 via S3]. Its extension to clique complexes is open [S3 Sec. II.2; S4 Open problems]. The LGZ runtime omits gap and precision dependences [S1 eq.(8), S2]. Fault-tolerant cost estimates exist only for an improved route [S3]",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "None established task-wide. In the regimes gamma = Omega(1), eps >= 1/poly(n) (k = Omega(n)) or gamma = Omega(1/log^2 n), eps = Omega(1), both procedures are poly(n) [S4 Table 1], so no exponential separation in n arises there",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Gate-level logical work (end-to-end) and membership-oracle queries",
+    "Type evidence": "Only upper bounds on both sides; no classical lower bound or tight best-known cost for clique complexes",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The accuracy is fixed to additive error on beta_k/|S_k|, which is what the LGZ route delivers [S2 Eq.16], and the qRAM is replaced by classical storage of the point cloud or distance matrix."
+   },
+   "taxonomy": {
+    "task_family": "Spectral / linear-algebraic estimation",
+    "subfamily": "Kernel-dimension (normalized Betti number) estimation of combinatorial Laplacians"
+   },
+   "nominal_claim": {
+    "statement": "Quantum algorithms for persistent homology compute Betti numbers to all orders to accuracy delta in time O(n^3/delta) (O(n^5/delta) in some versions), an exponential speedup over classical algorithms that take O(2^n log(1/delta))",
+    "source": "S1 (arXiv:1408.3106 Introduction; Table 1; eq.(8))",
+    "claimed_type": "Superpolynomial (exponential)",
+    "claimed_resource": "Time (gate count) under qRAM access"
+   },
+   "contract": {
+    "task": "Estimate beta_k/|S_k| for the Vietoris–Rips complex at a given scale and order k",
+    "claim_under_test": "Exponential (superpolynomial) speedup over classical computation for estimating Betti numbers",
+    "input": {
+     "classical": "n points in R^d or an n x n distance matrix in classical memory (O(n^2) words)",
+     "quantum": "The same data reached by controller-issued look-ups (minimal classical interface replacing qRAM)"
+    },
+    "output": "Classical value nu ≈ beta_k/|S_k|",
+    "accuracy": "Additive eps on the normalized Betti number",
+    "reliability": "Success probability >= 2/3",
+    "instances": {
+     "N": "n (number of data points)",
+     "family": "Clique (Vietoris–Rips) complexes",
+     "parameters_and_scaling": "k up to Theta(n); zeta_k = |S_k|/C(n,k+1) >= 1/poly(n) (clique-dense); kappa = lambda_max/lambda_min or gamma (relative gap) and eps free, with gamma and eps inverse-polynomial in the regime where a separation could arise; delta fixed"
+    },
+    "workload": "M = 1",
+    "resource": {
+     "measure": "End-to-end logical work (gates plus word operations); query counts recorded separately",
+     "statistic": "Worst case over the family at given (n, k, gamma, eps)"
+    },
+    "comparator": "Apers et al. path-integral estimator [S4]; Berry et al. dequantization [S3] (cost not read)",
+    "route": "LGZ route as restated in S2 Eq.16"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): none beyond reading the distances, O(n^2)",
+     "number_of_runs": "Monte Carlo path-integral samples included in the bound",
+     "cost_per_run": "Included",
+     "postprocessing": "Averaging, included",
+     "total": "U_C = (n/lambda_hat)^{O(gamma^(-1/2) log(1/eps))} poly(n) [S4 Thm 1.1]; membership in O(k^2) look-ups; no lower bound",
+     "evidence": "S4"
+    },
+    "quantum": {
+     "construction": "Case (ii): instance-dependent compilation polynomial in circuit size, absorbed",
+     "number_of_runs": "O(1/eps^2) samples (with amplitude estimation, O(1/eps))",
+     "preparation": "Grover preparation of the uniform superposition over S_k: O(n k^2 zeta_k^(-1/2)) per run [S2 Eq.16], with membership-oracle calls charged at their implementation (O(k^2) distance look-ups, each at most O(n^2) by active lookup; own derivation)",
+     "primitive": "Phase estimation of the Dirac operator / Laplacian: O(n^3 kappa) per run [S2 Eq.16]",
+     "measurement": "Zero-eigenvalue flag per run",
+     "postprocessing": "Classical averaging, O(1/eps^2)",
+     "total": "U_Q = O((n^3 kappa + n k^2 zeta_k^(-1/2))/eps^2) times poly(n) look-up overhead = poly(n) in the regime",
+     "oracle_charging": "Charged at implementation under the classical-memory interface",
+     "shared_dependencies": "Both sides read the O(n^2) distances once; not double counted"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Exponential speedup for normalized Betti estimation",
+     "comparator": "Apers et al. [S4]",
+     "L_C": null,
+     "U_C": "(n/lambda_hat)^{O(gamma^(-1/2) log(1/eps))} poly(n) (upper bound, selected implementation)",
+     "L_Q": null,
+     "U_Q": "poly(n) kappa zeta_k^(-1/2)/eps^2 (upper bound, LGZ route)",
+     "inequality_for_S": "None: only upper guarantees",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper bounds only implies Indeterminate"
+     ],
+     "scope": "Clique complexes, additive normalized output",
+     "assumptions": "Spectral estimates available to the classical method [S4 Assumptions 1–2]; uniform k-face sampling unnecessary for dense complexes",
+     "verdict": "Indeterminate",
+     "ceiling": "None task-wide",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both bounds are upper bounds, and no classical lower bound or hardness result exists for clique complexes. In the regimes where the classical bound is poly(n), the nominal exponential separation does not appear. End-to-end status: Indeterminate, with the quantum implementation costed only up to the poly(n) look-up overhead."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Distance loading / look-ups",
+      "cost": "O(n^2) build; at most O(n^2) per look-up",
+      "S_j": "not determined"
+     },
+     {
+      "name": "Simplex-superposition preparation",
+      "cost": "O(n k^2 zeta_k^(-1/2)/eps^2)",
+      "S_j": "not determined"
+     },
+     {
+      "name": "Phase estimation",
+      "cost": "O(n^3 kappa/eps^2)",
+      "S_j": "not determined"
+     }
+    ],
+    "dominant_component": "Phase estimation (kappa/eps^2) or preparation (zeta_k^(-1/2)), depending on the regime; no ratio is decided",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Classical competition (Apers et al. is polynomial for constant gap)",
+     "Unfavorable scaling in gamma and eps"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Lloyd, Garnerone, Zanardi, Quantum algorithms for topological and geometric analysis of data, Nat. Commun. 7, 10138 (2016)",
+     "identifier": "doi:10.1038/ncomms10138; arXiv:1408.3106",
+     "locator": "Introduction; Step 1; Step 2 eq.(7)-(8); Table 1",
+     "supports": "Route, qRAM input, membership test, claimed costs and classical baseline",
+     "status": "Provided; consulted via arXiv/ar5iv (the Nature page required login)"
+    },
+    {
+     "id": "S2",
+     "reference": "Schmidhuber, Lloyd, Complexity-theoretic limitations on quantum algorithms for topological data analysis, PRX Quantum 4, 040349 (2023)",
+     "identifier": "doi:10.1103/PRXQuantum.4.040349; arXiv:2209.14286",
+     "locator": "Sec. II Eqs.16,19,20; Sec. II.4; Sec. V Eq.39; Sec. VI; Thms 1-2",
+     "supports": "Corrected error notion and cost formulas; hardness results",
+     "status": "Consulted (HTML v2)"
+    },
+    {
+     "id": "S3",
+     "reference": "Berry et al., Analyzing prospects for quantum advantage in topological data analysis, PRX Quantum 5, 010319 (2024)",
+     "identifier": "doi:10.1103/PRXQuantum.5.010319; arXiv:2209.13581",
+     "locator": "Abstract; Sec. II.2; Sec. III.6 Eqs.60-62; Sec. IV Eqs.64-65",
+     "supports": "Improved route, statements on DQC1-hardness status, dequantization",
+     "status": "Consulted partially (Appendix G not read)"
+    },
+    {
+     "id": "S4",
+     "reference": "Apers, Gribling, Sen, Szabó, A (simple) classical algorithm for estimating Betti numbers, Quantum 7, 1202 (2023)",
+     "identifier": "doi:10.22331/q-2023-12-06-1202; arXiv:2211.09618",
+     "locator": "Thm 1.1; Sec. 3-4; Table 1; Open problems",
+     "supports": "Classical comparator for the normalized additive task",
+     "status": "Consulted (HTML v3)"
+    },
+    {
+     "id": "S5",
+     "reference": "Akhalwaya et al., Comparing quantum and classical Monte Carlo algorithms for estimating Betti numbers of clique complexes, Quantum 9, 1901 (2025)",
+     "identifier": "arXiv:2408.16934",
+     "locator": "Abstract",
+     "supports": "Further Monte Carlo comparators",
+     "status": "Abstract only"
+    },
+    {
+     "id": "S6",
+     "reference": "Cade, Crichigno, Complexity of supersymmetric systems and the cohomology problem",
+     "identifier": null,
+     "locator": "Theorem 6 as cited in S4",
+     "supports": "DQC1-hardness for general complexes",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "Gyurik, Cade, Dunjko, Towards quantum advantage via topological data analysis, Quantum 6, 855 (2022)",
+     "identifier": null,
+     "locator": null,
+     "supports": "DQC1-hardness of low-lying spectral density (general operators)",
+     "status": "Seen cited only, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C or L_bk",
+     "reason": "No classical lower bound or tight best-known cost for clique complexes",
+     "evidence_needed": "A hardness reduction (e.g. DQC1) for clique/Vietoris–Rips normalized Betti estimation, or a tight analysis of S4/S3"
+    },
+    {
+     "field": "Parameter scaling",
+     "reason": "gamma, kappa, eps and zeta_k as functions of n are not fixed by the source",
+     "evidence_needed": "A declared instance family with gap and precision scalings"
+    },
+    {
+     "field": "Berry et al. dequantization cost",
+     "reason": "Appendix G not read",
+     "evidence_needed": "Runtime of the path-integral Monte Carlo in S3"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V67-2",
+    "Algorithm": "Quantum topological data analysis (Lloyd–Garnerone–Zanardi Betti-number algorithm)",
+    "Family": "Topological data analysis (historical family label not documented)",
+    "Record class": "Controlled variant",
+    "In 100-case sample": null,
+    "Task": "Estimate the absolute Betti number beta_k",
+    "Input access": "Explicit point cloud and explicit simplicial boundary matrices d_{k}, d_{k+1} in classical memory; the quantum side reaches them only through controller-issued operations",
+    "Output and accuracy": "Absolute beta_k to relative tolerance r, success probability >= 2/3",
+    "Quantum primitive / cost": "LGZ route with quantum counting: O((1/r)(n^2 sqrt(C(n,k+1)/beta_k) + n kappa sqrt(|S_k|/beta_k))) [S2 Eq.20]; route lower bound Omega(sqrt(|S_k|/beta_k)/r) amplitude-oracle calls",
+    "Classical comparator / cost": "Exact rank of the boundary matrices by Gaussian elimination over F_p with a random prime: U_C = O(N + D^3) word operations, D = |S_{k-1}|+|S_k|+|S_{k+1}| (own derivation)",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "End-to-end logical work, worst case over clique-dense Vietoris–Rips complexes with k = Theta(n), relative tolerance r fixed; the exclusion applies to the evaluated LGZ route only",
+    "Limiting mechanism": "Route-specific interface bottleneck",
+    "Nominal-claim discrepancy": "The nominal exponential speedup does not survive: the classical cost is polynomial in the explicit input size, and the route's relative-error readout costs Omega(sqrt(|S_k|/beta_k)/r), so the route's speedup is at most polynomial (g <= 5/6)",
+    "Scientific cautions": "Exact Betti numbers are #P-hard and deciding beta_k > 0 is NP-hard for clique-dense complexes given by a graph [S2 Thms 1-2]. Under NP not contained in BQP this suggests no poly(n) quantum procedure, but it is not a lower bound polynomial in N and was not transferred to point-cloud input. A polynomial speedup up to degree about 6 is neither excluded nor certified. Proposition 2 does not apply because the boundary operators are redundant with the point cloud",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Route-specific: S <= O(D^3 r sqrt(beta_k/|S_k|)); for beta_k = O(1) and D = |S_k|^{1+o(1)}, S <= C_C^{5/6+o(1)}, i.e. g <= 5/6 (g <= 3/4 if a sparse Wiedemann-type rank comparator is admitted)",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work; amplitude-oracle calls for the route lower bound",
+    "Type evidence": "Only a ceiling: U_C/L_Q excludes g = 1 for the route; no lower ratio certifies any growth",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Input, Output and Accuracy changed: explicit point cloud and boundary operators, with the absolute Betti number to relative tolerance."
+   },
+   "taxonomy": {
+    "task_family": "Spectral / linear-algebraic estimation",
+    "subfamily": "Betti number (kernel dimension) to relative error"
+   },
+   "nominal_claim": {
+    "statement": "Exponential speedup for Betti numbers to (multiplicative) accuracy delta",
+    "source": "S1",
+    "claimed_type": "Superpolynomial (exponential)",
+    "claimed_resource": "Time under qRAM access"
+   },
+   "contract": {
+    "task": "Compute beta_k of the given complex",
+    "claim_under_test": "Superpolynomial (exponential) speedup",
+    "input": {
+     "classical": "Explicit point cloud plus boundary matrices (total N words)",
+     "quantum": "Same memory, reached through controller-issued operations"
+    },
+    "output": "Classical integer estimate of beta_k",
+    "accuracy": "Relative tolerance r (beta_k = 0 must be reported exactly)",
+    "reliability": ">= 2/3",
+    "instances": {
+     "N": "Explicit input size, Theta(nd + k(|S_{k-1}|+|S_k|+|S_{k+1}|))",
+     "family": "Clique-dense Vietoris–Rips complexes, k = Theta(n)",
+     "parameters_and_scaling": "r fixed; beta_k unrestricted (worst case includes beta_k = O(1), typical per S2 Sec. V); kappa free"
+    },
+    "workload": "M = 1",
+    "resource": {
+     "measure": "End-to-end logical work",
+     "statistic": "Worst case"
+    },
+    "comparator": "Gaussian elimination over F_p (own derivation); sparse rank as candidate",
+    "route": "LGZ with quantum counting [S2 Eq.20]"
+   },
+   "variant": {
+    "variant_of": "V67-1",
+    "changed_fields": [
+     "Input",
+     "Output",
+     "Accuracy"
+    ],
+    "change": "Explicit boundary operators are supplied; the output becomes the absolute beta_k with relative tolerance r instead of beta_k/|S_k| with additive eps",
+    "cost_effect": "The classical side becomes polynomial in N (exact rank). The quantum route's effective additive precision becomes r*beta_k/|S_k|, which adds a factor sqrt(|S_k|/beta_k)/r of coherent repetitions",
+    "proposition_or_mechanism": "Bernoulli amplitude-estimation lower bound (route-specific); U_C/L_Q ceiling; readout interface bottleneck"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): read the N-word input, O(N)",
+     "number_of_runs": "1 (random prime, success >= 2/3)",
+     "cost_per_run": "O(D^3) F_p operations on O(log D)-bit words",
+     "postprocessing": "beta_k = |S_k| - rank d_k - rank d_{k+1}, O(1)",
+     "total": "U_C = O(N + D^3)",
+     "evidence": "Own derivation: Hadamard bound on minors of 0/±1 matrices and random-prime rank preservation"
+    },
+    "quantum": {
+     "construction": "Case (ii)/(iii): distance look-ups as in V67-1; boundary matrices not needed",
+     "number_of_runs": "Theta(sqrt(|S_k|/beta_k)/r) coherent amplitude-estimation iterations within O(log(1/delta)) runs",
+     "preparation": "Simplex superposition: O(n^2 sqrt(C(n,k+1)/|S_k|)) per iteration [S2 Eq.20]",
+     "primitive": "Kernel projection / phase estimation: O(n kappa) per iteration [S2 Eq.20]",
+     "measurement": "Amplitude-estimation readout, included in the iteration count",
+     "postprocessing": "beta_k = p_hat |S_k| (|S_k| read from the explicit input, O(N) at most)",
+     "total": "U_Q = O((1/r)(n^2 sqrt(C(n,k+1)/beta_k) + n kappa sqrt(|S_k|/beta_k))); L_Q(route) = Omega(sqrt(|S_k|/beta_k)/r)",
+     "oracle_charging": "Charged at implementation",
+     "shared_dependencies": "The reading of |S_k| is shared; not double counted"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial speedup end to end",
+     "comparator": "Exact F_p rank (own derivation)",
+     "L_C": null,
+     "U_C": "O(N + D^3) (upper, selected implementation)",
+     "L_Q": "Omega(sqrt(|S_k|/beta_k)/r) (route-specific)",
+     "U_Q": "S2 Eq.20",
+     "inequality_for_S": "S <= U_C/L_Q = O(D^3 r sqrt(beta_k/|S_k|))",
+     "propositions_used": [
+      "Evidence-to-claim matrix (U_C, L_Q)",
+      "Bernoulli coherent estimation bound Theta((sqrt(p) r)^-1)"
+     ],
+     "scope": "Evaluated LGZ route, worst case",
+     "assumptions": "D = |S_k|^{1+o(1)} (clique-dense, k = Theta(n)); beta_k = O(1) instances admissible",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "g <= 5/6",
+     "type": "Not determined",
+     "g": "<= 5/6",
+     "k": "<= 6",
+     "justification": "C_C <= |S_k|^{3+o(1)} and C_Q >= |S_k|^{1/2}, so log S/log C_C <= 1 - 1/6. A superpolynomial speedup is excluded for the route, and the end-to-end polynomial type is undecided."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Relative-error readout repetitions (amplitude estimation)",
+      "cost": "Theta(sqrt(|S_k|/beta_k)/r) x per-iteration cost",
+      "S_j": "O(D^3 r sqrt(beta_k/|S_k|))"
+     },
+     {
+      "name": "Simplex preparation",
+      "cost": "O(n^2 sqrt(C(n,k+1)/beta_k)/r)",
+      "S_j": "not determined"
+     },
+     {
+      "name": "Phase estimation",
+      "cost": "O(n kappa sqrt(|S_k|/beta_k)/r)",
+      "S_j": "not determined"
+     }
+    ],
+    "dominant_component": "Readout repetitions sqrt(|S_k|/beta_k)/r, against classical O(D^3)",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Route-specific interface bottleneck (output extraction)",
+     "Unfavorable scaling (effective precision r beta_k/|S_k|)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Lloyd, Garnerone, Zanardi, Nat. Commun. 7, 10138 (2016)",
+     "identifier": "doi:10.1038/ncomms10138",
+     "locator": "Step 2",
+     "supports": "Route",
+     "status": "Consulted via arXiv"
+    },
+    {
+     "id": "S2",
+     "reference": "Schmidhuber, Lloyd, PRX Quantum 4, 040349 (2023)",
+     "identifier": "doi:10.1103/PRXQuantum.4.040349",
+     "locator": "Eq.20; Sec. V; Thms 1-2",
+     "supports": "Route cost; typical beta_k; hardness",
+     "status": "Consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "Berry et al., PRX Quantum 5, 010319 (2024)",
+     "identifier": "doi:10.1103/PRXQuantum.5.010319",
+     "locator": "Sec. III.6 Eq.60; Sec. IV Eq.65",
+     "supports": "Improved route; classical Omega(|Cl_k|) lower bound for the approaches considered",
+     "status": "Consulted partially"
+    },
+    {
+     "id": "D1",
+     "reference": "Own derivation: Gaussian elimination over F_p",
+     "identifier": null,
+     "locator": null,
+     "supports": "U_C",
+     "status": "Derivation"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Universal L_Q",
+     "reason": "No lower bound covering every quantum procedure under this interface",
+     "evidence_needed": "A quantum query or complexity lower bound for relative-error Betti estimation polynomial in N"
+    },
+    {
+     "field": "Tighter U_C",
+     "reason": "Sparse rank algorithms (Wiedemann / Kaltofen–Saunders) not consulted",
+     "evidence_needed": "A source-verified sparse integer rank cost"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V67-1",
+   "field": "Accuracy",
+   "change": "Multiplicative (relative) error on beta_k with point-cloud or graph input",
+   "expected_effect": "Quantum cost carries sqrt(C(n,k+1)/beta_k) [S2 Eq.20, S3 Eq.60]; NP-hard decision version [S2 Thm 2]; about a quadratic speedup over O(C(n,k)) classical approaches in typical cases"
+  },
+  {
+   "based_on": "V67-1",
+   "field": "Input",
+   "change": "Simplices specified as set memberships with sampling access [S2 Sec. VI]",
+   "expected_effect": "S2 argues an exponential advantage may be recovered when beta_k ≈ |S_k|"
+  },
+  {
+   "based_on": "V67-1",
+   "field": "Instances",
+   "change": "General (non-clique) complexes given through sparse access",
+   "expected_effect": "DQC1-hardness [S6] could support an advantage under a named hypothesis"
+  },
+  {
+   "based_on": "V67-1",
+   "field": "Comparator",
+   "change": "Berry et al. path-integral dequantization or the Akhalwaya et al. Monte Carlo estimators",
+   "expected_effect": "May narrow the polynomial-cost regime of V67-1"
+  },
+  {
+   "based_on": "V67-2",
+   "field": "Comparator",
+   "change": "Sparse black-box rank (Wiedemann type), Õ(k D^2)",
+   "expected_effect": "Ceiling tightens to g <= 3/4 (at most quartic)"
+  },
+  {
+   "based_on": "V67-2",
+   "field": "Instances",
+   "change": "Restrict to nearly maximal Betti numbers, beta_k = Theta(|S_k|)",
+   "expected_effect": "Readout repetitions become O(1/r); the route ceiling no longer excludes superpolynomial speedup"
+  },
+  {
+   "based_on": "V67-1",
+   "field": "Resource",
+   "change": "Fault-tolerant Toffoli count / physical time [S3]",
+   "expected_effect": "Adds constant factors and finite-size crossovers"
+  }
+ ]
+}

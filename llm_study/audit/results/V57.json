@@ -1,0 +1,377 @@
+{
+ "written_assessment": "V57-1: Quantum risk analysis (Woerner & Egger, npj Quantum Inf. 5, 15 (2019); arXiv:1806.06893), source contract. Verdict: Indeterminate.\n\nThe task is to estimate a portfolio loss's expected value, Value at Risk (VaR_alpha) and Conditional Value at Risk (CVaR_alpha) to additive accuracy eps. The loss comes from an uncertainty model and a payoff function. The model covers d risk factors and is discretised on 2^n grid points. The resource is end-to-end logical work on the reference machine. The comparator is the best documented classical method.\n\nUnder the audit promise of the source contract, the classical side receives the same classical model description that the quantum route uses to build two operators: R, which loads the distribution (R|0>_n = sum_i sqrt(p_i)|i>), and F, which computes the payoff. The quantum route is canonical amplitude estimation (AE) with M = 2^m applications of Q. The error is |a - a~| <= pi/M + pi^2/M^2 with probability at least 8/pi^2 (S1, Eqs. 1-2). VaR is found by a bisection with at most n AE runs. The CVaR error is approximately (VaR + CVaR)/(1 - alpha) * pi/M (S1, Eq. C3).\n\nThe quantum upper bound is U_Q = O(eps^-1 (C_R + C_F) log(1/delta)) for the expected value. VaR adds a factor of about n log(n/delta). The success amplification behind both factors is an own derivation, because the source does not specify it. S1 Sec. III gives C_R = O(2^n) gates for a general distribution, and only polynomial in n for special families such as log-concave approximations (S1 ref. [18]). It gives C_F = O(n^(k+1)) gates for a payoff polynomial of order k.\n\nClassical methods supply admissible upper bounds but no lower bound. Monte Carlo, the source's comparator, needs O(sigma^2 eps^-2 log(1/delta)) samples, each costing c_S(n) + c_f(n). Exact enumeration of the discretised model costs O(2^n (c_p + c_f) polylog(1/eps)) word operations; the source itself checks its results against classically computed exact values. Herbert (S3, Theorem 1) shows that when R is built by Grover-Rudolph with integrals estimated by classical sampling, state preparation alone costs Omega~(1/eps^2). That removes the quadratic gain for log-concave distributions. Because the classical side has the explicit model rather than only samples, the sampling lower bound Omega(eps^-2) does not bind it, and no source supplies a classical lower bound or a tight best-known cost for this contract. Only upper guarantees exist on both sides, so the end-to-end comparison is Indeterminate.\n\nThe query model and the end-to-end account must be kept apart. The source's quadratic claim holds in an oracle model that counts coherent applications of A = F R and its inverse (Theta(1/eps)) against independent classical samples (Theta(1/eps^2)). In that model the query-model type is Polynomial, with g = 1/2 and k = 2. The source's shortest-depth payoff approximation (u = 0) converges as O(M^-2/3). That gives M = O(eps^-3/2) and only degree k = 4/3 against Monte Carlo.\n\nThat query-model result restricts the classical side to sampling access, which the source contract does not do. End to end, the candidate controlling cost is the route-specific loading term M * C_R together with its data-dependent construction. With general loading, C_R = O(2^n), and the AE route needs Theta(1/eps) applications of R. Exact enumeration costs O(2^n poly(n)). In that case the route is no better than O(eps * poly(n)) relative to enumeration.\n\nFor a fixed model (fixed n and d, as in the source's 1-qubit T-bill and 5-qubit two-asset demonstrations), enumeration grows only polylogarithmically in 1/eps. In that regime the AE route's ratio tends to zero. These ceilings are route-specific and regime-specific. They are reported as candidate variants and do not set the verdict of the general contract.\n\nA favourable end-to-end result would require all of the following. First, a model family where n and d grow (2^n much larger than 1/eps). Second, a loading circuit with C_R = poly(n) whose construction does not itself need eps^-2 classical work. Third, a classical lower bound, or the tight cost of a best-known method such as quasi-Monte Carlo or quadrature, for explicit-model access. Physical-time claims would also need fault-tolerant resource and clock-rate data. Chakrabarti et al. (S5) report about 8k logical qubits and a T-depth of 54 million for related derivative-pricing benchmarks. The source itself warns that Monte Carlo parallelises easily.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V57-1",
+    "Algorithm": "Quantum risk analysis (amplitude-estimation-based estimation of expected value, VaR and CVaR), Woerner & Egger 2019",
+    "Family": null,
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Estimate E[f(X)], VaR_alpha(X) and CVaR_alpha(X) of a loss X given by an uncertainty model discretised on 2^n grid points (d risk factors) and a payoff function, to additive accuracy eps.",
+    "Input access": "Quantum: a loading unitary R (R|0>_n = sum_i sqrt(p_i)|i>) and a payoff/comparator circuit F, compiled from the classical model description; coherent use of A = F R and A^dagger inside Q. Classical (audit promise): the same classical model description (distribution parameters/pmf evaluator and sampler, payoff function).",
+    "Output and accuracy": "Classical scalar estimates; additive error eps on the normalised amplitude a (rescaled to the payoff range) for E[f]; VaR as the grid level l_alpha found by bisection on CDF estimates at accuracy eps; CVaR with error about (VaR+CVaR)/(1-alpha)*pi/M; success probability >= 8/pi^2 per AE run, amplified to 1-delta.",
+    "Quantum primitive / cost": "Canonical amplitude estimation with m evaluation qubits, M = 2^m applications of Q (2 calls to A per Q), inverse QFT O(m^2). Cost U_Q = O(eps^-1 (C_R + C_F) log(1/delta)) for E[f]; times about n log(n/delta) for VaR. C_R = O(2^n) gates in general, poly(n) only for special (e.g. log-concave) families; C_F = O(n^(k+1)) gates for order-k polynomial payoff with O(n) ancillas.",
+    "Classical comparator / cost": "Best documented methods: (a) Monte Carlo sampling, O(sigma^2 eps^-2 log(1/delta)) samples times (c_S(n)+c_f(n)) (upper bound; tight for Monte Carlo itself and for sample-only procedures); (b) exact enumeration of the discretised model, O(2^n (c_p(n)+c_f(n)) polylog(1/eps)) (upper bound). No lower bound valid for explicit-model classical access was found.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Explicit-model classical comparator vs. the AE route with charged loading circuit R; additive accuracy eps; failure probability delta; n and d free. Only upper bounds are available on both sides end to end. A quadratic separation holds only in the source's oracle model, where coherent applications of A are counted against i.i.d. samples.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The source claims a quadratic (near-quadratic for shortest-depth circuits, O(M^-2/3)) speedup over Monte Carlo in the number of samples/oracle applications. It survives as a query-model type only in the coherent-oracle vs. sample-access model. End to end it is not determined: the loading cost C_R (O(2^n) in general) is excluded from the nominal count, and the classical side with the explicit model is not limited to Monte Carlo (exact enumeration; Herbert's Grover-Rudolph result). Source of discrepancy: contract/model.",
+    "Scientific cautions": "(1) For a fixed model (fixed n, d), exact classical enumeration is O(2^n poly(n) polylog(1/eps)), so the AE route loses as eps -> 0 (route-specific). (2) Grover-Rudolph loading with sampled integrals costs Omega~(eps^-2) by itself (Herbert 2021, Theorem 1). (3) The shortest-depth payoff approximation yields M = O(eps^-3/2), degree 4/3. (4) VaR success amplification across n bisection steps is not specified in the source. (5) Discretisation error relative to the continuous model is not included in eps. (6) Monte Carlo parallelises massively (source Sec. VI); physical-time claims need fault-tolerant resource data. (7) Hardware demonstrations (M <= 16, 1 uncertainty qubit; simulated 2-asset model) are finite-size and do not establish asymptotic claims.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1038/s41534-019-0130-6; arXiv:1806.06893",
+    "Speedup ceiling": "No task-wide ceiling. Route-specific: for fixed n and d, S_E2E = O(eps * polylog(1/eps)) -> 0 against exact enumeration. With general loading (C_R = Theta~(2^n)), S_E2E = O(eps * poly(n)) against enumeration. In the oracle model, at most quadratic in 1/eps against Monte Carlo (coherent query lower bound Omega(1/eps)).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query model of the source: coherent applications of A = F R (and inverse) by AE versus independent classical samples from the same distribution; additive error eps, constant success probability.",
+    "Type evidence": "Quantum Theta(1/eps) applications (S1 Eqs. 1-2 upper; coherent-oracle lower bound Omega(1/eps), standard, cited not consulted) vs classical Theta(eps^-2) samples (sample-only lower bound, standard; S4). S = Theta(1/eps) with C_C = Theta(eps^-2): g = 1/2, k = 2. For the shortest-depth variant (u = 0) M = O(eps^-3/2): g = 1/4, k = 4/3. End-to-end type not determined (no classical lower bound for explicit-model access; C_R unspecified).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None (audit promise: the classical side receives the classical model description from which R and F are compiled; n, d and eps kept explicit)."
+   },
+   "taxonomy": {
+    "task_family": "Estimation of expectations and statistics (Monte Carlo integration)",
+    "subfamily": "Financial risk measures (expected value, VaR, CVaR) of a discretised distribution via amplitude estimation"
+   },
+   "nominal_claim": {
+    "statement": "Amplitude estimation estimates VaR/CVaR with error O(M^-1) versus O(M^-1/2) for classical Monte Carlo, i.e. a quadratic speedup; the shortest-depth (polynomial-depth) variant converges as O(M^-2/3), approaching O(M^-1) for deeper circuits ('near quadratic speed-up').",
+    "source": "S1 (abstract; Secs. II-III; Sec. VI)",
+    "claimed_type": "Polynomial (quadratic; near-quadratic for shortest-depth variant)",
+    "claimed_resource": "Number of samples / applications of the operator A (convergence rate of estimation error in M)"
+   },
+   "contract": {
+    "task": "Estimate E[f(X)], VaR_alpha and CVaR_alpha of a loss defined by a discretised uncertainty model (2^n points, d factors) and payoff f.",
+    "claim_under_test": "Quadratic (near-quadratic) speedup of AE-based risk estimation over the best documented classical method for the same accuracy.",
+    "input": {
+     "classical": "Classical model description: distribution parameters/pmf evaluator c_p(n), sampler c_S(n), payoff f with cost c_f(n).",
+     "quantum": "Loading unitary R and payoff circuit F compiled from the same description; coherent applications of A = F R and A^dagger, charged at their gate cost C_R + C_F."
+    },
+    "output": "Classical scalar estimates of E[f], VaR_alpha (grid level), CVaR_alpha.",
+    "accuracy": "Additive error eps on the normalised quantity (after mapping payoff to [0,1]); VaR via CDF accuracy eps on the grid; CVaR error ~ (VaR+CVaR)/(1-alpha)*pi/M.",
+    "reliability": "Success probability >= 1 - delta (AE gives >= 8/pi^2 per run; amplification by median of O(log 1/delta) runs, own derivation).",
+    "instances": {
+     "N": "Precision index 1/eps (family grows as eps -> 0); grid size 2^n and factor dimension d are independent explicit parameters.",
+     "family": "Discretised (truncated) distributions on 2^n points over d risk factors, e.g. log-normal/normal factor models (T-bill: n=1; two-asset: n=5 with 3 shift + 2 twist qubits), with piecewise-linear or polynomial payoffs.",
+     "parameters_and_scaling": "eps decreasing (scaling parameter); delta fixed; alpha fixed; n, d explicit and unspecified as functions of eps; sigma (payoff variance) bounded; C_R(n) unspecified (O(2^n) general); C_F(n) = O(n^(k+1)); polynomial-approximation parameter u fixed."
+    },
+    "workload": "M = 1 task (one risk measure on one model), with repetitions needed for accuracy and reliability.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (word-RAM + coprocessor); separately, query model (applications of A vs samples).",
+     "statistic": "Worst case over admissible models in the family, at success probability >= 1 - delta."
+    },
+    "comparator": "Best documented classical method: Monte Carlo (source comparator) and exact enumeration of the discretised model; quasi-Monte Carlo/quadrature not costed in the sources.",
+    "route": "Canonical AE (QPE-based) with M = 2^m, controlled Q^(2^j), inverse QFT; bisection for VaR; payoff via controlled Y-rotations with polynomial/sin^2 approximation."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "Read the model description: O(size of description), e.g. O(d^2) parameters; for enumeration, tabulating the pmf is part of the run cost.",
+      "case": "(iii) data-dependent construction, linear in description size",
+      "unit": "word operations",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": {
+      "monte_carlo": "R_C = O(sigma^2 eps^-2 log(1/delta)) samples (median of means)",
+      "enumeration": "R_C = 1 (deterministic)",
+      "evidence": "standard Monte Carlo bound; S4 (abstract consulted); own derivation for enumeration"
+     },
+     "cost_per_run": {
+      "monte_carlo": "c_S(n) + c_f(n) per sample",
+      "enumeration": "O(2^n (c_p(n) + c_f(n)) polylog(1/eps)) total, with arithmetic at O(log(1/eps)) bits",
+      "evidence": "own derivation from identified methods; S1 computes exact classical reference values for its examples"
+     },
+     "postprocessing": {
+      "expression": "Monte Carlo: O(R_C) averaging, plus O(R_C log R_C) for an empirical quantile (VaR); enumeration: O(2^n) prefix sums for the CDF/VaR, included in the run",
+      "unit": "word operations"
+     },
+     "total": {
+      "expression": "U_C = min{ O(2^n (c_p+c_f) polylog(1/eps)), O(sigma^2 eps^-2 log(1/delta) (c_S+c_f)) }",
+      "direction": "upper bound (selected implementations)",
+      "lower_bound": "Omega(eps^-2) samples only for sample-only procedures; no lower bound for explicit-model access",
+      "evidence": "own derivation; S4"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Computing loading parameters: general state preparation needs O(2^n) rotation angles computed from the pmf (O(2^n) classical work); Grover-Rudolph needs interval integrals, which by S3 cost Omega~(eps^-2) when estimated by sampling for log-concave distributions. Compiling controlled Q^(2^j) circuits of total size O(M (C_R + C_F)) with a nearly linear compiler is absorbed by execution.",
+      "case": "(iii) for loading parameters (data-dependent); (ii) for circuit compilation",
+      "unit": "word operations / gates",
+      "evidence": "S1 Sec. III; S3 Theorem 1"
+     },
+     "number_of_runs": {
+      "expression": "E[f]: O(log(1/delta)) AE runs (median); VaR: up to n bisection steps, each O(log(n/delta)) AE runs; source used 8192 shots per circuit in hardware runs",
+      "evidence": "S1 Sec. II/IV; amplification is own derivation (not specified in S1)"
+     },
+     "cost_per_run": {
+      "preparation": "Each application of A costs C_R + C_F; C_R = O(2^n) gates in general (S1 Sec. III, ref. [17]), poly(n) for special families (ref. [18]); initialisation O(n + m + ancillas)",
+      "primitive": "M - 1 = 2^m - 1 controlled applications of Q, each with 2 calls to A plus reflections O(n): O(M (C_R + C_F)) gates; inverse QFT O(m^2); payoff C_F = O(n^(k+1)) gates, O(n) ancillas (S1 Sec. III, Eqs. 8-12); oracle calls charged by implementation cost",
+      "measurement": "Measure m evaluation qubits once per run: O(m)",
+      "total_per_run": "O(M (C_R + C_F) + m^2) with M = Theta(1/eps)",
+      "evidence": "S1 Eqs. 1-2 and Sec. III"
+     },
+     "postprocessing": {
+      "expression": "Map outcome y to a~ = sin^2(y pi / M), take median, bisection control: O(m) per run, O(n log(n/delta)) for VaR",
+      "unit": "word operations"
+     },
+     "total": {
+      "expression": "U_Q = O(eps^-1 (C_R + C_F) log(1/delta)) for E[f]; O(n log(n/delta) eps^-1 (C_R + C_F)) for VaR; plus loading-parameter construction (O(2^n) general)",
+      "lower_bound_route": "L_Q(route) = Omega(eps^-1 (C_R + C_F)) because AE uses M = Theta(1/eps) applications by design",
+      "oracle_charging": "Charged at implementation cost C_R + C_F, which is unspecified as a function of n except O(2^n) in general",
+      "evidence": "S1; own derivation"
+     },
+     "shared_dependencies": "The payoff evaluation f/F and the model description are shared inputs. Loading-parameter construction is charged once in construction and not again in preparation. Each A application is charged once inside Q."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end speedup of AE-based risk estimation over the best documented classical method (explicit-model access)",
+     "comparator": "Monte Carlo and exact enumeration",
+     "L_C": null,
+     "U_C": "min{O(2^n (c_p+c_f) polylog(1/eps)), O(sigma^2 eps^-2 log(1/delta)(c_S+c_f))}",
+     "L_Q": "Route-specific: Omega(eps^-1 (C_R + C_F))",
+     "U_Q": "O(eps^-1 (C_R + C_F) log(1/delta)) (+ factor n log(n/delta) for VaR) + construction",
+     "inequality_for_S": "S_E2E <= U_C / L_Q(route) only (route-specific ceiling); no lower ratio available",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone -> Indeterminate"
+     ],
+     "scope": "AE route with charged loading; n, d, eps explicit",
+     "assumptions": "Classical side receives the explicit model; C_R unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": "Route-specific: O(eps polylog(1/eps)) for fixed n, d; O(eps poly(n)) with general O(2^n) loading",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Only upper bounds exist on the classical side for explicit-model access, and the sample-complexity lower bound does not apply to that access. The quantum cost depends on C_R, which is O(2^n) in general and unspecified for the regimes where 2^n >> 1/eps. The end-to-end ratio therefore cannot be certified in either direction."
+    },
+    {
+     "claim": "Quadratic reduction in oracle applications vs classical samples (source's query model)",
+     "comparator": "All classical procedures restricted to i.i.d. samples of the same distribution",
+     "L_C": "Omega(eps^-2) samples (standard sample-complexity lower bound for additive mean estimation with means bounded away from 0 and 1)",
+     "U_C": "O(eps^-2) samples (Monte Carlo)",
+     "L_Q": "Omega(eps^-1) coherent applications of A and A^dagger (standard coherent-amplitude lower bound; cited, not consulted)",
+     "U_Q": "O(eps^-1) applications (S1 Eqs. 1-2)",
+     "inequality_for_S": "S_query = Theta(1/eps)",
+     "propositions_used": [
+      "Estimation and sampling bounds (step 5)"
+     ],
+     "scope": "Query model only; classical access restricted to samples, which is a different resource from record-1 classical access (see candidate variant)",
+     "assumptions": "Unit cost per oracle application and per sample; constant success probability",
+     "verdict": "Supports the query-model type label only; not the record-1 verdict",
+     "ceiling": "Quadratic",
+     "type": "Polynomial",
+     "g": 0.5,
+     "k": 2,
+     "justification": "With C_C = Theta(eps^-2) and C_Q = Theta(eps^-1), g = 1/2 and degree k = 2. For the shortest-depth payoff approximation (u = 0), M = O(eps^-3/2), giving g = 1/4 and k = 4/3 against Monte Carlo."
+    },
+    {
+     "claim": "Diagnostic: fixed-model regime (n, d fixed, eps -> 0), the source's demonstration regime",
+     "comparator": "Exact enumeration",
+     "L_C": null,
+     "U_C": "O(2^n poly(n) polylog(1/eps)) = O(polylog(1/eps)) for fixed n",
+     "L_Q": "Route: Omega(1/eps) applications of Q",
+     "U_Q": "O(eps^-1 (C_R + C_F) log(1/delta))",
+     "inequality_for_S": "S_E2E <= U_C / L_Q(route) = O(eps polylog(1/eps)) -> 0",
+     "propositions_used": [
+      "Evidence-to-claim matrix (U_C / L_Q)"
+     ],
+     "scope": "Route-specific, parameter regime outside record-1 general contract (listed as candidate variant)",
+     "assumptions": "Fixed n, d; enumeration at O(log 1/eps)-bit precision",
+     "verdict": "Not assigned (diagnostic; candidate variant)",
+     "ceiling": "S -> 0",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "For a fixed discretised model, the classical exact sum grows only polylogarithmically in 1/eps, while AE needs Theta(1/eps) applications. This regime is recorded as a candidate variant."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction of loading parameters",
+      "cost": "O(2^n) classical work (general); Omega~(eps^-2) for Grover-Rudolph with sampled integrals (S3)",
+      "S_j": "U_C / O(2^n): at most O(1) against enumeration; Grover-Rudolph route: O(1) against Monte Carlo"
+     },
+     {
+      "name": "Loading (R applications)",
+      "cost": "Theta(eps^-1) * C_R log(1/delta); C_R = O(2^n) general",
+      "S_j": "With general loading, O(eps poly(n)) against enumeration; with C_R = poly(n), up to Theta(1/eps) against Monte Carlo only"
+     },
+     {
+      "name": "Quantum processing (F, reflections, QFT)",
+      "cost": "Theta(eps^-1) * (C_F + O(n)) + O(m^2), C_F = O(n^(k+1))",
+      "S_j": "Up to Theta(eps^-1) against Monte Carlo"
+     },
+     {
+      "name": "Measurement and repetitions",
+      "cost": "O(m log(1/delta)); VaR O(n m log(n/delta))",
+      "S_j": "Large; not limiting"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(m log(1/delta)); bisection control O(n log(n/delta))",
+      "S_j": "Large; not limiting"
+     }
+    ],
+    "dominant_component": "Loading term M * C_R together with its data-dependent construction (route-specific); in favourable regimes C_R = poly(n) and the term is Theta(eps^-1) poly(n)",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Route-specific interface bottleneck (state loading R and its construction)",
+     "Classical competition (exact enumeration for fixed models; Grover-Rudolph integrals per Herbert 2021)",
+     "Unfavourable scaling if n must grow with 1/eps to control discretisation error"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. Woerner, D. J. Egger, Quantum risk analysis, npj Quantum Information 5, 15 (2019)",
+     "identifier": "doi:10.1038/s41534-019-0130-6; arXiv:1806.06893",
+     "locator": "Eqs. 1-2 (AE error, prob >= 8/pi^2); Sec. III (R cost O(2^n) general, ref. [17]; log-concave poly, ref. [18]; Eqs. 8-12 polynomial payoff, O(n^(k+1)) gates, O(M^-(2u+2)/(2u+3)) convergence); Eq. 7 and Eq. C3 (CVaR); Sec. IV (T-bill, IBM Q 5, m = 1..4, 8192 shots); Sec. V and Table I (two-asset, m+12 qubits, CNOT counts 795 to 22,235 all-to-all for m = 1..5); Sec. VI (parallel Monte Carlo caveat)",
+     "supports": "Task, quantum route, quantum upper bounds, nominal claim",
+     "status": "Provided and consulted (arXiv abstract and ar5iv HTML full text; Nature page not accessible because of an authentication redirect)"
+    },
+    {
+     "id": "S2",
+     "reference": "References [17] (general state-preparation bound O(2^n)) and [18] (log-concave distributions) of S1",
+     "identifier": null,
+     "locator": "S1 Sec. III",
+     "supports": "Cost of R",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Herbert, The problem with Grover-Rudolph state preparation for quantum Monte-Carlo, Phys. Rev. E 103, 063302 (2021)",
+     "identifier": "doi:10.1103/PhysRevE.103.063302; arXiv:2101.02240",
+     "locator": "Theorem 1, Sec. III, Eqs. 10-15; Sec. IV caveats",
+     "supports": "Grover-Rudolph loading with sampled integrals costs Omega~(1/eps^2), so no quadratic advantage for log-concave distributions",
+     "status": "Consulted (arXiv abstract and ar5iv HTML)"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Montanaro, Quantum speedup of Monte Carlo methods, Proc. R. Soc. A 471, 20150301 (2015)",
+     "identifier": "arXiv:1504.06987",
+     "locator": "Abstract",
+     "supports": "Near-quadratic quantum speedup over classical sampling for bounded-variance mean estimation; classical Monte Carlo Theta(sigma^2/eps^2)",
+     "status": "Abstract consulted; theorems not verified"
+    },
+    {
+     "id": "S5",
+     "reference": "S. Chakrabarti et al., A threshold for quantum advantage in derivative pricing, Quantum 5, 463 (2021)",
+     "identifier": "arXiv:2012.03819",
+     "locator": "Abstract",
+     "supports": "Fault-tolerant resource estimates (about 8k logical qubits, T-depth 54 million) for related pricing tasks; re-parameterization loading method",
+     "status": "Abstract consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "S. Herbert, Quantum Monte Carlo integration: the full advantage in minimal circuit depth, Quantum 6, 823 (2022)",
+     "identifier": "arXiv:2105.09100",
+     "locator": "Abstract",
+     "supports": "Alternative AE-based route without QPE or quantum arithmetic (candidate route variant)",
+     "status": "Abstract consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "Coherent amplitude-estimation lower bound Omega(1/eps) (e.g. Nayak and Wu, STOC 1999) and amplitude estimation (Brassard, Hoyer, Mosca, Tapp 2002)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Quantum query lower bound and AE upper bound",
+     "status": "Cited from background/methodology; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C (classical lower bound)",
+     "reason": "No lower bound or tight best-known cost exists for classical procedures with explicit model access",
+     "evidence_needed": "A classical lower bound for the model family, or the tight cost of the best-known method (quasi-Monte Carlo, quadrature, analytic formulas) at accuracy eps"
+    },
+    {
+     "field": "C_R(n) and construction cost",
+     "reason": "S1 gives only O(2^n) in general and poly(n) for special families without explicit construction cost; S3 shows Grover-Rudolph construction may cost Omega~(eps^-2)",
+     "evidence_needed": "A loading circuit with poly(n) gates whose parameter construction is o(eps^-2) classical work for a model family where 2^n >> 1/eps"
+    },
+    {
+     "field": "Parameter scaling n(eps), d",
+     "reason": "S1 leaves the grid size and dimension free; discretisation error is not part of eps",
+     "evidence_needed": "Declared relation between n, d and eps for the target instance family"
+    },
+    {
+     "field": "Success amplification for VaR/CVaR",
+     "reason": "S1 states per-run success >= 8/pi^2 but not the amplification over n bisection steps",
+     "evidence_needed": "Explicit repetition count or error analysis"
+    },
+    {
+     "field": "Physical time",
+     "reason": "No operation durations, error-correction overhead or Monte Carlo parallelism model",
+     "evidence_needed": "Fault-tolerant resource estimates and classical parallel baselines (cf. S5)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V57-1",
+   "field": "Input",
+   "change": "Restrict the classical side to independent samples of the distribution, and give the quantum side unit-cost coherent access to R and R^dagger (the source's oracle model)",
+   "expected_effect": "Classical Theta(eps^-2) samples against quantum Theta(eps^-1) queries; a query-model quadratic separation (g = 1/2) backed by lower bounds on both sides"
+  },
+  {
+   "based_on": "V57-1",
+   "field": "Instances",
+   "change": "Fixed uncertainty model (fixed n, d, e.g. the 1-qubit T-bill or the 5-qubit two-asset model) with eps -> 0",
+   "expected_effect": "Exact classical enumeration costs O(2^n poly(n) polylog(1/eps)) while AE needs Theta(1/eps) applications; S_E2E -> 0 for the AE route (route-specific negative)"
+  },
+  {
+   "based_on": "V57-1",
+   "field": "Instances",
+   "change": "High-dimensional factor models with d and n growing so that 2^n >> 1/eps, with distributions loadable in poly(n) gates",
+   "expected_effect": "Possible quadratic advantage over Monte Carlo end to end; still requires a classical lower bound or best-known certificate"
+  },
+  {
+   "based_on": "V57-1",
+   "field": "Route",
+   "change": "Grover-Rudolph loading with interval integrals estimated by classical sampling",
+   "expected_effect": "Construction costs Omega~(eps^-2) (Herbert 2021), so no advantage over Monte Carlo for log-concave distributions"
+  },
+  {
+   "based_on": "V57-1",
+   "field": "Route",
+   "change": "Shortest-depth payoff approximation (u = 0), with error O(M^-2/3)",
+   "expected_effect": "M = O(eps^-3/2), so the degree against Monte Carlo is k = 4/3 rather than 2"
+  },
+  {
+   "based_on": "V57-1",
+   "field": "Route",
+   "change": "QPE-free AE variants (e.g. Herbert 2022 Fourier-based QMCI) or the re-parameterization loading method (Chakrabarti et al. 2021)",
+   "expected_effect": "Changes depth and C_R; may keep the quadratic query scaling at lower depth; end-to-end costs still need loading construction"
+  },
+  {
+   "based_on": "V57-1",
+   "field": "Comparator",
+   "change": "Quasi-Monte Carlo or deterministic quadrature for low-dimensional smooth models",
+   "expected_effect": "Classical cost could approach O~(eps^-1) in fixed dimension, narrowing or removing the quadratic gap"
+  },
+  {
+   "based_on": "V57-1",
+   "field": "Resource",
+   "change": "Physical elapsed time with fault-tolerant overheads and parallel classical Monte Carlo",
+   "expected_effect": "Large constant and polylog overheads (about 8k logical qubits, T-depth 54 million in related benchmarks) and classical parallelism may set a crossover or remove the advantage at practical sizes"
+  },
+  {
+   "based_on": "V57-1",
+   "field": "Input",
+   "change": "Distribution supplied as an explicit list of 2^n probabilities in classical memory",
+   "expected_effect": "Quantum loading must read the list (Theta(2^n) reads), and classical exact summation costs O(2^n); the classical-access transfer (Proposition 3) likely gives a bounded or no-advantage ceiling"
+  }
+ ]
+}

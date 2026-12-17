@@ -1,0 +1,333 @@
+{
+ "written_assessment": "Z53-1: Childs–Eisenberg k-subset finding by quantum walk (Theorem 1 of arXiv:quant-ph/0311038; QIC 5(7):593–604, 2005), which generalizes Ambainis's element-distinctness walk. Assessed as an LLM assessment, pending human review.\n\nVerdict: Established advantage, Polynomial type, in the query model only. The task is worst-case k-subset finding for fixed k. The input is an oracle f: D → R with |D| = N, a finite range R and a property P ⊂ (D×R)^k given explicitly. The output is a k-subset {x_1,…,x_k} with ((x_i,f(x_i)))_i ∈ P, or a rejection if no such subset exists, with bounded error. The comparator is the class of all classical randomized query algorithms, which here also includes the best documented method: query all N values, then search offline.\n- Quantum upper bound. Childs and Eisenberg (Theorem 1, Sec. III; source S2) show O(N^{k/(k+1)}) quantum queries for any property P. The walk uses M = ⌊N^{k/(k+1)}⌉ setup queries and 2·t1·t2 update queries, with t1 = Θ(√(M/k)) and t2 = Θ((N/M)^{k/2}). For a single special subset the success probability is 1 − O(1/M + M/N) (eq. 56); the paper handles more than one solution with standard sampling. A candidate answer can be checked with k further queries.\n- Quantum lower bound. Belovs and Špalek (Theorem 1; S4) prove Ω(N^{k/(k+1)}) quantum queries for deciding k-sum. This holds for fixed k over an abelian group of order at least N^k. Search is at least as hard as decision, because a search answer can be checked with k queries. So the worst-case quantum query cost of the family is Θ(N^{k/(k+1)}).\n- Classical bounds. The upper bound is N queries. For the lower bound I derived the following; it is not a source result. Fix k−1 items to 0 and the target to T = k+1 in Z_q, with q ≥ k²+k and q ≤ N^k. Each other item takes the value 1 or T. A solution then exists exactly when some item equals T. So k-sum contains unstructured OR on N−k+1 items. The all-1 instance has common-witness sensitivity in the sense of Proposition 2, applied to oracle queries. Every randomized classical procedure with error δ < 1/2 therefore makes at least (1−2δ)(N−k+1) expected queries, so R_δ = Θ(N). This agrees with the standard OR / block-sensitivity bounds (Nisan; Buhrman–de Wolf survey, S5), which I cited but could not check at a locator.\n- Result. Combining L_C/U_Q ≤ S ≤ U_C/L_Q gives S_query = Θ(N^{1/(k+1)}) in the worst case. With C_C = Θ(N), the exponent is g = 1/(k+1) exactly and the degree is (k+1)/k: 3/2 for k = 2, 4/3 for k = 3. Both ratio bounds hold for every procedure in the query model, so the separation and its ceiling cover the whole task and do not depend on any one route.\n\nThe input and accuracy conditions decide how far this result reaches. The task is exact, so the accuracy requirement is just bounded error, and amplification adds O(log 1/δ) repetitions on both sides. The quantum lower bound needs a large range (|R| ≥ N^k) and fixed k. Belovs and Špalek note that for |R| = O(1), k-sum takes O(√N) queries by Grover search. The worst case over the family still includes large-range k-sum instances, so the Polynomial type is the type of the whole family. The Zoo omits this condition. Childs and Eisenberg do not discuss k-subset-sum explicitly; it falls under their general property P, so the Zoo's special-case statement holds by specialization. All of this is proven in the query model only. Childs and Eisenberg state that they are not concerned with how P is given or how efficiently it can be checked, and they give no gate, time or memory bounds. Ambainis's abstract (S3), as consulted, also states only query bounds.\n\nEnd to end, the comparison is Indeterminate and the end-to-end type is Not determined. The quantum account is missing four costs:\n- the cost of implementing each oracle call;\n- the cost of checking membership in P for each walk step, where P may be an explicit list of size up to (N|R|)^k;\n- the cost of maintaining the data structure that stores M = Θ(N^{k/(k+1)}) indices and values coherently;\n- the costs of random access and routing on a register whose width is Θ(N^{k/(k+1)} log(N|R|)) qubits. Because this width grows polynomially, the appendix result on gate sets and topology does not apply and the topology must be declared.\n\nWithin the query model nothing limits the advantage (mechanism: None). The quantity that controls it is the query count: setup queries and walk-update queries are balanced, each Θ(N^{k/(k+1)}). The nominal \"Polynomial\" label of the Zoo survives as a query-model type. It does not yet survive as an end-to-end type.\n\nSeveral data would sharpen the end-to-end comparison: an oracle implementation; a time-efficient implementation of P-checking and of the data structure, together with its quantum-memory assumptions; and a matched classical time comparator. If the data are supplied explicitly, Propositions 2 and 3 force every hybrid procedure to make Ω(N) reads, which removes the query-count advantage in that interface. That case is listed as a candidate variant and is not assessed here.\n\nSources consulted: arXiv abstract and ar5iv full text of S2; arXiv abstract of S3; arXiv abstract and ar5iv full text of S4, with the ITCS 2013 venue (pp. 323–328) confirmed through the Google Research listing. The Zoo entry (S1) is taken from the description supplied in the input. For S5 I found the PDF but could not read it.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z53-1",
+    "Algorithm": "Childs–Eisenberg quantum-walk algorithm for k-subset finding (Theorem 1, arXiv:quant-ph/0311038; QIC 5(7):593–604, 2005), generalizing Ambainis's Johnson-graph walk for element distinctness / k-distinctness",
+    "Family": "Quantum Algorithm Zoo: Subset finding",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given oracle access to f: D→R (|D| = N, R finite) and a property P ⊂ (D×R)^k listed explicitly, with k a fixed constant, find a k-subset {x_1..x_k} with ((x_i,f(x_i)))_i ∈ P, or reject if none exists",
+    "Input access": "Quantum: coherent oracle for f (query model; implementation unspecified). Classical: classical oracle queries to f. P is known to the algorithm and costs no queries",
+    "Output and accuracy": "A classical k-subset or 'reject'; exact answer with bounded error (constant success probability, amplifiable to 1−δ with O(log 1/δ) repetitions plus k verification queries per candidate)",
+    "Quantum primitive / cost": "Quantum walk on the Johnson graph J(N,M), M = ⌊N^{k/(k+1)}⌉: M setup queries plus 2·t1·t2 update queries, t1 = Θ(√(M/k)), t2 = Θ((N/M)^{k/2}); total O(N^{k/(k+1)}) queries (Childs–Eisenberg Thm 1). The matching Ω(N^{k/(k+1)}) for k-sum with |R| ≥ N^k is from Belovs–Špalek Thm 1. Gate, time and memory costs are not given",
+    "Classical comparator / cost": "All classical randomized query algorithms. Upper bound: N queries (read everything, then search offline). Lower bound: Ω(N) expected queries, worst case, by my own embedding of OR_{N−k+1} into k-sum (Proposition-2-type common-witness sensitivity); consistent with the standard OR / block-sensitivity bounds",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model, worst-case bounded-error query complexity over the whole family (arbitrary explicit P, finite R, fixed k). The comparison is against every classical randomized query algorithm. S_query = Θ(N^{1/(k+1)}), g = 1/(k+1), degree (k+1)/k. The lower side is attained by k-sum instances with |R| ≥ N^k. End-to-end comparison: Indeterminate (oracle, P-check and data-structure costs not given)",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's 'Polynomial' label (O(|D|^{k/(k+1)}) queries, matching lower bound) survives as a query-model type with g = 1/(k+1). Three points the Zoo leaves out: (a) the matching lower bound (Belovs–Špalek) covers k-sum decision only with fixed k and range size ≥ N^k, and for |R| = O(1) k-sum takes O(√N) queries; (b) Childs–Eisenberg do not mention k-subset-sum explicitly, so it is covered only as a special case of general P; (c) no end-to-end (gate/time) speedup is established by the sources",
+    "Scientific cautions": "Query-model result only: oracle implementation, P-membership checking (P may have size up to (N|R|)^k) and coherent data-structure maintenance are not costed. The walk register stores Θ(N^{k/(k+1)}) indices and values, so its width grows polynomially; random-access and routing costs can then be polynomial and the topology must be declared. The constants hidden in O(·) depend on k, which is assumed fixed. With explicitly stored data, Propositions 2 and 3 force Ω(N) reads for every hybrid procedure, which removes the query-count advantage under that interface. For specific properties (e.g. k-distinctness) later quantum algorithms beat N^{k/(k+1)}; this does not affect the worst case over general P. The classical Ω(N) bound is my own derivation, not a source result",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Query model: S ≤ U_C/L_Q = O(N)/Ω(N^{k/(k+1)}) = O(N^{1/(k+1)}), valid for every quantum query algorithm (Belovs–Špalek adversary bound, |R| ≥ N^k, fixed k). End-to-end: no ceiling established",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle query complexity (bounded-error, worst case over instances); classical randomized vs quantum queries to f",
+    "Type evidence": "L_C = Ω(N) (own derivation, OR embedding) and U_C = N; U_Q = O(N^{k/(k+1)}) (S2 Thm 1) and L_Q = Ω(N^{k/(k+1)}) (S4 Thm 1). So S = Θ(N^{1/(k+1)}), g = 1/(k+1) exactly and degree k_deg = (k+1)/k (3/2 for k = 2)",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None beyond audit promises: k fixed constant, worst case over finite R (including |R| ≥ N^k) and explicitly listed P, bounded error, query model"
+   },
+   "taxonomy": {
+    "task_family": "Search / certificate finding in oracle-defined functions",
+    "subfamily": "k-subset finding with an arbitrary k-local property (includes k-distinctness and k-sum)"
+   },
+   "nominal_claim": {
+    "statement": "Find a size-k subset of D satisfying P, or reject, using O(|D|^{k/(k+1)}) quantum queries (generalizing Ambainis); a matching quantum query lower bound is proven by Belovs–Špalek; k-subset-sum is a special case",
+    "source": "Quantum Algorithm Zoo, entry 'Subset finding', citing [7] Ambainis, [162] Childs–Eisenberg and [163] Belovs–Špalek",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Queries to f"
+   },
+   "contract": {
+    "task": "k-subset finding: output a k-subset of D whose (x, f(x)) tuple lies in P, or reject",
+    "claim_under_test": "Quantum query complexity O(N^{k/(k+1)}) against Θ(N) classical randomized query complexity, a polynomial query speedup",
+    "input": {
+     "classical": "Classical oracle queries to f: D→R, |D| = N; P known explicitly at no query cost",
+     "quantum": "Coherent oracle O_f|x,y⟩ = |x, y⊕f(x)⟩; P known explicitly; oracle implementation unspecified"
+    },
+    "output": "Classical k-subset of D or 'reject' (search; the decision version is implied)",
+    "accuracy": "Exact (no approximation); correctness of the subset is checkable with k queries",
+    "reliability": "Bounded error: success probability ≥ 2/3, amplifiable to 1−δ with O(log 1/δ) repetitions",
+    "instances": {
+     "N": "|D|, the size of the oracle's domain",
+     "family": "All finite R and all properties P ⊂ (D×R)^k; worst case includes k-sum over abelian groups of order ≥ N^k",
+     "parameters_and_scaling": "k fixed constant; |R| arbitrary, and the quantum lower bound needs |R| ≥ N^k (grows with N); ε not applicable (exact); δ fixed constant; output length O(k log N) bits (fixed for fixed k); M = 1 task. Walk register width Θ(N^{k/(k+1)} log(N|R|)) qubits, growing polynomially"
+    },
+    "workload": "One instance (M = 1), one search answer; O(1) repetitions for constant success",
+    "resource": {
+     "measure": "Oracle queries (main); end-to-end logical work assessed as status only",
+     "statistic": "Worst-case (over instances) bounded-error query count; classical lower bound in expected queries on the hard instance"
+    },
+    "comparator": "All classical randomized query algorithms (best documented: query all N values, then search offline)",
+    "route": "Childs–Eisenberg / Ambainis Johnson-graph quantum walk with M = N^{k/(k+1)}, nested t1 walk steps inside t2 phase-flip iterations"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 queries",
+      "case": "Not applicable in the query model (no instance-dependent construction)",
+      "evidence": "own"
+     },
+     "number_of_runs": "1 (deterministic)",
+     "cost_per_run": {
+      "expression": "N queries to f (read all values)",
+      "unit": "oracle queries",
+      "conditions": "any P, R",
+      "evidence": "own (trivial upper bound); lower bound Ω(N) by own derivation"
+     },
+     "postprocessing": {
+      "expression": "Offline search over k-subsets for membership in P: no queries. Logical work up to O(N^k) membership tests for arbitrary P, or less for structured P (e.g. sorting for distinctness, about N^{⌈k/2⌉} for k-sum, not verified)",
+      "unit": "classical operations (not counted in the query model)",
+      "evidence": "own; not source-verified"
+     },
+     "total": {
+      "expression": "Θ(N) queries in the worst case (U_C = N, L_C ≥ (1−2δ)(N−k+1) expected)",
+      "unit": "oracle queries",
+      "evidence": "own derivation (OR embedding into k-sum, Proposition-2-type argument)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Walk circuit structure is instance-independent for given N, k, M (case (i), up-front). The P-checking circuit and oracle implementation are data/instance dependent (case (iii)), cost not specified",
+      "case": "(i) for the walk skeleton; (iii) for the oracle and P-check, unknown",
+      "evidence": "S2 Sec. II states it does not address how P is given or checked"
+     },
+     "number_of_runs": "O(1) for constant success (single special subset: success 1 − O(1/M + M/N), S2 eq. 56); O(log 1/δ) for failure δ; multiple solutions handled by standard sampling (S2 Sec. II)",
+     "cost_per_run": {
+      "preparation": {
+       "expression": "M = ⌊N^{k/(k+1)}⌉ oracle queries to load the values of a uniform superposition of M-subsets",
+       "unit": "queries (oracle charged as queries, not implementation)",
+       "evidence": "S2 proof of Thm 1"
+      },
+      "primitive": {
+       "expression": "2·t1·t2 queries with t1 = ⌊(π/2)√(M/k)⌉, t2 = ⌊(π/2)(N/M)^{k/2}⌉, i.e. O(N^{k/2} M^{(1−k)/2}) = O(N^{k/(k+1)}); P-checking phase flips use stored values (no queries) but have an unspecified gate cost; data-structure updates have unspecified gate cost",
+       "unit": "queries; gate cost unknown",
+       "evidence": "S2 Thm 1 proof"
+      },
+      "measurement": {
+       "expression": "Measure the subset register (O(M log N) qubits) and classically select the candidate k-subset; k classical/quantum queries to verify",
+       "unit": "queries + measurements",
+       "evidence": "S2; verification by own reasoning"
+      }
+     },
+     "postprocessing": {
+      "expression": "Verification of the candidate against P (k queries plus one P lookup); reject if none verifies",
+      "unit": "queries / classical operations",
+      "evidence": "own"
+     },
+     "total": {
+      "expression": "Θ(N^{k/(k+1)}) queries worst case (U_Q from S2 Thm 1; L_Q from S4 Thm 1 for |R| ≥ N^k). End-to-end logical work: unknown (oracle implementation, P-check and data-structure/QRAM costs missing; never zero)",
+      "unit": "oracle queries",
+      "evidence": "S2, S4"
+     },
+     "shared_dependencies": "The verification queries (k) are counted once, in postprocessing. Setup queries are counted only in preparation and update queries only in the primitive. P-checking uses stored values and adds no queries; its gate cost is listed as missing, not as zero"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial quantum query speedup for k-subset finding (worst case over P, R; fixed k)",
+     "comparator": "All classical randomized query algorithms",
+     "L_C": "Ω(N): ≥ (1−2δ)(N−k+1) expected queries on the hard all-1 instance (own derivation: OR embedding into k-sum, Proposition-2-type common-witness sensitivity; consistent with the standard R(OR_n) = Θ(n), S5, not verified at a locator)",
+     "U_C": "N queries (tight)",
+     "L_Q": "Ω(N^{k/(k+1)}) for k-sum decision, fixed k, |G| ≥ N^k (S4 Thm 1, valid for all quantum query algorithms); search ≥ decision minus k queries",
+     "U_Q": "O(N^{k/(k+1)}) for any P (S2 Thm 1)",
+     "inequality_for_S": "Ω(N)/O(N^{k/(k+1)}) ≤ S ≤ O(N)/Ω(N^{k/(k+1)}), hence S = Θ(N^{1/(k+1)})",
+     "propositions_used": [
+      "Evidence-to-claim matrix (L_C/U_Q and U_C/L_Q)",
+      "Proposition 2 argument applied to classical oracle queries (common-witness sensitivity) for L_C"
+     ],
+     "scope": "Whole classical randomized query class and whole quantum query class; worst case over the family",
+     "assumptions": "k fixed; family includes |R| ≥ N^k; bounded error; oracle queries at unit cost",
+     "verdict": "Established advantage",
+     "ceiling": "O(N^{1/(k+1)}), valid for every quantum query algorithm",
+     "type": "Polynomial",
+     "g": "1/(k+1)",
+     "k": "(k+1)/k (3/2 for k = 2)",
+     "justification": "The upper bound N and the lower bound Ω(N) make classical randomized query complexity Θ(N). The quantum upper bound O(N^{k/(k+1)}) holds for all P, and the adversary lower bound matches it on large-range k-sum, which belongs to the family. The ratio is Θ(N^{1/(k+1)}), so log S/log C_C → 1/(k+1) ∈ (0,1). Both bounds hold for every procedure in their models, so the separation covers the whole task in the query model."
+    },
+    {
+     "claim": "End-to-end logical-work speedup on the reference machine",
+     "comparator": "Best documented classical procedure on the same oracle interface (N oracle evaluations plus offline search)",
+     "L_C": "Ω(N) oracle evaluations, each of unspecified cost",
+     "U_C": "N·C_f + offline search cost (depends on P; unspecified for general P)",
+     "L_Q": "Ω(N^{k/(k+1)}) oracle calls × implementation cost (unspecified)",
+     "U_Q": "Not available: oracle implementation, P-check gate cost and data-structure/QRAM maintenance on a Θ(N^{k/(k+1)} log(N|R|))-qubit register not costed",
+     "inequality_for_S": "Not formable without U_Q and a matching classical cost",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling) not instantiated; cost model incomplete"
+     ],
+     "scope": "Childs–Eisenberg route",
+     "assumptions": "Oracle implementation unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The sources give only query counts (S2 Sec. II states it is not concerned with how P is given or checked). Without oracle implementation and data-structure costs, no end-to-end upper bound U_Q exists, so the end-to-end type stays Not determined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Preparation (setup queries)",
+      "cost": "M = Θ(N^{k/(k+1)}) queries",
+      "S_j": "Θ(N^{1/(k+1)})"
+     },
+     {
+      "name": "Quantum processing (walk-update queries)",
+      "cost": "2·t1·t2 = Θ(N^{k/(k+1)}) queries",
+      "S_j": "Θ(N^{1/(k+1)})"
+     },
+     {
+      "name": "Extraction and verification",
+      "cost": "O(k) queries per repetition, O(1) repetitions",
+      "S_j": "Θ(N)"
+     },
+     {
+      "name": "P-checking, data-structure maintenance and oracle implementation (end-to-end only)",
+      "cost": "Unknown (not specified by sources)",
+      "S_j": "Unclassified"
+     }
+    ],
+    "dominant_component": "Setup and walk-update queries, balanced at Θ(N^{k/(k+1)}) each by the choice M = N^{k/(k+1)}, compared with classical Θ(N) queries",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None in the query model",
+     "End-to-end extension blocked by uncosted interface/overhead: oracle implementation, P-checking, coherent data structure on a polynomial-width register (route-specific, unknown)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Subset finding'",
+     "identifier": "https://quantumalgorithmzoo.org",
+     "locator": "Entry 'Subset finding'",
+     "supports": "Nominal claim (Polynomial, O(|D|^{k/(k+1)}) queries)",
+     "status": "Provided in input; not fetched"
+    },
+    {
+     "id": "S2",
+     "reference": "A. M. Childs and J. M. Eisenberg, Quantum algorithms for subset finding, Quantum Information and Computation 5(7):593–604 (2005)",
+     "identifier": "arXiv:quant-ph/0311038",
+     "locator": "Sec. I (problem definition); Sec. II (not concerned with how P is given or checked; standard sampling for multiple solutions); Sec. III Thm 1 and eq. (56); Sec. V (lower-bound conjecture)",
+     "supports": "U_Q = O(N^{k/(k+1)}) for any P; success probability; absence of time/gate analysis",
+     "status": "Consulted (arXiv abstract and ar5iv full text)"
+    },
+    {
+     "id": "S3",
+     "reference": "A. Ambainis, Quantum walk algorithm for element distinctness, SIAM J. Comput. 37(1):210–239 (2007)",
+     "identifier": "arXiv:quant-ph/0311001",
+     "locator": "Abstract",
+     "supports": "O(N^{2/3}) queries for element distinctness and O(N^{k/(k+1)}) for k-distinctness; base walk",
+     "status": "Consulted (abstract only); time-complexity claims in the full text not verified"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Belovs and R. Špalek, Adversary lower bound for the k-sum problem, Proc. ITCS 2013, pp. 323–328",
+     "identifier": "arXiv:1206.6528",
+     "locator": "Sec. 1 Thm 1 (Ω(n^{k/(k+1)}), fixed k, |G| ≥ n^k); Sec. 1 remark (O(√n) for |G| = O(1)); Sec. 3.6 Lemma 11",
+     "supports": "L_Q for every quantum query algorithm on large-range k-sum",
+     "status": "Consulted (arXiv abstract and ar5iv full text); venue confirmed via Google Research listing; ACM DOI not verified"
+    },
+    {
+     "id": "S5",
+     "reference": "H. Buhrman and R. de Wolf, Complexity measures and decision tree complexity: a survey, Theoretical Computer Science 288 (2002)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Standard randomized lower bounds (R(OR_n) = Θ(n), R_2(f) ≥ bs(f)/3, Nisan), consistent with the own derivation of L_C",
+     "status": "Located but not readable; cited, not verified"
+    },
+    {
+     "id": "S6",
+     "reference": "Methodology paper (Sections II–III, Propositions 1–4)",
+     "identifier": null,
+     "locator": "Proposition 2 (common-witness sensitivity)",
+     "supports": "Form of the argument used for L_C",
+     "status": "Methodology as restated in the prompt"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum end-to-end cost",
+     "reason": "Oracle implementation for f is unspecified",
+     "evidence_needed": "Gate cost of O_f (circuit or QRAM model) and its dependence on N, |R|"
+    },
+    {
+     "field": "Quantum end-to-end cost",
+     "reason": "Cost of checking membership in P inside the walk is not given (S2 Sec. II)",
+     "evidence_needed": "Representation of P and a coherent check/data-structure analysis (e.g. hash table/skip list) with gate counts"
+    },
+    {
+     "field": "Quantum end-to-end cost",
+     "reason": "The walk register holds Θ(N^{k/(k+1)}) items; random-access and routing costs depend on the architecture",
+     "evidence_needed": "Declared quantum-memory/QRAM model and topology with access costs"
+    },
+    {
+     "field": "Constants",
+     "reason": "k-dependence of the constants in O(N^{k/(k+1)}) and Ω(N^{k/(k+1)}) is not tracked",
+     "evidence_needed": "Explicit constants for finite-size or k-growing statements"
+    },
+    {
+     "field": "Classical lower bound source",
+     "reason": "L_C is my own derivation; the standard reference (S5) could not be read",
+     "evidence_needed": "A located statement of R_δ(OR_n) = Θ(n) or of the randomized query complexity of k-sum/element distinctness"
+    },
+    {
+     "field": "Classical end-to-end comparator",
+     "reason": "The offline search cost for general P is not documented",
+     "evidence_needed": "Best documented classical time for the specific P (e.g. k-sum) on the same interface"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z53-1",
+   "field": "Input",
+   "change": "The N values of f are supplied as an explicit list in classical memory instead of a coherent oracle",
+   "expected_effect": "Propositions 2 and 3 (common-witness sensitivity from the OR embedding) force Ω(N) reads for every hybrid procedure. The query-count advantage disappears; any remaining advantage would have to come from offline computation (e.g. classical k-sum time of about N^{⌈k/2⌉}) and would need quantum time costs including loading"
+  },
+  {
+   "based_on": "Z53-1",
+   "field": "Resource",
+   "change": "Gate/time complexity instead of queries, with a declared quantum-memory (QRAM) data structure (Ambainis's time-efficient element-distinctness implementation, cited, not verified)",
+   "expected_effect": "Adds data-structure, P-check and routing costs on a polynomial-width register. The polynomial type could survive only if these are polylogarithmic per step under an unproven hardware assumption"
+  },
+  {
+   "based_on": "Z53-1",
+   "field": "Instances",
+   "change": "Restrict P to k-distinctness (k equal values)",
+   "expected_effect": "Later quantum algorithms (learning graphs, Belovs 2012; not consulted) give fewer than N^{k/(k+1)} queries, so the exponent changes. The polynomial query type is expected to stay"
+  },
+  {
+   "based_on": "Z53-1",
+   "field": "Instances",
+   "change": "Range size |R| = O(1) or below N^k",
+   "expected_effect": "The Belovs–Špalek lower bound no longer applies. For k-sum with |R| = O(1), Grover gives O(√N), so the speedup exponent and ceiling change"
+  },
+  {
+   "based_on": "Z53-1",
+   "field": "Instances",
+   "change": "k growing with N (e.g. general subset-sum)",
+   "expected_effect": "Constants that depend on k and the exponent k/(k+1) → 1 erode the separation; this becomes a different task with different comparators"
+  },
+  {
+   "based_on": "Z53-1",
+   "field": "Output",
+   "change": "Decision version (does a valid k-subset exist?) instead of search",
+   "expected_effect": "Same Θ(N^{k/(k+1)}) vs Θ(N) query bounds (Belovs–Špalek is stated for decision); the verdict is expected to be unchanged"
+  }
+ ]
+}

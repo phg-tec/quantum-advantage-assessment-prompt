@@ -1,0 +1,319 @@
+{
+ "written_assessment": "V62-1 — MNRS quantum-walk search, source contract (generic marked-element search on a reversible ergodic Markov chain, abstract Setup/Update/Checking cost model). Verdict: Indeterminate. The task is the one stated in Magniez, Nayak, Roland and Santha [S1, Sec. 1.2–1.4]. The instance is a reversible, ergodic Markov chain P on a finite state space X with eigenvalue gap δ, together with a marked set M whose stationary probability is at least ε whenever M is non-empty. The output is a decision: either \"M is empty\" or an element of M, with one-sided error at a constant success probability that repetition can amplify. Theorem 3 [S1, Sec. 1.4] bounds the quantum cost from above by O(S + ε^{-1/2}(δ^{-1/2}U + C)), using recursive amplitude amplification (Sec. 4) to remove the log(1/ε) factor of Theorem 7. The best documented classical method for this generic contract is the classical random-walk search of Proposition 1 [S1, Sec. 1.2]. It has the upper bound O(S + ε^{-1}(δ^{-1}U + C)) (Algorithm 1), or S + (δε)^{-1}(U + C) (Algorithm 2), whose stopping time is governed by the classical hitting time. The source's nominal claim is a quadratic speed-up in the times t1 = 1/δ and t2 = 1/ε of these classical algorithms. The comparison is therefore between two upper guarantees, measured in abstract cost units that differ between the two sides. No lower bound covers every classical procedure with access to the chain only through setup, update and checking, and no lower bound on the cost of the classical walk itself is given. Under the evidence-to-claim rules, these upper bounds alone leave the comparison Indeterminate in both the source's operation-count model and end to end.\n\nThree features of the contract determine this result. First, the quadratic relation is with the generic upper bound 1/(δε), not with the classical walk's actual hitting time HT ≤ O(1/(δε)), and HT can be much smaller. On the 2-d toroidal grid that the paper discusses [S1, Sec. 1.2, 1.5], HT = O(N log N) while 1/(δε) is of order N², so MNRS's ε^{-1/2}δ^{-1/2} ≈ N steps is essentially no faster than the classical walk. The improvement to √HT for finding comes from later work (Krovi–Magniez–Ozols–Roland [S5], cited but not consulted), which is a different route. Second, the quantum cost units in sans-serif are not the classical ones. Quantum Setup must prepare the coherent state Σ_x √π_x |x⟩|d(x)⟩, whereas classical Setup only samples from π and builds d(x). Quantum Update must implement reversible unitaries and their inverses on data-carrying registers, with each controlled walk step costing 4U [S1, Prop. 2]. The paper notes that undoing the preparation \"may be much more expensive than the update cost\". Third, S, U and C are not tied to any oracle or circuit implementation in the generic theorem. The paper states that operations outside these costs are not counted, and Lemma 1 remarks only that the ancilla bookkeeping of phase estimation does not change the asymptotic time. A query-model or gate-level type therefore cannot be fixed for the generic task. It becomes determinable only after a concrete chain, a marked-set predicate and an access model are chosen, as in element distinctness, triangle finding, matrix-product verification or group commutativity. Those choices define different contracts and are listed as candidate variants.\n\nScope and missing evidence. The verdict covers the abstract cost model of [S1] and the end-to-end extension. End to end, the implementation costs of quantum S, U and C, the gate set, and any memory/QRAM assumption for data structures are also missing. No speedup ceiling is supported task-wide. Only a route-specific remark applies: whenever the quantum Setup cost alone is Ω of the classical total, the MNRS route gains at most O(1). If the quantum and classical S, U, C coincide up to constants, S is negligible, and the classical walk actually needs order 1/(δε) steps, the ratio of the two upper bounds is about √(classical cost), i.e. g = 1/2. This is a heuristic indication of a quadratic type, not a certificate. The comparison could be sharpened by (a) a lower bound on classical procedures in a specified oracle model for a concrete instance family, or a published tight cost for the classical walk on that family, (b) quantum S, U, C costed on the reference machine for that family, and (c) the dependence of ε and δ on N. Because no comparison is decided, the limiting mechanism is not applicable. The diagnosis nonetheless flags quantum setup (coherent stationary-state preparation) and the hitting-time baseline as the costs most likely to erode the nominal quadratic claim. The discrepancy with that claim comes from the classical baseline used, which is the generic 1/(δε) bound rather than the best classical cost. All locators refer to arXiv:quant-ph/0608026v4, read through its ar5iv HTML rendering. The SIAM version (doi:10.1137/090745854) was not consulted separately. This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V62-1",
+    "Algorithm": "Magniez–Nayak–Roland–Santha (MNRS) quantum-walk search (phase-estimation-based approximate reflection + recursive amplitude amplification), SIAM J. Comput. 40(1):142–164 (2011), arXiv:quant-ph/0608026v4",
+    "Family": "Quantum walk search",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given a reversible ergodic Markov chain P on finite state space X (eigenvalue gap ≥ δ) and a marked set M with stationary mass π(M) ≥ ε whenever M ≠ ∅, decide whether M is empty or output an element of M.",
+    "Input access": "Abstract operation model: classical side samples from stationary/initial distribution and builds data d(x) (Setup S), simulates one transition with data update (Update U), checks x ∈ M from d(x) (Checking C); quantum side has coherent Setup (prepare Σ_x √π_x|x⟩|d(x)⟩), unitary Update operators and inverses, and a conditional phase flip on M. No oracle implementation is fixed.",
+    "Output and accuracy": "Decision 'M empty' or a marked element x ∈ M (exact; verifiable via C); one-sided error with constant success probability, amplifiable by repetition.",
+    "Quantum primitive / cost": "Szegedy walk W(P); phase estimation for approximate reflection about |π⟩ with O(1/√δ) controlled walk steps (4U each); O(1/√ε) amplitude-amplification iterations each with one C; recursive amplitude amplification removes log factor: total O(S + ε^{-1/2}(δ^{-1/2}U + C)) in quantum cost units (Theorem 3).",
+    "Classical comparator / cost": "Classical random-walk search (Proposition 1 of S1): Algorithm 1 O(S + ε^{-1}(δ^{-1}U + C)); Algorithm 2 S + (δε)^{-1}(U + C) governed by the average hitting time HT ≤ O(1/(δε)). Upper bounds only; no lower bound for all classical procedures in the abstract model.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Generic Markov-chain search in the abstract S/U/C operation-count model of S1, against the classical random-walk search of S1 Prop. 1 (specific procedure family); end-to-end extension undetermined because quantum S, U, C have no implementation cost and no classical lower bound exists for the generic contract.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "Source claims a quadratic speed-up in t1=1/δ and t2=1/ε relative to classical walk-based search. This survives only as a ratio of upper bounds (≈ square root of the generic bound 1/(δε)), not as a certified type: the classical walk's true hitting time can be far below 1/(δε) (e.g. 2-d grid), quantum S/U/C units differ from classical ones, and no classical lower bound is available. Discrepancy source: classical baseline (generic upper bound in place of best classical cost), with contract/model differences in cost units.",
+    "Scientific cautions": "(1) Quantum Setup (coherent stationary-state preparation with data) may be much costlier than classical sampling; S1 notes reflection via undoing preparation 'may be much more expensive than the update cost'. (2) Quantum Update requires reversible, inverse-implementable data-structure updates; data structures must allow coherent uncomputation (history-independence issues are not discussed in S1). (3) The quadratic relation is with 1/(δε), not with the hitting time; finding in √HT requires later routes (S5, not consulted). (4) δ (or a lower bound on it) must be known to size the phase estimation; unknown ε is handled at no asymptotic cost (S1 Sec. 3.1, Lemma 2). (5) Operations outside S, U, C are not counted (S1 Sec. 1.3); Lemma 1 says the ancilla checking term does not change asymptotics. (6) Concrete applications (element distinctness, triangle finding, matrix product verification, group commutativity) have their own query-model separations, which are not assessed here.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:quant-ph/0608026; doi:10.1137/090745854",
+    "Speedup ceiling": "No task-wide ceiling supported. Route-specific: if quantum Setup cost is Ω(classical total cost) on a family, the MNRS route gives S_E2E = O(1) there.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Abstract S/U/C operation counts of S1 (query or time depending on instantiation); end-to-end on word-RAM + quantum coprocessor not costed.",
+    "Type evidence": "Only upper bounds on both sides: U_Q = O(S_q + ε^{-1/2}(δ^{-1/2}U_q + C_q)), U_C = O(S + ε^{-1}(δ^{-1}U + C)). Under the unestablished assumptions S_q,U_q,C_q = Θ(S,U,C), S negligible and classical cost Θ(1/(δε)), the ratio would be ≈ √C_C, i.e. g = 1/2 (k = 2); this is heuristic, not a certificate.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Search / marked-element finding",
+    "subfamily": "Markov-chain (quantum-walk) search with decision-or-witness output"
+   },
+   "nominal_claim": {
+    "statement": "Quantum walk search gives a quadratic speed-up in the classical times t1 (≈1/δ) and t2 (≈1/ε) of Markov-chain search; MNRS finds a marked element with cost S + ε^{-1/2}(δ^{-1/2}U + C), combining the advantages of Ambainis's and Szegedy's walks.",
+    "source": "S1, Sec. 1.3–1.4 (Theorem 3), abstract",
+    "claimed_type": "Polynomial (quadratic)",
+    "claimed_resource": "Abstract Setup/Update/Checking cost units (query or time complexity depending on instantiation)"
+   },
+   "contract": {
+    "task": "Decide whether M = ∅ or output x ∈ M, for a reversible ergodic Markov chain P on X with eigenvalue gap δ and π(M) ≥ ε when M ≠ ∅.",
+    "claim_under_test": "Quantum cost O(S + ε^{-1/2}(δ^{-1/2}U + C)) is quadratically smaller than classical Markov-chain search cost O(S + ε^{-1}(δ^{-1}U + C)).",
+    "input": {
+     "classical": "Black-box operations: sample from π and build d(x) (S); one transition with data update (U); membership check from d(x) (C).",
+     "quantum": "Coherent setup unitary preparing Σ_x √π_x|x⟩|d(x)⟩ (S); update unitaries and inverses (U; controlled walk step 4U); conditional phase flip on M (C). Implementation unspecified."
+    },
+    "output": "Classical decision bit or a marked element (verifiable).",
+    "accuracy": "Exact output (marked element verified; one-sided error).",
+    "reliability": "Constant success probability ('with high probability' = at least a universal constant), amplifiable by O(log 1/δ_fail) repetitions.",
+    "instances": {
+     "N": "|X| (state-space size); ε and δ are the operative parameters",
+     "family": "Reversible ergodic Markov chains (Sec. 5 extends to chains whose discriminant has a single singular value 1)",
+     "parameters_and_scaling": "ε (marked stationary mass lower bound) and δ (spectral gap) left free by the source; their dependence on N is unspecified and remains explicit; ε need not be known exactly (lower bound suffices), δ lower bound needed for phase estimation."
+    },
+    "workload": "M = 1 search instance; constant number of repetitions for constant success.",
+    "resource": {
+     "measure": "Abstract operation counts in S, U, C units (source); end-to-end logical work on the reference machine (not costed)",
+     "statistic": "Worst case over admissible instances, bounded-error"
+    },
+    "comparator": "Classical random-walk search (S1 Prop. 1, Algorithms 1 and 2) — best documented classical method for the generic contract.",
+    "route": "MNRS: Szegedy walk + phase estimation approximate reflection + (recursive) amplitude amplification (S1 Thm 3, Thm 6, Thm 7, Sec. 4)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "S (sample x from π/initial distribution and build d(x))",
+      "case": "(iii) data-dependent construction, charged in abstract units",
+      "unit": "abstract classical operations",
+      "evidence": "S1 Sec. 1.2"
+     },
+     "number_of_runs": {
+      "expression": "O(1) for constant success; O(log 1/δ_fail) for failure probability δ_fail",
+      "evidence": "S1 Prop. 1 (one-sided error, repetition)"
+     },
+     "cost_per_run": {
+      "expression": "Algorithm 1: O(1/ε) epochs × (O(1/δ) updates U + one check C) = O(ε^{-1}(δ^{-1}U + C)); Algorithm 2: O(1/(δε)) × (U + C), stopping time = average hitting time",
+      "unit": "abstract classical operations",
+      "conditions": "upper bound; actual hitting time may be much smaller",
+      "evidence": "S1 Prop. 1, Sec. 1.2"
+     },
+     "postprocessing": {
+      "expression": "O(1)",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_C = O(S + ε^{-1}(δ^{-1}U + C)); no lower bound L_C or L_bk documented",
+      "evidence": "S1 Prop. 1"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Circuit structure for phase estimation and amplitude amplification is instance-size dependent but generic (case (i)/(ii)); data-dependent construction of S, U, C implementations not specified (case (iii), unknown, not zero)",
+      "evidence": "S1 Thm 6; missing implementation"
+     },
+     "number_of_runs": {
+      "expression": "O(1) for constant success; O(log 1/δ_fail) for δ_fail",
+      "evidence": "S1 Sec. 1.2 conventions"
+     },
+     "cost_per_run": {
+      "preparation": "Quantum Setup S_q: prepare Σ_x √π_x|x⟩|d(x)⟩ once per run (abstract units; may greatly exceed classical S)",
+      "primitive": "O(ε^{-1/2}) amplification iterations, each: one checking C_q + approximate reflection via phase estimation using O(δ^{-1/2}) controlled walk steps (4U_q each, Prop. 2) plus O(ks²) phase-estimation gates with s = O(log 1/δ); recursive amplitude amplification (Sec. 4) removes the log(1/ε) factor of Thm 7",
+      "measurement": "Measure x register; verify with one check C_q (or classical check) — O(C)",
+      "oracle_charging": "Charged in abstract S/U/C units (query/operation model); no implementation cost on the reference machine"
+     },
+     "postprocessing": {
+      "expression": "O(1) classical verification/decision",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_Q = O(S_q + ε^{-1/2}(δ^{-1/2}U_q + C_q)); no lower bound L_Q stated for the generic task",
+      "evidence": "S1 Thm 3"
+     },
+     "shared_dependencies": "Both accounts depend on the same chain parameters ε, δ and on cost units S, U, C; the quantum units (sans-serif) are distinct operations from the classical ones and are not assumed equal. Setup is charged once per run on both sides; the reflection about |π⟩ is implemented by phase estimation on W(P), not by re-running S, so S is not double counted."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic speed-up over classical Markov-chain search in the abstract S/U/C cost model",
+     "comparator": "Classical random-walk search (S1 Prop. 1)",
+     "L_C": null,
+     "U_C": "O(S + ε^{-1}(δ^{-1}U + C)) [S1 Prop. 1]",
+     "L_Q": null,
+     "U_Q": "O(S_q + ε^{-1/2}(δ^{-1/2}U_q + C_q)) [S1 Thm 3]",
+     "inequality_for_S": "None certifiable: only U_C and U_Q available",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone → Indeterminate"
+     ],
+     "scope": "Generic reversible ergodic chains, abstract operation model",
+     "assumptions": "Quantum and classical S, U, C are distinct and unrelated in general",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both bounds are upper guarantees. The classical bound is not tight for the classical walk (hitting time can be ≪ 1/(δε)) and no lower bound covers all classical procedures in the abstract model; hence no lower ratio L_C/U_Q exists, and no L_Q prevents a ceiling statement."
+    },
+    {
+     "claim": "End-to-end logical-work speedup on the reference machine",
+     "comparator": "Classical random-walk search (S1 Prop. 1) with implemented S, U, C",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "None",
+     "propositions_used": [],
+     "scope": "End to end",
+     "assumptions": "Implementation of quantum S, U, C, data-structure reversibility and memory model not specified",
+     "verdict": "Indeterminate",
+     "ceiling": "Route-specific only: S_E2E = O(1) on any family where quantum Setup cost is Ω(classical total)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The generic theorem leaves S, U, C uninstantiated; end-to-end costs require a concrete chain, marked-set predicate, input access model and gate-level implementations, none of which is fixed by the source contract."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Quantum setup (coherent stationary state with data)",
+      "cost": "S_q",
+      "S_j": "C_C/S_q — undetermined; ≤ O(1) whenever S_q = Ω(C_C)"
+     },
+     {
+      "name": "Walk/update term (phase-estimation reflections)",
+      "cost": "O(ε^{-1/2}δ^{-1/2}U_q) plus O(ε^{-1/2}·ks²) phase-estimation gates",
+      "S_j": "≈ (ε^{-1}δ^{-1}U)/(ε^{-1/2}δ^{-1/2}U_q) against the classical upper bound — not certified"
+     },
+     {
+      "name": "Checking term",
+      "cost": "O(ε^{-1/2}C_q)",
+      "S_j": "≈ (ε^{-1}C)/(ε^{-1/2}C_q) against the classical upper bound — not certified"
+     },
+     {
+      "name": "Measurement and classical verification",
+      "cost": "O(C) + O(1)",
+      "S_j": "not limiting"
+     }
+    ],
+    "dominant_component": "Not determined for the generic contract; depends on S_q versus ε^{-1/2}δ^{-1/2}U_q in the instantiation (setup frequently dominates when coherent stationary-state preparation is expensive).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No comparison decided; candidate eroding mechanisms: interface/quantum setup cost (route-specific), classical competition via the actual hitting time (classical walk faster than 1/(δε) bound), unfavorable scaling through ε, δ dependence on N"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "F. Magniez, A. Nayak, J. Roland, M. Santha, Search via Quantum Walk, SIAM J. Comput. 40(1):142–164 (2011)",
+     "identifier": "arXiv:quant-ph/0608026v4; doi:10.1137/090745854",
+     "locator": "Abstract; Sec. 1.2 (classical costs S,U,C; Prop. 1, Search Algorithms 1 and 2; hitting time; grid remark); Sec. 1.3 (quantum costs, Theorems 1–2, Prop. 2, Lemma 1, cost accounting remark); Sec. 1.4 (Theorem 3); Sec. 1.5 (grid); Sec. 3.1 and Lemma 2 (unknown p_M); Theorem 6 (phase estimation: 2ks Hadamards, O(ks²) rotations, k·2^{s+1} controlled walks); Theorem 7; Sec. 4 (recursive amplitude amplification); Sec. 5, Theorem 8, Prop. 3",
+     "result": "Quantum upper bound O(S + ε^{-1/2}(δ^{-1/2}U + C)); classical walk upper bound O(S + ε^{-1}(δ^{-1}U + C)); definitions of cost units; nominal quadratic claim",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML rendering of v4; journal PDF not consulted separately)"
+    },
+    {
+     "id": "S2",
+     "reference": "M. Szegedy, Quantum speed-up of Markov chain based algorithms, FOCS 2004",
+     "identifier": null,
+     "locator": "as cited in S1 (Theorem 2)",
+     "result": "Detection with cost S + (δε)^{-1/2}(U + C); quantum hitting time quadratically smaller than classical",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "A. Ambainis, Quantum walk algorithm for element distinctness (FOCS 2004; SIAM J. Comput. 2007)",
+     "identifier": null,
+     "locator": "as cited in S1 (Theorem 1)",
+     "result": "Johnson-graph walk search; element distinctness O(N^{2/3}) queries",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "P. Høyer, M. Mosca, R. de Wolf, Quantum search on bounded-error inputs, ICALP 2003",
+     "identifier": null,
+     "locator": "as cited in S1 Sec. 4",
+     "result": "Recursive amplitude amplification used to remove the log factor",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "H. Krovi, F. Magniez, M. Ozols, J. Roland, Quantum walks can find a marked element on any graph, Algorithmica (2016)",
+     "identifier": "arXiv:1002.2419",
+     "locator": null,
+     "result": "Finding in O(√HT) walk steps (later route; relevant to the hitting-time baseline)",
+     "status": "Known to the analyst; not consulted in this run"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C (classical lower bound)",
+     "reason": "No lower bound for all classical procedures in the abstract S/U/C model, nor a tight cost for the classical walk (hitting time) on the generic family",
+     "evidence_needed": "A concrete instance family with a classical query/time lower bound (e.g. element distinctness Ω(N) queries) or a published tight hitting-time cost"
+    },
+    {
+     "field": "Quantum S, U, C implementation costs",
+     "reason": "Generic theorem charges abstract sans-serif units; coherent stationary-state preparation and reversible data-structure updates are not costed",
+     "evidence_needed": "Gate-level or reference-machine implementations for a specified chain, data structure and memory model (including any QRAM assumption)"
+    },
+    {
+     "field": "Parameter scaling",
+     "reason": "Dependence of ε and δ on N is left free by the source",
+     "evidence_needed": "Instance family fixing ε(N), δ(N)"
+    },
+    {
+     "field": "L_Q (quantum lower bound)",
+     "reason": "No lower bound for every quantum procedure with the same interface in the generic model",
+     "evidence_needed": "Instance-specific quantum lower bounds (e.g. Aaronson–Shi Ω(N^{2/3}) for element distinctness) to support ceilings"
+    },
+    {
+     "field": "Journal version locators",
+     "reason": "Only arXiv v4 (ar5iv rendering) consulted",
+     "evidence_needed": "Check SIAM J. Comput. 40(1):142–164 numbering against arXiv v4"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V62-1",
+   "field": "Instances",
+   "change": "Fix the chain to the Johnson graph and the task to element distinctness on N items given by a classical-input query oracle (Ambainis/MNRS instantiation)",
+   "expected_effect": "Query model: quantum O(N^{2/3}) against classical Θ(N) randomized queries, giving a certified polynomial query-model separation (g = 1/3); with the Aaronson–Shi Ω(N^{2/3}) quantum lower bound, the query cost is tight. End to end needs data-structure and QRAM/oracle implementation costs."
+  },
+  {
+   "based_on": "V62-1",
+   "field": "Instances",
+   "change": "Fix the instance to triangle finding in an n-vertex graph with adjacency-matrix queries (MNRS improvement to O(n^{1.3}) queries)",
+   "expected_effect": "Query model: quantum O(n^{1.3}) against classical Θ(n²) queries, giving a polynomial query-model separation; end-to-end time not established by the query bound."
+  },
+  {
+   "based_on": "V62-1",
+   "field": "Instances",
+   "change": "Fix the instance to matrix-product verification (Buhrman–Špalek) or group commutativity (Magniez–Nayak) in their oracle models",
+   "expected_effect": "Query-model polynomial separations against classical Θ(n²) and Θ(k) query lower bounds respectively; time-model comparisons with Freivalds-type classical algorithms need gate-level costs."
+  },
+  {
+   "based_on": "V62-1",
+   "field": "Instances",
+   "change": "Restrict to the complete graph (uniform chain, δ = Θ(1)) with a black-box membership check",
+   "expected_effect": "Reduces to Grover search: O(ε^{-1/2}) checks against a classical Ω(1/ε) lower bound, giving a certified quadratic query-model separation."
+  },
+  {
+   "based_on": "V62-1",
+   "field": "Comparator",
+   "change": "Use the classical walk's actual average hitting time HT (S1 Prop. 1, Algorithm 2) instead of the generic bound 1/(δε)",
+   "expected_effect": "On families where HT ≪ 1/(δε) (e.g. the 2-d grid: HT = O(N log N) against 1/(δε) of order N²), the MNRS route's cost of about ε^{-1/2}δ^{-1/2} steps can match or exceed the classical cost, removing the quadratic gap for this route."
+  },
+  {
+   "based_on": "V62-1",
+   "field": "Route",
+   "change": "Replace MNRS with the Krovi–Magniez–Ozols–Roland interpolated walk that finds in O(√HT) steps",
+   "expected_effect": "Restores a quadratic relation with the classical hitting time for finding on any reversible chain, in walk-step units; quantum setup and implementation costs are still uncosted."
+  },
+  {
+   "based_on": "V62-1",
+   "field": "Resource",
+   "change": "End-to-end logical work on the reference machine with explicit classical data in memory and costed coherent setup/update (e.g. QRAM-free active lookup)",
+   "expected_effect": "Data loading and coherent stationary-state preparation can dominate. Under explicit-data input, Proposition 2/3 transfer bounds may impose linear read costs on every procedure, potentially giving a bounded or polylogarithmic ceiling for instantiations whose classical cost is near-linear."
+  },
+  {
+   "based_on": "V62-1",
+   "field": "Input",
+   "change": "Replace classical-side abstract Setup (sampling from π) by the requirement to prepare the coherent state Σ√π_x|x⟩ from an explicit description of P",
+   "expected_effect": "Quantum Setup may grow with the mixing time or |X| (state-generation hardness), potentially making S_q the dominant component and eliminating the speedup for that route."
+  }
+ ]
+}

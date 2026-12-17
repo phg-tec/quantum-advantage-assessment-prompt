@@ -1,0 +1,282 @@
+{
+ "written_assessment": "Z64-1: Alagic–Jordan–König–Reichardt quantum algorithm for additively approximating Turaev–Viro invariants of 3-manifolds given by Heegaard splittings (Phys. Rev. A 82, 040302(R) (2010); arXiv:1003.0923). This is an LLM assessment pending human review.\n\nThe verdict is Advantage under a named hypothesis, of kind (a), a standard complexity hypothesis. The task is fixed by Theorem 1 of the defining paper [S1]. The category C is a fixed multiplicity-free unitary modular tensor category. The input is a genus g and a word x = x1…xm in the 3g−1 Dehn-twist generators of the mapping class group, and together they specify the manifold M(g,x). The output is a classical estimate of TV_C(M(g,x)) within ±D^{2(g−1)}ε with failure probability at most δ. Equivalently, the normalized quantity D^{2(1−g)}TV = |⟨v|ρ(x)|v⟩|², which lies in [0,1], must be estimated to additive error ε. The quantum route runs in poly(g, m, log 1/δ, 1/ε) time. The paper also gives a polynomial-time classical reduction from any quantum circuit of T two-qubit gates on n qubits to an instance with g = n+1 and m = poly(T). For SU(2)_k and SO(3)_k with k ≥ 3 and k+2 prime, deciding whether the normalized invariant is above 2/3 or below 1/3 is therefore BQP-hard. A classical polynomial-time algorithm for this contract at constant ε < 1/6 would put PromiseBQP inside PromiseBPP. The named premise is PromiseBQP ⊄ PromiseBPP. The comparator is the best documented classical method for this contract, and none of the documented methods is polynomial in g.\n- **Simulation baseline (own derivation, admissible classical upper bound).** Simulating ρ(x) as a state vector in the fusion-tree basis of the 3g−3-edge graph Γ costs O(m · N_lab^{3g−3} · poly(N_lab)) fixed-precision operations, where N_lab is the number of particle labels.\n- **Exact computation (published).** Burton–Maria–Spreer [S4] compute TV exactly from a triangulation with n tetrahedra in O(n(r−1)^{6(k+1)}k² log r) operations in a cyclotomic field (Theorem 6), and in O((r−1)^{2n+1}) by backtracking (Lemma 1). Here k is the treewidth of the dual graph. They also show that exact computation of TV_{4,1} is #P-hard (Corollary 3). The cost of converting a Heegaard splitting (g, x) into a triangulation was not verified.\n\nNo unconditional classical lower bound exists, so the result is not an Established advantage. No published lower bound on a specified best-known classical algorithm was found, so it is not an Advantage over best-known classical methods either.\n\nBoth sides share the same input and output interface, which does not limit the comparison. The input is explicit classical data of Θ(m log g) bits, which both procedures must read. The output is a single real number of fixed precision. The quantum account has four parts:\n- **Constant up-front work.** The F, R and S symbols of the fixed category are computed once, an instance-independent cost of type (i).\n- **Encoding.** The algorithm encodes 3g−3 qudits, one per edge of Γ, each with N_lab levels.\n- **Generators.** Each generator x_j is applied with at most one F move (a five-qudit unitary), at most one S move (a two-qudit unitary) and a diagonal twist phase. Each generator therefore acts on O(1) qudits.\n- **Estimation.** ⟨v|ρ(x)|v⟩ is estimated with O(log(1/δ)/ε²) Hadamard tests, which is the readout repetition count.\n\nMy own derivation within Theorem 1's bound is a gate count U_Q = O((g + m·polylog(m/ε)) · ε^{−2} log(1/δ)). Here the polylogarithmic factor comes from Solovay–Kitaev synthesis of the local moves. No oracle is involved, so query complexity and gate complexity are not separate questions. The quantum bound is already an end-to-end logical-work bound on the reference machine. However, the paper gives no explicit gate constants, so no finite-size crossover can be stated.\n\nThe speedup type depends on the hypothesis. Under the premise, it is Superpolynomial in the limsup-relative sense of step 7. A polynomial classical algorithm is excluded only along the hard subsequence of instances produced by the reduction, where g grows linearly with the simulated circuit width. The certified query-model and end-to-end types stay Not determined. The limiting-mechanism label is None because the result is a supported advantage under a premise.\n\nSeveral cautions restrict this result:\n- **Genus must grow.** The separation requires g to grow faster than log m. For bounded genus, or g = O(log(input size)), the classical simulation baseline is polynomial.\n- **Error normalization.** The error D^{2(g−1)}ε is exponential in the genus of the chosen presentation. The paper itself notes that the error is not independent of the presentation, and that multiplicative approximation is not expected to be efficient (citing Kuperberg).\n- **Category restriction.** Hardness is proved only for SU(2)_k and SO(3)_k with k+2 prime and k ≥ 3. For non-universal categories, the quantum circuit may be classically simulable.\n\nThe Zoo's Superpolynomial label survives only as a claim under this hypothesis. The discrepancy comes from the classical baseline: no unconditional classical lower bound exists. Two data would sharpen the result: a published analysis of the Heegaard-to-triangulation conversion combined with a best-known classical method, and an explicit gate count.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z64-1",
+    "Algorithm": "Alagic–Jordan–König–Reichardt quantum algorithm for additive approximation of Turaev–Viro invariants of 3-manifolds given by a Heegaard splitting (arXiv:1003.0923; Phys. Rev. A 82, 040302(R), 2010)",
+    "Family": "Three-manifold Invariants (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given a fixed multiplicity-free unitary modular tensor category C, a genus g and a word x of length m in the 3g−1 Dehn-twist generators of MCG(Σ_g), output an estimate of TV_C(M(g,x)) within ±D^{2(g−1)}ε. This is equivalent to estimating |⟨v|ρ(x)|v⟩|² ∈ [0,1] to additive error ε.",
+    "Input access": "Explicit classical description (g, x1…xm) of Θ(m log g) bits in classical memory, accessible to both sides. No oracle; the quantum route compiles each generator into local qudit unitaries (F move, S move, diagonal twist).",
+    "Output and accuracy": "Classical real number. Additive error ±D^{2(g−1)}ε on TV, i.e. ±ε on the normalized quantity. Failure probability ≤ δ. The hardness regime uses constant ε < 1/6.",
+    "Quantum primitive / cost": "State-vector encoding of the fusion-tree space of 3g−3 qudits. Each generator uses ≤1 F move (5-qudit), ≤1 S move (2-qudit) and a diagonal twist. Estimation uses O(log(1/δ)/ε²) Hadamard tests. Theorem 1 gives poly(g,m,log1/δ,1/ε); own refinement O((g+m·polylog(m/ε))·ε^-2·log(1/δ)) gates.",
+    "Classical comparator / cost": "No polynomial classical method is documented. Burton–Maria–Spreer exact computation from a triangulation: O(n(r−1)^{6(k+1)}k² log r) cyclotomic operations (Theorem 6), and O((r−1)^{2n+1}) by backtracking (Lemma 1); the Heegaard-to-triangulation conversion is not costed. Own-derived state-vector simulation upper bound: O(m·N_lab^{3g−3}·poly(N_lab)) fixed-precision operations. No classical lower bound.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Premise: PromiseBQP ⊄ PromiseBPP, a standard complexity hypothesis of kind (a). The BQP-hardness reduction is in [S1] for SU(2)_k and SO(3)_k with k≥3 and k+2 prime. The scope is every classical algorithm along the hard family g = n+1, m = poly(T), with constant ε < 1/6. End-to-end logical work on the reference machine, with no oracle.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo labels the speedup Superpolynomial and calls the approximation BQP-complete. The Superpolynomial label holds only under PromiseBQP ⊄ PromiseBPP and is not certified unconditionally, because no classical lower bound exists. The error scale D^{2(g−1)}ε is presentation-dependent and exponential in g.",
+    "Scientific cautions": "(1) The additive error is exponential in the genus of the presentation, so the estimate may be trivial for manifolds whose TV is small relative to D^{2(g−1)}; multiplicative approximation is not expected to be efficient (Kuperberg, cited in S1). (2) For g = O(log m) the classical state-vector simulation is polynomial, so the separation requires growing genus. (3) Hardness is shown only for SU(2)_k and SO(3)_k with k+2 prime and k≥3; other categories (e.g., non-universal ones) may be classically simulable. (4) Gate constants are not given, so no finite-size crossover can be stated. (5) The classical exact algorithms take triangulation input, and the conversion cost was not verified.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1003.0923; doi:10.1103/PhysRevA.82.040302",
+    "Speedup ceiling": "None established. No quantum lower bound or classical polynomial upper bound limits the ratio. For bounded genus, or g = O(log m), the classical simulation is polynomial, so S is at most polynomial in that sub-regime (not a certified ceiling for the declared family).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (classical word operations plus logical gates) on the reference machine; no oracle model.",
+    "Type evidence": "Quantum: poly(g,m,log1/δ,1/ε) (S1, Theorem 1). Classical: no lower bound; best documented upper bounds are exponential in g or in treewidth/number of tetrahedra (S4, own derivation). The hypothesis-qualified type is Superpolynomial in the limsup-relative convention along the BQP-hardness subsequence; g and k are not certified.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Estimation of a classical scalar (topological invariant / quantum-circuit matrix element)",
+    "subfamily": "Additive approximation of TQFT 3-manifold invariants (Turaev–Viro via WRT matrix element)"
+   },
+   "nominal_claim": {
+    "statement": "Given a three-manifold specified by a Heegaard splitting, a quantum computer can efficiently find a certain additive approximation to its Turaev-Viro invariant, and this approximation is BQP-complete.",
+    "source": "Quantum Algorithm Zoo, entry 'Three-manifold Invariants', citing [129] Alagic, Jordan, Koenig, Reichardt, PRA 82, 040302(R) (2010)",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Additively approximate TV_C(M(g,x)) for M given by a Heegaard splitting (g, word x in Dehn twists).",
+    "claim_under_test": "Quantum poly(g,m,1/ε,log1/δ) versus classical superpolynomial for the same additive approximation (superpolynomial speedup).",
+    "input": {
+     "classical": "Explicit (g, x1..xm) in memory, Θ(m log g) bits; the F, R, S data of the fixed category are precomputed.",
+     "quantum": "The same classical description, read by the controller, which issues the corresponding local qudit gates."
+    },
+    "output": "Classical real estimate of TV_C(M) (equivalently of |⟨v|ρ(x)|v⟩|²).",
+    "accuracy": "Additive ±D^{2(g−1)}ε on TV; ±ε on the normalized quantity in [0,1].",
+    "reliability": "Success probability ≥ 1−δ.",
+    "instances": {
+     "N": "Input size, measured by m + g (word length plus genus).",
+     "family": "All Heegaard splittings (g, x) for a fixed C; the hardness subfamily has g = n+1 and m = poly(T) from quantum circuits of T gates on n qubits.",
+     "parameters_and_scaling": "C fixed (so D and N_lab are constant). g and m grow. ε is fixed, with constant ε < 1/6 in the hardness regime; ε may also be 1/poly while the quantum cost stays polynomial. δ is fixed. The output is a single scalar of fixed precision."
+    },
+    "workload": "M = 1: one manifold instance.",
+    "resource": {
+     "measure": "End-to-end logical work (gates plus classical operations)",
+     "statistic": "Worst case over instances, with fixed failure probability δ"
+    },
+    "comparator": "Best documented classical method: exact TV via Burton–Maria–Spreer (triangulation input) and own-derived state-vector simulation of ρ(x). Both are exponential in g in the worst case.",
+    "route": "Fusion-tree qudit encoding, F/S/twist local moves, Hadamard tests (S1)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "(i) The F, R, S symbols of fixed C are computed once, at constant cost. Building a triangulation from (g,x) for the S4 method has an unverified cost (iii).",
+     "number_of_runs": "1 (deterministic)",
+     "cost_per_run": "Simulation (own derivation): O(m · N_lab^{3g−3} · poly(N_lab)) fixed-precision word operations with O(log(m/ε)) bits; exponential in g. S4 (source result): O(n(r−1)^{6(k+1)}k² log r) operations in Q(ζ), with n tetrahedra and treewidth k; worst case O((r−1)^{2n+1}).",
+     "postprocessing": "0 (the answer comes out of the single run)",
+     "total": "U_C = exp(O(g))·poly(m) (own derivation, upper bound for a selected implementation). L_C: none known."
+    },
+    "quantum": {
+     "construction": "(i) Instance-independent compilation of F/S/twist local unitaries for fixed C, a constant up-front cost. (ii) Per-instance generation of a gate list of length O(m polylog(m/ε)) by a nearly linear process, absorbed in execution.",
+     "number_of_runs": "R = O(log(1/δ)/ε²) Hadamard tests (S1), for the real and imaginary parts",
+     "cost_per_run": "Preparation: O(g) to initialize 3g−3 qudits to the label 0, plus one ancilla. Primitive: m controlled generators, each with O(1) local moves on ≤5 qudits, synthesized to accuracy ε/m: O(m polylog(m/ε)) gates (own derivation within Theorem 1); intra-run classical control tracks graph Γ at O(1) per generator. Measurement: one ancilla measurement.",
+     "postprocessing": "O(R) classical averaging, then the outputs |estimate|² and the D^{2(g−1)} factor.",
+     "total": "U_Q = O((g + m polylog(m/ε)) ε^-2 log(1/δ)) logical operations (own derivation consistent with S1 Theorem 1: poly(g,m,log1/δ,1/ε)). No oracle calls."
+    },
+    "shared_dependencies": "Reading the input word, Θ(m log g) bits, is shared by both sides and is charged once in each account. The category data are an up-front cost on both sides."
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup for additive TV approximation",
+     "comparator": "All classical algorithms (under the hypothesis); best documented: exponential-time exact/simulation methods",
+     "L_C": null,
+     "U_C": "exp(O(g))·poly(m) (own derivation); S4 Theorem 6 (triangulation input)",
+     "L_Q": "Ω(m) to read the input (trivial)",
+     "U_Q": "poly(g,m,log1/δ,1/ε) (S1 Theorem 1)",
+     "inequality_for_S": "No certified lower ratio: L_C is missing. Under PromiseBQP ⊄ PromiseBPP, no poly-time classical algorithm exists, so S is superpolynomial along a subsequence.",
+     "propositions_used": [
+      "BQP-hardness reduction (S1)",
+      "Named complexity hypothesis rule (step 6)"
+     ],
+     "scope": "Every classical algorithm, conditional on the hypothesis; categories SU(2)_k and SO(3)_k with k+2 prime and k≥3; growing genus.",
+     "assumptions": [
+      "PromiseBQP ⊄ PromiseBPP (standard complexity hypothesis, kind (a))",
+      "constant ε < 1/6 for hardness"
+     ],
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": null,
+     "type": "Superpolynomial (hypothesis-qualified, limsup); certified types Not determined",
+     "g": null,
+     "k": null,
+     "justification": "S1 shows that the additive approximation decides BQP-complete promise problems via a polynomial classical reduction (g = n+1, m = poly(T)), and gives a polynomial quantum algorithm. A polynomial classical algorithm would collapse PromiseBQP into PromiseBPP. No unconditional classical lower bound exists, so the advantage holds only under the hypothesis. End-to-end status: the quantum cost is a full logical-work bound because there is no oracle and the input is explicit; the classical side has only upper bounds."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Input reading/construction",
+      "cost": "Θ(m log g) (shared)",
+      "S_j": "Unbounded under the hypothesis"
+     },
+     {
+      "name": "Preparation",
+      "cost": "O(g) per run × R",
+      "S_j": "Unbounded under the hypothesis"
+     },
+     {
+      "name": "Quantum processing",
+      "cost": "O(m polylog(m/ε)) per run × R",
+      "S_j": "Unbounded under the hypothesis"
+     },
+     {
+      "name": "Readout repetitions",
+      "cost": "R = O(ε^-2 log1/δ)",
+      "S_j": "Constant for fixed ε"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(R)",
+      "S_j": "Unbounded under the hypothesis"
+     }
+    ],
+    "dominant_component": "Quantum processing times readout repetitions: O(m polylog(m/ε) ε^-2 log1/δ), against classical exp(O(g))·poly(m) (best documented, not a lower bound)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism for the supported conditional advantage",
+     "Readout repetitions ε^-2 make the advantage depend on ε being at most inverse-polynomial",
+     "Unfavorable scaling if g = O(log m): the classical simulation becomes polynomial",
+     "Error scale D^{2(g−1)}ε limits how informative the output is"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "G. Alagic, S. P. Jordan, R. König, B. W. Reichardt, Approximating Turaev-Viro 3-manifold invariants is universal for quantum computation, Phys. Rev. A 82, 040302(R) (2010)",
+     "identifier": "arXiv:1003.0923; doi:10.1103/PhysRevA.82.040302",
+     "locator": "Theorem 1; Eqs. (3), (5)–(8); BQP-hardness reduction (Solovay–Kitaev, g=n+1); Hadamard tests O(log(1/δ)/ε²)",
+     "result": "Quantum upper bound, error scale, BQP-hardness",
+     "status": "provided and consulted (arXiv abstract and ar5iv full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "S. Garnerone, A. Marzuoli, M. Rasetti, Efficient quantum processing of 3-manifold topological invariants, Adv. Theor. Math. Phys. 13(6):1601-1652 (2009)",
+     "identifier": "arXiv:quant-ph/0703037",
+     "locator": "Abstract",
+     "result": "Earlier quantum algorithm for SU(2) Chern–Simons/WRT invariants; precision not stated in the abstract",
+     "status": "provided; abstract consulted only"
+    },
+    {
+     "id": "S3",
+     "reference": "L. H. Kauffman, S. J. Lomonaco Jr., q-deformed spin networks, knot polynomials and anyonic topological quantum computation, J. Knot Theory Ramifications 16(3):267-332 (2007)",
+     "identifier": "arXiv:quant-ph/0606114",
+     "locator": null,
+     "result": "Suggested link between quantum computing and 3-manifold invariants",
+     "status": "provided; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "B. A. Burton, C. Maria, J. Spreer, Algorithms and complexity for Turaev-Viro invariants, ICALP 2015; J. Appl. Comput. Topology 2 (2018) 33-53",
+     "identifier": "arXiv:1503.04099; doi:10.1007/978-3-662-47672-7_23",
+     "locator": "Lemma 1 (backtracking O((r−1)^ℓ)); Theorem 6 (FPT in treewidth); Corollary 3 (#P-hardness of TV_{4,1}); Section 3.2 (r=3 polynomial)",
+     "result": "Best documented classical exact methods (exponential worst case); hardness of exact computation",
+     "status": "found by search; consulted (ar5iv)"
+    },
+    {
+     "id": "S5",
+     "reference": "G. Kuperberg, How hard is it to approximate the Jones polynomial? (cited in S1)",
+     "identifier": null,
+     "locator": null,
+     "result": "Multiplicative or presentation-independent approximation is unlikely to be efficient",
+     "status": "seen cited only"
+    },
+    {
+     "id": "S6",
+     "reference": "I. Arad, Z. Landau, tensor-network approach to quantum invariants (cited in S1)",
+     "identifier": null,
+     "locator": null,
+     "result": "Classical tensor-network algorithm polynomial in the number of tetrahedra, with precision that may be trivial",
+     "status": "seen cited only"
+    },
+    {
+     "id": "S7",
+     "reference": "Quantum Algorithm Zoo, entry 'Three-manifold Invariants'",
+     "identifier": "https://quantumalgorithmzoo.org",
+     "locator": "Three-manifold Invariants entry",
+     "result": "Nominal claim (Superpolynomial)",
+     "status": "provided in input; not fetched"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C",
+     "reason": "No unconditional classical lower bound for additive TV approximation",
+     "evidence_needed": "An unconditional lower bound (not expected) or retention of the hypothesis"
+    },
+    {
+     "field": "Best-known classical comparator cost for Heegaard input",
+     "reason": "S4 methods take triangulation input; the cost and treewidth of converting (g,x) to a triangulation are not verified",
+     "evidence_needed": "A published Heegaard-splitting-to-triangulation conversion with size and treewidth bounds, or a direct classical algorithm on Heegaard input with a published tight cost"
+    },
+    {
+     "field": "Explicit quantum gate count and constants",
+     "reason": "S1 states only poly(g,m,log1/δ,1/ε)",
+     "evidence_needed": "A gate-level compilation of the F/S/twist moves for a concrete category"
+    },
+    {
+     "field": "Precision guarantee of S2",
+     "reason": "Only the abstract was consulted",
+     "evidence_needed": "Full text of quant-ph/0703037"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z64-1",
+   "field": "Instances",
+   "change": "Restrict to bounded genus or g = O(log m)",
+   "expected_effect": "The classical state-vector simulation becomes poly(m), so the superpolynomial separation disappears; at most a polynomial gap remains, and it needs explicit costs."
+  },
+  {
+   "based_on": "Z64-1",
+   "field": "Accuracy",
+   "change": "Multiplicative (relative) error or presentation-independent error instead of ±D^{2(g−1)}ε",
+   "expected_effect": "The quantum algorithm no longer guarantees the target, and exact or multiplicative computation is #P-hard (S4 Corollary 3; Kuperberg), so neither side is expected to be efficient."
+  },
+  {
+   "based_on": "Z64-1",
+   "field": "Input",
+   "change": "Manifold given as a triangulation (Alagic–Bering-type quantum algorithm; Burton–Maria–Spreer FPT comparator)",
+   "expected_effect": "The classical cost becomes FPT in the treewidth of the dual graph, linear in n for bounded treewidth, so the advantage is confined to high-treewidth instances."
+  },
+  {
+   "based_on": "Z64-1",
+   "field": "Route",
+   "change": "Garnerone–Marzuoli–Rasetti algorithm for WRT invariants via surgery presentation [114]",
+   "expected_effect": "The error scale and BQP-completeness are not established, so the verdict likely becomes Indeterminate or remains under a hypothesis only if hardness is proven."
+  },
+  {
+   "based_on": "Z64-1",
+   "field": "Route",
+   "change": "Replace Hadamard-test sampling with amplitude estimation for ε = 1/poly(N)",
+   "expected_effect": "The quantum cost improves from ε^-2 to ε^-1 in repetitions; the classical side is unchanged (exponential), and the verdict class is unchanged."
+  },
+  {
+   "based_on": "Z64-1",
+   "field": "Instances",
+   "change": "Non-universal categories (e.g., abelian or SU(2)_2-type) where the representation image is finite",
+   "expected_effect": "The quantum circuit may be efficiently classically simulable, giving a bounded or polynomial speedup at most."
+  },
+  {
+   "based_on": "Z64-1",
+   "field": "Comparator",
+   "change": "Arad–Landau tensor-network contraction as comparator",
+   "expected_effect": "Polynomial in the number of tetrahedra, but its precision depends on contraction order and may not meet ±D^{2(g−1)}ε; admissibility must be checked."
+  }
+ ]
+}

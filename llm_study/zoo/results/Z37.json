@@ -1,0 +1,297 @@
+{
+ "written_assessment": "Record Z37-1: Lee–Santha–Zhang quantum connected-components algorithm in the cut-query model (arXiv:2007.08285, SODA 2021, Algorithm 7 / Theorem 44)\n\nVerdict: Established advantage, superpolynomial, in the cut-query model. The task is to output the connected components of an unknown simple undirected graph on n vertices. Each cut query takes an n-bit indicator string S and returns the number of edges crossing (S, V∖S). The comparison is against every bounded-error randomized classical cut-query algorithm, and the resource is the number of cut queries in the worst case. Theorem 44 of Lee, Santha and Zhang gives a quantum algorithm that outputs the connected components with O(log⁶ n) cut queries and error probability O(log² n / n). The same query count decides connectivity. The classical lower bound is in Section 4.4 of the same paper. Babai, Frankl and Simon (1986) proved an Ω(n) randomized communication lower bound for connectivity. Each cut answer can be communicated with O(log n) bits, so every randomized cut-query algorithm that decides connectivity needs Ω(n/log n) queries. This report saw the BFS86 result only as cited by Lee–Santha–Zhang, Auza–Lee and Apers et al.; it did not consult the 1986 paper itself. Deciding connectivity follows from the components output with no further queries, so the lower bound applies to the whole admissible classical class for this task. The best documented classical upper bound is Theorem 1.2 of Apers et al. (FOCS 2022): a zero-error randomized algorithm that outputs a spanning forest, and hence the components, with O(n) expected cut queries. Stopping it at three times its expected count gives worst-case O(n) queries with error at most 1/3. Harvey's deterministic O(n log n) algorithm, cited in Apers et al., is weaker. The classical query complexity is therefore between Ω(n/log n) and O(n). The quantum-to-classical query ratio is at least Ω(n / log⁷ n), so g_queries = 1. The certified query-model type is superpolynomial. This matches the Zoo label in its own resource: a polylogarithmic quantum query count against a classical cost polynomial in n. Auza and Lee (arXiv:2109.02115, Theorem 12) give a simpler spanning-forest route with O(log⁵ n) queries and success probability 49/50. It sharpens the lower ratio to Ω(n / log⁶ n) without changing the type.\n\nThe certificate covers queries only. Lee–Santha–Zhang analyse cut-query counts and give no gate count or running time. Definition 19 defines the cut oracle only as a classical function. The quantum algorithms use it reversibly in superposition with phase kickback (Lemma 9) but do not formally define the unitary. That standard reversible-oracle convention is therefore part of the quantum side of the contract. No implementation of the oracle is specified on either side: not from an explicit graph, nor as a circuit with a known per-call cost. Following the methodology, oracle calls are kept in the source's query model. Several costs are missing end to end: oracle synthesis and per-call cost, preparation of the n-qubit subset registers (Bernstein–Vazirani-style steps touch all n qubits in each query round), and the classical post-processing (sparse recovery and modular arithmetic). One end-to-end floor does hold. Writing the components explicitly takes Ω(n) word writes, because n vertex labels must be reported. Under the output bound of Proposition 1, every quantum procedure therefore costs at least Ω(n) operations on the reference machine, and S_E2E ≤ U_C^E2E / Ω(n). The classical end-to-end cost U_C^E2E depends on the unspecified cost of a classical oracle call. The end-to-end speedup type is therefore Not determined.\n\nIn the query model there is no limiting cost: the quantum query component, O(log⁶ n), controls the certified ratio. End to end, the explicit output floor of Ω(n) is shared by both procedures. Together with the unknown oracle cost, it is the cost most likely to limit an end-to-end extension. The output floor applies to the components output, not to the connectivity decision. Three items would sharpen the result: (i) an oracle-implementation model charged on both sides, such as a cut evaluator built from an explicit edge list, which reading the graph explicitly would likely reduce to a bounded or polylogarithmic ceiling (Proposition 2); (ii) the gate and classical-processing cost of Algorithm 7; and (iii) a tighter randomized classical bound that closes the log n gap between Ω(n/log n) and O(n). Apers et al. conjecture Ω(n log n) randomized communication for connectivity. Neither gap affects the query-model type. This record is an LLM assessment pending human review. No earlier assessed record was supplied for comparison.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z37-1",
+    "Algorithm": "Lee–Santha–Zhang bounded-error quantum algorithm for connected components with cut queries (Algorithm 7 / Theorem 44, arXiv:2007.08285, SODA 2021)",
+    "Family": "Oracular (Quantum Algorithm Zoo entry 'Graph Properties in the Cut-Query Model')",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given cut-query access to an unknown simple undirected graph G on n vertices, output its connected components (a partition of V); the same algorithm decides connectivity.",
+    "Input access": "Cut oracle: on an n-bit indicator string of S ⊆ V it returns c(S) = |E(S, V∖S)| (LSZ Definition 19). The classical side issues classical cut queries. The quantum side queries the oracle reversibly in superposition, a standard convention used by LSZ (Lemma 9, phase kickback) but not formally defined as a unitary. No implementation of the oracle is specified.",
+    "Output and accuracy": "Exact partition of V into connected components, explicit classical output (n vertex labels). Error probability O(log² n / n) for the quantum algorithm (Theorem 44), and bounded error (≤ 1/3) for the classical lower bound and comparator.",
+    "Quantum primitive / cost": "O(log⁶ n) cut queries (LSZ Theorem 44), built on Bernstein–Vazirani-type parity learning, approximate counting with OR queries and sparse-vector recovery. A simpler spanning-forest route needs O(log⁵ n) queries with success probability 49/50 (Auza–Lee Theorem 12). Gate count, oracle implementation and classical post-processing are not analysed.",
+    "Classical comparator / cost": "Lower bound valid for every algorithm: Ω(n/log n) randomized cut queries to decide connectivity (LSZ §4.4, from the BFS86 Ω(n) randomized communication bound). Best documented upper bound: Apers et al. Theorem 1.2, a zero-error randomized spanning forest (hence components) with O(n) expected cut queries; truncation gives worst-case O(n) at error 1/3. Harvey (2008) deterministic O(n log n) is weaker.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Cut-query (oracle) model, worst-case query count, bounded error; task-wide against all randomized classical cut-query algorithms because the Ω(n/log n) lower bound covers the whole class. The ratio S_query is at least Ω(n/log⁷ n) via LSZ, or Ω(n/log⁶ n) via the Auza–Lee route, and at most O(n) with only a trivial quantum lower bound. g_queries = 1. End-to-end work is not determined.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's 'Superpolynomial' label holds as a query-model type (polylog quantum vs Ω(n/log n) classical queries, g = 1). It is not established end to end. Neither source specifies oracle implementation, gate count or post-processing, and the components output alone forces Ω(n) quantum end-to-end work. The Zoo's statement that the query speedups are realizable with poly(n)-size circuits is consistent with this but gives no gate count.",
+    "Scientific cautions": "(1) The quantum oracle is used reversibly in superposition, but LSZ define the cut oracle (Definition 19) only as a classical function; the reversible-oracle convention is an assumption of the quantum contract. (2) The classical lower bound rests on BFS86 communication complexity as cited by LSZ §4.4; it was not consulted directly. (3) A log n gap remains in the classical complexity (Ω(n/log n) vs O(n)); Apers et al. conjecture an Ω(n log n) randomized communication bound. (4) An explicit components output requires Ω(n) writes, so any end-to-end speedup is at most U_C^E2E/Ω(n). (5) With an explicit graph (adjacency list), Proposition 2 forces reading Ω(n+m) items on both sides, and classical BFS runs in O(n+m); the separation is specific to the cut-query interface. (6) In the classical matrix-vector query model, spanning forest needs only O(log⁴ n) randomized queries (Auza–Lee), so the separation depends on the access model.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:2007.08285; arXiv:2109.02115; arXiv:2201.05674",
+    "Speedup ceiling": "Query model: S_query ≤ U_C/L_Q = O(n)/Ω(1) = O(n). End-to-end: S_E2E ≤ U_C^E2E/Ω(n) by the explicit-output floor, with U_C^E2E unspecified because the oracle implementation is unspecified.",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Cut-query complexity (number of oracle calls), worst-case, bounded error",
+    "Type evidence": "L_C = Ω(n/log n) (LSZ §4.4 via BFS86) and U_Q = O(log⁶ n) (LSZ Theorem 44) give S_query = Ω(n/log⁷ n). C_C = Θ̃(n) since U_C = O(n) (Apers et al. Theorem 1.2), so log S / log C_C → 1: g = 1, superpolynomial in the classical-cost-relative sense.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Graph problems in query models",
+    "subfamily": "Connectivity / connected components under cut (global) queries"
+   },
+   "nominal_claim": {
+    "statement": "With bounded error, quantum algorithms can identify all connected components using O(log⁶ n) cut queries; randomized classical algorithms require Ω(n/log n) cut queries even to decide connectivity. The query speedups are realizable using quantum circuits of size polynomial in n.",
+    "source": "Quantum Algorithm Zoo, entry 'Graph Properties in the Cut-Query Model' (Oracular Algorithms), citing [563] Lee–Santha–Zhang, [564] Auza–Lee, [565] Apers et al.",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Cut queries"
+   },
+   "contract": {
+    "task": "Output the connected components of an unknown simple undirected n-vertex graph",
+    "claim_under_test": "Polylogarithmic quantum cut-query complexity vs Ω(n/log n) for every randomized classical cut-query algorithm (superpolynomial query separation)",
+    "input": {
+     "classical": "Classical cut oracle S ↦ |E(S, V∖S)|, with S given as an n-bit indicator string; implementation unspecified",
+     "quantum": "The same cut oracle, queried reversibly in superposition over S (standard convention, used in LSZ Lemma 9); implementation unspecified"
+    },
+    "output": "Explicit partition of V into connected components (classical; n labels)",
+    "accuracy": "Exact",
+    "reliability": "Bounded error: quantum error O(log² n / n) (Theorem 44); classical lower bound for error ≤ 1/3; comparator zero-error expected, or error 1/3 after truncation",
+    "instances": {
+     "N": "n = number of vertices",
+     "family": "All simple undirected graphs on n vertices, m arbitrary (0 ≤ m ≤ n(n−1)/2)",
+     "parameters_and_scaling": "n grows. m is free and does not enter the query bounds. Output length is n labels of ⌈log2 n⌉ bits. Query-register width is n bits (classical) or n qubits plus an O(log n)-qubit answer register (quantum). δ is fixed (≤ 1/3) or decreasing for the quantum route. ε = 0 (exact output). M = 1."
+    },
+    "workload": "One graph, one run (M = 1)",
+    "resource": {
+     "measure": "Cut queries (oracle calls), source query model; end-to-end work recorded as not determined",
+     "statistic": "Worst case over graphs; the classical comparator's expected count is converted to worst case by truncation"
+    },
+    "comparator": "All randomized classical cut-query algorithms (lower bound LSZ §4.4 / BFS86); best documented upper bound Apers et al. Theorem 1.2 (O(n) expected, zero error)",
+    "route": "LSZ Algorithm 7 (Theorem 44), O(log⁶ n) cut queries"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (i)/(iii) unspecified: the oracle implementation is not given; no per-instance construction in the query model.",
+     "number_of_runs": "R_C = 1 (Las Vegas run truncated at 3× its expected query count for error ≤ 1/3)",
+     "cost_per_run": "O(n) cut queries, expected, zero error (Apers et al. Theorem 1.2, source result). Every bounded-error randomized algorithm needs Ω(n/log n) (LSZ §4.4 via BFS86, source result). Word-RAM work outside queries is not analysed in the query count.",
+     "postprocessing": "Producing component labels from the spanning forest takes O(n) word operations (own derivation; not charged in the query model)",
+     "total": "Query model: Ω(n/log n) ≤ C_C ≤ O(n) cut queries. End-to-end: O(n)·c_C(n) + poly(n) word operations, where c_C(n) is the unspecified per-call oracle cost; writing each n-bit S costs O(n/w) words unless S is maintained incrementally."
+    },
+    "quantum": {
+     "construction": "Not specified. The circuit is instance-independent apart from oracle calls (case (i)); oracle synthesis (case (iii)) is unspecified.",
+     "number_of_runs": "R_Q = 1 (error O(log² n / n) already below 1/3)",
+     "cost_per_run": {
+      "preparation": "Superposition over subsets in n-qubit query registers (e.g., Hadamard layers for Bernstein–Vazirani-type steps). Gate cost not analysed; plausibly O(n) gates per query round (own estimate, not a source result).",
+      "primitive": "O(log⁶ n) cut-oracle calls charged as queries (LSZ Theorem 44), plus unanalysed modular arithmetic and phase kickback (LSZ Lemma 9). Oracle calls are charged as queries, not at an implementation cost.",
+      "measurement": "Measurement of n-qubit registers in each round to extract parities and counts. Not analysed beyond query counts."
+     },
+     "postprocessing": "Classical sparse recovery, approximate counting and component merging over O(log n) rounds; word-RAM cost not analysed. Writing the output partition costs Ω(n) word writes (Proposition 1, output bound).",
+     "total": "Query model: O(log⁶ n) cut queries (Auza–Lee route: O(log⁵ n)). End-to-end: at least Ω(n) operations by the output floor; upper bound not determined (gate count, oracle cost and post-processing unspecified).",
+     "shared_dependencies": "The explicit-output floor Ω(n) applies to both sides and is counted once in each account. The oracle per-call cost is a common unknown on both sides and is not converted from queries."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial quantum query advantage for connected components / connectivity",
+     "comparator": "All randomized classical cut-query algorithms; best documented upper bound Apers et al. Theorem 1.2",
+     "L_C": "Ω(n/log n) cut queries, all bounded-error randomized algorithms, worst case (LSZ §4.4 via BFS86)",
+     "U_C": "O(n) cut queries (Apers et al. Theorem 1.2, zero-error expected; truncation gives worst-case at error 1/3)",
+     "L_Q": "Ω(1) (trivial; no nontrivial quantum lower bound found)",
+     "U_Q": "O(log⁶ n) (LSZ Theorem 44); O(log⁵ n) via Auza–Lee Theorem 12",
+     "inequality_for_S": "Ω(n/log⁷ n) ≤ S_query ≤ O(n)",
+     "propositions_used": "Evidence-to-claim matrix: L_C/U_Q for every classical algorithm; classical lower bound by communication simulation (cut answer in O(log n) bits)",
+     "scope": "Task-wide in the cut-query model (every randomized classical algorithm), for this quantum route",
+     "assumptions": "Quantum access to the cut oracle is a reversible unitary in superposition; bounded-error success at δ ≤ 1/3",
+     "verdict": "Established advantage",
+     "ceiling": "O(n)",
+     "type": "Superpolynomial",
+     "g": 1,
+     "k": null,
+     "justification": "Deciding connectivity follows from the components output, so the Ω(n/log n) randomized lower bound applies to every classical algorithm for this task. Dividing by the quantum upper bound O(log⁶ n) gives S = Ω(n/log⁷ n). Since C_C = Θ̃(n), log S / log C_C → 1, so g = 1."
+    },
+    {
+     "claim": "End-to-end advantage on the reference machine",
+     "comparator": "Same classical comparator with an oracle implementation charged",
+     "L_C": null,
+     "U_C": "O(n)·c_C(n) + poly(n), with c_C(n) unspecified",
+     "L_Q": "Ω(n) operations (explicit output of n labels; Proposition 1 output bound, own derivation)",
+     "U_Q": null,
+     "inequality_for_S": "S_E2E ≤ U_C^E2E / Ω(n); no lower ratio available",
+     "propositions_used": "Proposition 1 (output floor)",
+     "scope": "Every quantum procedure that outputs components explicitly",
+     "assumptions": "Word size w = O(log n); oracle implementation unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": "U_C^E2E/Ω(n)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Neither source analyses gate counts, oracle implementation or post-processing, and query counts are not converted to gates without an implementation. Only the output floor gives a quantum end-to-end lower bound, which yields a ceiling but no certified ratio."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Quantum oracle queries (query model)",
+      "cost": "O(log⁶ n) cut queries",
+      "S_j": "Ω(n/log⁷ n)"
+     },
+     {
+      "name": "Output writing (end-to-end)",
+      "cost": "Ω(n) word writes",
+      "S_j": "At most U_C^E2E/Ω(n)"
+     },
+     {
+      "name": "Oracle implementation, query-register preparation, measurement and classical post-processing (end-to-end)",
+      "cost": "Unspecified",
+      "S_j": "Unclassified"
+     }
+    ],
+    "dominant_component": "Query model: oracle queries, O(log⁶ n), compared with classical Θ̃(n) queries. End-to-end: not determined; the explicit output floor Ω(n) and the unknown oracle cost are the candidate limiting costs.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None in the query model (supported advantage)",
+     "End-to-end extension limited by an output-interface floor of Ω(n) shared by both procedures, and by the unspecified oracle implementation"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "T. Lee, M. Santha, S. Zhang, Quantum algorithms for graph problems with cut queries, SODA 2021, pp. 939–958",
+     "identifier": "arXiv:2007.08285 (v2)",
+     "locator": "Abstract; Definition 19 (cut oracle); Lemma 9 (quantum use of the oracle); §4.4 (randomized Ω(n/log n) lower bound via BFS86; deterministic lower bound via Harvey Theorem 5.9); Algorithm 7 / Theorem 44 (components, O(log⁶ n), error O(log² n / n)); Theorem 51 (spanning forest, O(log⁸ n))",
+     "supports": "Quantum upper bound U_Q; classical lower bound L_C; oracle definition",
+     "status": "Consulted (arXiv abstract and ar5iv full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Auza, T. Lee, On the query complexity of connectivity with global queries, preprint 2021",
+     "identifier": "arXiv:2109.02115",
+     "locator": "Abstract; Theorem 12 (quantum spanning forest with O(log⁵ n) cut queries, success probability 49/50); classical O(log⁴ n) matrix-vector-query spanning forest; zero-error Ω(n) linear-query lower bound",
+     "supports": "Alternative quantum route; access-model cautions",
+     "status": "Consulted (arXiv abstract and ar5iv text)"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Apers, Y. Efron, P. Gawrychowski, T. Lee, S. Mukhopadhyay, D. Nanongkai, Cut query algorithms with star contraction, FOCS 2022, pp. 507–518",
+     "identifier": "arXiv:2201.05674",
+     "locator": "Theorem 1.1 (randomized O(n) edge connectivity); Theorem 1.2 (zero-error randomized spanning forest, O(n) expected cut queries); Theorem 1.3 (quantum Õ(√n) edge connectivity); conjecture of Ω(n log n) randomized communication for connectivity",
+     "supports": "Best documented classical upper bound U_C",
+     "status": "Consulted (arXiv abstract and ar5iv text, first part)"
+    },
+    {
+     "id": "S4",
+     "reference": "L. Babai, P. Frankl, J. Simon, Complexity classes in communication complexity theory, FOCS 1986",
+     "identifier": null,
+     "locator": "As cited in S1 §4.4 and S2",
+     "supports": "Ω(n) randomized communication lower bound for connectivity, the basis of L_C",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "N. Harvey, Matchings, matroids and submodular functions, PhD thesis, MIT, 2008",
+     "identifier": null,
+     "locator": "Theorem 5.9 (deterministic Ω(n) lower bound) and Theorem 5.10 (deterministic O(n log n) connectivity), as cited in S1 and S3",
+     "supports": "Deterministic classical bounds",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "Quantum Algorithm Zoo, entry 'Graph Properties in the Cut-Query Model'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Oracular Algorithms section",
+     "supports": "Nominal claim (Superpolynomial)",
+     "status": "Consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "S. Assadi, D. Chakrabarty, S. Khanna, graph connectivity with non-adaptive cut queries (2021)",
+     "identifier": null,
+     "locator": "As cited in S2",
+     "supports": "Randomized non-adaptive O(n log⁴ n) cut-query connectivity",
+     "status": "Cited only, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum oracle definition",
+     "reason": "LSZ define the cut oracle only classically (Definition 19) and use it in superposition informally",
+     "evidence_needed": "Formal unitary definition (XOR or modular-addition answer register) and its equivalence to the classical oracle"
+    },
+    {
+     "field": "Oracle implementation cost (both sides)",
+     "reason": "Not specified by any source",
+     "evidence_needed": "Per-call cost c_C(n), c_Q(n) under a declared data interface (e.g., cut evaluation from an explicit edge list or a structured circuit)"
+    },
+    {
+     "field": "Quantum gate complexity and classical post-processing",
+     "reason": "LSZ and Auza–Lee analyse queries only",
+     "evidence_needed": "Gate count of Algorithm 7 including n-qubit register preparation, modular arithmetic, and word-RAM cost of sparse recovery"
+    },
+    {
+     "field": "Tight randomized classical query complexity",
+     "reason": "Gap between Ω(n/log n) and O(n)",
+     "evidence_needed": "Ω(n) randomized cut-query lower bound or o(n) algorithm; does not affect the type"
+    },
+    {
+     "field": "Quantum lower bound",
+     "reason": "Only the trivial Ω(1) is known for the query ceiling",
+     "evidence_needed": "Nontrivial quantum cut-query lower bound for connectivity"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z37-1",
+   "field": "Route",
+   "change": "Replace LSZ Algorithm 7 with the Auza–Lee spanning-forest route (Theorem 12, O(log⁵ n) cut queries, success 49/50), then derive components from the forest",
+   "expected_effect": "Lower ratio improves by one log factor to Ω(n/log⁶ n); query-model type unchanged (superpolynomial, g = 1)"
+  },
+  {
+   "based_on": "Z37-1",
+   "field": "Output",
+   "change": "Decide connectivity (one bit) instead of outputting components",
+   "expected_effect": "Query bounds unchanged (Theorem 44 and the Ω(n/log n) lower bound concern the decision). The Ω(n) explicit-output floor on end-to-end work disappears, leaving the oracle and register costs as the end-to-end determinants."
+  },
+  {
+   "based_on": "Z37-1",
+   "field": "Output",
+   "change": "Output a spanning forest (LSZ Theorem 51, O(log⁸ n); Auza–Lee O(log⁵ n))",
+   "expected_effect": "Same classical comparator (Apers et al. Theorem 1.2, O(n)) and lower bound; same superpolynomial query-model type; output floor Ω(n) remains"
+  },
+  {
+   "based_on": "Z37-1",
+   "field": "Input",
+   "change": "Graph supplied explicitly (adjacency list or matrix in classical memory), with the cut oracle implemented from it",
+   "expected_effect": "Proposition 2/3: every procedure reads Ω(n+m) (or Ω(n²) for an adjacency matrix) items, and classical BFS costs O(n+m). Ceiling becomes bounded or polylogarithmic, a shared-interface bottleneck."
+  },
+  {
+   "based_on": "Z37-1",
+   "field": "Resource",
+   "change": "End-to-end work with a declared oracle circuit (per-call gate cost) charged on both sides",
+   "expected_effect": "Ratio becomes roughly [n·c_C(n) + n]/[log⁶ n·c_Q(n) + n + register and post-processing costs]. Each query acts on n-qubit registers, and the output needs Ω(n) writes, so the end-to-end type may drop below superpolynomial depending on c_C and c_Q."
+  },
+  {
+   "based_on": "Z37-1",
+   "field": "Input",
+   "change": "Classical matrix-vector (adjacency-matrix) query access instead of cut queries",
+   "expected_effect": "Classical randomized spanning forest uses O(log⁴ n) matrix-vector queries (Auza–Lee), removing the polynomial classical cost. Expected bounded or polylogarithmic query ratio."
+  },
+  {
+   "based_on": "Z37-1",
+   "field": "Instances",
+   "change": "Other tasks from the same Zoo entry: minimum cut/edge connectivity (quantum Õ(√n), Apers et al. Theorem 1.3, vs classical randomized O(n) in Theorem 1.1 and the Ω(n log log n / log n) lower bound attributed by Apers et al. to Assadi–Dudeja); graph learning (O(d log² n) vs Ω(dn), Õ(√m) vs Ω(m/log n)); bipartiteness and acyclicity (polylog quantum)",
+   "expected_effect": "Min cut: near-quadratic polynomial query separation (g ≈ 1/2) rather than superpolynomial. Learning: polynomial query separations. Each needs its own record."
+  },
+  {
+   "based_on": "Z37-1",
+   "field": "Comparator",
+   "change": "Deterministic classical comparator (Harvey 2008: Θ(n) lower bound, O(n log n) upper bound)",
+   "expected_effect": "Superpolynomial query separation is preserved and the classical bounds are tighter; the verdict is unaffected"
+  }
+ ]
+}

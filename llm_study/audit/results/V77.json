@@ -1,0 +1,670 @@
+{
+ "written_assessment": "LLM assessment pending human review. Corpus scope: I consulted the primary source, D. Coppersmith, \"An approximate Fourier transform useful in quantum factoring\" (IBM RC 19642, 1994; arXiv:quant-ph/0201067v1). I read the arXiv abstract page and a full-text rendering of the PDF. I also consulted the abstracts or full text of Bremner–Jozsa–Shepherd (arXiv:1005.1407), Bremner–Montanaro–Shepherd (arXiv:1504.07999, ar5iv full text), Haah et al. (arXiv:1508.01797) and O'Donnell–Wright (arXiv:1508.01907). I saw Montanaro (arXiv:1607.08473) only through search-result excerpts. I did not consult Cooley–Tukey, Barenco et al., Plesch–Brukner, Shor or Griffiths–Niu; I cite them from standard knowledge, mark them as not consulted, and use them only for standard facts. The input gave no nominal claim, so the nominal claim is taken from the source itself.\n\nV77-1 (source contract; Approximate QFT of Coppersmith). Verdict: Outside comparison scope. The source defines AFFT_m, an approximation to the unitary Fourier transform over Z_{2^L} (N = 2^L), acting on the amplitudes of an L-qubit register. The procedure is used inside Shor's factoring algorithm, where it is followed by measurement. Coppersmith obtains AFFT_m from the exact product of L Hadamard-type operators P_J and L(L−1)/2 two-qubit phase operators Q_JK by deleting every Q_JK with K ≥ J+m (section \"Calculating the AFFT\"). This leaves about Lm two-qubit operations. Each matrix entry then differs from the exact transform by a phase factor exp(iε) with |ε| ≤ 2πL·2^(−m) (section \"Approximate Fourier Transform\"). The paper states that the transform needs (log n)(log log n + log 1/ε) operations against (log n)² for the exact radix-2 transform and about (log n)³ for Shor's mixed-radix version, so that \"the Fourier transform is no longer the bottleneck\" (section \"Quantum computation\"). My own derivation by the telescoping (hybrid) bound gives an operator-norm error of at most 2πL·2^(−m). With m = ⌈log2(2πL/ε)⌉ the gate count is then L·log2(2πL/ε) + O(L) = O(log N (log log N + log 1/ε)), which confirms the source's count. Synthesizing the continuous phase rotations in a finite gate set adds only a polylogarithmic factor (appendix proposition).\n\nEvery comparison in the source is between quantum circuits: the exact QFT, Shor's mixed-radix QFT and AFFT_m. The output is a transformed quantum state. The source states no classical-computation comparison for this task and gives no classical readout with an accuracy target. Its usefulness for factoring belongs to a different task. Under rule 1(d), record 1 therefore keeps the state-transformation contract and is Outside comparison scope. The classical FFT (Cooley–Tukey, O(N log N) arithmetic operations, not consulted) outputs an explicit vector, which is a different output without a justified conversion. As a quantum-resource statement, the nominal claim (about Lm instead of L(L+1)/2 two-qubit gates, with the stated phase error) is reproduced. It supports no quantum-versus-classical type. I report no query-model or end-to-end type. Two matched contracts go to candidate_variants: the factoring/period-finding sample contract, and a contract with a classical readout after loading explicit data.\n\nV77-2 (variant of V77-1; Input and Output changed). Verdict: No claimed advantage within scope, negative tier (iii) conditional (a polylogarithmic ceiling). The contract is to compute the full discrete Fourier transform of an explicitly stored complex N-vector, N = 2^L, as an explicit N-vector. The retained accuracy is the transform-level tolerance ε, read as ℓ2 error ≤ ε‖x‖₂, with fixed failure probability δ < 1/2 and ε fixed or at least 1/poly(N). The measure is logical work on the reference machine, worst case. The classical comparator is the FFT, with O(N log N) word operations at O(log N)-bit precision (Cooley–Tukey; standard numerical stability gives relative ℓ2 error O(u log N)); this is an admissible upper bound U_C. Two interface bounds hold for every hybrid procedure. First, Proposition 2: the instance x = 0 has common-witness sensitivity under relative ℓ2 error with ε < 1/2, because changing x_i to 1 forces an output within ε of F e_i, which has unit norm. So every procedure performs at least (1−2δ)N reads. Second, writing N output coefficients costs Ω(N) word writes. Proposition 1 then gives S_E2E ≤ U_C / max{L_in, L_out} = O(N log N)/Ω(N) = O(log N). Because log C_C = Θ(log N), this ceiling excludes every speedup N^c and every positive exponent g. Inside the polylogarithmic window, no favorable or unfavorable type is certified.\n\nThe evaluated AQFT route is much worse than the ceiling. Computing amplitude-loading parameters takes O(N) classical work, and preparing an arbitrary N-dimensional state takes Θ(N) gates per copy (Plesch–Brukner, not consulted). The AFFT itself costs only O(log N (log log N + log 1/ε)) gates. Reading out a full N-vector to error ε, however, requires tomography of a pure state: Õ(N/ε²) copies suffice, and the matching lower bound in infidelity up to logarithms holds for every copy-based protocol (Haah et al. 2017, consulted abstract). Each copy needs its own preparation, so the route costs at least of order N²/ε² up to logarithmic factors, and its ratio to the FFT tends to zero. The task-wide ceiling is controlled by the shared input/output floor: both procedures must read N items and write N items. The route's dominant term, preparation repeated for tomography, is a route-specific readout-repetition cost. The nominal polylogarithmic gate count of the Fourier step survives only inside the quantum primitive; the interface erases it.\n\nV77-3 (variant of V77-1; Input, Output and Instances changed). Verdict: Advantage under a named hypothesis of kind (a), a standard complexity hypothesis. The hypothesis is that the polynomial hierarchy is infinite, together with the average-case #P-hardness Conjecture 3 of Bremner–Montanaro–Shepherd (2016) for approximating ngap(f)² of random degree-3 polynomials over F2. The task is to return one sample from the Fourier spectrum of (−1)^{f}, with p(s) = f̂(s)², where f: {0,1}^L → {0,1} is a cubic polynomial over F2 with T ≤ O(L³) monomials, given explicitly to both sides as a compact phase-function circuit. The retained accuracy is total-variation distance at most ε from the ideal distribution, induced by the transform-level tolerance. The quantum route keeps Coppersmith's family at m = 1, where the source states that AFFT_1 is the Hadamard transform. The route is H^{⊗L}, then one Z/CZ/CCZ gate per monomial, then H^{⊗L}, then L measurements: O(L+T) = O(L³) logical gates in one run, exact in the ideal logical model, with no oracle and with construction linear in the description (case ii). The best documented generic classical method I can check is state-vector evaluation plus the fast Walsh–Hadamard transform, U_C = O((T+L)2^L) (own derivation from standard methods). No unconditional classical lower bound exists. Montanaro (seen in search excerpts) shows that exact computation of gap(f) is #P-hard for degree 3 and efficient for degree 2.\n\nClassical hardness holds only under complexity premises. Exact or multiplicative-error (up to about 41%) classical sampling of such IQP distributions would collapse the polynomial hierarchy to its third level (Bremner–Jozsa–Shepherd 2011). Sampling within ℓ1 error 1/192 (TV 1/384) would also collapse it under Conjecture 3 (Bremner–Montanaro–Shepherd 2016, Theorem 1 and its degree-3 counterpart; Lemma 12 gives anticoncentration for degree-3 polynomials). The favorable comparison therefore holds only under this named hypothesis, for tolerances at most that constant. Under the limsup-relative convention the hypothesis-qualified type is superpolynomial. The certified query-model and end-to-end types stay Not determined, because the contract has no oracle model and no unconditional classical lower bound exists. The Fourier stage costs only L gates, so the nominal polylogarithmic transform cost survives as a component of the end-to-end account. Whether there is an advantage is decided by the contract and the hypothesis, not by the transform. The quantum account has no dominant interface cost: input encoding (O(T) gates) and readout (L measurements, one shot) are both polynomial.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V77-1",
+    "Algorithm": "Approximate quantum Fourier transform AFFT_m (Coppersmith, IBM RC 19642, 1994; arXiv:quant-ph/0201067v1)",
+    "Family": null,
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Apply the approximate Fourier transform AFFT_m over Z_{2^L} (N = 2^L) to the amplitudes of an L-qubit register, as a subroutine of quantum factoring",
+    "Input access": "Arbitrary L-qubit quantum state already present in the register (no classical data interface defined by the source)",
+    "Output and accuracy": "Transformed quantum state; every matrix entry equals the exact DFT entry times exp(i*eps) with |eps| <= 2*pi*L*2^-m (source); operator-norm error <= 2*pi*L*2^-m (own telescoping derivation)",
+    "Quantum primitive / cost": "L Hadamard-type gates P_J plus (m-1)L - m(m-1)/2 controlled phases Q_JK (about Lm two-qubit operations); with m = ceil(log2(2*pi*L/eps)): O(L log(L/eps)) = O(log N (log log N + log 1/eps)); polylogarithmic synthesis factor in a finite gate set",
+    "Classical comparator / cost": "None matched: the source states no classical comparison for the task; classical FFT (O(N log N)) returns an explicit vector, a different output",
+    "Verdict": "Outside comparison scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Quantum state-to-state transformation; the only comparisons in the source are with quantum circuits (exact radix-2 QFT, L(L+1)/2 gates; Shor's mixed-radix QFT, about (log n)^3 operations)",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The nominal claim (about Lm two-qubit operations and (log n)(log log n + log 1/eps) operations instead of (log n)^2 or (log n)^3) is reproduced as a quantum gate-count statement; it is not a claim against classical computation and yields no quantum-classical speedup type",
+    "Scientific cautions": "The gate count assumes arbitrary-angle controlled-phase gates as unit operations; in Clifford+T each rotation costs O(log(L/eps)) gates (polylog overhead). Factoring uses L about log2(5n^2). The usefulness for factoring is a property of a different task (Shor period finding), not of this contract.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Not applicable (no matched classical contract)",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Logical two-qubit gate count (quantum-internal comparison only)",
+    "Type evidence": "No classical comparator under the state-output contract; quantum-internal reduction from Theta(L^2) to Theta(L m) gates verified from source section 'Calculating the AFFT'",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Linear transforms / quantum state transformation",
+    "subfamily": "Quantum Fourier transform over Z_{2^L} (state output)"
+   },
+   "nominal_claim": {
+    "statement": "The AFFT requires only (log n)(log log n + log 1/eps) operations for final precision eps (about Lm two-bit operations), versus (log n)^2 for the radix-2 FFT and about (log n)^3 for Shor's mixed-radix approach; the Fourier transform is no longer the bottleneck of factoring",
+    "source": "S1, sections 'Calculating the AFFT' and 'Quantum computation'",
+    "claimed_type": null,
+    "claimed_resource": "Elementary quantum operations (two-bit spin-spin interactions)"
+   },
+   "contract": {
+    "task": "Implement AFFT_m approximating the unitary DFT on 2^L amplitudes",
+    "claim_under_test": "Reduced quantum gate count for the Fourier step; source makes no claim against classical computation for this task",
+    "input": {
+     "classical": "None defined by the source",
+     "quantum": "Arbitrary L-qubit register state (in factoring, the state after modular exponentiation)"
+    },
+    "output": "Quantum state AFFT_m|psi> (followed in factoring by measurement, a different task)",
+    "accuracy": "Entry-wise phase error |eps| <= 2*pi*L*2^-m (S1); operator-norm error <= 2*pi*L*2^-m (own derivation)",
+    "reliability": "Unitary applied deterministically in the ideal logical model; any readout task inherits a fixed failure probability delta < 1/2",
+    "instances": {
+     "N": "N = 2^L, dimension of the transformed space; L qubits",
+     "family": "All L-qubit input states",
+     "parameters_and_scaling": "m free (1 <= m <= L); eps = 2*pi*L*2^-m; for fixed eps, m = O(log L); in factoring q = 2^L about 5n^2"
+    },
+    "workload": "M = 1, single application of the transform",
+    "resource": {
+     "measure": "Gates / logical work (two-qubit operations)",
+     "statistic": "Worst case (input-independent circuit)"
+    },
+    "comparator": "None matched (classical FFT considered, output incompatible)",
+    "route": "Coppersmith AFFT_m circuit: P_J and Q_JK with K-J < m, with interleaved measurement of finished qubits"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "Source contract",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Rule 1(d): quantum-state output with no classical comparison stated for the task"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Not applicable",
+     "number_of_runs": "Not applicable",
+     "cost_per_run": "No matched classical procedure (classical FFT, O(N log N), produces an explicit vector, S7, not consulted)",
+     "postprocessing": "Not applicable",
+     "total": "Not applicable"
+    },
+    "quantum": {
+     "construction": "Instance-independent circuit for each (L, m), case (i), reported separately: O(Lm) description",
+     "number_of_runs": "1",
+     "cost_per_run": {
+      "preparation": "Input state supplied in register (not charged; no interface defined)",
+      "primitive": "L + (m-1)L - m(m-1)/2 gates, about Lm (S1); = O(L log(L/eps)); times O(log(L/eps)) in a finite gate set",
+      "measurement": "None for the state-output task (in factoring: L single-qubit measurements, interleaved)"
+     },
+     "postprocessing": "None",
+     "total": "Theta(L m) logical gates = O(log N (log log N + log 1/eps)); no oracle calls",
+     "oracle_charging": "No oracle",
+     "shared_dependencies": "None; the input state is outside the account"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Gate-count advantage of the approximate QFT",
+     "comparator": "None matched (classical FFT considered)",
+     "L_C": null,
+     "U_C": "O(N log N) for a different output (explicit vector)",
+     "L_Q": null,
+     "U_Q": "O(L log(L/eps)) gates",
+     "inequality_for_S": "Not defined (outputs incompatible)",
+     "propositions_used": [
+      "Rule 1(d)"
+     ],
+     "scope": "Quantum state transformation",
+     "assumptions": "Arbitrary-angle two-qubit gates as unit operations",
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source outputs a quantum state and compares only with other quantum circuits; it states no classical readout or accuracy target for a comparison with classical computation, so no matched contract exists. End-to-end comparison: not defined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Quantum processing (AFFT_m gates)",
+      "cost": "Theta(L m)",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "Quantum processing, Theta(L m) gates; no classical cost to compare with",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No matched contract (state output)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. Coppersmith, An approximate Fourier transform useful in quantum factoring, IBM Research Report RC 19642 (1994)",
+     "identifier": "arXiv:quant-ph/0201067v1",
+     "locator": "Sections 'Notation', 'Approximate Fourier Transform', 'Calculating the AFFT', 'Quantum computation', 'Parallel implementation'",
+     "result": "AFFT_m definition, about Lm gates, phase error <= 2*pi*L*2^-m, (log n)(log log n + log 1/eps) operation count",
+     "status": "Provided and consulted (abstract page and full-text rendering)"
+    },
+    {
+     "id": "S7",
+     "reference": "J. W. Cooley, J. W. Tukey, An algorithm for the machine calculation of complex Fourier series, Math. Comp. 19 (1965) 297-301",
+     "identifier": "doi:10.1090/S0025-5718-1965-0178586-1",
+     "locator": null,
+     "result": "O(N log N) classical FFT",
+     "status": "Cited, not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "A. Barenco, A. Ekert, K.-A. Suominen, P. Torma, Approximate quantum Fourier transform and decoherence, Phys. Rev. A 54, 139 (1996)",
+     "identifier": "doi:10.1103/PhysRevA.54.139",
+     "locator": null,
+     "result": "Operator-norm analysis of the AQFT (consistent with own derivation)",
+     "status": "Cited, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical comparison",
+     "reason": "Source defines no classical readout/accuracy target for the transform task",
+     "evidence_needed": "A matched contract (e.g., the factoring/period-finding sample contract or a classical-readout contract), see candidate_variants"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V77-2",
+    "Algorithm": "Approximate quantum Fourier transform AFFT_m (Coppersmith) applied to explicitly stored data with full-vector readout",
+    "Family": null,
+    "Record class": "Controlled variant",
+    "In 100-case sample": null,
+    "Task": "Compute the classical discrete Fourier transform of an explicit complex N-vector, N = 2^L",
+    "Input access": "Explicit N-vector of complex amplitudes in classical memory (O(log N)-bit words); quantum side must load it through controller-issued operations",
+    "Output and accuracy": "Complete explicit N-vector of Fourier coefficients; l2 error <= eps*||x||_2 (retained transform-level tolerance), eps fixed or >= 1/poly(N); failure probability delta < 1/2",
+    "Quantum primitive / cost": "Amplitude loading Theta(N) gates per copy + AFFT_m O(log N (log log N + log 1/eps)) + pure-state tomography with Omega~(N/eps^2) copies: total of order N^2/eps^2 up to logarithms",
+    "Classical comparator / cost": "Cooley-Tukey FFT: O(N log N) word operations (upper bound, selected implementation, admissible U_C)",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(iii) conditional",
+    "Logical scope": "Task-wide over every hybrid procedure with explicit classical input and explicit full-vector output, in logical work on the reference machine; eps fixed or at least inverse-polynomial",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "The polylogarithmic gate count of the Fourier step survives only inside the quantum primitive; under explicit input and full-vector output the shared Theta(N) read/write floor caps any speedup at O(log N), and the AQFT route itself is slower than the FFT (ratio tends to zero) because of loading and tomography",
+    "Scientific cautions": "The O(log N) ceiling excludes N^c speedups and any g > 0 but does not certify any speedup; the route-specific tomography cost uses copy-based protocols (S5). Exponentially small eps would require multiword arithmetic on both sides.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "S_E2E <= O(N log N)/Omega(N) = O(log N) for every admissible procedure; for the AQFT route S_E2E = O(N log N / (N^2/eps^2)) up to logs, tending to zero",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (word-RAM instructions + logical gates), worst-case expected",
+    "Type evidence": "Interface ceiling via Propositions 1 and 2 plus output-write bound; no favorable type is attainable beyond O(log N); no query model under this contract",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Input changed to an explicit classical N-vector and Output changed to the complete explicit N-vector of Fourier coefficients."
+   },
+   "taxonomy": {
+    "task_family": "Classical linear transforms",
+    "subfamily": "Full-vector discrete Fourier transform"
+   },
+   "nominal_claim": {
+    "statement": "The AFFT requires only (log n)(log log n + log 1/eps) operations (about Lm two-bit operations)",
+    "source": "S1, 'Calculating the AFFT', 'Quantum computation'",
+    "claimed_type": null,
+    "claimed_resource": "Elementary quantum operations"
+   },
+   "contract": {
+    "task": "Compute DFT of an explicit complex N-vector",
+    "claim_under_test": "Whether the AQFT yields any end-to-end speedup over classical computation of the full DFT",
+    "input": {
+     "classical": "Explicit N complex entries in memory, read at one word per instruction",
+     "quantum": "Same memory; data reach the coprocessor only through controller-issued operations after reads"
+    },
+    "output": "Explicit list of N complex Fourier coefficients",
+    "accuracy": "l2 error <= eps*||x||_2, eps fixed or >= 1/poly(N)",
+    "reliability": "Success probability >= 1 - delta, delta < 1/2 fixed",
+    "instances": {
+     "N": "N = 2^L vector length",
+     "family": "All complex N-vectors with O(log N)-bit entries",
+     "parameters_and_scaling": "b = O(log N) bits per entry, n = Nb input bits; output length N; eps fixed or inverse-polynomial; m = ceil(log2(2*pi*L/eps)); M = 1"
+    },
+    "workload": "M = 1",
+    "resource": {
+     "measure": "Logical work on the reference machine (classical instructions + gates), end to end",
+     "statistic": "Worst-case expected cost"
+    },
+    "comparator": "Cooley-Tukey FFT (S7)",
+    "route": "Classical amplitude-loading parameter computation + state preparation + AFFT_m + pure-state tomography, repeated per copy; global phase fixed by classically computing y_0"
+   },
+   "variant": {
+    "variant_of": "V77-1",
+    "changed_fields": [
+     "Input",
+     "Output"
+    ],
+    "change": "Quantum register input replaced by an explicit classical N-vector; quantum-state output replaced by the complete explicit vector of Fourier coefficients",
+    "cost_effect": "Adds Theta(N) shared read floor and Omega(N) shared write floor; adds Theta(N) loading per copy and Omega~(N/eps^2) tomography copies to the quantum route",
+    "proposition_or_mechanism": "Propositions 1 and 2 (interface ceiling, explicit data) and output-write bound; readout repetitions (tomography)"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None",
+     "number_of_runs": "1 (deterministic)",
+     "cost_per_run": "O(N log N) word operations (FFT, S7), including N reads and N writes; numerical error O(u log N) relative in l2 with unit roundoff u = 2^-Theta(log N)",
+     "postprocessing": "0",
+     "total": "U_C = O(N log N); lower bound for every procedure L_C >= (1-2delta)N (Prop. 2)"
+    },
+    "quantum": {
+     "construction": "Case (iii): computing amplitude-loading angles from N explicit entries, Theta(N) classical work, charged once (reused across copies)",
+     "number_of_runs": "R = Omega~(N/eps^2) copies for pure-state tomography to trace distance/infidelity of order eps (S5, lower bound up to logs for all copy-based protocols); upper bound O((N/eps^2) log(N/eps))",
+     "cost_per_run": {
+      "preparation": "Theta(N) gates for arbitrary amplitude encoding (S9, not consulted)",
+      "primitive": "O(L log(L/eps)) gates (S1)",
+      "measurement": "L single-qubit measurements per copy (measurement settings per tomography scheme)"
+     },
+     "postprocessing": "Tomographic reconstruction, at least Omega(N) and growing with R; renormalization by ||x||_2 and global-phase fixing via classical y_0, O(N)",
+     "total": "Of order N^2/eps^2 up to logarithmic factors (route); every admissible procedure >= max{(1-2delta)N, Omega(N)}",
+     "oracle_charging": "No oracle; data access charged by implementation (memory reads and loading gates)",
+     "shared_dependencies": "The N memory reads are counted once inside construction; per-copy preparation is charged per run only for gates, not re-reads"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end speedup for full-vector DFT",
+     "comparator": "FFT (S7) and every admissible procedure",
+     "L_C": "(1-2delta)N reads (Prop. 2)",
+     "U_C": "O(N log N)",
+     "L_Q": "max{(1-2delta)N, Omega(N) writes} for every procedure; route: Omega~(N^2/eps^2)",
+     "U_Q": "Route: O~(N^2/eps^2)",
+     "inequality_for_S": "S_E2E <= U_C / max{L_in, L_out} = O(log N); route: S <= O(N log N)/Omega~(N^2/eps^2) -> 0",
+     "propositions_used": [
+      "Proposition 1",
+      "Proposition 2",
+      "Output-write bound"
+     ],
+     "scope": "All hybrid procedures with explicit input and explicit output; route bound for AQFT + tomography",
+     "assumptions": "eps < 1/2 fixed or >= 1/poly(N); delta < 1/2; common witness x = 0 under relative l2 error",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(log N) (polylogarithmic)",
+     "type": "Not determined",
+     "g": "g = 0 at most (positive g excluded since log C_C = Theta(log N))",
+     "k": null,
+     "justification": "At x = 0 relative l2 error forces the zero output, while changing any x_i to 1 forces an output within eps < 1/2 of a unit vector, so common-witness sensitivity holds and every procedure reads (1-2delta)N items; writing N coefficients costs Omega(N). With the FFT upper bound the ratio is O(log N). End-to-end status: decided as a polylogarithmic ceiling; route ratio tends to zero."
+    },
+    {
+     "claim": "Gate count of the transform step alone",
+     "comparator": "FFT",
+     "L_C": null,
+     "U_C": "O(N log N)",
+     "L_Q": null,
+     "U_Q": "O(log N (log log N + log 1/eps))",
+     "inequality_for_S": "Not a matched comparison (excludes loading and readout)",
+     "propositions_used": [
+      "Proposition 4"
+     ],
+     "scope": "Component only",
+     "assumptions": "None",
+     "verdict": "Not applicable",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The primitive component is polylogarithmic but other components dominate; Proposition 4 assigns the ratio to the dominant component, not to the primitive."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (reading N entries, loading angles)",
+      "cost": "Theta(N)",
+      "S_j": "O(log N)"
+     },
+     {
+      "name": "Preparation over R copies",
+      "cost": "Omega~(N^2/eps^2)",
+      "S_j": "-> 0"
+     },
+     {
+      "name": "Quantum processing (AFFT_m over R copies)",
+      "cost": "O~((N/eps^2) log N log(L/eps))",
+      "S_j": "-> 0 for fixed eps up to logs"
+     },
+     {
+      "name": "Measurement (tomography)",
+      "cost": "Omega~(N log N/eps^2)",
+      "S_j": "bounded or -> 0"
+     },
+     {
+      "name": "Classical postprocessing (reconstruction, write N outputs)",
+      "cost": "Omega(N)",
+      "S_j": "O(log N)"
+     }
+    ],
+    "dominant_component": "For the AQFT route: repeated state preparation for tomography, of order N^2/eps^2 (route-specific readout repetitions), compared with the classical O(N log N). For the task-wide ceiling: the Theta(N) read/write floor, shared by both procedures",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (explicit input read and full output write, controlling the task-wide ceiling)",
+     "Route-specific interface bottleneck (loading per copy and tomography readout repetitions)"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. Coppersmith, An approximate Fourier transform useful in quantum factoring, IBM RC 19642 (1994)",
+     "identifier": "arXiv:quant-ph/0201067v1",
+     "locator": "'Calculating the AFFT'; 'Approximate Fourier Transform'",
+     "result": "AFFT_m gate count and error",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "J. Haah, A. W. Harrow, Z. Ji, X. Wu, N. Yu, Sample-optimal tomography of quantum states, IEEE Trans. Inf. Theory 63(9), 5628-5641 (2017)",
+     "identifier": "arXiv:1508.01797",
+     "locator": "Abstract (main results)",
+     "result": "O((dr/eps^2) log(d/eps)) copies for trace distance; matching infidelity lower bound up to logs for all measurements",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S6",
+     "reference": "R. O'Donnell, J. Wright, Efficient quantum tomography (STOC 2016)",
+     "identifier": "arXiv:1508.01907",
+     "locator": "Abstract",
+     "result": "Tomography copy upper bounds",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S7",
+     "reference": "J. W. Cooley, J. W. Tukey, Math. Comp. 19 (1965) 297-301",
+     "identifier": "doi:10.1090/S0025-5718-1965-0178586-1",
+     "locator": null,
+     "result": "O(N log N) FFT",
+     "status": "Cited, not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "M. Plesch, C. Brukner, Quantum-state preparation with universal gate decompositions, Phys. Rev. A 83, 032302 (2011)",
+     "identifier": "doi:10.1103/PhysRevA.83.032302",
+     "locator": null,
+     "result": "Arbitrary n-qubit state preparation with O(2^n) CNOTs",
+     "status": "Cited, not consulted"
+    },
+    {
+     "id": "P",
+     "reference": "Methodology paper, Propositions 1-4",
+     "identifier": null,
+     "locator": "Section III",
+     "result": "Interface ceiling, explicit-data lower bound, component diagnosis",
+     "status": "Methodology (not attached)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Finite-size crossover",
+     "reason": "Constants of FFT and of loading/tomography not fixed",
+     "evidence_needed": "Quantitative constants; not needed for the asymptotic verdict"
+    },
+    {
+     "field": "Precision overhead for exponentially small eps",
+     "reason": "Regime fixed to eps >= 1/poly(N)",
+     "evidence_needed": "Multiword-arithmetic cost analysis if eps = 2^-poly"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V77-3",
+    "Algorithm": "Fourier sampling with Coppersmith's AFFT family at m = 1 (Hadamard transform) on a cubic phase function",
+    "Family": null,
+    "Record class": "Controlled variant",
+    "In 100-case sample": null,
+    "Task": "Return one sample s from p(s) = fhat(s)^2, the Fourier spectrum of (-1)^{f}, for a cubic polynomial f over F2 in L variables",
+    "Input access": "Compact explicit description of the cubic phase function (list of T <= O(L^3) monomials, equivalently a Z/CZ/CCZ circuit), given to both sides",
+    "Output and accuracy": "One L-bit sample from a distribution within total-variation distance eps of p (retained tolerance); hardness premise applies for l1 error <= 1/192",
+    "Quantum primitive / cost": "H^{(x)L} (AFFT_1), T diagonal Z/CZ/CCZ gates, H^{(x)L}, L measurements: O(L + T) = O(L^3) gates, one run, exact in the ideal logical model",
+    "Classical comparator / cost": "Best documented generic method checked: state-vector phase evaluation + fast Walsh-Hadamard transform + sampling, O((T+L)2^L) (own derivation, admissible U_C); exact gap(f) #P-hard for degree 3 (S4); no unconditional lower bound",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "All classical algorithms (conditional), in logical work on the reference machine, for cubic phase functions with explicit compact description and sampling error at most l1 1/192 (TV 1/384)",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The nominal cheap Fourier transform survives as an L-gate component (m = 1 is exact for Z_2^L); the advantage depends on the contract (sampling, cubic instances) and on the complexity hypothesis, not on the transform",
+    "Scientific cautions": "Hypothesis of kind (a): PH infinite (exact or multiplicative-error sampling, S2) plus BMS Conjecture 3 on average-case #P-hardness of approximating ngap(f)^2 for random degree-3 polynomials (additive error, S3). For degree-2 f the task is classically efficient (S4). TV tolerances above 1/384 are not covered by S3. The ideal logical model ignores physical noise.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "None established (no unconditional classical lower bound; classical U_C exponential in L)",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (hypothesis-qualified, limsup-relative)",
+    "Type evidence": "Quantum U_Q = O(L^3); under the hypothesis no polynomial-time classical sampler exists, giving a hypothesis-qualified Superpolynomial type (limsup convention); certified types require unconditional classical lower bounds",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Input changed to a compact cubic Boolean phase-function circuit, Instances to cubic polynomials over F2, and Output to one Fourier-spectrum sample."
+   },
+   "taxonomy": {
+    "task_family": "Sampling",
+    "subfamily": "Fourier sampling of degree-3 phase functions (IQP)"
+   },
+   "nominal_claim": {
+    "statement": "The AFFT requires only (log n)(log log n + log 1/eps) operations; AFFT_1 is the Hadamard transform (suitably indexed)",
+    "source": "S1, 'Approximate Fourier Transform', 'Quantum computation'",
+    "claimed_type": null,
+    "claimed_resource": "Elementary quantum operations"
+   },
+   "contract": {
+    "task": "Fourier-sample a compact cubic Boolean function",
+    "claim_under_test": "Superpolynomial end-to-end advantage of quantum Fourier sampling over classical sampling",
+    "input": {
+     "classical": "Explicit list of T monomials of f (degree <= 3) over L variables",
+     "quantum": "Same description, compiled into Z/CZ/CCZ gates by the controller"
+    },
+    "output": "One L-bit sample",
+    "accuracy": "TV distance <= eps from p(s) = fhat(s)^2; hardness premise covers l1 <= 1/192",
+    "reliability": "Success probability >= 1 - delta, delta < 1/2 fixed (quantum route exact in ideal model)",
+    "instances": {
+     "N": "N = 2^L spectrum size; L variables/qubits",
+     "family": "Cubic polynomials over F2, T <= C(L,3)+C(L,2)+L",
+     "parameters_and_scaling": "Input size O(T log L) bits, polynomial in L; output length L bits; eps fixed constant; M = 1"
+    },
+    "workload": "M = 1 (one sample)",
+    "resource": {
+     "measure": "Logical work on the reference machine (classical instructions + gates), end to end",
+     "statistic": "Worst case over the instance family"
+    },
+    "comparator": "Best documented classical sampler (exponential, O((T+L)2^L)); class-wide hardness only conditional (S2, S3)",
+    "route": "AFFT_1 (= H^{(x)L}), diagonal phase circuit, AFFT_1, measurement"
+   },
+   "variant": {
+    "variant_of": "V77-1",
+    "changed_fields": [
+     "Input",
+     "Output",
+     "Instances"
+    ],
+    "change": "Arbitrary quantum register input replaced by a compact cubic phase-function description; state output replaced by one Fourier-spectrum sample; instances restricted to cubic polynomials over F2",
+    "cost_effect": "Input encoding costs O(T) gates (no data-loading bottleneck); readout is one shot of L measurements; classical side faces #P-hard amplitudes and a conditional sampling-hardness barrier",
+    "proposition_or_mechanism": "Named complexity hypothesis (PH infinite; BMS Conjecture 3) via IQP sampling hardness (S2 Theorem; S3 Theorem 1 and degree-3 analogue, Lemma 12)"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Read description, O(T)",
+     "number_of_runs": "1",
+     "cost_per_run": "Evaluate f on all 2^L inputs O(T 2^L), fast Walsh-Hadamard transform O(L 2^L), sample from p O(2^L)",
+     "postprocessing": "O(L) to output the sample",
+     "total": "U_C = O((T+L)2^L) (own derivation from standard methods; admissible upper bound); no unconditional L_C"
+    },
+    "quantum": {
+     "construction": "Case (ii): translate T monomials into Z/CZ/CCZ gates, O(T), linear compilation absorbed",
+     "number_of_runs": "1",
+     "cost_per_run": {
+      "preparation": "L Hadamards (AFFT_1) on |0^L>",
+      "primitive": "T diagonal gates (each CCZ O(1) Clifford+T gates, exact) + L Hadamards (AFFT_1)",
+      "measurement": "L single-qubit measurements"
+     },
+     "postprocessing": "O(L) to write the sample",
+     "total": "U_Q = O(L + T) = O(L^3) logical operations",
+     "oracle_charging": "No oracle; phase function implemented explicitly from its description",
+     "shared_dependencies": "Reading the O(T)-size description is counted once in construction on each side"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end advantage for Fourier sampling of cubic phase functions",
+     "comparator": "All classical algorithms (conditional); best documented O((T+L)2^L)",
+     "L_C": "No unconditional bound; under PH-infinite + BMS Conjecture 3, no poly(L)-time classical sampler at l1 error <= 1/192",
+     "U_C": "O((T+L)2^L)",
+     "L_Q": "Omega(L) (must output L bits)",
+     "U_Q": "O(L^3)",
+     "inequality_for_S": "Under the hypothesis, S_E2E is superpolynomial in the limsup sense; unconditionally only upper guarantees on both sides",
+     "propositions_used": [
+      "Hypothesis-qualified comparison (step 6)"
+     ],
+     "scope": "Class-wide, conditional on named complexity hypothesis",
+     "assumptions": "PH does not collapse to its third level; BMS Conjecture 3; eps <= 1/384 in TV for the additive-error statement",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": null,
+     "type": "Superpolynomial (hypothesis-qualified)",
+     "g": "1 under the hypothesis (limsup-relative)",
+     "k": null,
+     "justification": "The circuit H^L diag((-1)^f) H^L outputs 0 with probability ngap(f)^2 and is an IQP circuit of degree 3; S2 shows exact/multiplicative classical sampling collapses PH, and S3 shows l1-1/192 sampling collapses PH under Conjecture 3 with anticoncentration (Lemma 12). The quantum route costs O(L^3) logical operations end to end. End-to-end status: favorable only under the hypothesis; certified type not determined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (compile T monomials)",
+      "cost": "O(T)",
+      "S_j": "Superpolynomial under hypothesis"
+     },
+     {
+      "name": "Preparation (H^L)",
+      "cost": "L",
+      "S_j": "Superpolynomial under hypothesis"
+     },
+     {
+      "name": "Quantum processing (T phase gates + H^L)",
+      "cost": "O(T + L)",
+      "S_j": "Superpolynomial under hypothesis"
+     },
+     {
+      "name": "Measurement",
+      "cost": "L",
+      "S_j": "Superpolynomial under hypothesis"
+     },
+     {
+      "name": "Postprocessing",
+      "cost": "O(L)",
+      "S_j": "Superpolynomial under hypothesis"
+     }
+    ],
+    "dominant_component": "Quantum processing: T = O(L^3) diagonal phase gates, compared with classical O((T+L)2^L) (best documented, conditional barrier)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None (supported advantage under named hypothesis)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. Coppersmith, An approximate Fourier transform useful in quantum factoring, IBM RC 19642 (1994)",
+     "identifier": "arXiv:quant-ph/0201067v1",
+     "locator": "'Approximate Fourier Transform' (m = 1 gives the Hadamard transform)",
+     "result": "Route at m = 1",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "M. J. Bremner, R. Jozsa, D. J. Shepherd, Classical simulation of commuting quantum computations implies collapse of the polynomial hierarchy, Proc. R. Soc. A 467, 459-472 (2011)",
+     "identifier": "doi:10.1098/rspa.2010.0301; arXiv:1005.1407",
+     "locator": "Abstract / main theorem (post-IQP = PP)",
+     "result": "Exact or up-to-41% multiplicative-error classical sampling of IQP implies PH collapse to the third level",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S3",
+     "reference": "M. J. Bremner, A. Montanaro, D. J. Shepherd, Average-case complexity versus approximate simulation of commuting quantum computations, Phys. Rev. Lett. 117, 080501 (2016)",
+     "identifier": "arXiv:1504.07999",
+     "locator": "Theorem 1; Conjecture 3; Theorem 7; Lemma 12 (Appendix F)",
+     "result": "l1-error-1/192 classical sampling implies PH collapse under Conjecture 3 (degree-3 polynomials); anticoncentration E[ngap^4] <= 3*2^-2n",
+     "status": "Consulted (ar5iv full text)"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Montanaro, Quantum circuits and low-degree polynomials over F2, J. Phys. A 50, 084002 (2017)",
+     "identifier": "arXiv:1607.08473; doi:10.1088/1751-8121/aa565f",
+     "locator": null,
+     "result": "gap(f) #P-hard for degree 3; degree-2 case efficient",
+     "status": "Seen through search-result excerpts only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Unconditional classical lower bound",
+     "reason": "Only conditional hardness available",
+     "evidence_needed": "Proof of the hypothesis or an unconditional lower bound (not expected)"
+    },
+    {
+     "field": "Best documented classical exponent",
+     "reason": "Faster-than-brute-force counting algorithms for low-degree F2 polynomials were not consulted; their application to sampling not checked",
+     "evidence_needed": "Published classical sampler cost for degree-3 Fourier sampling"
+    },
+    {
+     "field": "Tolerance range",
+     "reason": "S3 covers l1 error <= 1/192 only",
+     "evidence_needed": "Hardness results for larger constant TV error"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V77-1",
+   "field": "Input, Output",
+   "change": "Shor period-finding/factoring contract: AFFT_m inside order finding, output a measured sample in Z_{2^L} with success probability, classical input n",
+   "expected_effect": "Matched contract; comparison against the general number field sieve (heuristic L_n[1/3] cost) gives at most an advantage under a named hypothesis; the AFFT cost O(log n (log log n + log 1/eps)) is dominated by modular exponentiation"
+  },
+  {
+   "based_on": "V77-1",
+   "field": "Output, Input",
+   "change": "Fourier sampling of an explicitly stored N-vector (one sample of |y_k|^2) instead of state output",
+   "expected_effect": "Loading Theta(N) and the Proposition 2 read floor cap the speedup at O(1) relative to classical O(N log N) or O(N) sampling methods; bounded or polylogarithmic ceiling"
+  },
+  {
+   "based_on": "V77-1",
+   "field": "Accuracy",
+   "change": "eps decreasing as 1/poly(N) or exponentially in L",
+   "expected_effect": "m = log2(2*pi*L/eps) grows; gate count L(log L + log 1/eps) rises toward L^2 (exact QFT) for eps = 2^-L"
+  },
+  {
+   "based_on": "V77-1",
+   "field": "Route",
+   "change": "Semiclassical QFT with measurement-controlled rotations (Griffiths-Niu 1996) or parallel O(log)-depth QFT (Cleve-Watrous 2000)",
+   "expected_effect": "Changes width/depth and two-qubit gate count; logical work stays polylogarithmic in N"
+  },
+  {
+   "based_on": "V77-2",
+   "field": "Comparator",
+   "change": "Sparse FFT for k-sparse spectra (e.g., Hassanieh-Indyk-Katabi-Price 2012) with Output restricted to the top-k coefficients",
+   "expected_effect": "Classical cost sublinear in N; together with sampling/query access it changes the interface floor and may further eliminate any quantum gain"
+  },
+  {
+   "based_on": "V77-2",
+   "field": "Input",
+   "change": "Preloaded coherent QRAM access to the vector instead of explicit memory",
+   "expected_effect": "Proposition 3 transfer no longer applies; the full-vector output still forces Omega(N) writes and tomography, so the ceiling stays at most polylogarithmic"
+  },
+  {
+   "based_on": "V77-3",
+   "field": "Instances",
+   "change": "Degree-2 (quadratic) phase functions",
+   "expected_effect": "Classically efficient (Clifford / Gottesman-Knill; S4), so the speedup becomes bounded or polynomial at most"
+  },
+  {
+   "based_on": "V77-3",
+   "field": "Accuracy",
+   "change": "Exact or multiplicative-error sampling instead of additive TV error",
+   "expected_effect": "The premise reduces to PH non-collapse alone (S2), still a named-hypothesis verdict"
+  },
+  {
+   "based_on": "V77-3",
+   "field": "Route",
+   "change": "Fourier sampling over Z_{2^L} with AFFT_m, m > 1, for a cyclic-group phase function",
+   "expected_effect": "Adds O(L m) gates and TV error <= 2*pi*L*2^-m; hardness results need a different reduction"
+  }
+ ]
+}

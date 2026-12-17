@@ -1,0 +1,315 @@
+{
+ "written_assessment": "Record Z87-1: double-bracket quantum algorithm for diagonalization (Gluza, Quantum 8, 1316 (2024), arXiv:2206.11772). Verdict: Outside comparison scope. This is an LLM assessment pending human review. The Quantum Algorithm Zoo entry \"Double-bracket quantum algorithms\" gives the speedup label \"Unknown\" to the whole entry. Its first reference, Helmke and Moore [521], covers classical double-bracket flows. The first quantum algorithm the entry describes is therefore Gluza's double-bracket iteration (DBI) for diagonalization [522], which approximates the Glazek-Wilson-Wegner (GWW) flow, and Record 1 is taken from that source. The task is as follows. A Hamiltonian H0 on L qubits (dimension N = 2^L) is accessed through a Hamiltonian-simulation or oblivious-evolution oracle e^{-itH0}. The algorithm builds, by recursion, a circuit U_K made of evolutions under H0 and diagonal evolutions, so that U_K†H0U_K moves towards diagonal form; the output is the circuit or the prepared states U_K|ψ0⟩ (arXiv v4, Sec. 1, Eq. 5, Quantum Algorithm 4). No classical comparator was found for this contract. The source sets no target error for the diagonalization, no readout, and makes no comparison with classical computation for this task. The only cost comparisons it makes are with quantum phase estimation (QPE) and with brute-force variational circuit optimization, both quantum (abstract; Sec. 4.1). So no matched contract can be fixed. The outcome is a scope verdict in both the query model and end-to-end work, not a negative result.\n\nThe quantum account can be partly stated from the source; the accuracy and output fields of the contract cannot. Each step is a double-bracket rotation implemented by a group-commutator formula, with error at most ‖[A,[A,B]]‖+‖[B,[B,A]]‖ (Eq. 38), which is O(s^{3/2}) for step duration s and O(s^{3/2}R^{-1/2}) with R refinements (Eq. 40). Each step calls the previous circuit three times, so N(k+1) = 3N(k)+1 and N(K) ≤ (3+o(1))^K oracle queries (Eqs. 51–52). Dephasing by product formulas with I queries per step gives O(I)^K (Eq. 57), with I = 2^L for dense inputs and polynomial in L for sparse generators (Sec. 1.6). The source therefore gives a query upper bound that is exponential in the number of recursion steps. The convergence guarantees are monotonicity results, not rates: for small enough s the GWW iteration decreases the Hilbert–Schmidt off-diagonal norm by 2s‖W‖²+O(s²) per step (Lemma 2, Corollary 3), and the Brockett/Helmke–Moore variant converges exponentially only near its stable equilibrium (Sec. 1.3). The error bound for approximating the continuous GWW flow grows like e^{16‖H0‖²ℓ}K^{-1/2} in the flow duration ℓ (Prop. 5). The source itself says this rules out approximating the continuous flow in polynomial runtime unless the exponential is an artefact of the proof (Sec. 3.1). It also states that variational DBIs have no runtime guarantee (Sec. 4.1). With no K(ε) relation, no bound on the oracle implementation cost, and no specified measurement output, the quantum total C_Q^E2E is not defined at any accuracy. The query-model and end-to-end types therefore stay \"Not determined\".\n\nOn the classical side, the source itself suggests computing the first DBI steps classically and compiling them afterwards (Sec. 2.2). It also reports laptop-scale classical runs, including a 100×100 Anderson model (Sec. 2.1). Classical diagonalization of an explicit N×N matrix and classical emulation of K DBI steps both cost polynomial work in N and K. However, they deliver a classical eigendecomposition or a circuit description, not the quantum states the route produces. Converting between these outputs needs a readout contract (for example, energy or off-diagonal norm to additive error ε) that the source does not set. No ceiling and no interface bound applies, so the limiting-mechanism field is \"Not applicable\". The diagnosis still notes that, as published, the dominant quantum cost is the exponential (3+o(1))^K recursion depth. That cost is specific to this route: quantum dynamic programming (QDP) [519] is reported to trade it for qubit overhead. The Zoo's label \"Unknown\" agrees with this result, so no discrepancy is reported. Settling a comparison would require four things: a declared classical readout with its tolerance, a bound on the number of steps K needed for that tolerance, a cost for each oracle implementation, and a classical comparator at the same accuracy. These are listed as candidate variants.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z87-1",
+    "Algorithm": "Double-bracket quantum algorithm for diagonalization: group-commutator double-bracket iteration approximating the Glazek-Wilson-Wegner flow, with optional variational diagonal generators (M. Gluza, Quantum 8, 1316 (2024), arXiv:2206.11772)",
+    "Family": "Double-bracket quantum algorithms (Quantum Algorithm Zoo entry)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an L-qubit Hamiltonian H0 (N = 2^L), build by recursion a circuit U_K of H0-evolutions and diagonal evolutions so that U_K†H0U_K approaches diagonal form, and output that circuit or the states U_K|ψ0⟩ approximating eigenstates.",
+    "Input access": "Quantum side: Hamiltonian-simulation oracle (built from known coupling values) or oblivious-evolution oracle e^{-itH0}, plus diagonal evolutions; no extra qubits or controlled unitaries. Classical side: not specified by the source (it suggests classical precompiling from the coupling description).",
+    "Output and accuracy": "Output is a quantum circuit or quantum state, with no classical readout specified. Accuracy: no target error is set; the guarantees are monotone decrease of the Hilbert–Schmidt off-diagonal norm for small steps and asymptotic convergence results; reliability not specified.",
+    "Quantum primitive / cost": "Group commutators approximate double-bracket rotations with error O(s^{3/2}) (O(s^{3/2}R^{-1/2}) with R refinements). Queries: N(K) ≤ (3+o(1))^K to e^{-itH0} over K recursion steps, or O(I)^K with I queries per dephasing step. Oracle implementation cost, K(ε) and readout cost are not specified.",
+    "Classical comparator / cost": "No matched comparator, because there is no accuracy target and no classical readout. For orientation only: dense eigendecomposition or classical emulation of K DBI steps costs polynomial work in N and K and produces a different output (an explicit classical description).",
+    "Verdict": "Outside comparison scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Source contract as stated in arXiv:2206.11772 v4 for the specified route (GWW and variational DBI with group-commutator compilation), in the Hamiltonian-simulation oracle model. The output is quantum and no accuracy target is given, so no matched classical task exists; no comparison is made in queries or in end-to-end work.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "None. The Zoo label 'Unknown' agrees with the source: no speedup over classical computation is claimed (the only comparisons are with QPE and brute-force variational circuits), and the query cost is exponential in the number of recursion steps.",
+    "Scientific cautions": "Query count grows as (3+o(1))^K in the recursion depth. Prop. 5 bounds the approximation of the continuous flow with a factor exp(16‖H0‖²ℓ), and the source states that variational DBIs have no runtime guarantee. Spectral degeneracies can prevent full diagonalization. Reported performance comes from numerics at small L (for example L = 9). Classical precompiling of DBI steps is suggested by the source itself. QDP can reduce depth at the cost of extra qubits; those costs were not assessed. The locators come from an automated extraction of arXiv HTML v4 and should be checked against the journal version.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:2206.11772; doi:10.22331/q-2024-04-09-1316",
+    "Speedup ceiling": "None established (no matched contract)",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query model (calls to e^{-itH0}) for the quantum upper bound; no matched classical query or work model",
+    "Type evidence": "Only a quantum query upper bound (3+o(1))^K is available (S2, Eqs. 51–52). There is no accuracy target, no K(ε), no readout and no classical comparator on the same output, so g is undefined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Hamiltonian diagonalization / eigenstate preparation (quantum-state output)",
+    "subfamily": "Recursive double-bracket (Riemannian-gradient-flow) circuit synthesis in the Hamiltonian-simulation oracle model"
+   },
+   "nominal_claim": {
+    "statement": "Quantum Algorithm Zoo, 'Double-bracket quantum algorithms': speedup 'Unknown'. Gluza [522] describes convergence properties of a recursive quantum diagonalization algorithm approximating the GWW double-bracket flow, which has an inefficient runtime; double-bracket algorithms can have very high depth because of their recursive construction.",
+    "source": "Quantum Algorithm Zoo entry (S1), citing Gluza, Quantum 8, 1316 (2024) (S2)",
+    "claimed_type": "Unknown",
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Diagonalizing-circuit synthesis / approximate eigenstate preparation for an L-qubit Hamiltonian H0 via double-bracket iterations",
+    "claim_under_test": "Advantage over classical computation for this task (catalogue label 'Unknown'); the source claims only an implementation cost lower than QPE and better trainability than brute-force variational circuits",
+    "input": {
+     "classical": "not specified by the source (implicitly the coupling values of H0, from which the source suggests classical precompiling)",
+     "quantum": "Hamiltonian-simulation oracle e^{-itH0} built from the classical couplings, or oblivious-evolution oracle; diagonal evolutions e^{-isD}"
+    },
+    "output": "Quantum circuit U_K or states U_K|ψ0⟩ (no classical readout specified)",
+    "accuracy": "not specified (monotone decrease of off-diagonal norm ‖σ(H_k)‖_HS for small steps; no target tolerance)",
+    "reliability": "not specified",
+    "instances": {
+     "N": "Hilbert-space dimension N = 2^L of an L-qubit Hamiltonian",
+     "family": "General Hermitian H0; numerical examples include transverse- and longitudinal-field Ising (L = 9) and a 2d Anderson model",
+     "parameters_and_scaling": "K (recursion steps): free, with K ~ L suggested by a Lieb-Robinson argument (Sec. 2.2); s_k (step durations): small or variationally chosen; ‖H0‖: unspecified; target ε: not specified; δ: not specified; output: a quantum state"
+    },
+    "workload": "M = 1: one Hamiltonian, one circuit or state preparation",
+    "resource": {
+     "measure": "Queries to e^{-itH0} (source); end-to-end logical work not specified",
+     "statistic": "Worst case (deterministic circuit construction)"
+    },
+    "comparator": "No matched comparator: the source makes no comparison with classical computation for this task",
+    "route": "GWW or variational DBI, with double-bracket rotations compiled by group commutators (Gluza 2024, Quantum Algorithm 4)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Not applicable: no matched classical task. For orientation, building an explicit N×N matrix from a Pauli description is case (iii), poly(N) work; not assessed.",
+     "number_of_runs": null,
+     "cost_per_run": "No matched procedure. Orientation only, not a comparator: classical emulation of K DBI steps on N×N matrices (matrix exponentials and products) costs poly(N) per step, hence poly(N)·K in total, and dense Hermitian eigendecomposition costs O(N^3) arithmetic operations (textbook result, not consulted in this run). Unit: word-RAM operations.",
+     "postprocessing": null,
+     "total": null
+    },
+    "quantum": {
+     "construction": "Case (iii)/(ii): the recursive circuit is generated classically from the step durations and diagonal generators; its description length is at least the number of queries, (3+o(1))^K. Variational choice of s_k and D_k needs measurements or optimization whose cost is not specified. Classical precompiling of early steps is optional (S2, Sec. 2.2).",
+     "number_of_runs": null,
+     "cost_per_run": {
+      "preparation": "Initial state |ψ0⟩ (computational basis state or reference state); cost not specified",
+      "primitive": "Queries: N(K) ≤ (3+o(1))^K calls to e^{-isH0}, from the recurrence N(k+1) = 3N(k)+1 (S2, Eqs. 51–52), or O(I)^K with I queries per dephasing step (Eq. 57). Oracle calls are charged as queries; the implementation cost of each Hamiltonian-simulation call is not specified, and Clifford/diagonal operations are not counted in the source's runtime. Group-commutator error per step is O(s^{3/2}), or O(s^{3/2}R^{-1/2}) with R refinements (Eqs. 38–40).",
+      "measurement": "Not specified: the output is the state; the source mentions energy fluctuations as a measurable convergence indicator, with no shot count."
+     },
+     "postprocessing": null,
+     "total": "Query upper bound (3+o(1))^K for K steps; end-to-end work, K(ε) and readout not specified, so the total is undefined at any accuracy.",
+     "shared_dependencies": "Both sides would depend on the description of H0 (couplings). If the classical controller precompiles DBI steps (S2, Sec. 2.2), that work is charged once, to the quantum route's construction."
+    }
+   },
+   "comparisons": [
+    {
+     "resource": "Queries to e^{-itH0} / logical work",
+     "claim": "Advantage over classical computation for DBI diagonalization (label 'Unknown')",
+     "comparator": "None matched",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "(3+o(1))^K queries for K recursion steps (S2, Eqs. 51–52); O(I)^K with product-formula dephasing (Eq. 57)",
+     "inequality_for_S": "None applicable",
+     "propositions_used": [],
+     "scope": "Source route; Hamiltonian-simulation oracle model",
+     "assumptions": "Small or variational step durations; no accuracy target",
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source gives a quantum-state or circuit output with no tolerance, no K(ε) bound and no classical comparison for this task; it compares only with QPE and variational circuits. Rule 1(d) therefore leaves the record outside comparison scope. The query upper bound alone cannot certify or exclude any speedup."
+    },
+    {
+     "resource": "End-to-end logical work",
+     "claim": "Same",
+     "comparator": "None matched",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "None applicable",
+     "propositions_used": [],
+     "scope": "Not established",
+     "assumptions": "Oracle implementation, readout and construction costs unspecified",
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "End-to-end status: not comparable. The implementation cost of e^{-itH0}, the variational-parameter selection cost and any readout are missing, and no matched classical output exists."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation; variational parameter selection)",
+      "cost": "At least (3+o(1))^K description length; parameter-selection cost unspecified",
+      "S_j": null
+     },
+     {
+      "name": "Quantum processing (oracle queries)",
+      "cost": "(3+o(1))^K queries × unspecified per-call cost",
+      "S_j": null
+     },
+     {
+      "name": "Extraction",
+      "cost": "Not specified (state output)",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "Quantum processing: recursion depth (3+o(1))^K queries (route-specific; reportedly reducible by QDP at a qubit cost). No S_j is defined because there is no matched classical cost.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No comparison decided. Observed in the route: exponential depth in recursion steps (quantum overhead / unfavorable scaling in K), and absence of a convergence rate or accuracy target"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Double-bracket quantum algorithms'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text, speedup 'Unknown'",
+     "supports": "Nominal claim and reference list",
+     "status": "Consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "M. Gluza, Double-bracket quantum algorithms for diagonalization, Quantum 8, 1316 (2024)",
+     "identifier": "doi:10.22331/q-2024-04-09-1316; arXiv:2206.11772 (v4 HTML)",
+     "locator": "Abstract; Sec. 1 (Eq. 5, Quantum Algorithm 4); Sec. 1.2–1.3 (Lemma 2, Cor. 3–4); Sec. 1.4 (Eqs. 38–40); Sec. 1.6 (Eqs. 51–52, 57); Sec. 2.1–2.2; Sec. 3.1 (Prop. 5); Sec. 4.1; App. G (Prop. 11)",
+     "supports": "Task, access model, query recursion (3+o(1))^K, group-commutator error, convergence statements, absence of runtime guarantee, classical precompiling suggestion",
+     "status": "Consulted (abstract page and arXiv HTML v4 through an automated extraction; locators should be checked)"
+    },
+    {
+     "id": "S3",
+     "reference": "M. Gluza et al., Double-bracket quantum algorithms for quantum imaginary-time evolution, Phys. Rev. Lett. 136, 020601 (2026)",
+     "identifier": "arXiv:2412.04554",
+     "locator": "Abstract",
+     "supports": "DB-QITE: energy decrease proportional to energy fluctuations per step; comparison with QPE gate counts only",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "Y. Suzuki et al., Double-bracket algorithm for quantum signal processing without post-selection, Quantum 9, 1954 (2025)",
+     "identifier": "arXiv:2504.01077",
+     "locator": "Abstract",
+     "supports": "DB-QSP: no ancillas or post-selection; depth can grow super-exponentially in the polynomial degree",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S5",
+     "reference": "U. Helmke and J. B. Moore, Optimization and Dynamical Systems, Springer (2012)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Classical double-bracket flow theory",
+     "status": "Cited only"
+    },
+    {
+     "id": "S6",
+     "reference": "M. Robbiati et al., Double-bracket quantum algorithms for high-fidelity ground-state preparation, Phys. Rev. Research 8, 033078 (2026)",
+     "identifier": "arXiv:2408.03987",
+     "locator": null,
+     "supports": "Related DBQA ground-state preparation",
+     "status": "Cited only"
+    },
+    {
+     "id": "S7",
+     "reference": "R. Zander et al., Role of Riemannian Geometry in Double-Bracket Quantum Imaginary-Time Evolution, GSI 2025, LNCS 16035",
+     "identifier": "arXiv:2504.01065",
+     "locator": null,
+     "supports": "Riemannian-gradient interpretation",
+     "status": "Cited only"
+    },
+    {
+     "id": "S8",
+     "reference": "J. Son, M. Gluza, R. Takagi, N. H. Y. Ng, Quantum Dynamic Programming, Phys. Rev. Lett. 134, 180602 (2025)",
+     "identifier": "arXiv:2403.09187",
+     "locator": null,
+     "supports": "Depth reduction for recursive DBQAs at qubit cost (as described in S1 and S2, Sec. 1.6)",
+     "status": "Cited only"
+    },
+    {
+     "id": "S9",
+     "reference": "S. Lloyd, M. Mohseni, P. Rebentrost, Quantum principal component analysis, Nature Physics 10, 631 (2014)",
+     "identifier": "arXiv:1307.0401",
+     "locator": null,
+     "supports": "Density-matrix exponentiation used by QDP",
+     "status": "Cited only"
+    },
+    {
+     "id": "S10",
+     "reference": "F. Wei et al., Simulating non-completely positive actions via exponentiation of Hermitian-preserving maps, npj Quantum Information 10, 134 (2024)",
+     "identifier": "arXiv:2308.07956",
+     "locator": null,
+     "supports": "Hermitian-preserving map exponentiation used by QDP",
+     "status": "Cited only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Accuracy",
+     "reason": "No target tolerance for diagonalization or eigenstate quality",
+     "evidence_needed": "A declared error notion (for example off-diagonal norm, energy error, or fidelity) with tolerance ε"
+    },
+    {
+     "field": "Output",
+     "reason": "Quantum-state or circuit output with no classical readout",
+     "evidence_needed": "A readout contract (for example energy estimate to additive ε) and its shot cost"
+    },
+    {
+     "field": "Quantum cost K(ε)",
+     "reason": "No convergence rate to a given accuracy; Prop. 5 grows exponentially in flow duration; variational DBIs have no runtime guarantee",
+     "evidence_needed": "A bound on the number of recursion steps needed for tolerance ε, as a function of L and spectral parameters"
+    },
+    {
+     "field": "Oracle implementation",
+     "reason": "The cost of each call to e^{-itH0} and of the diagonal evolutions is not charged",
+     "evidence_needed": "A gate-level Hamiltonian-simulation cost for the instance family (for example local Pauli sums)"
+    },
+    {
+     "field": "Classical comparator",
+     "reason": "No matched classical method at the same output and accuracy",
+     "evidence_needed": "A classical method (exact diagonalization, Lanczos, tensor networks, classical DBI emulation) analysed at the declared readout tolerance"
+    },
+    {
+     "field": "Variational parameter selection",
+     "reason": "The cost of choosing s_k and D_k (measurements or optimization) is not specified",
+     "evidence_needed": "Shot and optimization cost per step"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z87-1",
+   "field": "Output, Accuracy, Input",
+   "change": "Require a classical readout, the energy ⟨ψ_K|H0|ψ_K⟩ (or off-diagonal norm) to additive error ε with failure probability δ, from a classical Pauli-sum description of a local L-qubit H0",
+   "expected_effect": "Quantum cost becomes about (3+o(1))^K · cost(e^{-itH0}) · O(ε^-2 log 1/δ) shots plus parameter selection. The classical comparator becomes exact or iterative diagonalization (poly(2^L)) or classical DBI emulation (poly(2^L)·K). With K independent of L a large L-dependent gap might appear unless structured classical simulation applies; with K ~ L (Sec. 2.2), 3^K = N^{log2 3}, which is comparable to the polynomial classical costs in N."
+  },
+  {
+   "based_on": "Z87-1",
+   "field": "Accuracy",
+   "change": "Fix a target off-diagonal-norm tolerance ε and require K(ε) from a convergence theorem (for example the Brockett/Helmke–Moore local exponential rate within the basin of attraction)",
+   "expected_effect": "Makes the quantum query count (3+o(1))^{K(ε)} explicit. If K(ε) = O(log 1/ε), cost becomes poly(1/ε) queries, but the source bounds (Prop. 5) carry an exp(‖H0‖²ℓ) factor."
+  },
+  {
+   "based_on": "Z87-1",
+   "field": "Route",
+   "change": "Replace the recursive group-commutator compilation with quantum dynamic programming (Son et al., PRL 134, 180602 (2025)), which uses memory-usage queries and density-matrix exponentiation",
+   "expected_effect": "Reported to reduce depth from exponential to polynomial in K at the cost of extra qubits or state copies; total copy consumption and width must be charged."
+  },
+  {
+   "based_on": "Z87-1",
+   "field": "Route, Output",
+   "change": "Assess DB-QITE (Gluza et al., PRL 136, 020601 (2026)) for ground-state preparation or ground-state energy estimation, given a promised initial overlap",
+   "expected_effect": "Per-step energy decrease proportional to energy fluctuations and exponential convergence in the number of steps for fixed system size; comparator QPE (quantum) and classical ground-state methods; depth still exponential in steps."
+  },
+  {
+   "based_on": "Z87-1",
+   "field": "Route",
+   "change": "Assess DB-QSP (Suzuki et al., Quantum 9, 1954 (2025)) for polynomial matrix transformations without post-selection",
+   "expected_effect": "Avoids post-selection, but depth can grow super-exponentially in polynomial degree; the comparator is post-selected QSP/QSVT."
+  },
+  {
+   "based_on": "Z87-1",
+   "field": "Comparator",
+   "change": "Compare with classical precompilation of the DBI circuit (S2, Sec. 2.2), with the output restricted to the circuit description",
+   "expected_effect": "Classical emulation computes the same rotations in poly(N)·K work; the quantum route avoids explicit 2^L matrices but pays (3+o(1))^K queries; a matched circuit-description output would make the comparison well defined."
+  }
+ ]
+}

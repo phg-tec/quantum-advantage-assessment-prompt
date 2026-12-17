@@ -1,0 +1,336 @@
+{
+ "written_assessment": "Z44-1: Childs–Schulman–Vazirani quantum algorithm for the hidden radius problem in odd dimension, which returns the quadratic character χ(r) (arXiv:0705.2784, FOCS 2007, Theorem 2). This is an LLM assessment pending human review.\n\nVerdict: Established advantage, in the query model only. The task is to decide the quadratic character χ(r) of a hidden sphere radius r ∈ F_q. The input is a black-box hidden-radius oracle pair f_1, f_{-1} on F_q^d. The dimension d is odd, q = p^m with p odd, and the required reliability is bounded error. The comparator is the whole class of classical algorithms with black-box access to the same two oracles, so no specific best-known method is needed. The resource is the number of oracle queries.\n\nEach quantum run starts from a uniform superposition over a point x and an encryption σ of the offset s = x − t. One call to f_1 writes an encryption of the sphere centre t, and one call to f_{-1} uncomputes σ. This prepares the mixed state ρ_r = q^{-d} Σ_t |S_r + t⟩⟨S_r + t| with two queries [S1, §2, Eqs. 1–4]. The state is translation-invariant, so a Fourier transform over F_q^d diagonalizes it. The outcome distribution is then a twisted (Salié) Kloosterman sum, which has a closed form when d is odd [S1, Eqs. 6–10]. The algorithm discards samples with Δ(k) = 0, which occur with exponentially small probability. If both signs of χ(Δ(k)) appear it outputs r = 0; otherwise it outputs their common value. The source says this process is repeated a constant number of times [S1, Theorem 2], so U_Q = O(1) queries at constant error, or O(log(1/δ)) queries at failure probability δ by majority vote (own derivation).\n\nOn the classical side, Theorem 1 of [S1] states that any classical algorithm with access to f_1 and f_{-1} needs an expected exponential number of queries even to gain a 1/poly(d log q) bias on any single bit of r. The proof is a sketch in the source. It models f_1 as a uniformly random injective function of the centre and runs a collision argument: success is negligible while the squared query count is below a polynomial fraction of q^d. This gives L_C = q^{d/2}/poly(d log q) expected queries. That expression is my reading of the sketch; the source states no explicit exponent. The bound covers every classical procedure in the oracle model, and the source's oracle model defines the task. Therefore S_query ≥ L_C/U_Q grows as 2^{Ω(n)} in the input length n = d⌈log₂ q⌉. Against the classical cost this gives g = 1, so the query-model type is Superpolynomial. The Quantum Algorithm Zoo's \"Superpolynomial\" label survives in this form.\n\nThe end-to-end comparison is Not determined, and the verdict does not extend to gates or logical work. The oracle is an idealized encryption by a uniformly random bijection, and no implementation is specified. Charging it as a circuit would need either:\n- an exponential-size description, for a truly random bijection; or\n- a structured or pseudorandom encryption, for which Theorem 1 no longer applies directly.\n\nThe non-query quantum work consists of:\n- the initial superposition;\n- the Fourier transform over F_q^d;\n- evaluating Δ(k) and the Legendre symbol.\n\nThe source calls this work efficient but gives no gate count. A poly(d log q) bound is an assumption consistent with that claim, not a verified cost. No cost limits the query advantage: oracle calls are O(1) on the quantum side and exponential on the classical side. The obstacle to an end-to-end statement is the missing oracle implementation, which both procedures would pay per call; I report it as missing evidence, not as a limiting mechanism.\n\nThe nominal claim should be qualified in three ways:\n- The time-efficient algorithm for spheres returns only one bit of r. Determining all of r is supported only by a poly(log q) query bound with no efficient algorithm [S1, Theorem 3].\n- Even d remains open, because it depends on untwisted Kloosterman sums.\n- The superpolynomial separation is relative to the black-box encryption oracle.\n\nThe hidden flat of centres algorithm [S1, Theorem 6] runs in poly(log q) time for odd d = O(1). It and the related Decker et al. hidden-polynomial results [S2, S3] are separate contracts and are listed as candidate variants, not assessed.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z44-1",
+    "Algorithm": "Childs–Schulman–Vazirani quantum algorithm for the hidden radius problem, quadratic-character version (decide χ(r) for odd dimension d via Fourier sampling of hidden-sphere states; Theorem 2 of arXiv:0705.2784, FOCS 2007)",
+    "Family": "Hidden Nonlinear Structures (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": "not documented",
+    "Task": "Hidden radius problem over F_q^d (d odd, q = p^m with p odd): output the quadratic character χ(r) ∈ {0, +1, −1} of the unknown radius r of hidden spheres, given the hidden-radius oracles.",
+    "Input access": "Both sides get black-box access to f_1: (x, σ(s)) ↦ encryption of the centre t = x − s, and to its partner f_{-1}: (x, enc(t)) ↦ σ(s), with s on the sphere S_r. The encryptions are idealized as uniformly random bijections. The quantum side queries these oracles coherently; the classical side queries them classically. No oracle implementation is specified.",
+    "Output and accuracy": "A single classical value χ(r), decided exactly (no approximation) with bounded error (constant success probability above 1/2; δ by repetition). The classical lower bound holds even for a 1/poly(d log q) bias on any single bit of r.",
+    "Quantum primitive / cost": "Each sample uses 2 queries (f_1, then f_{-1} to uncompute) to prepare ρ_r. It then applies the Fourier transform over F_q^d, measures k, and classically evaluates χ(Δ(k)). A constant number of samples is needed [S1, Theorem 2], so U_Q = O(1) queries at constant error. Non-query gates are claimed efficient but not counted; poly(d log q) is an assumption.",
+    "Classical comparator / cost": "All classical algorithms with black-box access to f_1 and f_{-1}. The lower bound is an expected exponential number of queries to obtain a 1/poly(d log q) bias on any bit of r [S1, Theorem 1, proof sketch]. The collision condition in the sketch implies about q^{d/2}/poly(d log q) expected queries (my reading). No classical upper bound is documented.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle/query model: a task-wide separation against all classical algorithms with access to the same black-box encryption oracles (f_1, f_{-1}). It holds for odd d, q = p^m with p odd, bounded error, worst-case quantum queries and expected classical queries. It does not cover gate or end-to-end cost, the full value of r, or even d.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo states a 'Superpolynomial' speedup and says that hidden subsets such as spheres are 'efficiently solvable'. This survives as a superpolynomial query-model separation (g = 1) for deciding χ(r) with odd d, relative to a black-box random-encryption oracle. The time-efficient algorithm determines only one bit of r. Full r has only a poly(log q) query bound with no efficient algorithm (Theorem 3). Even d is open. The end-to-end type is not determined, because the oracle has no specified implementation.",
+    "Scientific cautions": "(1) Theorem 1 is given only as a proof sketch in a random-bijection model; the q^{d/2} scale is my reading, not an explicit statement. (2) The quantum preparation needs a uniform superposition over valid encryptions σ; this is easy only if σ ranges over a structured set (bijections, Appendix A). (3) Gate counts for the Fourier transform over F_q^d and for the initial superposition are not given in the source; poly(d log q) is an assumption. (4) A concrete (pseudorandom or structured) encryption could invalidate the classical lower bound, and a truly random bijection has no efficient implementation, so no end-to-end claim follows. (5) The odd characteristic of q is implicit in the source (Gauss-sum constants depending on p mod 4), not stated. (6) My summaries of the source come from a web-fetch summarizer working on the ar5iv rendering, so the locators should be rechecked against the published version.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:0705.2784; doi:10.1109/FOCS.2007.18; related: arXiv:0706.1219, arXiv:1305.1543, doi:10.26421/QIC14.9-10-6",
+    "Speedup ceiling": "No ceiling established in queries; S_query ≥ Ω(q^{d/2}/poly(d log q)) = 2^{Ω(n)} for n = d log₂ q. End-to-end: no bound, because the oracle implementation is unspecified.",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle queries to f_1 and f_{-1}: quantum worst case at bounded error; classical expected queries (Theorem 1).",
+    "Type evidence": "U_Q = O(1) queries (S1, Theorem 2: a constant number of samples, 2 queries each). L_C = exp(Ω(d log q)), about q^{d/2}/poly(d log q) expected queries (S1, Theorem 1 sketch). The ratio diverges with log S/log C_C → 1, so g = 1 (Superpolynomial; k not applicable).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None beyond the source's own conditions (odd d, bounded error, black-box encryption oracles); the output is χ(r), the one bit for which the source claims an efficient quantum algorithm and classical hardness."
+   },
+   "taxonomy": {
+    "task_family": "Hidden structure identification (oracle problems)",
+    "subfamily": "Hidden nonlinear structures / shifted-subset problems: hidden radius of spheres over finite fields"
+   },
+   "nominal_claim": {
+    "statement": "Any Abelian group can be pictured as a lattice. Generalizing from hidden sublattices to other hidden subsets, Childs et al. [23] showed that the problem is efficiently solvable on quantum computers for certain subsets defined by polynomials, such as spheres; Decker et al. solved related problems [31, 212].",
+    "source": "Quantum Algorithm Zoo, entry 'Hidden Nonlinear Structures', citing [23] arXiv:0705.2784, [31] arXiv:0706.1219, [212] arXiv:1305.1543",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Decide χ(r) for the hidden radius problem over F_q^d, d odd.",
+    "claim_under_test": "An efficient bounded-error quantum algorithm (O(1) queries, poly time claimed) against an exponential expected classical query lower bound for the same oracle: a superpolynomial separation.",
+    "input": {
+     "classical": "Black-box classical queries to f_1 and f_{-1} (random-bijection encryption of sphere offsets and centres).",
+     "quantum": "Coherent queries to the same f_1 and f_{-1}, together with preparation of a uniform superposition over x ∈ F_q^d and encryptions σ."
+    },
+    "output": "A classical value χ(r) ∈ {0, ±1}.",
+    "accuracy": "Exact (decision-type output).",
+    "reliability": "Bounded error (constant success probability; δ through O(log 1/δ) repetitions). The classical bound covers even a 1/poly(d log q) bias.",
+    "instances": {
+     "N": "N = q^d, the size of the domain F_q^d; input length n = d⌈log₂ q⌉ bits per point.",
+     "family": "All radii r ∈ F_q and centres t; f_1 a uniformly random injective encoding (classical lower-bound model); d odd; q = p^m with p odd (implicit).",
+     "parameters_and_scaling": "d odd; q grows; d may be fixed or grow (the bounds are stated in d log q). ε: exact. δ: constant. Output length: O(1). M = 1."
+    },
+    "workload": "One instance (M = 1), with a constant number of Fourier samples.",
+    "resource": {
+     "measure": "Oracle queries (query model); end-to-end logical work is recorded as not determined.",
+     "statistic": "Quantum: worst-case queries at bounded error. Classical: expected queries on a random instance (Theorem 1), which also lower-bounds worst-case expected cost."
+    },
+    "comparator": "All classical algorithms with black-box access to f_1 and f_{-1} (S1, Theorem 1).",
+    "route": "Fourier sampling of ρ_r over F_q^d, discarding Δ(k) = 0 and reading off χ(Δ(k)) (S1, Theorem 2)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "None."
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (case (i): the oracle is given)",
+      "unit": "operations",
+      "conditions": "Black-box oracle",
+      "evidence": "S1, §2"
+     },
+     "number_of_runs": {
+      "expression": "1 adaptive procedure",
+      "unit": "runs",
+      "conditions": "",
+      "evidence": "own"
+     },
+     "cost_per_run": {
+      "expression": "≥ exp(Ω(d log q)) expected queries, about q^{d/2}/poly(d log q)",
+      "unit": "oracle queries",
+      "conditions": "Random-bijection oracle; holds even for 1/poly bias",
+      "evidence": "S1, Theorem 1 (proof sketch); the q^{d/2} scale is my reading of the collision condition"
+     },
+     "postprocessing": {
+      "expression": "not specified",
+      "unit": "operations",
+      "conditions": "",
+      "evidence": null
+     },
+     "total": {
+      "expression": "L_C = exp(Ω(d log q)) queries; U_C not documented",
+      "unit": "oracle queries",
+      "conditions": "Query model",
+      "evidence": "S1"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Instance-independent circuit (Fourier transform over F_q^d, Δ and Legendre-symbol arithmetic): case (i) up-front; no data-dependent construction",
+      "unit": "gates",
+      "conditions": "Oracle supplied",
+      "evidence": "S1, §2; gate count not given"
+     },
+     "number_of_runs": {
+      "expression": "O(1) Fourier samples at constant error; O(log 1/δ) for failure probability δ",
+      "unit": "runs",
+      "conditions": "Pr[Δ(k) = 0] exponentially small",
+      "evidence": "S1, Theorem 2; amplification is my derivation"
+     },
+     "cost_per_run": {
+      "preparation": {
+       "expression": "Uniform superposition over x and σ: assumed poly(d log q) gates; plus 2 oracle queries (f_1, f_{-1}) to prepare ρ_r",
+       "unit": "gates + queries",
+       "conditions": "Oracles charged as queries (implementation unspecified)",
+       "evidence": "S1, §2, Eqs. 1–4"
+      },
+      "primitive": {
+       "expression": "Fourier transform over F_q^d: claimed efficient, assumed poly(d log q) gates",
+       "unit": "gates",
+       "conditions": "No explicit gate count in the source",
+       "evidence": "S1, §1–2 (qualitative)"
+      },
+      "measurement": {
+       "expression": "Computational-basis measurement of k (d log q qubits)",
+       "unit": "measurements",
+       "conditions": "",
+       "evidence": "S1, §2"
+      }
+     },
+     "postprocessing": {
+      "expression": "Compute Δ(k) and the quadratic character χ(Δ(k)) for O(1) samples; poly(log q) classical work",
+      "unit": "classical operations",
+      "conditions": "",
+      "evidence": "S1, Theorem 2 (algorithm description); the cost is my estimate"
+     },
+     "total": {
+      "expression": "U_Q = O(1) oracle queries; non-query work assumed poly(d log q); oracle implementation cost unknown",
+      "unit": "queries (certified); gates (assumed)",
+      "conditions": "Oracle charged as queries only",
+      "evidence": "S1"
+     },
+     "shared_dependencies": "Both sides pay per-call oracle implementation costs that are undefined in the source. These are excluded from both accounts, and the comparison is kept in the query model, so nothing is double counted."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial query separation for deciding χ(r)",
+     "comparator": "All classical algorithms with oracle access to f_1 and f_{-1}",
+     "L_C": "exp(Ω(d log q)) expected queries, about q^{d/2}/poly(d log q) (S1, Theorem 1)",
+     "U_C": null,
+     "L_Q": "≥ 1 query (trivial)",
+     "U_Q": "O(1) queries at constant error (S1, Theorem 2)",
+     "inequality_for_S": "S_query ≥ L_C/U_Q = exp(Ω(d log q))",
+     "propositions_used": [
+      "Evidence-to-claim matrix: classical L_C with quantum U_Q"
+     ],
+     "scope": "Task-wide within the oracle model (black-box random encryption); d odd; bounded error",
+     "assumptions": [
+      "Theorem 1 proof sketch is correct",
+      "q odd (implicit)"
+     ],
+     "verdict": "Established advantage",
+     "ceiling": null,
+     "type": "Superpolynomial",
+     "g": "1",
+     "k": null,
+     "justification": "The quantum algorithm uses a constant number of samples with two queries each, while every classical algorithm needs exponentially many expected queries in d log q. The ratio diverges with log S / log C_C → 1, so the query-model speedup is superpolynomial and holds against the whole classical class in this oracle model."
+    },
+    {
+     "claim": "End-to-end logical-work advantage",
+     "comparator": "All classical algorithms with an implemented encryption oracle",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "O(1) × (oracle implementation cost) + poly(d log q) (assumed)",
+     "inequality_for_S": "Not available",
+     "propositions_used": [],
+     "scope": "Reference machine, gates/logical work",
+     "assumptions": [
+      "No oracle implementation specified"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The random-bijection oracle has no specified implementation. An efficient structured encryption is not covered by Theorem 1, and a random bijection has exponential description cost. No end-to-end lower bound for the classical side is therefore available."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "State preparation (uniform superposition over x and σ)",
+      "cost": "poly(d log q) gates (assumed)",
+      "S_j": "exp(Ω(d log q)) in query-equivalent terms; not certified in gates"
+     },
+     {
+      "name": "Oracle calls (f_1, f_{-1})",
+      "cost": "O(1) queries",
+      "S_j": "exp(Ω(d log q))"
+     },
+     {
+      "name": "Fourier transform over F_q^d",
+      "cost": "poly(d log q) gates (claimed efficient, no count)",
+      "S_j": "not certified"
+     },
+     {
+      "name": "Measurement and classical postprocessing (χ(Δ(k)))",
+      "cost": "O(1) samples × poly(log q)",
+      "S_j": "not certified"
+     }
+    ],
+    "dominant_component": "In the query model the oracle calls are the only charged component: O(1) quantum queries against exp(Ω(d log q)) classical queries. End to end, the dominant component cannot be determined because the oracle implementation is missing.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting the query-model advantage. The unspecified oracle implementation, which both procedures would pay per call, blocks any end-to-end extension.",
+     "Restriction to odd d (Unfavorable scaling is not involved; even d is an open algorithmic problem)."
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. M. Childs, L. J. Schulman, U. V. Vazirani, Quantum algorithms for hidden nonlinear structures, Proc. 48th IEEE FOCS (2007) 395–404",
+     "identifier": "arXiv:0705.2784; doi:10.1109/FOCS.2007.18",
+     "locator": "§2 (Eqs. 1–4, 6–10), Theorems 1, 2, 3; §3, Theorem 6; Appendix A, Theorem 13",
+     "result": "Hidden-radius oracle model; O(1)-sample χ(r) algorithm for odd d; classical expected exponential query lower bound (sketch); poly(log q) queries for full r; poly(log q) time for the hidden flat of centres",
+     "status": "Provided (cited by the Zoo) and consulted (abstract page and ar5iv full-text rendering, read through a fetch summarizer)"
+    },
+    {
+     "id": "S2",
+     "reference": "T. Decker, J. Draisma, P. Wocjan, Quantum algorithm for identifying hidden polynomials, QIC 9(3):215–230 (2009)",
+     "identifier": "arXiv:0706.1219",
+     "locator": "Abstract",
+     "result": "Hidden polynomial problem: quantum polylog time; classical about √(field size) queries (fixed degree and variable count)",
+     "status": "Provided; abstract consulted only"
+    },
+    {
+     "id": "S3",
+     "reference": "T. Decker, P. Høyer, G. Ivanyos, M. Santha, Polynomial time quantum algorithms for certain bivariate hidden polynomial problems, QIC 14(9-10):790–806 (2014)",
+     "identifier": "arXiv:1305.1543; doi:10.26421/QIC14.9-10-6",
+     "locator": "Abstract",
+     "result": "Efficient quantum algorithm for the bivariate hidden polynomial graph problem (constant degree); no classical comparison in the abstract",
+     "status": "Provided; abstract consulted only"
+    },
+    {
+     "id": "S4",
+     "reference": "Quantum Algorithm Zoo, entry 'Hidden Nonlinear Structures'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Hidden Nonlinear Structures'",
+     "result": "Nominal claim: Superpolynomial",
+     "status": "Consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "A. M. Childs, W. van Dam, Quantum algorithms for algebraic problems (review)",
+     "identifier": "arXiv:0808.0369",
+     "locator": null,
+     "result": "A search snippet reports that no polynomial bound on non-query operations is known for the full-r hidden radius algorithm",
+     "status": "Seen only through a search snippet; the PDF fetch was unreadable, so not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation",
+     "reason": "f_1 and f_{-1} are idealized random-bijection encryptions with no circuit",
+     "evidence_needed": "A concrete encryption with an implementation cost, plus a classical lower bound that remains valid for that encryption"
+    },
+    {
+     "field": "Quantum gate count",
+     "reason": "The source claims efficiency qualitatively only",
+     "evidence_needed": "An explicit gate count for the uniform superposition over σ, the Fourier transform over F_q^d (q = p^m), and the arithmetic for Δ(k) and χ"
+    },
+    {
+     "field": "Explicit classical lower bound",
+     "reason": "Theorem 1 is a proof sketch with no explicit exponent",
+     "evidence_needed": "A full proof with an explicit bound (e.g. Ω(q^{d/2}/poly) expected queries)"
+    },
+    {
+     "field": "Classical upper bound U_C",
+     "reason": "Not documented",
+     "evidence_needed": "A classical algorithm with a query count, to bound the separation from above"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z44-1",
+   "field": "Output",
+   "change": "Determine the full radius r instead of χ(r) (S1, Theorem 3).",
+   "expected_effect": "Quantum: poly(log q) queries, but no time-efficient algorithm is known. The query-model separation likely persists, given Theorem 1; time and end-to-end costs remain undetermined."
+  },
+  {
+   "based_on": "Z44-1",
+   "field": "Instances",
+   "change": "Even dimension d.",
+   "expected_effect": "The distribution involves untwisted Kloosterman sums with no closed form; no efficient quantum algorithm is known and distinguishability is only conjectured, so the quantum cost becomes unknown."
+  },
+  {
+   "based_on": "Z44-1",
+   "field": "Output",
+   "change": "Hidden flat of centres problem (S1, Theorem 6; classical bound from Appendix A, Theorem 13).",
+   "expected_effect": "Quantum time poly(log q) for odd d = O(1), against an expected exponential classical query bound; a time-efficient superpolynomial query separation is plausible."
+  },
+  {
+   "based_on": "Z44-1",
+   "field": "Input",
+   "change": "Replace the random-bijection encryption oracle with a concrete, efficiently implementable encoding (or explicit classical data).",
+   "expected_effect": "The oracle implementation cost enters both accounts, and the classical lower bound of Theorem 1 may no longer apply, possibly removing the separation."
+  },
+  {
+   "based_on": "Z44-1",
+   "field": "Resource",
+   "change": "End-to-end logical work on the reference machine.",
+   "expected_effect": "This requires gate counts for the Fourier transform over F_q^d and for the oracle; the end-to-end type stays undetermined until they are supplied."
+  },
+  {
+   "based_on": "Z44-1",
+   "field": "Route",
+   "change": "Decker–Draisma–Wocjan hidden polynomial algorithm (S2), or the Decker–Høyer–Ivanyos–Santha bivariate HPGP algorithm (S3), including its quantum-state input version.",
+   "expected_effect": "Different hidden-polynomial tasks. S2 reports polylog quantum time against about √(field size) classical queries; S3 reports no classical comparison in its abstract, and its state-input version would require a classical-interface promise."
+  }
+ ]
+}

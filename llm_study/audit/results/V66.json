@@ -1,0 +1,463 @@
+{
+ "written_assessment": "LLM assessment pending human review. Two records: V66-1 (source contract) and V66-2 (the requested variant).\n\nV66-1: Farhi–Goldstone–Gutmann Hamiltonian NAND-tree algorithm, source contract.\nVerdict: Established advantage in the query model. This holds for evaluating the root of a perfectly balanced binary NAND tree with N = 2^n leaves, with bounded error. The comparison is against every randomized classical leaf-query algorithm, measured as worst-case-input expected query cost. The quantum side runs in FGG's Hamiltonian oracle model. The oracle term H_O is minus the adjacency matrix of a perfect matching between the N leaves and N extra nodes, and an edge is present exactly when the leaf value is 1, so ||H_O|| ≤ 1. The input-independent driver H_D is the tree attached to a long line of nodes (the \"runway\"). The algorithm prepares a right-moving wave packet of length L = γ√N, evolves under H_O + H_D for time t = L/2, and measures whether the packet has moved past the tree. The error is O(1/√γ) independently of N, so a constant γ gives any fixed success probability. The evolution time is therefore O(√N) [S1, abstract; section \"Putting it all together\"; appendix \"Technical details\"]. FGG also prove an Ω(√N) lower bound in this model by reduction from Hamiltonian parity [S1, last section], so U_Q and L_Q are both Θ(√N).\n\nOn the classical side, the Saks–Wigderson directional algorithm evaluates the tree with zero error using Θ(N^α) expected leaf queries on the worst input, where α = log2((1+√33)/4) ≈ 0.7537. Saks and Wigderson prove this optimal for zero-error algorithms [S2]. Santha extends the bound to bounded error δ with a factor (1−2δ) [S3]. FGG state that this classical bound is best possible, citing Høyer–Špalek [S5]. The bounds were checked against FGG's text and a secondary statement [S4]; the original classical papers were not consulted. Since L_C = (1−2δ)Ω(N^α) holds for every classical procedure, S ≥ L_C/U_Q = Ω(N^{α−1/2}) = Ω(N^{0.2537}). With U_C = O(N^α) and L_Q = Ω(√N), the query-model speedup is S = Θ(N^{α−1/2}). This gives g = 1 − 1/(2α) ≈ 0.337 and degree k = 2α ≈ 1.51, a Polynomial type.\n\nContinuous evolution time is not the same unit as a discrete query. Cleve–Gottesman–Mosca–Somma–Yonge-Mallo simulate a continuous query time T with O(T log T / log log T) discrete queries [S7]. Childs–Cleve–Jordan–Yonge-Mallo use FGG as a building block for an O(N^{1/2+ε}) discrete-query algorithm [S6], and Ambainis et al. give O(√N) queries for balanced formulas [S8]. These overheads are subpolynomial, so g is unchanged.\n\nThe advantage is proven only in the query model. The end-to-end account is not available: FGG do not implement the leaf Hamiltonian H_O as a gate-level coherent oracle, they do not give a gate count for simulating H_D on the O(log N)-qubit register, and they do not cost the runway preparation. If the oracle were realised as an explicit classical circuit (white box), the classical query lower bound would no longer apply. The end-to-end type is therefore Not determined. The dominant cost is the walk primitive, which needs Θ(√N) units of oracle time; the limiting mechanism is None. The source gives no catalogue label, so the source's own statement is the nominal claim. A √N run time against the classical N^0.753 survives unchanged as a query-model type. Its end-to-end extension needs an oracle implementation.\n\nV66-2: same algorithm and task, with explicitly stored leaves and controller-only classical reads.\nVerdict: No claimed advantage within scope, negative tier (ii) universal. The input change in this variant removes the advantage for every hybrid procedure. Here the N leaf bits sit explicitly in the word-RAM's memory, and the coprocessor learns about them only through operations the controller issues after memory reads. The output is still the root bit with bounded error δ < 1/2.\n\nThe classical-access transfer proposition (Proposition 3) then applies. Every hybrid procedure that succeeds with probability at least 1−δ on every input makes at least R̄_δ(NAND) memory reads in expectation on some input. By Saks–Wigderson and Santha [S2, S3], this is at least (1−2δ)·c·N^α with α ≈ 0.7537. The explicit-data proposition (Proposition 2) gives a weaker bound here. The balanced NAND tree has sensitivity only about √N, so no single input has all N leaves sensitive, and Proposition 3 provides the binding floor.\n\nThe classical comparator is the Saks–Wigderson directional algorithm on the word-RAM. It has an expected cost of O(N^α) word operations on the worst input. This is an own derivation: each visited node costs O(1) operations (one random bit, heap-indexed addressing and a stack update). The node-count recurrences a_h = 2b_{h−1} + c and b_h ≤ a_{h−1} + b_{h−1}/2 + c have dominant eigenvalue (1+√33)/4 > 1, so the additive constants only shift the leading term. The ceiling is therefore S_E2E ≤ U_C/L_Q = O(1/(1−2δ)) = O(1) for fixed δ, both in leaf reads and in end-to-end work. The same holds under the worst-case statistic, because a Markov-truncated Las Vegas run costs O(N^α/δ).\n\nThe limiting cost is reading the leaves, which the classical comparator pays as well. The mechanism is a Shared-interface bottleneck, and it bounds every algorithm with this interface. The FGG route itself does worse. Building H_O, or a coherent leaf oracle, from explicit data requires reading all N leaves. This gives the route a cost of Ω(N) and a ratio O(N^{α−1}) → 0. The query-model separation of V66-1 does not survive this change of input contract. The discrepancy with the nominal claim comes from the contract or model: specifically, the interface that lets the quantum side read leaves coherently.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V66-1",
+    "Algorithm": "Farhi–Goldstone–Gutmann Hamiltonian NAND-tree algorithm (continuous-time quantum walk with runway; ToC 4(8):169–190, 2008; arXiv:quant-ph/0702144v2)",
+    "Family": "Formula evaluation (oracular); historical family label not documented in the input",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Evaluate the root of a perfectly balanced binary NAND tree with N = 2^n leaves.",
+    "Input access": "Quantum: Hamiltonian oracle H_O, which is minus the adjacency matrix of the leaf–extra-node matching with an edge iff the leaf value is 1 (||H_O|| ≤ 1), plus the input-independent driver H_D (tree and runway). Classical: leaf queries (randomized decision tree).",
+    "Output and accuracy": "Root Boolean bit, bounded error. FGG error is O(1/√γ), independent of N; any constant success probability is reachable with constant γ.",
+    "Quantum primitive / cost": "Continuous-time walk under H_O + H_D for time t = L/2 with L = γ√N; one projective measurement. U_Q = O(√N) oracle time; L_Q = Ω(√N) (FGG parity reduction). Discrete query version: O(√N log N/log log N) queries via S7; O(√N) queries via S8.",
+    "Classical comparator / cost": "Saks–Wigderson directional randomized algorithm: Θ(N^α) expected leaf queries, α = log2((1+√33)/4) ≈ 0.7537. Lower bound (1−2δ)Ω(N^α) for every bounded-error randomized algorithm (Saks–Wigderson; Santha).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model, task-wide on the classical side: all randomized classical leaf-query algorithms, worst-case-input expected queries. Quantum side: FGG Hamiltonian oracle model (evolution time), convertible to discrete queries with subpolynomial overhead. Balanced binary NAND trees, fixed δ < 1/2. No end-to-end claim.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "Source claim: run time ∝ √N against the classical N^0.753 leaf evaluations. This survives as a Polynomial query-model type (g ≈ 0.337, k ≈ 1.51). It is unverified end to end because the oracle and driver implementation are not costed. No catalogue label was supplied.",
+    "Scientific cautions": "Continuous oracle time and discrete classical queries are different units; the match relies on S7 (O(T log T/log log T)), which leaves g unchanged. An earlier arXiv version had a run time of O(√(N log N)); v2 and ToC state √N. The Saks–Wigderson and Santha bounds were verified through FGG and a secondary source (S4), not from the originals. If the leaves were given by an explicit circuit, the classical query lower bound would not apply.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.4086/toc.2008.v004a008; arXiv:quant-ph/0702144",
+    "Speedup ceiling": "Query model: S = O(N^{α−1/2}) from U_C = O(N^α) and L_Q = Ω(√N); tight, S = Θ(N^{0.2537}). End to end: not determined.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query model: classical leaf queries (worst-case-input expected) vs quantum Hamiltonian-oracle evolution time, or equivalently discrete queries up to subpolynomial factors.",
+    "Type evidence": "S = Θ(N^{α−1/2}); g = 1 − 1/(2α) ≈ 0.3366; k = 2α ≈ 1.507. Bounds: classical L_C from S2 and S3 with U_C from S2; quantum U_Q from S1; L_Q from S1 and S5.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Boolean function / formula evaluation (decision output)",
+    "subfamily": "Balanced read-once NAND (game) tree evaluation"
+   },
+   "nominal_claim": {
+    "statement": "Quantum algorithm for the binary NAND tree in the Hamiltonian oracle model with run time proportional to √N; classically a randomized algorithm evaluating about N^0.753 leaves is best possible.",
+    "source": "S1 (abstract; Introduction)",
+    "claimed_type": "Polynomial (implied: √N vs N^0.753)",
+    "claimed_resource": "Hamiltonian-oracle evolution time vs classical leaf evaluations (queries)"
+   },
+   "contract": {
+    "task": "Evaluate the root value of a perfectly bifurcating NAND tree of depth n = log2 N.",
+    "claim_under_test": "Quantum O(√N) oracle time vs best classical randomized Θ(N^0.753) leaf queries.",
+    "input": {
+     "classical": "Black-box leaf queries x_i, one per call.",
+     "quantum": "Hamiltonian oracle H_O (leaf–extra-node edges iff x_i = 1, norm ≤ 1); fixed driver H_D (tree plus runway), input independent."
+    },
+    "output": "Root Boolean bit.",
+    "accuracy": "Exact bit (decision).",
+    "reliability": "Success probability ≥ 1−δ for constant δ < 1/2; FGG error O(1/√γ).",
+    "instances": {
+     "N": "Number of leaves, N = 2^n",
+     "family": "Perfectly balanced binary NAND trees, all 2^N leaf assignments",
+     "parameters_and_scaling": "Depth n = log2 N grows; δ fixed; γ constant; runway length ≫ L = γ√N; output length 1 bit."
+    },
+    "workload": "M = 1; one run (constant γ), with constant repetitions if smaller δ is needed.",
+    "resource": {
+     "measure": "Query complexity: classical leaf queries; quantum Hamiltonian-oracle evolution time (discrete queries via S7).",
+     "statistic": "Classical: expected queries on the worst-case input. Quantum: worst-case time (deterministic schedule)."
+    },
+    "comparator": "Saks–Wigderson randomized directional algorithm, optimal among all bounded-error randomized algorithms (Saks–Wigderson; Santha).",
+    "route": "FGG continuous-time scattering walk."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Evidence-to-claim matrix: L_C/U_Q."
+   },
+   "costs": {
+    "classical": {
+     "construction": "None; case (i): no instance-dependent construction in the query model.",
+     "number_of_runs": "1 (Las Vegas, zero error)",
+     "cost_per_run": "Θ(N^α) expected leaf queries on the worst input, α ≈ 0.7537 [S2]",
+     "postprocessing": "0",
+     "total": "Θ(N^α) queries; lower bound (1−2δ)Ω(N^α) for every bounded-error procedure [S2, S3, S4]",
+     "evidence": "S2, S3 (via S1 and S4)"
+    },
+    "quantum": {
+     "construction": "H_D and the runway are instance independent, case (i), reported up front and not costed in the source; H_O is supplied as an oracle.",
+     "number_of_runs": "1 for a fixed δ (γ chosen constant); O(log(1/δ)) repetitions for smaller δ",
+     "preparation": "Wave packet of length γ√N on the runway; gate cost not specified (implementation unknown, not zero).",
+     "primitive": "Evolution under H_O + H_D for t = γ√N/2: O(√N) oracle time, charged as queries in the Hamiltonian oracle model (oracle implementation not specified).",
+     "measurement": "One projective measurement (packet beyond the tree); O(1).",
+     "postprocessing": "O(1) (majority vote if repeated)",
+     "total": "U_Q = O(√N) oracle time; L_Q = Ω(√N) [S1]; discrete queries O(√N log N/log log N) [S7] or O(√N) [S8]. Gate-level cost not determined.",
+     "shared_dependencies": "Leaf information enters only through H_O; H_D cost is input independent and not double counted."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Query-model separation",
+     "comparator": "All randomized classical leaf-query algorithms",
+     "L_C": "(1−2δ)·Ω(N^0.7537) [S2, S3]",
+     "U_C": "O(N^0.7537) [S2]",
+     "L_Q": "Ω(√N) [S1]",
+     "U_Q": "O(√N) [S1]",
+     "inequality_for_S": "Ω(N^0.2537) = L_C/U_Q ≤ S ≤ U_C/L_Q = O(N^0.2537)",
+     "propositions_used": "Evidence-to-claim matrix (both bounds)",
+     "scope": "Task-wide classical; quantum in FGG Hamiltonian oracle model",
+     "assumptions": "Hamiltonian oracle time treated as the query count; discrete conversion via S7 with log overhead",
+     "verdict": "Established advantage",
+     "ceiling": "Θ(N^{0.2537})",
+     "type": "Polynomial",
+     "g": "≈0.337",
+     "k": "≈1.51",
+     "justification": "A classical lower bound for every bounded-error randomized algorithm, together with the FGG quantum upper bound, gives a diverging ratio. Matching bounds on both sides fix g = 1 − 1/(2α)."
+    },
+    {
+     "claim": "End-to-end work on the reference machine",
+     "comparator": "Same",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not available",
+     "propositions_used": "None",
+     "scope": "End to end",
+     "assumptions": "The oracle implementation is unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "No gate-level implementation of H_O, no cost for H_D simulation and no classical white-box comparator is given; the comparison stays in the query model."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Quantum walk primitive (oracle time)",
+      "cost": "Θ(√N)",
+      "S_j": "Θ(N^0.2537)"
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(1)",
+      "S_j": "Θ(N^0.7537)"
+     }
+    ],
+    "dominant_component": "Walk primitive: Θ(√N) oracle time vs classical Θ(N^0.7537) queries",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None (supported advantage); the end-to-end extension depends on oracle implementation cost (interface)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "E. Farhi, J. Goldstone, S. Gutmann, A Quantum Algorithm for the Hamiltonian NAND Tree, Theory of Computing 4(8):169–190 (2008)",
+     "identifier": "doi:10.4086/toc.2008.v004a008; arXiv:quant-ph/0702144",
+     "locator": "Abstract; Introduction; 'Putting it all together' (t = L/2, L = γ√N); appendix 'Technical details' (error O(1/√γ)); final section (lower bound via Hamiltonian parity)",
+     "supports": "U_Q, L_Q, model definition, reliability",
+     "status": "Provided and consulted (ToC landing page, arXiv abstract, arXiv HTML full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "M. Saks, A. Wigderson, Probabilistic Boolean decision trees and the complexity of evaluating game trees, FOCS 1986",
+     "identifier": null,
+     "locator": "Main theorem (not consulted)",
+     "supports": "Zero-error randomized complexity Θ(((1+√33)/4)^n) and the directional algorithm",
+     "status": "Cited (in S1's ToC version and in S4); not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "M. Santha, On the Monte Carlo Boolean decision tree complexity of read-once formulae, Random Structures & Algorithms 6(1):75–88 (1995)",
+     "identifier": null,
+     "locator": "Not consulted",
+     "supports": "Bounded-error lower bound ≥ (1−2δ)·zero-error complexity for (balanced) read-once formulae",
+     "status": "Bibliographic data consulted (researchr, dblp); content via S4"
+    },
+    {
+     "id": "S4",
+     "reference": "N. Leonardos, Lower bounds for uniform read-once threshold formulae in the randomized decision tree model",
+     "identifier": "arXiv:2203.17168",
+     "locator": "Introduction",
+     "supports": "Secondary statement of the Saks–Wigderson and Santha results",
+     "status": "Consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "P. Høyer, R. Špalek, Lower Bounds on Quantum Query Complexity, Bull. EATCS 87 (2005)",
+     "identifier": "arXiv:quant-ph/0509153",
+     "locator": "Cited as S1 ref [4]",
+     "supports": "Classical optimality and the Ω(√N) quantum query lower bound",
+     "status": "Cited; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "A. M. Childs, R. Cleve, S. P. Jordan, D. Yonge-Mallo, Discrete-query quantum algorithm for NAND trees, Theory of Computing 5 (2009)",
+     "identifier": "arXiv:quant-ph/0702160",
+     "locator": "Abstract",
+     "supports": "O(N^{1/2+ε}) discrete queries built on FGG",
+     "status": "Abstract consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "R. Cleve, D. Gottesman, M. Mosca, R. Somma, D. Yonge-Mallo, Efficient discrete-time simulations of continuous-time quantum query algorithms, STOC 2009",
+     "identifier": "arXiv:0811.4428",
+     "locator": "Abstract",
+     "supports": "Continuous time T is simulable with O(T log T/log log T) discrete queries",
+     "status": "Abstract consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "A. Ambainis, A. M. Childs, B. W. Reichardt, R. Špalek, S. Zhang, Any AND-OR formula of size N can be evaluated in time N^{1/2+o(1)} on a quantum computer",
+     "identifier": "arXiv:quant-ph/0703015",
+     "locator": "Abstract",
+     "supports": "O(√N) queries for balanced formulas; N^{1/2+o(1)} time for general formulas",
+     "status": "Abstract consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end quantum cost",
+     "reason": "H_O is given as a Hamiltonian oracle without a gate-level implementation; H_D simulation and runway preparation are not costed",
+     "evidence_needed": "Gate-level oracle implementation (e.g., a QRAM or circuit model with costs) and a Hamiltonian-simulation gate count"
+    },
+    {
+     "field": "Classical statistic in Santha's bound",
+     "reason": "Original paper not consulted",
+     "evidence_needed": "Check of S3's theorem: the statistic (expected vs worst-case) and the exact (1−2δ) factor"
+    },
+    {
+     "field": "Classical end-to-end comparator under a white-box oracle",
+     "reason": "Query lower bounds do not apply when the leaf function is an explicit circuit",
+     "evidence_needed": "An admissible classical algorithm or lower bound for the chosen oracle implementation"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V66-2",
+    "Algorithm": "Farhi–Goldstone–Gutmann Hamiltonian NAND-tree algorithm, applied to explicitly stored leaves",
+    "Family": "Formula evaluation (oracular); historical family label not documented in the input",
+    "Record class": "Controlled variant",
+    "In 100-case sample": null,
+    "Task": "Evaluate the NAND tree from explicit leaves.",
+    "Input access": "N leaf bits stored explicitly in word-RAM memory; controller-only classical leaf reads; the coprocessor receives leaf information only through controller-issued operations.",
+    "Output and accuracy": "Root Boolean bit; success probability ≥ 1−δ, δ < 1/2 constant.",
+    "Quantum primitive / cost": "Any hybrid procedure needs ≥ R̄_δ(NAND) = (1−2δ)Ω(N^0.7537) reads (Proposition 3). The FGG route must read all N leaves to build H_O or a coherent oracle: Ω(N).",
+    "Classical comparator / cost": "Saks–Wigderson directional algorithm on the word-RAM: O(N^0.7537) expected word operations on the worst input (own derivation from the recurrence).",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(ii) universal",
+    "Logical scope": "Every hybrid procedure with controller-only access to explicitly stored leaves; balanced binary NAND trees; fixed δ < 1/2; leaf reads and end-to-end work; worst-case-input expected statistic (also worst case via Markov truncation).",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "The √N vs N^0.753 separation does not survive. Under explicit data with classical-only access, the quantum floor equals the classical randomized query complexity. Source of the discrepancy: contract or model (input interface).",
+    "Scientific cautions": "The ceiling relies on Santha's bounded-error bound, verified through a secondary source only. The classical word-RAM cost is an own derivation. A coherent QRAM over the same memory would be a different contract (preloaded coherent memory), to which Proposition 3 does not apply.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.4086/toc.2008.v004a008; arXiv:quant-ph/0702144",
+    "Speedup ceiling": "S_E2E ≤ U_C/L_Q = O(N^α)/((1−2δ)Ω(N^α)) = O(1) for fixed δ (bounded ceiling). FGG route: O(N^{α−1}) → 0.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Leaf memory reads and end-to-end word-RAM plus coprocessor operations, worst-case-input expected.",
+    "Type evidence": "Only an O(1) ceiling is established; O(1) alone does not certify a Bounded type.",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Input changed from a Hamiltonian/coherent leaf oracle to explicit leaves read only by the classical controller; output restated as the root bit (unchanged)."
+   },
+   "taxonomy": {
+    "task_family": "Boolean function / formula evaluation (decision output)",
+    "subfamily": "Balanced read-once NAND tree evaluation from explicit data"
+   },
+   "nominal_claim": {
+    "statement": "Run time proportional to √N vs classical N^0.753 leaf evaluations.",
+    "source": "S1 (abstract; Introduction)",
+    "claimed_type": "Polynomial (implied)",
+    "claimed_resource": "Hamiltonian-oracle time vs classical leaf evaluations"
+   },
+   "contract": {
+    "task": "Evaluate the root of a balanced binary NAND tree whose leaves are stored explicitly.",
+    "claim_under_test": "Whether any hybrid procedure can beat the classical comparator in reads or end-to-end work.",
+    "input": {
+     "classical": "Explicit N-bit leaf array in memory; O(1)-cost word reads.",
+     "quantum": "No direct access; the coprocessor gets data only via controller operations after reads."
+    },
+    "output": "Root Boolean bit.",
+    "accuracy": "Exact bit.",
+    "reliability": "≥ 1−δ, δ < 1/2 constant.",
+    "instances": {
+     "N": "Number of leaves, 2^n",
+     "family": "Balanced binary NAND trees, all leaf assignments",
+     "parameters_and_scaling": "n = log2 N; δ fixed; word size O(log N)."
+    },
+    "workload": "M = 1.",
+    "resource": {
+     "measure": "Leaf reads (query analogue, kept from V66-1) and end-to-end operations",
+     "statistic": "Expected cost on the worst-case input"
+    },
+    "comparator": "Saks–Wigderson directional algorithm on the word-RAM",
+    "route": "FGG walk with H_O built from the explicit leaves; the bound applies to all hybrid routes"
+   },
+   "variant": {
+    "variant_of": "V66-1",
+    "changed_fields": [
+     "Input",
+     "Output"
+    ],
+    "change": "Explicit leaves with controller-only classical reads replace the Hamiltonian oracle; output stated as the root bit (same as V66-1).",
+    "cost_effect": "The quantum side must obtain leaf information through classical reads, so its cost is ≥ the randomized query complexity Ω(N^0.7537), which matches the classical upper bound.",
+    "proposition_or_mechanism": "Proposition 3 (classical-access transfer) with Proposition 1 (interface ceiling); shared-interface bottleneck. Proposition 2 is not binding (sensitivity ~√N)."
+   },
+   "costs": {
+    "classical": {
+     "construction": "None; data already in memory.",
+     "number_of_runs": "1 (Las Vegas)",
+     "cost_per_run": "Expected node visits a_h, b_h with a_h = 2b_{h−1}+c and b_h ≤ a_{h−1}+b_{h−1}/2+c; dominant eigenvalue (1+√33)/4 gives O(N^0.7537) word ops (leaf reads, random bits, heap addressing, stack) — own derivation from S2's algorithm.",
+     "postprocessing": "0",
+     "total": "U_C = O(N^0.7537) expected word ops; worst-case O(N^0.7537/δ) by Markov truncation.",
+     "evidence": "S2 (via S4) and own derivation"
+    },
+    "quantum": {
+     "construction": "FGG route: computing H_O or oracle data from explicit leaves, case (iii): ≥ N reads.",
+     "number_of_runs": "1 (constant γ)",
+     "preparation": "Leaf loading via controller reads: ≥ N for the FGG route; ≥ (1−2δ)Ω(N^0.7537) for any hybrid procedure (Proposition 3).",
+     "primitive": "O(√N) oracle time once loaded; gate cost unspecified.",
+     "measurement": "O(1)",
+     "postprocessing": "O(1)",
+     "total": "L_Q ≥ (1−2δ)Ω(N^0.7537) for all procedures; FGG route Ω(N).",
+     "shared_dependencies": "Leaf reads are charged once, in preparation; the walk primitive does not re-read memory."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Reads / end-to-end work",
+     "comparator": "Saks–Wigderson directional algorithm",
+     "L_C": "(1−2δ)Ω(N^0.7537) [S2, S3]",
+     "U_C": "O(N^0.7537) word ops (own derivation from S2)",
+     "L_Q": "(1−2δ)Ω(N^0.7537) reads for every hybrid procedure (Proposition 3 with S2, S3)",
+     "U_Q": "O(N) plus unspecified gate cost (FGG route)",
+     "inequality_for_S": "S_E2E ≤ U_C/L_Q = O(1/(1−2δ))",
+     "propositions_used": "Propositions 1 and 3",
+     "scope": "Every hybrid procedure with this interface",
+     "assumptions": "Santha's bound in the worst-case-input expected statistic; O(1) word ops per visited node",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1)",
+     "type": "Not determined",
+     "g": "0 (excluded positive g)",
+     "k": null,
+     "justification": "Proposition 3 transfers the randomized query lower bound to every hybrid procedure. The classical algorithm matches it up to constants on the word-RAM, so the ratio is bounded along the whole family."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Leaf loading (controller reads)",
+      "cost": "≥ (1−2δ)Ω(N^0.7537) (any route); Ω(N) for FGG",
+      "S_j": "O(1); FGG O(N^{−0.2463})"
+     },
+     {
+      "name": "Walk primitive",
+      "cost": "O(√N) oracle time (gate cost unspecified)",
+      "S_j": "Ω(N^0.2537) in oracle-time units"
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(1)",
+      "S_j": "Θ(N^0.7537)"
+     }
+    ],
+    "dominant_component": "Leaf loading: ≥ Ω(N^0.7537) reads vs classical O(N^0.7537)",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (input reads)",
+     "Route-specific: FGG needs all N leaves to build H_O"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Farhi, Goldstone, Gutmann, ToC 4(8):169–190 (2008)",
+     "identifier": "doi:10.4086/toc.2008.v004a008; arXiv:quant-ph/0702144",
+     "locator": "Abstract; 'Putting it all together'; Introduction",
+     "supports": "Route definition; H_O depends on every leaf",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "Saks & Wigderson, FOCS 1986",
+     "identifier": null,
+     "locator": "Not consulted",
+     "supports": "Directional algorithm and Θ(N^0.7537) zero-error complexity",
+     "status": "Cited; not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "Santha, Random Structures & Algorithms 6(1):75–88 (1995)",
+     "identifier": null,
+     "locator": "Not consulted",
+     "supports": "(1−2δ) bounded-error lower bound",
+     "status": "Bibliographic data consulted; content via S4"
+    },
+    {
+     "id": "S4",
+     "reference": "Leonardos, arXiv:2203.17168",
+     "identifier": "arXiv:2203.17168",
+     "locator": "Introduction",
+     "supports": "Secondary statement of S2 and S3",
+     "status": "Consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Statistic and constant in Santha's bound",
+     "reason": "Original not consulted",
+     "evidence_needed": "Theorem statement of S3 confirming the expected-cost statistic and the (1−2δ) factor for balanced NAND trees"
+    },
+    {
+     "field": "FGG route gate cost",
+     "reason": "Not needed for the ceiling, but unspecified",
+     "evidence_needed": "Gate-level implementation of H_O and H_D"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V66-1",
+   "field": "Resource",
+   "change": "Discrete quantum query model (FGG converted via Cleve et al., or Ambainis et al.'s O(√N) span-program/walk algorithm) instead of Hamiltonian oracle time",
+   "expected_effect": "The quantum side gains at most a subpolynomial overhead (O(√N log N/log log N) or O(√N)); g ≈ 0.337 is unchanged."
+  },
+  {
+   "based_on": "V66-1",
+   "field": "Input",
+   "change": "Explicit leaves in memory loaded into a coherent QRAM (preloaded coherent memory) with a declared per-query cost",
+   "expected_effect": "Proposition 3 no longer applies. End-to-end cost = O(√N) × QRAM access cost + QRAM construction Ω(N) unless preloaded; the result depends on architecture assumptions."
+  },
+  {
+   "based_on": "V66-1",
+   "field": "Input",
+   "change": "Leaves given by a polylog-size explicit circuit (white box) instead of a black-box oracle",
+   "expected_effect": "The classical query lower bound no longer applies; the classical comparator must be re-identified and the verdict may change."
+  },
+  {
+   "based_on": "V66-1",
+   "field": "Instances",
+   "change": "Unbalanced or general AND-OR/NAND formulas of size N",
+   "expected_effect": "Quantum N^{1/2+o(1)} time (Ambainis et al.); classical randomized complexity varies by formula, so g depends on the instance family."
+  },
+  {
+   "based_on": "V66-1",
+   "field": "Route",
+   "change": "Gate-level implementation (Ambainis et al. / Reichardt–Špalek span programs) with costed oracle",
+   "expected_effect": "Could supply the end-to-end U_Q (N^{1/2+o(1)} time) needed to determine an end-to-end type, given an oracle implementation."
+  },
+  {
+   "based_on": "V66-1",
+   "field": "Reliability",
+   "change": "Zero-error (Las Vegas) requirement",
+   "expected_effect": "Classical Θ(N^0.7537) unchanged; the quantum algorithm is bounded-error, so quantum zero-error costs need separate evidence."
+  }
+ ]
+}

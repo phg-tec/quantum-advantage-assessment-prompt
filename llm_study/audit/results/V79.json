@@ -1,0 +1,672 @@
+{
+ "written_assessment": "LLM assessment, pending human review. I consulted these primary sources: Berry, J. Phys. A 47, 105301 (2014), arXiv:1010.2745 (arXiv abstract page and full ar5iv HTML), and Linden, Montanaro and Shao, arXiv:2004.06516 (full ar5iv HTML, read in parts). For An, Liu, Wang and Zhao (arXiv:2211.05246) I saw only the abstract and search-result snippets. Harrow–Hassidim–Lloyd (HHL 2009), Berry–Childs 2012, Clader et al. 2013, Berry–Childs–Ostrander–Wang 2017 and Childs et al. 2003 appear only as citations; I did not consult them. Several classical bounds below are my own derivations; each is marked as such and can be checked from the stated premises.\n\nRecord V79-1 (source contract, restricted for the audit). Verdict: No claimed advantage within scope, tier (ii) parameter-restricted. The verdict holds in the sparse-oracle query model for the task that Berry's paper defines once the minimal classical interface is fixed. The input is query access to the entry and location oracles of a sparse N_x×N_x matrix A with at most s nonzeros per row or column (Berry–Childs 2012 oracle form, Berry Sec. IV, Eqs. 29–30), plus oracles for an s-sparse initial vector x_in and an s-sparse inhomogeneity b. The quantum side queries these oracles coherently and the classical side queries them classically. The equation is dx/dt = Ax + b with constant A and b, A = VDV⁻¹ diagonalisable and |arg(−λ_i)| ≤ α < π/2 (Definition 2, Theorem 9). The output is a classical readout of the normalised solution at time t0+Δt, either the expectation value of a bounded sparse observable or a computational-basis sample, accurate to O(ε) as inherited from Theorem 9's trace-distance guarantee, with success probability at least 2/3. Berry's quantum output is a state, and he claims an advantage over classical computation (\"Classically, the complexity of solving the differential equation must be at least linear in N_x\", Sec. I), so this classical readout is the audit promise that makes the two procedures comparable. The nominal claim compares dependence on the dimension N_x. The audit therefore fixes s, ‖A‖Δt, κ_V, p, ε and the norm ratios (‖x_in‖ + ‖b‖/‖A‖)/‖x(t0+Δt)‖ while N_x grows. On the quantum side, Theorem 9 (Eq. 59) gives Õ(log N_x · s^{9/2} · (‖A‖Δt)^{2+2/p} · κ_V^5 · (‖x_in‖ + ‖b‖/‖A‖)/ε²) oracle calls for the state, with Ω(1) success probability for selecting the time register (Sec. VI). The readout adds O(1/ε²) repetitions by sampling, or O(1/ε) by amplitude estimation.\n\nThe comparator is my own derivation and uses only the assumptions of Theorem 9 (constant A and b, s-sparse x_in and b, column sparsity s). It is a classical light-cone truncated Taylor series: x(t0+Δt) = Σ_k (AΔt)^k/k! · x_in + Σ_k A^k Δt^{k+1}/(k+1)! · b. Truncated at order K, the tail is at most (‖x_in‖ + ‖b‖/‖A‖) · (‖A‖Δt)^{K+1}/(K+1)! · e^{‖A‖Δt}. Taking K+1 = ⌈max(e²‖A‖Δt, ‖A‖Δt + ln(1/ε'))⌉ makes the tail at most ε'. Every truncated term is supported on at most 4s^{K+1} indices. The explicit sparse approximation therefore costs O(s^{K+1}) classical queries and Õ(s^{K+1}) word operations, independent of N_x. Theorem 9's own assumption max_t ‖x(t)‖ = O(‖x(t0+Δt)‖) turns the absolute tolerance into a normalised-state tolerance. From this explicit vector, the observable value or an exact sample follows at the same accuracy. No procedure can produce an instance-dependent answer without at least one query on the worst-case instance, so L_Q ≥ 1. The ceiling is S_query ≤ O(s^{K+1}), which is O(1) along the family in N_x. The nominal exponential speedup in N_x (polylog versus linear) therefore does not survive for this matched readout contract. Berry's linear classical bound applies only to explicit full-vector output or to dense explicit data, which are different contracts. End to end, the oracle implementation is unspecified. If each matrix entry can be evaluated in c_eval word operations, the end-to-end ceiling is O(s^{K+1} c_eval), which is bounded for O(1)-cost formulas and polylogarithmic for polylog-cost entries.\n\nThe limiting mechanism is classical competition, and the nominal discrepancy comes from the classical baseline. The scientifically open part of the claim is the scaling in ‖A‖Δt, where the quantum route is polynomial and the light-cone method is s^{Θ(‖A‖Δt)}. Theorem 9 excludes eigenvalues on the imaginary axis (α < π/2), so it does not cover Hamiltonian simulation. I found no published classical hardness result (BQP-hardness or a query lower bound) for the A(α)-stable dissipative class. A regime in which ‖A‖Δt grows with N_x is therefore listed as a candidate variant, not assessed here.\n\nRecord V79-2 (controlled variant of V79-1: Input, Output, Accuracy and Instances changed). Verdict: No claimed advantage within scope, tier (i) route-specific. The task is to estimate the heat in a rectangular region S at time T for the periodic heat equation ∂u/∂t = αΔu on [0,L]^d, discretised on an n^d grid, to additive error ε with probability 0.99. The input is the sparse central-difference heat operator, whose entries cost O(1), plus a state-loading interface for the dense initial condition u0. That interface takes O(d log n) per the assumptions of Linden, Montanaro and Shao (LMS), and the same evaluation assumptions hold on the classical side. d, T, α, L and ζ are fixed. The declared size is N = N_x = n^d, and the resolution matches the accuracy: Δx = √(3ε/(dαζT)) (LMS), so ε = Θ(N^{-2/d}). The quantum route is Berry's multistep method applied to the semi-discrete ODE, followed by amplitude and norm estimation. The comparator is the best documented classical method in LMS (Table I): FFT diagonalisation, Õ(ε^{-d/2}) (Theorem 8), and the fast random walk, O((d/ε²) log(·)) expected time (Theorem 12), for rectangular regions. The classical upper bound is U_C = Õ(ε^{-min(2, d/2)}).\n\nThe route lower bound is my own derivation from the route's specified parameters. For the discrete Laplacian, ‖A‖T = 4dαT/Δx² = Θ(1/ε). Berry's Eq. 73 gives N_t = Ω(‖A‖T), and Theorem 7 gives κ = Θ(N_t κ_V) with κ_V = 1. HHL sets the phase-estimation time to t0 = Θ(κ/ε_L) with ε_L = Θ(ε). Each run of the route therefore uses Ω(ε^{-2}) oracle calls. Estimating an amplitude of order one to ±Θ(ε) requires Ω(1/ε) coherent uses of the preparation, which gives L_Q^route = Ω(ε^{-3}). The ratio is then S ≤ Õ(ε^{3−min(2,d/2)}) ≤ Õ(ε) → 0, or Õ(N^{-2/d}) in N, for every fixed d. LMS reach a consistent conclusion for the closely related linear-equations route (Theorem 17): its upper bounds are \"never faster than the best classical algorithms\".\n\nThe controlling cost is the route's quantum processing, which is specific to the quantum route. Its mechanism is unfavourable scaling: the parameter ‖A‖Δt, which Berry's bound treats as independent, grows as N^{2/d} when the grid is refined. The discrepancy with the nominal claim therefore comes from a varying parameter. Better quantum routes exist, notably LMS Theorem 22 (amplitude estimation on the fast random walk, Õ(d/ε)) and the fast-forwarding of An et al. These are recorded as candidate variants. They do not affect this route-specific negative.\n\nRecord V79-3 (controlled variant of V79-1: Input, Output, Accuracy and Instances changed). Verdict: No claimed advantage within scope, tier (ii) parameter-restricted. The record covers end-to-end work and query counts on the reference machine. The task is to output all N components of x(T) for the compact diffusion ODE dx/dt = −L_c x on the N-cycle, where L_c is the weighted cycle Laplacian. The weights c_j = c(j/N) ∈ [c_min, c_max] and the initial entries x_in,j = g(j/N) are formula-evaluable in O(1) word operations. The parameters c_max·T = O(1) and ε are fixed. The output must have relative ℓ2 error at most ε in the same norm and tolerance on both sides, with success probability at least 2/3. Every procedure must write N output words, so L_out = Ω(N) holds for every admissible quantum or hybrid procedure (Proposition 1, output part). On the classical side, my own derivation gives U_C = O(N log(1/ε)), deterministic. The method evaluates the N weights and initial entries, then applies a truncated Taylor series of e^{−L_c T} with K = O(c_maxT + log(1/ε)) sparse matrix–vector products of cost O(N) each. The tail bound uses ‖L_c‖ ≤ 4c_max and ‖x(T)‖ ≥ e^{−4c_maxT}‖x_in‖. The ceiling is S_E2E ≤ U_C/L_out = O(log(1/ε)), which is O(1) at fixed ε. The same bound holds in queries to the coefficient formulas.\n\nThe controlling cost is output writing, a shared-interface bottleneck that both procedures pay. The nominal polylog(N_x) quantum cost refers to producing a state. Converting that state into a classical vector adds tomography repetitions, at least Ω(N) and more in ε, plus norm and sign recovery. The source provides no cost for that conversion, and it can only lower the route's ratio. Berry's Lemma 8 assumes an s-sparse x_in, so loading a dense formula-defined initial vector is a further route cost that is not specified here. If ε = 1/poly(N), the ceiling becomes O(log N), giving tier (iii). That case is listed as a candidate variant.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V79-1",
+    "Algorithm": "Berry (2014) high-order quantum algorithm for linear differential equations: order-p A(alpha)-stable linear multistep discretisation, Feynman clock encoding, solution of the block linear system by the HHL quantum linear-systems algorithm (arXiv:1010.2745v2)",
+    "Family": "Linear differential equations",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given sparse oracle access to constant A (N_x x N_x, at most s nonzeros per row or column, diagonalisable A = VDV^-1 with |arg(-lambda_i)| <= alpha < pi/2) and s-sparse x_in and b, return a classical readout (expectation value of a bounded sparse observable, or a computational-basis sample) of the normalised solution x(t0+Delta t) of dx/dt = Ax + b.",
+    "Input access": "Entry and location oracles for A in the Berry–Childs 2012 form (Berry Sec. IV, Eqs. 29–30); oracles for the s-sparse x_in and b with known normalisations (Lemma 8). Quantum: coherent unitary oracles. Classical: classical queries to the same functions.",
+    "Output and accuracy": "Classical readout of the normalised final-time solution. Additive error O(epsilon)·||O|| for an observable with ||O|| <= 1, or a sample from a distribution within total variation O(epsilon), inherited from Theorem 9's trace-distance epsilon. Success probability >= 2/3.",
+    "Quantum primitive / cost": "Theorem 9, Eq. (59): O~(log N_x · s^{9/2} · (||A|| Delta t)^{2+2/p} · kappa_V^5 · (||x_in|| + ||b||/||A||)/epsilon^2) oracle calls to produce the state, with Omega(1) time-register success probability (Sec. VI). Readout adds O(1/epsilon^2) repetitions by sampling or O(1/epsilon) by amplitude estimation. Kept in the query model.",
+    "Classical comparator / cost": "Light-cone truncated Taylor series (own derivation from Theorem 9's assumptions), with K+1 = ceil(max(e^2 ||A|| Delta t, ||A|| Delta t + ln(1/epsilon'))). Cost: O(s^{K+1}) oracle queries and O~(s^{K+1}) word operations, independent of N_x. Deterministic; yields an explicit sparse vector from which the observable or an exact sample follows.",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(ii) parameter-restricted",
+    "Logical scope": "Query model of Berry's oracles. Holds for every quantum or hybrid procedure (L_Q >= 1 query) against an admissible classical upper bound, along the family N_x -> infinity with s, ||A|| Delta t, kappa_V, p, epsilon, alpha and the norm ratios fixed. The end-to-end ceiling is O(s^{K+1} c_eval), where c_eval is the cost of classically evaluating one oracle entry.",
+    "Limiting mechanism": "Classical competition",
+    "Nominal-claim discrepancy": "The source claims poly(log N_x) quantum cost against a classical cost 'at least linear in N_x' (Sec. I). For the matched readout contract with s-sparse data (the source's own assumption), a classical light-cone method needs no N_x dependence, so no speedup in N_x survives, either in queries or end to end. The linear classical bound applies only to explicit full output or dense explicit data. Discrepancy source: classical baseline.",
+    "Scientific cautions": "The comparator and its error bound are my own checkable derivation, not a published analysis. The light-cone cost s^{Theta(||A|| Delta t + log(1/epsilon'))} grows exponentially in ||A|| Delta t, so the comparison when ||A|| Delta t grows with N_x is open. Theorem 9 excludes eigenvalues on the imaginary axis (alpha < pi/2, Definition 2), so BQP-hardness of sparse Hamiltonian simulation and the glued-trees query separation do not transfer without a published reduction to this class; I found none. Berry calls Eq. (59) conservative (Eq. 74 is better); later routes (Berry–Childs–Ostrander–Wang 2017, An et al. 2022) improve the epsilon and Delta t dependence but not this N_x ceiling. epsilon in Theorem 9 is stated as a trace distance with epsilon = o(||x_in||), so the normalisation convention is ambiguous; the audit uses normalised-state tolerance.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1088/1751-8113/47/10/105301; arXiv:1010.2745",
+    "Speedup ceiling": "S_query <= O(s^{K+1})/1 = O(1) as N_x -> infinity at fixed parameters; S_E2E <= O(s^{K+1} c_eval), which is O(1) for O(1)-cost formula oracles and O(polylog N_x) for polylog-cost oracles.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle calls to the entry/location oracles of A and the oracles for x_in and b (query model); end-to-end word-RAM plus logical-gate operations with oracle implementation unspecified.",
+    "Type evidence": "Only an O(1) ceiling is established in the declared size. The ratio may also tend to 0, since the quantum query count carries a log N_x factor. O(1) alone does not certify Bounded, so neither type is determined.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Classical readout (sparse bounded observable or sample) at accuracy O(epsilon) replaces the quantum-state output, and s, ||A|| Delta t, kappa_V, p, epsilon and the norm ratios are held fixed as N_x grows, matching the source's claim about dependence on dimension."
+   },
+   "taxonomy": {
+    "task_family": "Differential equations — linear ODE solvers",
+    "subfamily": "Sparse-oracle linear ODE, quantum-state output with classical readout (observable/sample)"
+   },
+   "nominal_claim": {
+    "statement": "Runtime O(poly log N_x) in the dimension for sparse linear ODEs, whereas 'Classically, the complexity of solving the differential equation must be at least linear in N_x'; time scaling close to Delta t^2 (Eq. 76).",
+    "source": "Berry 2014, Sec. I, Theorem 9 (Eq. 59), Sec. VIII (Eq. 76); input field 7 not specified",
+    "claimed_type": "Superpolynomial (exponential) in dimension N_x",
+    "claimed_resource": "Oracle calls (queries) to A, b, x_in"
+   },
+   "contract": {
+    "task": "Readout of the normalised solution x(t0+Delta t) of dx/dt = Ax + b with constant sparse A and s-sparse x_in and b",
+    "claim_under_test": "Exponential (polylog versus linear) speedup in N_x for the matched readout task",
+    "input": {
+     "classical": "Classical queries to the entry and location oracles of A (row and column) and to the oracles for s-sparse x_in and b",
+     "quantum": "Coherent unitary versions of the same oracles (Berry Eqs. 29–30, Lemma 8), with known normalisations of x_in and b"
+    },
+    "output": "Classical value <psi|O|psi> for a bounded s_O-sparse observable O given by oracle, or one computational-basis sample from psi = x(t0+Delta t)/||x(t0+Delta t)||",
+    "accuracy": "Additive O(epsilon)||O||, or total variation O(epsilon), derived from Theorem 9's trace-distance epsilon",
+    "reliability": "Success probability >= 2/3",
+    "instances": {
+     "N": "N_x, the dimension of x",
+     "family": "A diagonalisable with |arg(-lambda_i)| <= alpha < pi/2; A(alpha)-stable order-p method; max_t ||x(t)|| = O(||x(t0+Delta t)||); epsilon = o(||x_in||); A, x_in and b s-sparse; A and b constant in time",
+     "parameters_and_scaling": "N_x grows; s, ||A|| Delta t, kappa_V, p, alpha, epsilon and (||x_in|| + ||b||/||A||)/||x(t0+Delta t)|| are fixed (audit restriction); q = ceil(log2 N_x) + log2(N_t) + ancillas; M = 1"
+    },
+    "workload": "M = 1: one readout on one instance, including the repetitions needed for the accuracy",
+    "resource": {
+     "measure": "Oracle queries (primary); end-to-end operations reported conditionally on oracle implementation",
+     "statistic": "Worst case over the instance family, bounded-error"
+    },
+    "comparator": "Best documented or admissible classical method for this contract: light-cone truncated Taylor series (own derivation); explicit time-stepping, which is linear in N_x, considered and dominated",
+    "route": "Berry 2014 multistep + Feynman clock + HHL (Theorem 9), followed by measurement of the time register and the readout"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Classical competition: an admissible classical upper bound independent of N_x combined with the trivial L_Q >= 1"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None beyond reading oracles; case (i) not applicable; no instance-dependent compilation",
+     "number_of_runs": "R_C = 1 (deterministic)",
+     "cost_per_run": "K sparse matrix–vector products restricted to the light cone: <= 16 s^{K+1} oracle queries and O(s^{K+1} K log(s^{K+1})) word operations, with K+1 = ceil(max(e^2 ||A||Delta t, ||A||Delta t + ln(1/epsilon'))) and epsilon' = epsilon·||x(t0+Delta t)||/(2(||x_in|| + ||b||/||A||)). Own derivation from the Taylor remainder and column sparsity [S1 assumptions].",
+     "postprocessing": "Normalise, then compute <x~|O|x~>/||x~||^2 with O(s_O · 4s^{K+1}) operations, or draw an exact sample in O(s^{K+1}) operations",
+     "total": "U_C = O(s^{K+1}) queries and O~(s^{K+1}) word operations (times c_eval per oracle call end to end); independent of N_x",
+     "conditions": "Constant A and b, column-sparsity oracle available (Berry Sec. IV), max-norm assumption of Theorem 9",
+     "evidence": "Own derivation [S1 assumptions]"
+    },
+    "quantum": {
+     "construction": "Instance-independent circuit structure (case i). Oracle implementations unspecified: charged as queries.",
+     "number_of_runs": "Theorem 9 state preparation with Omega(1) success after the time-register measurement; readout needs O(1/epsilon^2) runs by sampling or O(1/epsilon) with amplitude estimation",
+     "preparation": "Lemma 8: O(sqrt(s) + log N_t) oracle calls to prepare the right-hand side |b> (x_in and b blocks)",
+     "primitive": "HHL on the multistep system, kappa = O(N_t kappa_V) (Theorem 7), N_t = Theta((||A||Delta t)^{1+1/p} sqrt(kappa_V^3(...)/epsilon)) (Eq. 73); total O~(log N_x s^{9/2} (||A||Delta t)^{2+2/p} kappa_V^5 (||x_in|| + ||b||/||A||)/epsilon^2) oracle calls (Eq. 59)",
+     "measurement": "Time-register measurement (success Omega(1), Sec. VI) plus measurement of the observable or computational basis; repetitions as above",
+     "postprocessing": "Averaging the outcomes: O(R) word operations",
+     "total": "U_Q = O~(log N_x · poly(s, ||A||Delta t, kappa_V, 1/epsilon)) queries; L_Q >= 1 query for every procedure",
+     "oracle_charging": "Charged as queries; implementation cost unspecified in source",
+     "shared_dependencies": "Both sides use the same oracle functions. Per-call evaluation cost c_eval multiplies both sides and is counted once per call."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Exponential speedup in N_x (query model)",
+     "comparator": "Light-cone truncated Taylor series (own derivation)",
+     "L_C": null,
+     "U_C": "O(s^{K+1}) queries, independent of N_x (upper bound; selected implementation)",
+     "L_Q": "1 query (valid for every procedure whose output depends on A on the worst-case instance)",
+     "U_Q": "O~(log N_x s^{9/2} (||A||Delta t)^{2+2/p} kappa_V^5 (...)/epsilon^2) per state times the readout repetitions (Theorem 9)",
+     "inequality_for_S": "S_query <= U_C/L_Q = O(s^{K+1})",
+     "propositions_used": "Evidence-to-claim matrix (U_C with L_Q); Proposition 1 not needed",
+     "scope": "Every quantum or hybrid procedure; fixed s, ||A||Delta t, kappa_V, p, epsilon and norm ratios; N_x -> infinity",
+     "assumptions": "Column-location oracle available; Theorem 9 hypotheses",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1) in N_x",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The truncated Taylor series of the exact solution has support at most 4s^{K+1} because x_in and b are s-sparse and A is column-sparse, and the tail bound makes the normalised error at most epsilon. K depends only on the fixed parameters, so the classical query count is constant in N_x. Every procedure needs at least one query, so the speedup in N_x is O(1)."
+    },
+    {
+     "claim": "End-to-end speedup in N_x",
+     "comparator": "Same classical method with each oracle call implemented at classical evaluation cost c_eval",
+     "L_C": null,
+     "U_C": "O~(s^{K+1})·(c_eval + O(1)) word operations",
+     "L_Q": "Omega(1) operations",
+     "U_Q": "Not determined: oracle implementation unspecified",
+     "inequality_for_S": "S_E2E <= O(s^{K+1} c_eval)",
+     "propositions_used": "Evidence-to-claim matrix",
+     "scope": "Conditional on the per-entry evaluation cost",
+     "assumptions": "Entries computable classically in c_eval word operations",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1) for c_eval = O(1); O(polylog N_x) for c_eval = polylog N_x",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The end-to-end status depends on the oracle implementation, which the source does not specify. Under any classical evaluation cost c_eval, the ceiling excludes a polynomial-in-N_x speedup."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction",
+      "cost": "Instance-independent (case i); not charged",
+      "S_j": null
+     },
+     {
+      "name": "Loading (Lemma 8)",
+      "cost": "O(sqrt(s) + log N_t) queries per run",
+      "S_j": "O(s^{K+1})/O(sqrt(s) + log N_t) per run"
+     },
+     {
+      "name": "Quantum processing (HHL on the multistep system)",
+      "cost": "O~(log N_x poly(s, ||A||Delta t, kappa_V, 1/epsilon)) queries",
+      "S_j": "O(s^{K+1})/O~(log N_x · const), which is O(1) or tends to 0"
+     },
+     {
+      "name": "Extraction (time-register selection and readout repetitions)",
+      "cost": "O(1/epsilon^2) or O(1/epsilon) repetitions",
+      "S_j": "Bounded at fixed epsilon"
+     }
+    ],
+    "dominant_component": "Quantum processing (HHL runs) compared with a classical cost O(s^{K+1}) that is constant in N_x",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Classical competition (controlling): light-cone sparse classical method independent of N_x",
+     "Unfavorable scaling (latent): the classical light-cone cost grows as s^{Theta(||A||Delta t)}, so the comparison in Delta t remains open"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. W. Berry, High-order quantum algorithm for solving linear differential equations, J. Phys. A: Math. Theor. 47, 105301 (2014)",
+     "identifier": "doi:10.1088/1751-8113/47/10/105301; arXiv:1010.2745v2",
+     "locator": "Sec. I (classical linear-in-N_x statement); Sec. IV, Eqs. 29–30 (oracles, s-sparsity of A, b, x_in); Definition 2 (0 < alpha < pi/2); Theorem 7 / Eq. 53 (kappa = O(N_t kappa_V)); Eq. 73 (N_t); Lemma 8; Theorem 9 / Eq. 59; Sec. VI (success probability Omega(1)); Eq. 74; Sec. VIII / Eq. 76",
+     "result": "Quantum query upper bound, problem assumptions and nominal claim",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. W. Harrow, A. Hassidim, S. Lloyd, Quantum algorithm for linear systems of equations, Phys. Rev. Lett. 103, 150502 (2009)",
+     "identifier": "doi:10.1103/PhysRevLett.103.150502",
+     "locator": "as cited in S1 Sec. IV",
+     "result": "QLSA cost O~(log N s^2 kappa^2/epsilon) (corrected to s^4 in S1)",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "D. W. Berry, A. M. Childs, Black-box Hamiltonian simulation and unitary implementation, Quantum Inf. Comput. 12, 29 (2012)",
+     "identifier": null,
+     "locator": "as cited in S1 Sec. IV",
+     "result": "Oracle model",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "D. An, J.-P. Liu, D. Wang, Q. Zhao, A theory of quantum differential equation solvers: limitations and fast-forwarding",
+     "identifier": "arXiv:2211.05246",
+     "locator": "Abstract",
+     "result": "Quantum lower bounds from real-part gap and non-normality; fast-forwarding for negative semidefinite and efficiently diagonalisable cases",
+     "status": "Abstract seen via search results; full text not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "Methodology paper (prompt restatement), Sections II–III and step 5",
+     "identifier": null,
+     "locator": "Evidence-to-claim matrix; Proposition 1",
+     "result": "Inference rules",
+     "status": "Provided in prompt"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound for growing ||A||Delta t",
+     "reason": "No published hardness result (BQP-hardness or query lower bound) for the A(alpha)-stable class with alpha < pi/2 was found",
+     "evidence_needed": "A published reduction from a BQP-hard problem, or a classical query lower bound, for this class"
+    },
+    {
+     "field": "Oracle implementation cost",
+     "reason": "The source counts oracle calls only",
+     "evidence_needed": "Circuit or word-RAM costs of the entry and location oracles"
+    },
+    {
+     "field": "Readout procedure cost",
+     "reason": "The source defers extraction to Clader et al. 2013 without costs",
+     "evidence_needed": "Readout cost at a stated accuracy"
+    },
+    {
+     "field": "Normalisation convention of epsilon",
+     "reason": "Theorem 9 states trace distance epsilon with epsilon = o(||x_in||)",
+     "evidence_needed": "Explicit relation between epsilon and the normalised-state error"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V79-2",
+    "Algorithm": "Berry (2014) high-order quantum algorithm for linear differential equations, applied to the semi-discretised heat equation, with amplitude and norm estimation for readout",
+    "Family": "Linear differential equations",
+    "Record class": "Controlled variant",
+    "In 100-case sample": null,
+    "Task": "Estimate the heat integral over a rectangular region S at time T for the periodic heat equation du/dt = alpha·Laplacian(u) on [0,L]^d, discretised on an n^d grid.",
+    "Input access": "Sparse central-difference heat operator, entries computable in O(1); dense initial condition u0 loaded as a state in O(d log n), assuming efficiently computable marginals (LMS assumption, shared with the classical side, which evaluates u0 at no cost).",
+    "Output and accuracy": "Scalar estimate within additive epsilon of the heat integral, success probability 0.99.",
+    "Quantum primitive / cost": "Berry multistep + HHL with ||A||T = 4d alpha T/Delta x^2 = Theta(1/epsilon), N_t = Omega(||A||T), kappa = Theta(N_t). Route lower bound L_Q^route = Omega(epsilon^-3) oracle calls (own derivation); upper bound at least O~(epsilon^-(2+2/p)·epsilon^-2·epsilon^-1).",
+    "Classical comparator / cost": "LMS Theorem 8 (FFT diagonalisation, O~(epsilon^-d/2)) and Theorem 12 (fast random walk, O((d/epsilon^2) log(...)) expected time) for rectangular regions; U_C = O~(epsilon^-min(2, d/2)).",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "The evaluated Berry/HHL route only. Fixed d, T, alpha, L, zeta; rectangular S; grid resolution matched to epsilon (Delta x = Theta(sqrt(epsilon)), N = n^d = Theta(epsilon^-d/2)); query/logical-operation counts with O(1)-cost matrix entries.",
+    "Limiting mechanism": "Unfavorable scaling",
+    "Nominal-claim discrepancy": "The nominal poly(log N_x) cost treats ||A||Delta t as independent of N_x. For the discretised heat equation, ||A||T = Theta(N^{2/d}) and kappa grows with it, so the route costs Omega(N^{6/d}) while the classical methods cost O~(min(N, N^{4/d})). The nominal exponential speedup does not survive in queries or end to end. Discrepancy source: varying parameter.",
+    "Scientific cautions": "The route lower bound is my own derivation from the route's specified parameters (Eq. 73, Theorem 7, HHL's t0 = Theta(kappa/epsilon_L)) and from the Theta(1/epsilon) lower bound for coherent amplitude estimation. It assumes the route uses a second-order grid with Delta x = Theta(sqrt(epsilon)). Berry's Lemma 8 assumes sparse x_in, so dense state loading is an added input assumption. LMS Theorem 17 analyses a related linear-equations route (not Berry's multistep method) and finds it never faster than the best classical method. Better quantum routes exist (LMS Theorem 22, O~(d/epsilon); An et al. fast-forwarding); this negative does not extend to them. The LMS classical bounds are upper bounds; Theorem 12 uses expected time.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1088/1751-8113/47/10/105301; arXiv:1010.2745; arXiv:2004.06516",
+    "Speedup ceiling": "Route-specific: S <= O~(epsilon^{3-min(2,d/2)}) <= O~(epsilon) = O~(N^{-2/d}), which tends to 0 for every fixed d.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle calls to the O(1)-cost heat-operator entries and the state-loading routine; end-to-end word-RAM/logical operations equivalent up to O(1) per call",
+    "Type evidence": "The ratio tends to 0, so no favourable type exists; a vanishing ratio is not assigned a type.",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Changes Input (sparse heat operator plus dense state loading), Output (scalar heat functional), Accuracy (additive epsilon, with grid resolution matched to epsilon) and Instances (periodic d-dimensional heat equation, fixed d, rectangular region) relative to V79-1."
+   },
+   "taxonomy": {
+    "task_family": "Differential equations — linear PDE (via semi-discrete ODE)",
+    "subfamily": "Heat-equation functional estimation (scalar observable)"
+   },
+   "nominal_claim": {
+    "statement": "Runtime O(poly log N_x) for sparse linear ODEs versus classical at least linear in N_x",
+    "source": "Berry 2014, Sec. I and Theorem 9",
+    "claimed_type": "Superpolynomial (exponential) in dimension",
+    "claimed_resource": "Oracle calls"
+   },
+   "contract": {
+    "task": "Estimate the integral of u(x,T) over S for the periodic heat equation",
+    "claim_under_test": "Speedup of the Berry route over the best classical method in the grid size N = n^d",
+    "input": {
+     "classical": "O(1)-cost evaluation of the operator entries and of u0 (and of its integrals over regions), as assumed by LMS",
+     "quantum": "Sparse oracle for the central-difference Laplacian (s = 2d+1); state preparation of u0 in O(d log n)"
+    },
+    "output": "Classical scalar estimate",
+    "accuracy": "Additive epsilon",
+    "reliability": "0.99",
+    "instances": {
+     "N": "N = n^d spatial grid points",
+     "family": "Periodic heat equation on [0,L]^d with smoothness bound zeta; rectangular S with grid-aligned corners",
+     "parameters_and_scaling": "d, T, alpha, L, zeta fixed; n = L sqrt(d alpha zeta T/(3 epsilon)), so epsilon = Theta(N^{-2/d}); ||A||T = Theta(1/epsilon) = Theta(N^{2/d}); kappa_V = 1; s = 2d+1; M = 1"
+    },
+    "workload": "M = 1",
+    "resource": {
+     "measure": "Oracle queries / logical operations (O(1) per entry evaluation)",
+     "statistic": "Worst-case input in the family; classical Theorem 12 uses expected time"
+    },
+    "comparator": "Best documented classical methods in LMS Table I (Theorems 8 and 12)",
+    "route": "Berry multistep + HHL on the semi-discrete ODE, then amplitude and norm estimation"
+   },
+   "variant": {
+    "variant_of": "V79-1",
+    "changed_fields": [
+     "Input",
+     "Output",
+     "Accuracy",
+     "Instances"
+    ],
+    "change": "Sparse heat operator with dense state loading; scalar heat functional at additive epsilon; heat-equation family with grid resolution matched to epsilon",
+    "cost_effect": "||A||Delta t becomes Theta(N^{2/d}), so the route's poly(||A||Delta t) factor dominates; classical Monte Carlo/FFT costs are polynomial in 1/epsilon",
+    "proposition_or_mechanism": "Unfavorable scaling (varying parameter) together with route lower bound U_C/L_Q^route"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None (case i)",
+     "number_of_runs": "Theorem 12: O(1/epsilon^2) random-walk samples; Theorem 8: one deterministic run",
+     "cost_per_run": "Theorem 12: O(d log(...)) expected per sample (binomial sampling); Theorem 8: FFT plus eigenvalue evaluation",
+     "postprocessing": "Sample averaging, included in Theorem 12",
+     "total": "U_C = O~(epsilon^-min(2, d/2)) (LMS Table I; upper bounds; specified implementations)",
+     "evidence": "[S2] Theorems 8 and 12, Table I"
+    },
+    "quantum": {
+     "construction": "Instance-independent (case i)",
+     "number_of_runs": "Omega(1/epsilon) coherent uses of the state preparation for amplitude estimation at precision Theta(epsilon) (Theta(1/epsilon) coherent bound, prompt step 5), plus norm estimation",
+     "preparation": "u0 loading O(d log n) per run (LMS assumption)",
+     "primitive": "HHL on the multistep system: phase-estimation time t0 = Theta(kappa/epsilon_L), with kappa = Theta(N_t) >= Omega(||A||T) = Omega(1/epsilon) and epsilon_L = Theta(epsilon), so Omega(epsilon^-2) oracle calls per run (own derivation from S1 Eq. 73, Theorem 7, and HHL as cited in S1)",
+     "measurement": "Time-register selection (Omega(1)) plus amplitude estimation of the region overlap",
+     "postprocessing": "O(1) arithmetic",
+     "total": "L_Q^route = Omega(epsilon^-3) oracle calls; U_Q^route at least O~(epsilon^-(5+2/p))",
+     "oracle_charging": "Entries cost O(1) to evaluate, so queries and logical work agree up to constant and polylog factors",
+     "shared_dependencies": "u0 evaluation and preparation assumptions are shared (LMS)"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Berry route versus best classical method, in N (query/logical work)",
+     "comparator": "LMS Theorems 8 and 12",
+     "L_C": null,
+     "U_C": "O~(epsilon^-min(2,d/2)) (upper bound; specified algorithms)",
+     "L_Q": "Omega(epsilon^-3) for the evaluated route (own derivation)",
+     "U_Q": "O~(epsilon^-(5+2/p)) (from Theorem 9 with ||A||T = Theta(1/epsilon), plus readout)",
+     "inequality_for_S": "S <= U_C/L_Q^route = O~(epsilon^{3-min(2,d/2)}) <= O~(epsilon)",
+     "propositions_used": "Evidence-to-claim matrix (U_C with L_Q, route-specific)",
+     "scope": "Evaluated route only; fixed d; rectangular S",
+     "assumptions": "Grid Delta x = Theta(sqrt(epsilon)); smooth u0 so that the amplitude to estimate is Theta(1) and the required precision is Theta(epsilon)",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "Ratio tends to 0 as N grows",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The route's runs each cost Omega(kappa/epsilon) = Omega(epsilon^-2), because the discretised Laplacian has norm Theta(1/epsilon). Readout requires Omega(1/epsilon) runs. The best documented classical methods cost at most O~(epsilon^-2), so the route is asymptotically slower for every fixed d. The end-to-end status is the same, because entries are O(1)-computable."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Loading (u0 state preparation)",
+      "cost": "O(d log n) per run times Omega(1/epsilon) runs",
+      "S_j": "O~(epsilon^-min(2,d/2))/O~(epsilon^-1)"
+     },
+     {
+      "name": "Quantum processing (HHL with kappa = Theta(N_t))",
+      "cost": "Omega(epsilon^-2) per run, Omega(epsilon^-3) in total",
+      "S_j": "O~(epsilon^{3-min(2,d/2)}), which tends to 0"
+     },
+     {
+      "name": "Extraction (amplitude and norm estimation)",
+      "cost": "Omega(1/epsilon) repetitions (counted in the runs above)",
+      "S_j": "Folded into quantum processing"
+     }
+    ],
+    "dominant_component": "Quantum processing: HHL runs with kappa growing as ||A||T = Theta(N^{2/d}), compared with the classical O~(epsilon^-min(2,d/2))",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Unfavorable scaling (controlling): ||A||Delta t and kappa grow with grid refinement",
+     "Classical competition: the fast random walk and FFT are cheaper than the polylog-N_x intuition suggests",
+     "Interface (readout): Omega(1/epsilon) repetitions"
+    ],
+    "nominal_discrepancy_source": "Varying parameter"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. W. Berry, J. Phys. A 47, 105301 (2014)",
+     "identifier": "arXiv:1010.2745",
+     "locator": "Theorem 7, Eq. 73, Theorem 9, Lemma 8",
+     "result": "Route structure and parameters",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "N. Linden, A. Montanaro, C. Shao, Quantum vs. classical algorithms for solving the heat equation",
+     "identifier": "arXiv:2004.06516v2",
+     "locator": "Problem statement (discretisation: Delta x, m, n); Table I; Theorems 8, 12, 17, 22; Appendix A (Berry et al. 2017 ODE approach)",
+     "result": "Classical upper bounds; linear-equations route never faster than the best classical method; quantum fast random walk amplitude estimation",
+     "status": "Consulted (ar5iv full text, read in parts); journal version not verified"
+    },
+    {
+     "id": "S3",
+     "reference": "A. W. Harrow, A. Hassidim, S. Lloyd, Phys. Rev. Lett. 103, 150502 (2009)",
+     "identifier": "doi:10.1103/PhysRevLett.103.150502",
+     "locator": "Phase-estimation time t0 = O(kappa/epsilon)",
+     "result": "Per-run cost structure of the route",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "D. An, J.-P. Liu, D. Wang, Q. Zhao",
+     "identifier": "arXiv:2211.05246",
+     "locator": "Abstract",
+     "result": "Fast-forwarding for negative semidefinite and efficiently diagonalisable ODEs (alternative route)",
+     "status": "Abstract seen via search results only"
+    },
+    {
+     "id": "S5",
+     "reference": "Methodology paper (prompt), step 5",
+     "identifier": null,
+     "locator": "Estimation bounds: coherent additive Theta(epsilon^-1)",
+     "result": "Amplitude-estimation lower bound used in L_Q^route",
+     "status": "Provided in prompt"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Published cost analysis of Berry 2014's route on the heat equation",
+     "reason": "LMS analyse a different linear-equations route (Theorem 17) and Berry et al. 2017 (Appendix A), not Berry 2014",
+     "evidence_needed": "A source analysis of the multistep route with readout on this PDE"
+    },
+    {
+     "field": "Classical lower bound",
+     "reason": "Only upper bounds are documented",
+     "evidence_needed": "Task-wide classical lower bound, needed for a non-route-specific statement"
+    },
+    {
+     "field": "Necessity of Delta x = Theta(sqrt(epsilon)) for the route",
+     "reason": "Assumed from second-order discretisation error",
+     "evidence_needed": "Error analysis of the discretisation used by the route"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V79-3",
+    "Algorithm": "Berry (2014) high-order quantum algorithm for linear differential equations, required to output the full classical solution vector",
+    "Family": "Linear differential equations",
+    "Record class": "Controlled variant",
+    "In 100-case sample": null,
+    "Task": "Output all N components of x(T) for the compact diffusion ODE dx/dt = -L_c x on the N-cycle, where L_c is the weighted cycle Laplacian.",
+    "Input access": "Weights c_j = c(j/N) in [c_min, c_max] and initial entries x_in,j = g(j/N), each formula-evaluable in O(1) word operations; quantum side receives them through controller-issued reversible evaluations (oracles); b = 0.",
+    "Output and accuracy": "Explicit classical vector of N words with ||x~ - x(T)||_2 <= epsilon ||x(T)||_2, same norm and tolerance on both sides; success probability >= 2/3.",
+    "Quantum primitive / cost": "Theorem 9 state preparation (poly(log N) per copy at fixed parameters), plus dense state loading (not covered by Lemma 8) and tomography with sign and norm recovery. The conversion cost is not given by the source and is at least Omega(N) output writes.",
+    "Classical comparator / cost": "Truncated Taylor series of e^{-L_c T} with K = O(c_max T + log(1/epsilon)) sparse matrix–vector products: U_C = O(N log(1/epsilon)) word operations, deterministic (own derivation).",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(ii) parameter-restricted",
+    "Logical scope": "Every quantum or hybrid procedure on the reference machine (output lower bound) against an admissible classical upper bound. End-to-end and query measures. Holds along N -> infinity with c_max T and epsilon fixed.",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "The nominal poly(log N_x) quantum cost refers to producing a quantum state. A full classical vector requires Omega(N) writes from any procedure, so the nominal exponential speedup does not survive, either in queries or end to end. Discrepancy source: interface cost (output).",
+    "Scientific cautions": "The classical upper bound is my own derivation using ||L_c|| <= 4 c_max and ||x(T)|| >= e^{-4 c_max T}||x_in||; floating-point words of O(log(N/epsilon)) bits are assumed. The Berry route additionally needs dense state loading, which falls outside Lemma 8's sparse assumption, and tomography whose epsilon-dependence is not costed in the consulted sources. With epsilon = 1/poly(N), the ceiling becomes O(log N) (tier iii). The subfamily label 'P79' is taken from the input and not verified.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1088/1751-8113/47/10/105301; arXiv:1010.2745",
+    "Speedup ceiling": "S_E2E <= U_C/L_out = O(N log(1/epsilon))/Omega(N) = O(log(1/epsilon)), which is O(1) at fixed epsilon.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end word-RAM and logical operations; queries to the coefficient and initial-value formulas",
+    "Type evidence": "Only an O(1) ceiling is established; O(1) alone does not certify Bounded.",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Changes Input (formula-evaluable weights and dense initial data on the N-cycle), Output (all N components), Accuracy (relative l2 epsilon on the full vector) and Instances (compact diffusion, c_max T = O(1)) relative to V79-1."
+   },
+   "taxonomy": {
+    "task_family": "Differential equations — linear ODE solvers",
+    "subfamily": "Full-vector solution output of a compact diffusion ODE on the N-cycle (labelled P79 in the input)"
+   },
+   "nominal_claim": {
+    "statement": "Runtime O(poly log N_x) versus classical at least linear in N_x",
+    "source": "Berry 2014, Sec. I and Theorem 9",
+    "claimed_type": "Superpolynomial (exponential) in dimension",
+    "claimed_resource": "Oracle calls"
+   },
+   "contract": {
+    "task": "Compute and write all N components of x(T) = exp(-L_c T) x_in",
+    "claim_under_test": "Exponential speedup in N for the full classical solution",
+    "input": {
+     "classical": "O(1)-cost formula evaluation of c_j and x_in,j",
+     "quantum": "Reversible oracles for the same formulas issued by the controller; state loading of x_in required by the route"
+    },
+    "output": "Explicit classical vector of N words",
+    "accuracy": "Relative l2 error <= epsilon",
+    "reliability": ">= 2/3",
+    "instances": {
+     "N": "Cycle length N = dimension",
+     "family": "Weighted cycle Laplacian with weights in [c_min, c_max], symmetric negative semidefinite A, kappa_V = 1, eigenvalues real and <= 0",
+     "parameters_and_scaling": "N grows; c_max T = O(1) and epsilon fixed; s = 3; ||A|| <= 4 c_max; M = 1"
+    },
+    "workload": "M = 1",
+    "resource": {
+     "measure": "End-to-end operations on the reference machine (and formula queries)",
+     "statistic": "Worst case; expected work for randomized procedures"
+    },
+    "comparator": "Admissible classical upper bound: truncated Taylor series (own derivation)",
+    "route": "Berry 2014 state preparation followed by tomography"
+   },
+   "variant": {
+    "variant_of": "V79-1",
+    "changed_fields": [
+     "Input",
+     "Output",
+     "Accuracy",
+     "Instances"
+    ],
+    "change": "Formula-evaluable coefficients and dense initial data on the N-cycle; output all N components at a common relative l2 tolerance",
+    "cost_effect": "Every procedure must write N words (L_out = Omega(N)), while the classical cost is O(N log(1/epsilon))",
+    "proposition_or_mechanism": "Proposition 1 (interface ceiling, output part); shared-interface bottleneck"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Evaluate N weights and N initial entries: O(N) (case iii, data-dependent, formula-based)",
+     "number_of_runs": "R_C = 1",
+     "cost_per_run": "K = O(c_max T + log(1/epsilon)) matrix–vector products with the 3-sparse matrix, O(N) each",
+     "postprocessing": "0 (the vector is written during the run)",
+     "total": "U_C = O(N log(1/epsilon)) word operations (upper bound; own derivation from the Taylor remainder (4c_maxT)^{K+1}/(K+1)! · e^{4c_maxT} <= epsilon e^{-4c_maxT})",
+     "evidence": "Own derivation"
+    },
+    "quantum": {
+     "construction": "Instance-independent circuit (case i); state-loading parameters for dense x_in are data-dependent (case iii), unspecified",
+     "number_of_runs": "Tomography copies: not specified in consulted sources; at least enough to fix N components",
+     "preparation": "Dense x_in loading: unspecified (Lemma 8 covers only s-sparse vectors)",
+     "primitive": "Theorem 9: O~(log N · poly(s, ||A||T, 1/epsilon)) per copy",
+     "measurement": "Tomography plus norm and sign recovery: unspecified",
+     "postprocessing": "Reconstruction and writing of N words: Omega(N)",
+     "total": "L_Q >= L_out = Omega(N) for every procedure; U_Q not determined",
+     "oracle_charging": "Formula oracles charged at O(1)-word implementations (reversible formula evaluation assumed polylog)",
+     "shared_dependencies": "Output writing of N words is charged once on each side"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Exponential speedup in N for the full-vector output",
+     "comparator": "Truncated Taylor series (own derivation)",
+     "L_C": "Omega(N) (output writes; valid for every procedure)",
+     "U_C": "O(N log(1/epsilon))",
+     "L_Q": "Omega(N) (Proposition 1, output part; every procedure)",
+     "U_Q": "Not determined (tomography and loading unspecified)",
+     "inequality_for_S": "S_E2E <= U_C/L_out = O(log(1/epsilon))",
+     "propositions_used": "Proposition 1 (output bound: Omega(K) writes for K reported words)",
+     "scope": "Every quantum or hybrid procedure with this output interface; epsilon and c_max T fixed",
+     "assumptions": "Word size O(log N); O(1) formula evaluation",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1) at fixed epsilon; O(log N) if epsilon = 1/poly(N)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Any procedure must write N words. The classical method needs only O(log(1/epsilon)) passes over an O(N)-size sparse matrix, so the speedup is at most O(log(1/epsilon)), a constant at fixed epsilon, for every algorithm with this output interface. The query-model statement is identical, because the classical method queries each formula O(1) times per component."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Loading (dense x_in)",
+      "cost": "Unspecified (route-specific)",
+      "S_j": null
+     },
+     {
+      "name": "Quantum processing",
+      "cost": "O~(log N) per copy at fixed parameters, times the number of copies",
+      "S_j": null
+     },
+     {
+      "name": "Extraction (tomography and writing N words)",
+      "cost": "Omega(N)",
+      "S_j": "O(log(1/epsilon))"
+     }
+    ],
+    "dominant_component": "Extraction: writing N output words (Omega(N)) compared with the classical O(N log(1/epsilon))",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (output writing), controlling",
+     "Route-specific readout (tomography repetitions), which can only lower the route's ratio"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. W. Berry, J. Phys. A 47, 105301 (2014)",
+     "identifier": "arXiv:1010.2745",
+     "locator": "Sec. I; Lemma 8 (sparse x_in); Theorem 9; Sec. VIII ('provided the result may be encoded in a quantum state, rather than given explicitly')",
+     "result": "Route and its output contract",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "Methodology paper (prompt), Proposition 1 and output bound",
+     "identifier": null,
+     "locator": "Step 5",
+     "result": "L_out = Omega(K) writes for K reported words",
+     "status": "Provided in prompt"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Tomography and sign-recovery cost of the Berry route",
+     "reason": "The source gives no conversion from state to vector",
+     "evidence_needed": "A pure-state tomography bound under the route's preparation interface"
+    },
+    {
+     "field": "Dense state-loading cost",
+     "reason": "Lemma 8 assumes s-sparse x_in",
+     "evidence_needed": "A loading routine for formula-defined dense vectors (for example with integrable partial norms)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V79-1",
+   "field": "Instances",
+   "change": "Let ||A||Delta t grow with N_x (for example polylog N_x or N_x^c) instead of fixing it",
+   "expected_effect": "The classical light-cone cost s^{Theta(||A||Delta t)} becomes superpolynomial, and full classical time-stepping costs O(N_x s poly(||A||Delta t)), while the quantum query cost stays poly(log N_x, ||A||Delta t). The verdict would then depend on a classical lower bound or hardness premise for the A(alpha)-stable class, which is currently missing (likely Indeterminate)."
+  },
+  {
+   "based_on": "V79-1",
+   "field": "Instances",
+   "change": "Admit eigenvalues on the imaginary axis (anti-Hermitian A, Hamiltonian simulation), with an A-stable method of order p <= 2",
+   "expected_effect": "BQP-hardness of sparse Hamiltonian simulation and the glued-trees query separation (Childs et al. 2003) could apply, giving a named-hypothesis or query-model separation. Berry's Theorem 9 (alpha < pi/2) does not cover this case, so a new route analysis is required."
+  },
+  {
+   "based_on": "V79-1",
+   "field": "Input",
+   "change": "Dense x_in, b and A supplied as explicit data in classical memory instead of sparse oracles",
+   "expected_effect": "Proposition 2 gives L_in = Omega(N_x) for every procedure, and classical explicit solvers cost O(N_x s poly(||A||Delta t, log(1/epsilon))), so a bounded or polylog ceiling is expected (shared-interface bottleneck)."
+  },
+  {
+   "based_on": "V79-1",
+   "field": "Route",
+   "change": "Replace HHL/multistep with Berry–Childs–Ostrander–Wang 2017, Childs–Liu 2020, Krovi 2023 or the An et al. fast-forwarding algorithms",
+   "expected_effect": "Lowers the quantum dependence on epsilon and Delta t; does not change the O(1) ceiling in N_x at fixed parameters."
+  },
+  {
+   "based_on": "V79-1",
+   "field": "Output",
+   "change": "Require the full classical solution vector",
+   "expected_effect": "Output lower bound Omega(N_x) for every procedure (as in V79-3); bounded or polylog ceiling."
+  },
+  {
+   "based_on": "V79-2",
+   "field": "Route",
+   "change": "Use LMS Theorem 22 (fast random walk amplitude estimation, O~(d/epsilon)) or Theorem 20 instead of the Berry route",
+   "expected_effect": "Quadratic improvement in upper bounds over the classical fast random walk O~(d/epsilon^2). A verdict would require a classical lower bound or a best-known-algorithm lower bound."
+  },
+  {
+   "based_on": "V79-2",
+   "field": "Instances",
+   "change": "Let d grow with N (high-dimensional heat equation) or use general (non-rectangular) regions",
+   "expected_effect": "FFT becomes exponential in d, but the classical random walk stays poly(d)/epsilon^3 or poly(d)/epsilon^2. The Berry route's log N_x advantage is offset by ||A||T = Theta(d^2/epsilon); a ceiling is likely polynomial at most."
+  },
+  {
+   "based_on": "V79-2",
+   "field": "Accuracy",
+   "change": "Fix epsilon and let the grid N grow independently (semi-discrete ODE functional)",
+   "expected_effect": "||A||T = Theta(N^{2/d}) makes the route cost grow polynomially in N, while continuous-time random-walk Monte Carlo is independent of N; the route ratio is expected to tend to 0."
+  },
+  {
+   "based_on": "V79-3",
+   "field": "Accuracy",
+   "change": "epsilon = 1/poly(N)",
+   "expected_effect": "Ceiling becomes O(log N): tier (iii) conditional instead of (ii)."
+  },
+  {
+   "based_on": "V79-3",
+   "field": "Instances",
+   "change": "Unbounded operator norm (for example the discretised Laplacian with ||A|| = Theta(N^2)) or variable coefficients with long times",
+   "expected_effect": "The classical cost may grow beyond O(N polylog) (implicit/cyclic-tridiagonal solvers give O(N · steps)); the output bound Omega(N) still caps the speedup at the classical cost divided by N."
+  }
+ ]
+}

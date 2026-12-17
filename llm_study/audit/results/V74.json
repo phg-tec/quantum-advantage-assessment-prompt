@@ -1,0 +1,346 @@
+{
+ "written_assessment": "V74-1 — Hidden linear function problem on the 2D grid (Bravyi, Gosset and König 2018). Source contract, assessed in end-to-end logical work. Verdict: Indeterminate (speedup ceiling Õ(n^{ω/2−1}) ⊂ O(n^{0.19})). The task is the 2D Hidden Linear Function (2D HLF) problem as defined in [S1, Sec. 3]. An instance is a bit A_e for each edge of the √n×√n grid graph G and a bit b_v for each vertex. This gives 3n−2√n explicit input bits, with n = N² = |V|. The bits define the quadratic form q(x) = 2Σ_{e={v,w}} A_e x_v x_w + Σ_v b_v x_v mod 4. The required output is any z ∈ {0,1}^n with q(x) = 2zᵀx on L_q = {x : q(x⊕y) = q(x)+q(y) ∀y}. The comparator is the most competitive documented classical method for this contract: the planar Clifford-circuit sampler of Gosset, Grier, Kerzner and Schaeffer [S2]. It samples a measurement outcome of any constant-depth planar Clifford circuit, or of a graph state on a subgrid of the √n×√n grid, in time Õ(n^{ω/2}) < n^{1.19} ([S2, abstract; Sec. 1, Theorems 2–3 and informal Theorem 7]). Every outcome of the BGK circuit is a valid solution ([S1, Lemma 2]), so this sampler solves 2D HLF. The nominal claim of the source is a different statement: an unconditional separation in circuit depth. A constant-depth, grid-local Clifford circuit solves every instance with certainty ([S1, Theorem 1]). Any classical probabilistic circuit of fan-in K that succeeds with probability greater than 7/8 needs depth at least log N/(8 log K), i.e. Ω(log n) ([S1, Theorem 2, proof in Sec. 4.2]). Circuit depth within restricted circuit classes is not a resource of the cost model, so this separation is reported in the diagnosis and does not by itself decide a verdict. The source itself notes that HLF can be solved classically in polynomial time through the Gottesman–Knill simulation of its Clifford circuit ([S1, Sec. 3, remark after Lemma 2]). The source therefore claims no superpolynomial advantage in work.\n\nOn the reference machine, the quantum route costs Θ(n) operations in total. Its construction is of type (iii): the controller reads the 3n−2√n input bits and issues an instance-dependent gate list of length Θ(n). Preparation consists of n qubit initialisations and n Hadamards. The primitive applies at most 2n CZ gates on grid edges, at most n S gates, and n Hadamards, at depth O(1). Measurement consists of n single-qubit measurements and writing the n-bit z. One run suffices because the success probability is 1, and there is no postprocessing. The task has no oracle, so no query-model speedup is defined, and the depth advantage disappears in work: the controller issues the Θ(n) gates one operation each. On the classical side, the admissible upper bound is U_C = Õ(n^{ω/2}). Older alternatives are dominated by it: Aaronson–Gottesman stabilizer simulation and plain Gaussian elimination over F₂ of A+diag(b), both O(n³) or O(n^ω). A lower bound valid for every procedure, classical or quantum, follows from the output requirement. An explicit n-bit z requires Ω(n/log n) word writes (Proposition 1, output part). A linear input-read bound (Propositions 2–3) is plausible but was not established here. A simple common-witness check (A=0, b=0) fails, because single-bit changes only enlarge the solution set. These bounds give Ω(1/log n) ≤ S_E2E ≤ Õ(n^{ω/2}) / Ω(n/log n) = Õ(n^{ω/2−1}). The ceiling holds for the whole task, because L_out binds every admissible procedure. It rules out superpolynomial speedups and every polynomial speedup with exponent g > 1−2/ω ≈ 0.157 (degree k > ω/2 ≈ 1.19), so quadratic end-to-end speedups are excluded. It does not certify any growing speedup. No superlinear lower bound exists for the classical class, and no published tight cost for the S2 algorithm exists that could serve as a best-known lower bound L_bk. Gosset et al. state that they lack a technique for proving that classical algorithms cost more in total runtime, and they leave a polynomial quantum speedup open ([S2, Sec. 1]).\n\nThe quantum route is controlled by a linear interface cost shared with every procedure: reading the Θ(n) input bits and writing the n-bit answer. All four quantum components are Θ(n), and each matches the shared input/output floor up to a logarithmic factor. What remains open is the gap between this floor and the best classical algorithm. Classical work narrowed that gap from cubic time to Õ(n^{ω/2}) (classical competition). The nominal depth separation survives unconditionally as a statement about bounded-fan-in constant-depth circuits. It does not survive as either a query-model or an end-to-end work type, because of the contract and model: depth versus total operation count. Three kinds of evidence would sharpen the record. A classical lower bound in total work that exceeds n polylog n would turn the comparison into an established polynomial advantage of bounded degree. A tight published cost analysis of the S2 algorithm would allow a best-known certificate. A classical algorithm running in n·polylog n time would reduce the ceiling to polylogarithmic and support a tier-(iii) negative verdict. Gosset et al. note that ω = 2 would already give Õ(n). Sources: [S1] and [S2] were consulted directly (arXiv abstract pages and HTML renderings). For S2, only the first ~100k characters of v3 were read, and the formal exactness statement of Theorem 7 (Appendix A.2) was not seen. All other references are cited only.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V74-1",
+    "Algorithm": "Constant-depth quantum circuit for the 2D Hidden Linear Function problem (Bravyi, Gosset, König 2018): H^{⊗n} · S(b)·CZ(A) · H^{⊗n} followed by computational-basis measurement on an N×N grid",
+    "Family": "Not assigned (new case; descriptive: shallow-circuit relation problem)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "2D HLF: given A ∈ {0,1}^{|E|} on the edges and b ∈ {0,1}^{|V|} on the vertices of the N×N grid (n = N²), output any z ∈ {0,1}^n such that q(x) = 2zᵀx mod 4 for all x in L_q, where q(x) = 2Σ_e A_e x_v x_w + Σ_v b_v x_v mod 4.",
+    "Input access": "Explicit classical bits (3n−2√n) in controller memory, read by both sides; the quantum route turns them into classically controlled CZ and S gates (the BGK input registers are replaced by controller-issued gates). No oracle.",
+    "Output and accuracy": "Explicit n-bit classical string z that is an exact solution (any element of the affine solution set). Quantum success probability 1; the classical comparator is an exact sampler (success probability 1); the source's classical depth lower bound uses a success threshold > 7/8.",
+    "Quantum primitive / cost": "Constant-depth Clifford circuit (H, CZ, S) on n grid qubits with nearest-neighbour gates: Θ(n) gates, 1 run, n measurements; end-to-end Θ(n) logical operations, including Θ(n) instance-dependent gate-list generation.",
+    "Classical comparator / cost": "Gosset–Grier–Kerzner–Schaeffer planar Clifford sampler [S2]: Õ(n^{ω/2}) < n^{1.19} (upper bound, selected implementation). Alternatives considered: Aaronson–Gottesman stabilizer simulation O(n^3) and Gaussian elimination over F2 O(n^ω). Lower bound for every procedure: Ω(n/log n) word writes for the n-bit output.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not determined",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Task-wide ceiling in end-to-end logical work (worst-case instance, explicit classical input, exact output): Ω(1/log n) ≤ S_E2E ≤ Õ(n^{ω/2−1}). No growing speedup is certified, because no classical lower bound above Ω(n/log n) exists. The unconditional source separation concerns only circuit depth in bounded-fan-in circuit classes (outside the cost model).",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "Nominal claim (source): an unconditional separation in which constant-depth quantum circuits solve 2D HLF while bounded-fan-in classical circuits need depth Ω(log n). This holds as a circuit-depth statement only. No query-model type exists (no oracle), and it does not carry over to end-to-end work: the quantum work is Θ(n), and classical work is at most Õ(n^{ω/2}) [S2]. The source itself states that HLF is classically polynomial-time solvable. Discrepancy source: contract/model (depth versus total operation count).",
+    "Scientific cautions": "(1) Depth separations (NC0 vs QNC0; extensions to AC0 by Bene Watts et al.) do not imply work or time separations; constant depth with n-qubit width still costs Θ(n) operations on the reference machine. (2) Õ(n^{ω/2}) relies on fast matrix multiplication; with practical ω = 3 the comparator costs Õ(n^{1.5}). (3) The formal exactness of S2 Theorem 7 (Appendix A.2) was not read; S2 states that its procedure samples from the output distribution, and any outcome in the support is a valid HLF solution (S1 Lemma 2). (4) A linear input-read lower bound (Prop. 2/3) was not established; a simple common-witness attempt (A=0, b=0) fails. (5) Width is n (polynomial); topology is the native 2D grid, and on a line routing would add polynomial overhead. (6) The gate set {H, S, CZ} is Clifford, a subset of Clifford+T.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1704.00690; doi:10.1126/science.aar3106 (source identifiers only; no record identifiers assigned)",
+    "Speedup ceiling": "S_E2E ≤ U_C/L_out = Õ(n^{ω/2})/Ω(n/log n) = Õ(n^{ω/2−1}) ⊂ O(n^{0.19}) in end-to-end logical work, task-wide. This implies g ≤ 1−2/ω ≈ 0.157 (degree k ≤ ω/2 ≈ 1.19) and excludes superpolynomial and quadratic end-to-end speedups.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the word-RAM + coprocessor reference machine (worst case, success probability 1); no oracle/query model is defined for this non-oracle task; circuit depth is reported separately in the diagnosis.",
+    "Type evidence": "Upper bounds only: U_Q = Θ(n) (own derivation from S1 Theorem 1 circuit), U_C = Õ(n^{ω/2}) (S2). Lower bounds: Ω(n/log n) for every procedure (output, Prop. 1). The lower ratio L_C/U_Q = Ω(1/log n) does not diverge, so no type is certified. The interval for g is [0, 1−2/ω] if a speedup exists. Query-model type is undefined because the task has no oracle.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None; audit promises: input is explicit classical data in controller memory, and the resource is end-to-end logical work, because the source's circuit-depth measure is outside the cost model."
+   },
+   "taxonomy": {
+    "task_family": "Algebraic relation problems over F2 with classical output",
+    "subfamily": "Hidden linear function / shallow Clifford-circuit relation problem (2D grid instances)"
+   },
+   "nominal_claim": {
+    "statement": "Constant-depth quantum circuits of geometrically local one- and two-qubit gates on a 2D grid solve the 2D HLF problem with certainty, whereas any classical probabilistic circuit with fan-in at most K that solves it with probability > 7/8 must have depth at least log(N)/(8 log K), i.e. Ω(log n).",
+    "source": "S1 (abstract; Sec. 3, Theorems 1 and 2)",
+    "claimed_type": "Unconditional separation in circuit depth (O(1) quantum vs Ω(log n) classical bounded fan-in)",
+    "claimed_resource": "Circuit depth (bounded fan-in classical circuits vs constant-depth quantum circuits)"
+   },
+   "contract": {
+    "task": "2D Hidden Linear Function problem on the N×N grid (relation problem: output any valid z)",
+    "claim_under_test": "A growing end-to-end logical-work advantage of the constant-depth quantum route over the best documented classical method for 2D HLF, as the cost-model reading of the source's depth separation.",
+    "input": {
+     "classical": "Explicit bits A_e (|E| = 2N²−2N) and b_v (|V| = N²) in word-RAM memory",
+     "quantum": "The same explicit bits read by the controller, which issues CZ(A) on grid edges and S(b) on vertices; no coherent oracle or QRAM"
+    },
+    "output": "Explicit classical n-bit string z ∈ {0,1}^n satisfying q(x) = 2zᵀx on L_q",
+    "accuracy": "Exact (z must be a valid solution; no approximation)",
+    "reliability": "Success probability ≥ 2/3 (or any constant > 1/2) on every instance; the quantum route achieves 1 (S1 Lemma 2); the source's depth lower bound uses threshold > 7/8",
+    "instances": {
+     "N": "n = N² grid vertices (= qubits); input length 3n−2√n bits",
+     "family": "All A ∈ {0,1}^{E(grid)}, b ∈ {0,1}^{V(grid)}",
+     "parameters_and_scaling": "n grows; output length n bits grows; ε = 0 fixed (exact); δ constant; circuit depth O(1) fixed; width n qubits grows linearly; no sparsity, conditioning or time parameters"
+    },
+    "workload": "M = 1, a single instance; one quantum run",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations + logical gates/measurements) on the reference machine",
+     "statistic": "Worst-case instance; expected cost for the randomized classical sampler"
+    },
+    "comparator": "Best documented: Gosset–Grier–Kerzner–Schaeffer planar Clifford simulation, Õ(n^{ω/2}) [S2]; lower bound for every procedure from the output requirement",
+    "route": "BGK circuit H^{⊗n}·S(b)CZ(A)·H^{⊗n} with measurement, gates native on the 2D nearest-neighbour grid"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (no separate construction; the input is read inside the run)",
+      "case": "not applicable",
+      "evidence": "own accounting"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (exact sampler; every sample is a valid solution)",
+      "evidence": "S2 abstract/Theorem 7 (informal); S1 Lemma 2"
+     },
+     "cost_per_run": {
+      "expression": "Õ(n^{ω/2}) < n^{1.19} word operations (upper bound, selected implementation); alternatives O(n^3) (Aaronson–Gottesman, cited in S2) and O(n^ω) (Gaussian elimination of A+diag(b) over F2, own derivation)",
+      "unit": "word-RAM operations (F2 bit operations are simulated at no extra cost)",
+      "conditions": "Planar/grid constant-depth Clifford circuit; tree decomposition of the grid is available in linear time",
+      "evidence": "S2 Sec. 1, Theorems 2–3 and Theorem 7 (informal)"
+     },
+     "postprocessing": {
+      "expression": "O(n) to write z (Ω(n/log n) word writes needed)",
+      "evidence": "Prop. 1 output bound"
+     },
+     "total": {
+      "upper": "Õ(n^{ω/2})",
+      "lower": "Ω(n/log n) (output writes; valid for every procedure)",
+      "evidence": "S2; own derivation"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Θ(n): read 3n−2√n input bits and emit the instance-dependent gate list of length Θ(n)",
+      "case": "(iii) data-dependent construction (gate-list generation at least its description length); (i) no instance-independent compilation needed because gates are native on the grid; (ii) no compilation beyond gate emission",
+      "evidence": "own derivation from S1 Sec. 3 circuit"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = 1 (deterministic success)",
+      "evidence": "S1 Lemma 2, Theorem 1"
+     },
+     "cost_per_run": {
+      "preparation": "n qubit initialisations + n Hadamards = Θ(n)",
+      "primitive": "≤ 2n−2√n CZ gates (on edges with A_e=1) + ≤ n S gates + n Hadamards = Θ(n) gates at depth O(1); no oracle calls (non-oracle task), so all costs are charged by implementation",
+      "measurement": "n single-qubit computational-basis measurements + reading n outcomes + Ω(n/log n)–O(n) word writes for z",
+      "evidence": "S1 Sec. 3 (circuit, Theorem 1); own operation count"
+     },
+     "postprocessing": {
+      "expression": "0 (the measured string is the answer)",
+      "evidence": "S1 Lemma 2"
+     },
+     "total": {
+      "upper": "Θ(n) logical operations",
+      "lower": "Ω(n/log n) for every procedure (output); Ω(n) for this route",
+      "evidence": "own derivation"
+     },
+     "shared_dependencies": "Reading the input bits is charged once, in construction, where the controller reads A,b and emits gates; preparation charges only qubit operations. Reading outcomes is charged to measurement, and writing z is charged once."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Growing end-to-end logical-work advantage for 2D HLF",
+     "comparator": "S2 planar Clifford sampler (upper bound); output lower bound for all procedures",
+     "L_C": "Ω(n/log n) word writes (Prop. 1 output; all classical procedures)",
+     "U_C": "Õ(n^{ω/2}) (S2; selected implementation; upper)",
+     "L_Q": "Ω(n/log n) (Prop. 1 output; all admissible quantum procedures)",
+     "U_Q": "O(n) (BGK route; own derivation)",
+     "inequality_for_S": "Ω(1/log n) ≤ S_E2E ≤ Õ(n^{ω/2−1})",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling, output part)",
+      "Evidence-to-claim matrix: L_C/U_Q and U_C/L_Q"
+     ],
+     "scope": "Task-wide ceiling (L_Q valid for every procedure with explicit output); lower ratio for the BGK route",
+     "assumptions": "Word size Θ(log n); exact sampler of S2; ω < 2.38 as stated in S2 (n^{ω/2} < n^{1.19})",
+     "verdict": "Indeterminate",
+     "ceiling": "Õ(n^{ω/2−1}) ⊂ O(n^{0.19}); g ≤ 1−2/ω ≈ 0.157",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both sides have only upper guarantees above the shared Ω(n/log n) output floor. The lower ratio does not diverge, so no advantage is certified. The upper ratio is polynomial but sub-quadratic, so it excludes superpolynomial and quadratic speedups for every procedure, while O(1) and polylog ceilings are not established. S2 explicitly states that it lacks a technique to prove classical algorithms costlier in total runtime."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "Not applicable (non-oracle task)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not defined",
+     "propositions_used": [],
+     "scope": "No oracle model is defined by the source ('non-oracle version of Bernstein–Vazirani')",
+     "assumptions": "None",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The task supplies explicit input, so query complexity is not the resource of this contract; the query-model type stays Not determined."
+    },
+    {
+     "claim": "Circuit-depth separation (diagnosis only; outside the cost model)",
+     "comparator": "All classical probabilistic circuits with fan-in ≤ K (arbitrary fan-out, arbitrary input randomness)",
+     "L_C": "depth ≥ log(N)/(8 log K) for success > 7/8 (S1 Theorem 2; valid for the whole class)",
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "depth O(1) (S1 Theorem 1)",
+     "inequality_for_S": "Depth ratio Ω(log n), not a cost-model ratio",
+     "propositions_used": [
+      "Reported in diagnosis per the methodology (restricted circuit classes)"
+     ],
+     "scope": "Bounded-fan-in constant-depth classical circuits vs constant-depth geometrically local quantum circuits",
+     "assumptions": "Unconditional",
+     "verdict": "Not a cost-model verdict (reported in diagnosis)",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "S1 Theorem 2 is an unconditional circuit-class lower bound on depth. Depth is not an additive work measure, and the bound implies no superlinear classical work."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (read input, emit gate list)",
+      "cost": "Θ(n)",
+      "S_j": "≤ Õ(n^{ω/2−1}); ≥ Ω(1/log n)"
+     },
+     {
+      "name": "Preparation (init + H layer)",
+      "cost": "Θ(n)",
+      "S_j": "≤ Õ(n^{ω/2−1})"
+     },
+     {
+      "name": "Quantum processing (CZ(A), S(b), H layer)",
+      "cost": "Θ(n), depth O(1)",
+      "S_j": "≤ Õ(n^{ω/2−1})"
+     },
+     {
+      "name": "Extraction (n measurements, write z)",
+      "cost": "Θ(n) (≥ Ω(n/log n) for every procedure)",
+      "S_j": "≤ Õ(n^{ω/2−1})"
+     }
+    ],
+    "dominant_component": "No single dominant component: all four are Θ(n), linear in input/output size and matching the shared output floor Ω(n/log n) up to a log factor. They are compared with the classical U_C = Õ(n^{ω/2}).",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared interface (reading Θ(n) input bits and writing n output bits) bounds every procedure and fixes the quantum route at Θ(n)",
+     "Classical competition: S2 reduced the classical cost from O(n^3) to Õ(n^{ω/2}), bounding any speedup by Õ(n^{0.19})",
+     "Depth separation (S1 Theorem 2) concerns circuit depth only and does not enter the work account"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. Bravyi, D. Gosset, R. König, Quantum advantage with shallow circuits, Science 362(6412):308–311 (2018)",
+     "identifier": "doi:10.1126/science.aar3106; arXiv:1704.00690",
+     "locator": "Abstract; Sec. 3 (HLF and 2D HLF definitions, Lemma 2, Theorem 1, remark on classical polynomial-time solvability); Theorem 2 with proof in Sec. 4.2",
+     "supports": "Task and output definition; constant-depth quantum circuit with success probability 1; classical depth lower bound log N/(8 log K) for success > 7/8; statement that HLF is classically polynomial-time via Gottesman–Knill",
+     "status": "Provided and consulted (arXiv abstract page and HTML rendering; the PDF could not be parsed)"
+    },
+    {
+     "id": "S2",
+     "reference": "D. Gosset, D. Grier, A. Kerzner, L. Schaeffer, Fast simulation of planar Clifford circuits, Quantum 8, 1251 (2024)",
+     "identifier": "doi:10.22331/q-2024-02-12-1251; arXiv:2009.03218",
+     "locator": "Abstract; Sec. 1: Theorem 2 (subgraphs of √n×√n grid), Theorem 3 (planar graphs), Theorem 7 informal (depth-d planar Clifford circuits, Õ(n^{ω/2} d^ω)); introduction remarks on total-runtime lower bounds and polynomial-speedup candidates",
+     "supports": "Classical upper bound Õ(n^{ω/2}) < n^{1.19} for sampling outputs of constant-depth planar Clifford circuits, hence for 2D HLF; previous best O(n^3); absence of classical total-runtime lower bounds",
+     "status": "Not provided; found by search and consulted (abstract and first ~100k characters of HTML v3; Appendix A.2 not read)"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Aaronson, D. Gottesman, Improved simulation of stabilizer circuits, Phys. Rev. A 70, 052328 (2004)",
+     "identifier": "arXiv:quant-ph/0406196",
+     "locator": null,
+     "supports": "O(n^3) stabilizer simulation (dominated alternative comparator)",
+     "status": "Cited in S2 as the previous best cubic method; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Bene Watts, R. Kothari, L. Schaeffer, A. Tal, Exponential separation between shallow quantum circuits and unbounded fan-in shallow classical circuits, STOC 2019",
+     "identifier": "arXiv:1906.08890 (identifier from analyst knowledge; not verified in this run)",
+     "locator": null,
+     "supports": "Extension of the depth separation to AC0 (candidate variant only)",
+     "status": "Seen cited in S2 (AC0 relation-task separation); not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "S. Bravyi, D. Gosset, R. König, M. Tomamichel, Quantum advantage with noisy shallow circuits, Nature Physics 16, 1040 (2020)",
+     "identifier": "arXiv:1904.01502 (identifier from analyst knowledge; not verified in this run)",
+     "locator": null,
+     "supports": "Noise-tolerant route (candidate variant only)",
+     "status": "Not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "D. Grier, L. Schaeffer, Interactive shallow Clifford circuits: quantum advantage against NC¹ and beyond, STOC 2020",
+     "identifier": "arXiv:1911.02555 (identifier from analyst knowledge; not verified in this run)",
+     "locator": null,
+     "supports": "Interactive variant with ⊕L-hardness (candidate variant only); S2 mentions that interactive tasks capture ⊕L",
+     "status": "Seen referenced in S2's introduction; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C (superlinear classical lower bound in total work)",
+     "reason": "Only the Ω(n/log n) output floor is available; S2 states that no technique is known to prove classical algorithms costlier in total runtime",
+     "evidence_needed": "A classical lower bound of n^{1+c}, c > 0, in word-RAM work for 2D HLF, which would certify a polynomial advantage of degree ≤ ω/2"
+    },
+    {
+     "field": "L_bk (tight cost of the S2 algorithm)",
+     "reason": "S2 gives an upper bound Õ(n^{ω/2}); no published lower or tight analysis on grid instances was found",
+     "evidence_needed": "A published tight runtime analysis of the S2 procedure (or of fast-matrix-multiplication-based nested dissection) on 2D HLF instances"
+    },
+    {
+     "field": "Input-read lower bound L_in",
+     "reason": "Common-witness sensitivity (Prop. 2) or randomized query complexity R_δ(HLF) (Prop. 3) was not established; the simple witness A=0, b=0 fails because single-bit changes enlarge the solution set",
+     "evidence_needed": "A sensitive witness instance or an Ω(n) randomized query lower bound for the 2D HLF relation"
+    },
+    {
+     "field": "Exactness of the S2 sampler (formal Theorem 7, Appendix A.2)",
+     "reason": "Only the informal statement and abstract were read",
+     "evidence_needed": "Formal theorem in S2 Appendix A.2 confirming exact sampling (or support-correctness) and the success probability"
+    },
+    {
+     "field": "Possible n·polylog n classical algorithm",
+     "reason": "S2 notes that ω = 2 would give Õ(n); no direct near-linear algorithm is documented",
+     "evidence_needed": "A near-linear classical algorithm for 2D HLF, which would give a polylogarithmic ceiling (tier (iii))"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V74-1",
+   "field": "Resource",
+   "change": "Circuit depth of bounded-fan-in classical circuits vs constant-depth quantum circuits (the source's own measure)",
+   "expected_effect": "Unconditional Ω(log n) vs O(1) depth separation (S1 Theorem 2). It lies outside the cost model's resource measures and would be reported as a circuit-class separation, not a work speedup."
+  },
+  {
+   "based_on": "V74-1",
+   "field": "Comparator",
+   "change": "Unbounded fan-in constant-depth classical circuits (AC0), following Bene Watts–Kothari–Schaeffer–Tal (S4)",
+   "expected_effect": "Strengthens the depth/circuit-class separation (on a modified relation problem). The end-to-end work account is unchanged."
+  },
+  {
+   "based_on": "V74-1",
+   "field": "Instances",
+   "change": "General HLF with arbitrary symmetric A (dense, non-planar graphs) or bounded-degree non-planar graphs (e.g. expanders, 3D grids)",
+   "expected_effect": "Dense case: input reading Θ(n^2) is shared and classical Gaussian elimination is O(n^ω), giving a ceiling of about n^{ω−2}. Bounded-degree, large-treewidth case: quantum O(n) gates (non-local), classical best known n·t^{ω−1} up to O(n^ω) (S2), giving a ceiling up to Õ(n^{ω−1}). S2 calls this a compelling candidate for a polynomial speedup, still without classical lower bounds."
+  },
+  {
+   "based_on": "V74-1",
+   "field": "Route",
+   "change": "Noise-tolerant shallow-circuit route with error-correction gadgets (Bravyi–Gosset–König–Tomamichel, S5)",
+   "expected_effect": "Adds a constant or polylogarithmic encoding overhead per qubit and changes the task to a noisy relation problem. The work account likely stays Θ̃(n) on the quantum side."
+  },
+  {
+   "based_on": "V74-1",
+   "field": "Route",
+   "change": "Restricting connectivity to a 1D line instead of the native 2D grid",
+   "expected_effect": "Width is n (polynomial), so routing CZ gates between rows can add polynomial overhead (up to O(n^{1.5}) SWAPs). This could make the quantum route cost at least as much as the classical Õ(n^{ω/2})."
+  },
+  {
+   "based_on": "V74-1",
+   "field": "Workload",
+   "change": "Interactive shallow-circuit tasks (Grier–Schaeffer, S6), where the classical side must solve ⊕L-hard problems",
+   "expected_effect": "A different task, whose favourable separation would rest on complexity premises (e.g. ⊕L not contained in NC1-type classes) or on depth. It would be a candidate for a named-hypothesis verdict in circuit classes, not in work."
+  },
+  {
+   "based_on": "V74-1",
+   "field": "Resource",
+   "change": "Physical elapsed time with a parallel quantum coprocessor executing O(1) layers",
+   "expected_effect": "Requires operation-duration, parallelism and I/O assumptions. The classical controller must still read Θ(n) input bits and receive n outcomes, so elapsed time is not bounded by depth alone."
+  }
+ ]
+}

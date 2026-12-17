@@ -1,0 +1,316 @@
+{
+ "written_assessment": "Z32-1 — Aaronson–Grier–Schaeffer star-free language recognition algorithm (nested Grover search; arXiv:1812.04219, Theorem 25). The verdict is Established advantage, held in the coherent-oracle query model. Fix a star-free regular language L that is not trivial. Given an indexing oracle to a string x in Σ^n, decide whether x is in L with bounded error. Every classical randomized query algorithm needs Θ(n) queries for this task, and the quantum algorithm uses Õ(√n) queries. The speedup is Polynomial (quadratic, g = 1/2, k = 2, up to polylogarithmic factors). The end-to-end type is Not determined, because neither the source nor the Zoo entry specifies how the oracle is implemented. The record is an audit-restricted source-linked contract. The source theorem covers every star-free language, but the Zoo's quadratic claim holds only for those with linear randomized query complexity. By the classification in the source, those are exactly the star-free languages that are not trivial. Trivial ones cost Θ(1) on both sides.\n\nThe bounds hold on both sides. Theorem 25 [S1] gives U_Q = Õ(√n) queries and, as the source states, Õ(√n) time. Corollary 32 and Proposition 7 [S1] give L_Q = Ω(√n) for every quantum query algorithm on a non-trivial language. On the classical side, Proposition 15 gives U_C = O(n) by a deterministic left-to-right DFA scan. The sensitivity and block-sensitivity dichotomy (Corollaries 27–28), with its stated extension to randomized query complexity, gives L_C = Ω(n) for every bounded-error randomized algorithm. The evidence matrix therefore gives n/Õ(√n) ≤ S_query ≤ O(n)/Ω(√n). In other words, S_query = Θ̃(√n), and it holds against the whole class of classical procedures, not just the best-known one. Reliability does not change this. Grover subroutines succeed with constant probability (Theorem 16), and lowering the failure probability to a constant δ costs O(log 1/δ) repetitions. The output is a single decision bit, so extraction costs O(1). The polylogarithmic factor hidden in Õ is not given explicitly in the source. It comes from recursion over the language's syntactic monoid, so its exponent depends on L. For bounded-height Dyck languages, later work found by search reports O(√n (log n)^{0.5h}) upper and Ω(c^h √n) lower bounds [S3, S4; seen in search results only]. Fixing L keeps these factors polylogarithmic, so they leave g unchanged.\n\nThe query separation does not carry over to end-to-end work on the reference machine without an oracle account. The source claims that quantum time matches query complexity, but the visible text does not define a quantum time model (gate set, QRAM or unit-cost oracle). Its only explicit time model is the classical RAM of Proposition 15. Each oracle call is therefore kept as a query. Suppose instead that x is stored explicitly in classical memory and loaded through controller-issued operations. Proposition 3 then transfers R_δ(L) = Θ(n) to every hybrid procedure, which caps S_E2E at O(1), and that cost is shared with the classical scan. An active-circuit lookup costing O(n) per call would make the quantum route Õ(n^{1.5}). A QRAM with polylogarithmic access would keep Õ(√n), but only under an unproven architecture assumption. These scenarios are listed as candidate variants and not assessed. The nominal claim (Zoo: quadratic up to log factors, 'Õ(√n) time' with oracle access) therefore holds as a tight query-model type. As an end-to-end statement it is uncertified, because of the oracle model in the contract. Data needed: an oracle implementation cost, or a declared access architecture, plus an explicit gate-level account of the non-query processing.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z32-1",
+    "Algorithm": "Aaronson–Grier–Schaeffer quantum algorithm for membership in star-free regular languages (nested/recursive Grover search over the syntactic monoid; Theorem 25 of arXiv:1812.04219, FOCS 2019)",
+    "Family": "Star-Free Language Recognition (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given a fixed star-free regular language L over a finite alphabet Σ that is not trivial (equivalently, randomized query complexity Θ(n)), and query access to a string x ∈ Σ^n, decide whether x ∈ L.",
+    "Input access": "Quantum side: indexing oracle on position i and symbol (each symbol encoded in ⌈log2|Σ|⌉ bits; flips a target when the queried bit is 1, Sec. 2.2 of [S1]). Classical side: classical query access to the same indexing oracle. The oracle's implementation is not specified.",
+    "Output and accuracy": "Decision bit (membership), exact. Bounded error 1/3, or any constant δ < 1/2 after O(log 1/δ) repetitions.",
+    "Quantum primitive / cost": "Recursive and nested Grover search (Theorem 16 and Theorem 18 infix search; Theorem 25 induction on monoid-element rank). Cost Õ(√n) queries and Õ(√n) time as stated by the source. The time model is not specified, and the polylog exponent depends on L. Lower bound Ω(√n) for every quantum query algorithm (Cor. 32 + Prop. 7).",
+    "Classical comparator / cost": "Deterministic DFA scan, O(n) queries and O(n) RAM time (Prop. 15 of [S1]). Every bounded-error randomized algorithm needs Ω(n) queries for non-trivial languages (sensitivity/block-sensitivity dichotomy, Cor. 27–28, with stated extension to randomized query complexity). So the classical cost is tight Θ(n) across the whole class.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Task-wide in the coherent-oracle query model: L_C = Ω(n) holds for every randomized classical query algorithm, and U_Q = Õ(√n) holds for a fixed, non-trivial star-free L with constant failure probability. S_query = Θ̃(√n), g = 1/2, k = 2. The end-to-end comparison on the reference machine is not determined because the oracle implementation is unspecified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's quadratic speedup up to log factors survives as a tight query-model Polynomial type (g = 1/2). The 'Õ(√n) time' statement relies on the oracle model and an undeclared quantum time model, so the end-to-end type is not certified. The Zoo's condition 'when the language has linear randomized classical query complexity' coincides with non-triviality by the source's dichotomy.",
+    "Scientific cautions": "(1) The Õ hides a polylog factor whose exponent depends on L's monoid, and the source gives no explicit form. For Dyck languages of height h, later work reports O(√n (log n)^{h/2}) upper and Ω(c^h √n) lower bounds, so the advantage erodes if the language parameters grow with n. (2) The results concern 'flattened' regular languages; length-modular restrictions are handled by flattening in the source. (3) If x is stored explicitly in classical memory, Proposition 3 transfers Θ(n) reads to every hybrid procedure, which gives an O(1) end-to-end ceiling. (4) A quantum advantage in time needs a declared oracle/QRAM implementation. (5) Theorem/corollary locators come from the ar5iv HTML rendering of v3.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1812.04219",
+    "Speedup ceiling": "Query model: S_query ≤ U_C/L_Q = O(n)/Ω(√n) = O(√n), which is tight with the lower ratio Ω̃(√n). End-to-end: no ceiling for the coherent-oracle contract. For an explicit-classical-memory input (candidate variant), it is O(1) by Proposition 3.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle query complexity (indexing oracle), bounded-error, worst-case over inputs of length n",
+    "Type evidence": "L_C = Ω(n) (randomized, all procedures) and U_Q = Õ(√n) give S ≥ Ω̃(√n). U_C = O(n) and L_Q = Ω(√n) give S ≤ O(√n). Hence S_query = Θ̃(√n) with C_C = Θ(n), so g = lim log S/log C_C = 1/2 and k = 2 (polylog factors vanish in the limit for fixed L).",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The language L is fixed (constant-size syntactic monoid), star-free and not trivial (randomized query complexity Θ(n)), with constant failure probability; trivial star-free languages, where both sides cost O(1), are excluded."
+   },
+   "taxonomy": {
+    "task_family": "Decision problems on strings / formal language recognition",
+    "subfamily": "Regular (star-free) language membership in the query model"
+   },
+   "nominal_claim": {
+    "statement": "Given oracle access to the n symbols in a string, membership in any fixed star-free regular language can be decided in Õ(√n) time on a quantum computer; when the language has linear randomized classical query complexity, this gives a quadratic speedup up to logarithmic factors.",
+    "source": "Quantum Algorithm Zoo, entry 'Star-Free Language Recognition', citing [562] Aaronson, Grier, Schaeffer, FOCS 2019, arXiv:1812.04219",
+    "claimed_type": "Polynomial (quadratic up to log factors)",
+    "claimed_resource": "Time / queries with oracle access"
+   },
+   "contract": {
+    "task": "Membership in a fixed non-trivial star-free regular language L ⊆ Σ*",
+    "claim_under_test": "Quantum Õ(√n) queries (and time) versus classical Θ(n), i.e., a quadratic speedup up to polylog factors",
+    "input": {
+     "classical": "Query access to the indexing oracle i ↦ x_i (or the bits of its encoding); implementation unspecified",
+     "quantum": "Coherent indexing oracle on position and encoding bits (Sec. 2.2 of [S1]); implementation unspecified"
+    },
+    "output": "Single decision bit: x ∈ L or x ∉ L",
+    "accuracy": "Exact decision",
+    "reliability": "Bounded error, failure probability ≤ 1/3 (constant δ < 1/2 via O(log 1/δ) majority repetitions)",
+    "instances": {
+     "N": "n = length of the input string",
+     "family": "All strings x ∈ Σ^n, worst case; L fixed, star-free and non-trivial (e.g., balanced parentheses of bounded nesting depth, OR-type languages, Σ*20*2Σ*)",
+     "parameters_and_scaling": "|Σ|, the syntactic monoid of L and (for Dyck languages) the height h are fixed constants independent of n. δ is a fixed constant. The output length is 1 bit. The data-register width is O(log n) qubits plus ancillas for the recursion (not specified)."
+    },
+    "workload": "M = 1: one string, one decision",
+    "resource": {
+     "measure": "Oracle queries (primary); end-to-end operations on the reference machine (status recorded as not determined)",
+     "statistic": "Worst-case over inputs, bounded-error"
+    },
+    "comparator": "Best documented classical method: deterministic DFA scan O(n) (Prop. 15 of [S1]), matched by the Ω(n) randomized query lower bound for non-trivial languages (dichotomy in [S1]), which covers all classical procedures",
+    "route": "AGS recursive Grover algorithm (Theorems 16, 18, 25 of [S1])"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract, audit-restricted to non-trivial star-free languages)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(1): DFA/monoid tables for fixed L",
+      "case": "(i) instance-independent, up-front",
+      "evidence": "S1 Prop. 15 (own reading: L is fixed)"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic)",
+      "evidence": "S1 Prop. 15"
+     },
+     "cost_per_run": {
+      "expression": "n oracle queries + O(n) RAM steps (unit-cost index arithmetic)",
+      "unit": "queries; word-RAM operations",
+      "conditions": "RAM model with known input length, constant-time index arithmetic",
+      "evidence": "S1 Prop. 15 and footnote"
+     },
+     "postprocessing": {
+      "expression": "0",
+      "evidence": "Deterministic single run"
+     },
+     "total": {
+      "expression": "Θ(n) queries (U_C = O(n); L_C = Ω(n) for every randomized algorithm). O(n) RAM work plus n oracle-implementation costs.",
+      "unit": "queries / operations",
+      "evidence": "S1 Prop. 15; Cor. 27–28 and the stated randomized extension (abstract: Θ(1) or Θ(n) dichotomy)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Circuit/control for fixed L from finite monoid tables: instance-independent. Per-n circuit generation Õ(√n) assumed absorbed (case ii), not separately analysed in the source.",
+      "case": "(i) instance-independent; (ii) for size-dependent generation",
+      "evidence": "Own derivation from S1 structure; not stated in S1"
+     },
+     "number_of_runs": {
+      "expression": "O(1) for constant δ; O(log 1/δ) in general",
+      "evidence": "S1 Theorem 16 (constant success probability); standard amplification"
+     },
+     "cost_per_run": {
+      "preparation": "Initialize O(log n)-qubit index registers and ancillas. Input information enters only through oracle calls (no data loading beyond the oracle).",
+      "primitive": "Õ(√n) oracle calls, charged as queries (implementation unspecified), plus Õ(√n) non-query operations as claimed by the source ('quantum time complexity matches query complexity'); the time model is undeclared.",
+      "measurement": "O(1): measure one decision bit (plus intermediate Grover outcomes inside the recursion, included in the Õ(√n) count)",
+      "unit": "queries; source-level 'time'",
+      "evidence": "S1 Theorem 25, Theorem 1 (formal), Sec. 4"
+     },
+     "postprocessing": {
+      "expression": "O(1) (majority vote over O(1) runs)",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "Õ(√n) queries; end-to-end Õ(√n)·(1 + C_oracle) + Õ(√n) with C_oracle unknown",
+      "unit": "queries / reference-machine operations",
+      "conditions": "Fixed L, constant δ",
+      "evidence": "S1 Theorem 25; lower bound Ω(√n) from S1 Cor. 32 + Prop. 7"
+     },
+     "shared_dependencies": "Both procedures access x only through the same indexing oracle. Oracle calls are counted once as queries on each side. The classical scan's RAM steps and the quantum non-query gates are separate, non-overlapping charges."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic query speedup for deciding membership in a fixed non-trivial star-free language",
+     "comparator": "All bounded-error randomized classical query algorithms (tight via DFA scan)",
+     "L_C": "Ω(n) queries (all randomized procedures; S1 sensitivity/block-sensitivity dichotomy and randomized extension)",
+     "U_C": "O(n) queries (S1 Prop. 15)",
+     "L_Q": "Ω(√n) queries (all quantum query procedures; S1 Cor. 32 + Prop. 7)",
+     "U_Q": "Õ(√n) queries (S1 Theorem 25)",
+     "inequality_for_S": "Ω(n)/Õ(√n) ≤ S_query ≤ O(n)/Ω(√n), so S_query = Θ̃(√n)",
+     "propositions_used": "Evidence-to-claim matrix (L_C/U_Q and U_C/L_Q)",
+     "scope": "Coherent indexing oracle; fixed non-trivial star-free L; worst-case inputs; constant error",
+     "assumptions": "L fixed (polylog exponent constant); oracle calls unit cost in the query model",
+     "verdict": "Established advantage",
+     "ceiling": "O(√n)",
+     "type": "Polynomial",
+     "g": 0.5,
+     "k": 2,
+     "justification": "The classical lower bound is linear for every randomized algorithm, and the quantum upper bound is √n times a polylog factor whose exponent is fixed by L. The lower ratio diverges as n^{1/2−o(1)}, and the upper ratio from the Ω(√n) quantum lower bound caps it at O(√n). So g = 1/2 exactly in the limit."
+    },
+    {
+     "claim": "Õ(√n)-time quantum algorithm versus classical computation, end to end on the reference machine",
+     "comparator": "Classical DFA scan O(n) plus oracle-implementation costs",
+     "L_C": "Ω(n) queries; operations depend on the oracle implementation",
+     "U_C": "O(n)·(1 + C_oracle,C)",
+     "L_Q": "Ω(√n) oracle calls; per-call cost unknown",
+     "U_Q": "Õ(√n)·(1 + C_oracle,Q) + Õ(√n) non-query (source claim; time model undeclared)",
+     "inequality_for_S": "Not evaluable: C_oracle,Q and C_oracle,C are unspecified",
+     "propositions_used": "Proposition 3 would apply only to an explicit-classical-memory contract (candidate variant)",
+     "scope": "Reference machine, coherent oracle of unspecified implementation",
+     "assumptions": "None adopted",
+     "verdict": "Indeterminate",
+     "ceiling": "None established for this contract; O(1) under an explicit-memory input (variant)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source defines the task through an oracle and does not cost its implementation. The rules keep the comparison in the query model, and the end-to-end type stays undetermined until an oracle or access architecture is declared and costed."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle access (Õ(√n) calls × implementation cost)",
+      "cost": "Õ(√n) queries; Õ(√n)·C_oracle operations (C_oracle unknown)",
+      "S_j": "Θ̃(√n) in queries; undetermined end-to-end"
+     },
+     {
+      "name": "Quantum processing (non-query gates, recursion control)",
+      "cost": "Õ(√n) (source claim, time model undeclared)",
+      "S_j": "Ω̃(√n) relative to classical Θ(n)"
+     },
+     {
+      "name": "Extraction (decision-bit measurement, majority vote)",
+      "cost": "O(1)",
+      "S_j": "Θ(n)"
+     },
+     {
+      "name": "Construction (fixed-L tables, per-n circuit generation)",
+      "cost": "O(1) instance-independent; per-n generation ≈ Õ(√n) (own estimate)",
+      "S_j": "Ω̃(√n)"
+     }
+    ],
+    "dominant_component": "Oracle access: Õ(√n) queries against classical Θ(n) queries. In the query model this gives S = Θ̃(√n). End to end, the per-call implementation cost decides the result and is unknown.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism for the query-model advantage",
+     "Interface (per-query data access) would control the end-to-end account: shared Θ(n) reads under explicit classical memory (Proposition 3), route-specific under an active-lookup oracle",
+     "Unfavorable scaling if language parameters (e.g., Dyck height) grow with n"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. Aaronson, D. Grier, L. Schaeffer, 'A Quantum Query Complexity Trichotomy for Regular Languages', FOCS 2019, pp. 942–965",
+     "identifier": "arXiv:1812.04219 (v3, 15 Apr 2019)",
+     "locator": "Abstract; Theorem 1 (Sec. 1.1 and formal Sec. 3.2); Sec. 2.2 (oracle model); Prop. 7; Prop. 15; Theorem 16; Theorem 18; Theorem 25 (Sec. 4.2); Cor. 27–28 and following statement; Theorem 29; Theorem 31; Cor. 32; Sec. 1.3 (bounded-depth parentheses)",
+     "result": "Õ(√n) quantum query/time upper bound for star-free languages; Ω(√n) quantum lower bound for non-trivial languages; O(n) deterministic classical algorithm; Θ(1)/Θ(n) classical randomized dichotomy",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML rendering; the PDF binary could not be parsed)"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Star-Free Language Recognition'",
+     "identifier": null,
+     "locator": "Entry text as provided in the input",
+     "result": "Nominal claim: Polynomial, Õ(√n) time with oracle access, quadratic when the randomized query complexity is linear",
+     "status": "Provided in the input; not fetched"
+    },
+    {
+     "id": "S3",
+     "reference": "A. Ambainis et al., 'Quantum Lower and Upper Bounds for 2D-Grid and Dyck Language'",
+     "identifier": "arXiv:2007.03402",
+     "locator": "Abstract-level claims as summarized in search results",
+     "result": "Dyck language with height k ≤ log n: quantum query lower bound Ω(c^k √n), c > 1; upper bounds with (log n)^{O(k)} factors",
+     "status": "Seen in search results only; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "K. Khadiev, D. Kravchenko, 'Quantum algorithm for Dyck Language with Multiple Types of Brackets'",
+     "identifier": "arXiv:2106.09374",
+     "locator": "Abstract-level claims as summarized in search results",
+     "result": "O(√n (log n)^{0.5k}) queries for depth-k Dyck languages",
+     "status": "Seen in search results only; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation cost (C_oracle)",
+     "reason": "Neither S1 nor S2 specifies how the indexing oracle is realized on the reference machine",
+     "evidence_needed": "Declared input interface (explicit classical memory, active-circuit lookup, QRAM or structured function) and its per-call gate cost"
+    },
+    {
+     "field": "Quantum time model",
+     "reason": "S1 claims time matches query complexity but declares no gate set, QRAM or unit-cost assumptions in the visible text",
+     "evidence_needed": "Explicit gate-level account of non-query operations (index arithmetic, table lookups, recursion control) on a declared universal gate set"
+    },
+    {
+     "field": "Explicit polylog factor",
+     "reason": "S1 states only Õ(√n); the exponent depends on the monoid rank recursion",
+     "evidence_needed": "Explicit bound such as O(√n log^{c(L)} n) with c(L) stated in terms of L's syntactic monoid"
+    },
+    {
+     "field": "Classical randomized lower bound locator",
+     "reason": "The randomized Ω(n) bound is stated in the abstract and in an unnumbered statement after Cor. 28; the full proof was not read",
+     "evidence_needed": "Full text of the corresponding section of S1"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z32-1",
+   "field": "Input",
+   "change": "String x stored explicitly in classical memory (word-RAM). The coprocessor receives it only through controller-issued operations.",
+   "expected_effect": "Proposition 3 transfers R_δ(L) = Θ(n) reads to every hybrid procedure, and the classical scan costs O(n). S_E2E = O(1), a bounded ceiling from a cost shared by both procedures (Shared-interface bottleneck)."
+  },
+  {
+   "based_on": "Z32-1",
+   "field": "Route",
+   "change": "Coherent oracle implemented by an active-circuit lookup over an explicit n-symbol table, O(n) word-controlled operations per call",
+   "expected_effect": "Quantum cost Õ(√n)·O(n) = Õ(n^{1.5}) against classical O(n). The ratio tends to zero for this route (route-specific interface bottleneck)."
+  },
+  {
+   "based_on": "Z32-1",
+   "field": "Route",
+   "change": "Oracle realized by QRAM with polylog(n) access cost after O(n) loading reused across tasks",
+   "expected_effect": "Per-task cost Õ(√n) only under an unproven architecture assumption (named hypothesis, kind b). With loading charged for M = 1, Θ(n) is reinstated."
+  },
+  {
+   "based_on": "Z32-1",
+   "field": "Instances",
+   "change": "Language parameters grow with n, e.g., Dyck language with height h = h(n)",
+   "expected_effect": "Upper bound O(√n (log n)^{h/2}) and lower bound Ω(c^h √n). For h = Θ(log n) the speedup erodes, and for h = Ω(n^ε) the quantum complexity is Θ(n) (Unfavorable scaling)."
+  },
+  {
+   "based_on": "Z32-1",
+   "field": "Instances",
+   "change": "Trivial star-free languages (included in the Zoo's 'any fixed star-free language')",
+   "expected_effect": "Both classical and quantum query complexities are Θ(1), so the speedup is bounded."
+  },
+  {
+   "based_on": "Z32-1",
+   "field": "Instances",
+   "change": "Regular languages that are not star-free (e.g., parity-like)",
+   "expected_effect": "Quantum query complexity Θ(n) (S1 Theorem 34 + Theorem 1), so no growing speedup over the O(n) classical scan."
+  },
+  {
+   "based_on": "Z32-1",
+   "field": "Resource",
+   "change": "Gate-level time on a declared universal gate set with oracle calls charged at a declared implementation cost",
+   "expected_effect": "Would test the source's claim that 'time matches query complexity'. Index arithmetic and finite-table processing are expected to add polylog factors, preserving g = 1/2 if the oracle cost is polylog."
+  },
+  {
+   "based_on": "Z32-1",
+   "field": "Reliability",
+   "change": "Failure probability δ = 1/poly(n)",
+   "expected_effect": "Quantum cost gains an O(log n) factor from amplification, while the classical deterministic scan is unchanged. The speedup is still Θ̃(√n) with g = 1/2."
+  },
+  {
+   "based_on": "Z32-1",
+   "field": "Output",
+   "change": "Return a certificate (e.g., location of a forbidden factor or unmatched bracket) instead of a decision bit",
+   "expected_effect": "This is a different task. Grover-type search for witnesses is expected to remain Õ(√n) quantum, but it requires its own lower and upper bounds."
+  }
+ ]
+}

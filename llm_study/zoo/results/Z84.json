@@ -1,0 +1,353 @@
+{
+ "written_assessment": "Z84-1 — Top-eigenvector approximation with a classical-vector output (Chen–Gilyén–de Wolf, second algorithm: quantum noisy power method with block-encoding and unbiased pure-state tomography, Corollary 4.11 with q = 1, s = d). This is an LLM assessment pending human review.\n\nVerdict: No claimed advantage within scope, negative tier (iii) conditional. The task is to output a classical unit vector that approximates the top eigenvector v1 of a d×d Hermitian matrix A (‖A‖ ≤ 1) within ℓ2 error ε, up to a global phase, with constant success probability. The regime is constant ε and constant spectral gap γ, which are the regime of the headline d^{1.5+o(1)} claim. The resource is end-to-end logical work on the reference machine. The comparator is the classical power method of Theorem 4.1 of the source (Hardt–Price noisy power method, run with exact products), which is tight up to logarithmic factors by the source's own classical lower bound. The source states its quantum bound for a matrix stored in QROM: a coherent entry oracle O_A: |i,j⟩|0⟩ → |i,j⟩|A_ij⟩ (Section 2.1). It claims an advantage over every classical algorithm, which reads entries classically. Step 1(d) therefore requires record 1 to replace quantum data access with classical input data, as an audit promise: the d² entries, each of polylog(d/ε) bits, sit in the controller's memory. Under that promise, Proposition 3 (classical-access transfer) applies. The coprocessor gets information about A only through controller-issued operations after memory reads. So every hybrid procedure must make at least R_δ(f) reads, and the source's classical lower bound gives R_δ(f) = Ω(d²) (abstract; Corollary 5.2). That bound comes from the rank-one-plus-Gaussian instance (1/d)uuᵀ + N, which has a constant gap with high probability. The classical comparator costs C_C^E2E = O(K·d²·polylog d) with K = O(log(d/ε)/γ) iterations, i.e. Õ(d²), and this is at least Ω(d²). Hence S_E2E ≤ U_C/L_in = O(polylog d). Because log C_C^E2E = Θ(log d), this ceiling excludes any polynomial or larger end-to-end speedup for every algorithm with this interface. The limiting cost is reading the d² explicitly stored entries, and both procedures pay it: it is a shared-interface bottleneck.\n\nThe query model must be kept apart from the end-to-end claim. In the source's oracle model, the classical query complexity is Θ(d²): Corollary 5.2 gives the lower bound, and reading every entry once achieves it. The quantum algorithm uses d^{1.5+o(1)} queries and time (Corollary 4.11 as summarised in the introduction), and the source's quantum lower bound is Ω̃(d^{1.5}) (Corollary 5.4). The query-model speedup is therefore S_q = d^{1/2 ± o(1)}, which gives g = 1/4 and degree k = 4/3: the quantum query cost is (classical cost)^{3/4}. This is a certified polynomial separation, valid against all classical algorithms but only in the coherent-oracle model. It does not carry over to end-to-end work, for two reasons. First, a preloaded QROM is a passive-memory architecture assumption. Second, building it from explicit data costs Θ(d²). On the reference machine, an active-circuit lookup over a table of d² words costs O(d²·polylog d) gates per call. The evaluated route then costs about d^{1.5+o(1)}·d² = d^{3.5+o(1)}: its per-query loading component grows faster than the classical cost, so S_j → 0 for that route. The other quantum components are already counted in the source's d^{1.5+o(1)} time and are not limiting: block-encoding by Hamiltonian simulation at Õ(√d·d^{o(1)}) per use (Theorem 2.10), about O(d log d) tomography samples per iteration (Section 3), and O(log d) power iterations.\n\nThe Zoo states its claim as \"Polynomial\", with Õ(d^{3/2}) against Õ(d²). The polynomial label holds as a query-model type of degree 4/3, not a quadratic one. It fails end to end under explicit classical input, because of an interface cost: the d² entries must be loaded. The Zoo writes Õ(d^{3/2}), but the source states d^{1.5+o(1)}: the d^{o(1)} factor comes from the Hamiltonian-simulation-based block-encoding and need not be polylogarithmic. The classical baseline Õ(d²) is accurate and tight. The formal statements of Corollaries 4.11, 5.2 and 5.4 could not be retrieved from the HTML renderings (the retrieval truncated before Sections 4.4–5), so four things remain unverified: the exact ε and γ dependence, the success probabilities, and the cost statistic of the classical lower bound. Two data would sharpen the result. One is the formal statistic of Corollary 5.2 (worst-case versus expected), which fixes how Proposition 3 transfers. The other is a documented passive-QROM or structured-oracle implementation cost, which would define a separate contract (listed among the candidate variants) where the query-model speedup could appear in logical work under a named hardware assumption.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z84-1",
+    "Algorithm": "Quantum noisy power method with block-encoding and time-efficient unbiased pure-state tomography (Chen, Gilyén, de Wolf, SODA 2025, arXiv:2405.14765; second algorithm, Corollary 4.11 with q = 1, s = d; d^{1.5+o(1)} time)",
+    "Family": "Not assigned (historical Zoo section label not verified)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given a d×d Hermitian matrix A with ‖A‖ ≤ 1 and constant gap γ = |λ1| − |λ2|, output a classical unit vector v with ‖v − v1‖2 ≤ ε up to global phase, where v1 is the top eigenvector.",
+    "Input access": "Audit promise (step 1(d)): the d² entries (polylog(d/ε) bits each) are stored explicitly in classical memory; the coprocessor receives them only through controller-issued operations. The source's model is a QROM/coherent entry oracle O_A: |i,j>|0> -> |i,j>|A_ij> (Section 2.1), with classical query access to entries for classical algorithms.",
+    "Output and accuracy": "Classical d-dimensional vector; ℓ2 error ε (constant) up to global phase; success probability ≥ 2/3 (bounded-error convention, Section 2.1), amplifiable.",
+    "Quantum primitive / cost": "K = O(log(d/ε)/γ) noisy power iterations. Each iteration prepares |w_k>, applies a block-encoding of A (Theorem 2.10: Õ(√d·(d/ε)^{o(1)}) queries/time per use, s = d) and runs unbiased tomography with O(d log d/ε'^2) samples. Total d^{1.5+o(1)} QROM queries and time for constant γ, ε (Corollary 4.11, intro summary). On the reference machine with explicit data: QROM construction Θ(d²) plus active lookup O(d²·polylog d) per call, giving about d^{3.5+o(1)} for this route. Every hybrid procedure needs Ω(d²) reads (Proposition 3 with Corollary 5.2).",
+    "Classical comparator / cost": "Power method from a random start (Theorem 4.1 of the source, Hardt–Price, with exact matrix–vector products): K = O(log(d/ε)/γ) iterations at d² multiply-adds each, U_C = O(d² log(d/ε)/γ · polylog d) = Õ(d²). Lower bound L_C = Ω(d²) queries for every classical algorithm (Corollary 5.2), hence Ω(d²) work.",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(iii) conditional",
+    "Logical scope": "End-to-end logical work on the reference machine, explicit classical input, constant γ and ε, constant success probability. The polylog ceiling bounds every hybrid procedure with this interface (Proposition 3 transfer of the Ω(d²) classical randomized query lower bound). Separately, a polynomial separation (degree 4/3) is certified in the source's coherent entry-oracle query model against all classical algorithms.",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "The Zoo's 'Polynomial' (Õ(d^{3/2}) vs Õ(d²)) survives only as a query-model type in the coherent-oracle/QROM model: S_q = d^{1/2±o(1)}, g = 1/4, k = 4/3 (not quadratic). It does not survive as an end-to-end type under explicit classical input: reading d² entries is necessary for every hybrid procedure, leaving an O(polylog d) ceiling (source of discrepancy: interface cost). The source states d^{1.5+o(1)}, not Õ(d^{1.5}); the d^{o(1)} factor comes from Hamiltonian-simulation-based block-encoding. The classical baseline Õ(d²) is accurate and tight.",
+    "Scientific cautions": "The formal statements of Corollaries 4.11, 5.2 and 5.4 were not retrieved (HTML renderings truncated before Sections 4.4–5); the ε and γ dependence of Algorithm 2 (linear in 1/ε per footnote 5), the success probabilities and the statistic of the classical lower bound come from introduction summaries. The Proposition 3 transfer assumes Corollary 5.2 lower-bounds the worst-case randomized bounded-error query complexity over constant-gap instances; the hard instances are Gaussian-based and need finite-precision discretisation. With passive QROM (unit-cost coherent access) as an unproven architecture assumption, the query separation could reach logical work, but QROM construction from data still costs Θ(d²) for M = 1. The speedup erodes if ε shrinks with d (quantum cost linear in 1/ε vs classical logarithmic).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "Source: arXiv:2405.14765 (SODA 2025, pp. 994–1036); record identifiers unassigned",
+    "Speedup ceiling": "End-to-end (explicit classical input, constant γ, ε): S_E2E ≤ U_C/L_in = O(d² polylog d)/Ω(d²) = O(polylog d) for every hybrid procedure. For the evaluated QROM-with-active-lookup route, S_E2E → 0. Query model: S_q ≤ U_C/L_Q = d²/Ω̃(d^{1.5}) = Õ(d^{1/2}).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query-model type: the source's coherent entry-oracle (QROM) model vs classical entry queries, constant γ and ε. End-to-end type: logical work on the reference machine with explicit classical input; only a polylog ceiling is established, and divergence is not certified.",
+    "Type evidence": "Query model: L_C = Ω(d²) (Corollary 5.2), U_C = d² (read all entries), U_Q = d^{1.5+o(1)} (Corollary 4.11), L_Q = Ω̃(d^{1.5}) (Corollary 5.4), so S_q = d^{1/2±o(1)}, g = (1/2)/2 = 1/4, k = 1/(1−g) = 4/3. End-to-end: L_in = Ω(d²) for every hybrid procedure (Proposition 3) and U_C = Õ(d²), giving S_E2E = O(polylog d); a lower ratio showing S_E2E → ∞ is not available, so the type stays Not determined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None beyond the source's headline regime (constant gap γ and constant ε); audit promise of step 1(d): explicit classical input data replaces the QROM/coherent entry oracle."
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra and spectral problems",
+    "subfamily": "Classical-output top-eigenvector approximation for dense Hermitian matrices with entry access"
+   },
+   "nominal_claim": {
+    "statement": "Given query access to the matrix elements of a d×d Hermitian matrix A, obtain a classical description of the principal eigenvector; the quantum algorithm of [462] runs in time Õ(d^{3/2}) whereas the best classical algorithm runs in time Õ(d^2).",
+    "source": "Quantum Algorithm Zoo, entry 'Computing the Principal Eigenvector', citing [462] Chen, Gilyén, de Wolf, SODA 2025, arXiv:2405.14765",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "time (query access to matrix entries)"
+   },
+   "contract": {
+    "task": "Approximate the top eigenvector v1 of a d×d Hermitian A (‖A‖ ≤ 1) and output it as a classical vector.",
+    "claim_under_test": "Quantum time d^{1.5+o(1)} (Zoo: Õ(d^{3/2})) vs classical Õ(d²): a polynomial end-to-end speedup for constant gap and precision.",
+    "input": {
+     "classical": "d² real entries of polylog(d/ε) bits stored explicitly in the controller's memory (random access, one word read per entry access).",
+     "quantum": "Audit promise: same explicit classical data; the coprocessor receives information only via controller-issued operations (any QROM must be built and accessed at its implementation cost). Source model: QROM entry oracle O_A with unit query cost."
+    },
+    "output": "Classical unit vector v ∈ R^d (or C^d).",
+    "accuracy": "‖v − e^{iφ}v1‖2 ≤ ε for some phase φ; ε constant.",
+    "reliability": "Success probability ≥ 2/3 (constant), amplifiable.",
+    "instances": {
+     "N": "d (matrix dimension); input size n = d²·b with b = polylog(d/ε) bits per entry",
+     "family": "Hermitian d×d matrices with ‖A‖ ≤ 1 and gap γ = |λ1| − |λ2| bounded below by a constant",
+     "parameters_and_scaling": "d grows; γ = Θ(1) fixed; ε = Θ(1) fixed; δ = 1/3 fixed; s = d (dense); q = 1; output length d; data-register width O(log d) plus ancillas for the quantum route; M = 1."
+    },
+    "workload": "One matrix, one top-eigenvector output (M = 1); repetitions internal to the power method and tomography.",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations plus logical gates/measurements); query complexity reported separately",
+     "statistic": "Worst case over admissible inputs (bounded-error)"
+    },
+    "comparator": "Classical power method with random start (source Theorem 4.1, Hardt–Price), Õ(d²) work; tight against the Ω(d²) classical query lower bound (Corollary 5.2), which covers every classical algorithm.",
+    "route": "Algorithm 2 of the source: noisy power method with block-encoding of A (Theorem 2.10) and unbiased pure-state tomography (Section 3), d^{1.5+o(1)} in the QROM model; on the reference machine, QROM construction plus active lookup per call."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract with the step 1(d) classical-input audit promise).",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (data supplied explicitly; no per-instance construction)",
+      "case": "not applicable",
+      "evidence": "contract"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (single randomized run with success probability ≥ 0.9; constant-factor repetition for higher reliability)",
+      "evidence": "S2 Theorem 4.1"
+     },
+     "cost_per_run": {
+      "expression": "K·(d² multiply-adds + O(d) normalisation), K = 10|λ1|/γ·log(20d/ε) = O(log d) for constant γ, ε; arithmetic on polylog(d/ε)-bit numbers costs polylog d word operations",
+      "unit": "word-RAM operations",
+      "total_order": "O(d² log d · polylog d) = Õ(d²)",
+      "conditions": "constant γ, ε",
+      "evidence": "S2 Theorem 4.1 (iteration count); own derivation of the per-iteration cost (one dense matrix–vector product)"
+     },
+     "postprocessing": {
+      "expression": "O(d) normalisation, included above",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "upper": "U_C = Õ(d²) (own derivation from S2 Theorem 4.1)",
+      "lower": "L_C = Ω(d²) queries, hence Ω(d²) work, for every classical algorithm (S1 abstract; S2/S3 Corollary 5.2, statement summarised)",
+      "tight": "Θ̃(d²)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Building a QROM/active-lookup structure for the d² entries from explicit data: Ω(d²) reads and at least Θ(d²·b) writes/description length; in addition every hybrid procedure needs Ω(d²) reads (Proposition 3 + Corollary 5.2)",
+      "case": "(iii) data-dependent construction",
+      "evidence": "methodology step 4(iii); S3 Section 2.1 (QROM input model)"
+     },
+     "number_of_runs": {
+      "expression": "K = O(log(d/ε)/γ) power iterations; per iteration O(d log d/ε'^2) tomography samples (each a separate circuit run), ε' set to meet the noise conditions of Theorem 4.1",
+      "evidence": "S2 Theorem 4.1; S3 Section 3 summary (tomography O(d log d/ε²) conditional samples)"
+     },
+     "cost_per_run": {
+      "preparation": "Prepare |w_k> from the classical iterate (O(d) gates or a d-entry QROM, rebuilt each iteration at O(d) cost)",
+      "primitive": "Block-encoding of A via Hamiltonian simulation: Õ(√d·(d/ε)^{o(1)}) oracle calls and gates per use (Theorem 2.10, s = d). Oracle calls are charged as queries in the source; on the reference machine each call to an arbitrary d²-word table by active lookup costs O(d²·polylog d) gates.",
+      "measurement": "Computational-basis and interference measurements for unbiased tomography: O(1) per sample, O(d log d) samples per iteration",
+      "evidence": "S3 Theorem 2.10, Section 3; S2/S3 Corollary 4.11 (summary)"
+     },
+     "postprocessing": {
+      "expression": "Classical reconstruction and normalisation of the iterate: Õ(d) per iteration, Õ(d) total for constant γ, ε",
+      "evidence": "own derivation from the tomography description"
+     },
+     "total": {
+      "source_model": "U_Q = d^{1.5+o(1)} time with unit-cost QROM queries (Corollary 4.11, intro summary); L_Q = Ω̃(d^{1.5}) queries (Corollary 5.4)",
+      "reference_machine_evaluated_route": "Θ(d²) construction + d^{1.5+o(1)} calls × O(d² polylog d) per active lookup = d^{3.5+o(1)} (own derivation)",
+      "reference_machine_all_procedures_lower": "L_in = Ω(d²) reads (Proposition 3 with R_δ(f) = Ω(d²) from Corollary 5.2)",
+      "shared_dependencies": "The d² entry reads are counted once, as construction (input interface); per-call lookup gates go to the primitive and are not double-counted with construction; tomography samples are counted once as runs, with their measurements charged to measurement."
+     }
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial speedup in query complexity (source coherent entry-oracle model)",
+     "comparator": "All classical algorithms with entry-query access",
+     "L_C": "Ω(d²) queries (Corollary 5.2; S1 abstract)",
+     "U_C": "d² queries (read all entries, then compute)",
+     "L_Q": "Ω̃(d^{1.5}) queries (Corollary 5.4; S1 abstract)",
+     "U_Q": "d^{1.5+o(1)} queries (Corollary 4.11; S1 abstract)",
+     "inequality_for_S": "d^{1/2−o(1)} ≤ L_C/U_Q ≤ S_q ≤ U_C/L_Q = Õ(d^{1/2})",
+     "propositions_used": [
+      "Evidence-to-claim matrix: L_C with U_Q, and U_C with L_Q"
+     ],
+     "scope": "Query model with coherent oracle O_A; every classical algorithm; constant γ, ε; bounded error",
+     "assumptions": [
+      "Coherent entry oracle (QROM) charged at one query per call",
+      "Formal statistics of Corollaries 5.2/5.4 as summarised in the source introduction"
+     ],
+     "verdict": "Established advantage",
+     "ceiling": "Õ(d^{1/2})",
+     "type": "Polynomial",
+     "g": "1/4",
+     "k": "4/3",
+     "justification": "Classical query complexity is Θ(d²) and quantum query complexity is d^{1.5±o(1)}, so S_q = d^{1/2±o(1)}. Then log S_q/log C_C → (1/2)/2 = 1/4, giving C_Q = C_C^{3/4+o(1)}."
+    },
+    {
+     "claim": "Polynomial end-to-end time speedup (Zoo: Õ(d^{3/2}) vs Õ(d²))",
+     "comparator": "Classical power method, Õ(d²) (Theorem 4.1), tight by Corollary 5.2",
+     "L_C": "Ω(d²) (Corollary 5.2)",
+     "U_C": "O(d² polylog d) (own derivation from Theorem 4.1)",
+     "L_Q": "Ω(d²) reads for every hybrid procedure with explicit classical input (Proposition 3 with R_δ(f) = Ω(d²))",
+     "U_Q": "Evaluated route d^{3.5+o(1)} with active lookup (own derivation); the d^{1.5+o(1)} bound holds only with unit-cost preloaded QROM",
+     "inequality_for_S": "S_E2E ≤ U_C/max{L_in, L_out} = O(d² polylog d)/Ω(d²) = O(polylog d); L_out = Ω(d) (output of d words) is dominated",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling)",
+      "Proposition 3 (classical-access transfer)",
+      "Evidence-to-claim matrix: U_C with L_Q"
+     ],
+     "scope": "Every hybrid procedure on the reference machine with explicit classical input; constant γ, ε; worst-case bounded-error statistic",
+     "assumptions": [
+      "Corollary 5.2 lower-bounds the worst-case randomized bounded-error query complexity over constant-gap instances (statement not retrieved verbatim)",
+      "Entries of polylog(d/ε) bits"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(polylog d); log C_C = Θ(log d), so no positive g is possible",
+     "type": "Not determined",
+     "g": "0 at most (any end-to-end speedup is at most polylogarithmic)",
+     "k": null,
+     "justification": "With the data in classical memory, the coprocessor learns A only through controller reads, so every hybrid procedure inherits the Ω(d²) classical randomized query lower bound. The classical method achieves Õ(d²), hence S_E2E = O(polylog d) task-wide. The evaluated QROM route is worse, since per-call active lookup makes its cost exceed the classical one."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction / input loading (reading d² entries, QROM build)",
+      "cost": "Θ(d²) to Θ(d² polylog d)",
+      "S_j": "Θ(polylog d) at most; shared lower bound for every hybrid procedure"
+     },
+     {
+      "name": "Per-query data access (active lookup over d² words per oracle call)",
+      "cost": "d^{1.5+o(1)} × O(d² polylog d) = d^{3.5+o(1)}",
+      "S_j": "→ 0 (d^{−1.5−o(1)})"
+     },
+     {
+      "name": "Quantum processing (block-encoding/QSVT gates excluding oracle, state preparation of iterates)",
+      "cost": "d^{1.5+o(1)}",
+      "S_j": "d^{1/2−o(1)}"
+     },
+     {
+      "name": "Extraction (tomography measurements, O(d log d) samples per iteration, K = O(log d) iterations)",
+      "cost": "Õ(d) measurements; their circuits are counted in the processing component",
+      "S_j": "Ω̃(d)"
+     },
+     {
+      "name": "Classical processing (reconstruction, normalisation)",
+      "cost": "Õ(d)",
+      "S_j": "Ω̃(d)"
+     }
+    ],
+    "dominant_component": "For the verdict: the shared input-loading cost, reading Ω(d²) explicitly stored entries, which bounds every hybrid procedure against the Õ(d²) classical cost. For the evaluated route: per-query active lookup, d^{3.5+o(1)}, which drives S_E2E → 0.",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (reading d² entries; Proposition 3 transfer of Corollary 5.2)",
+     "Route-specific interface cost (per-query QROM access by active lookup) for the evaluated route",
+     "Unfavorable scaling if ε decreases with d (quantum cost linear in 1/ε vs classical log(1/ε)) — outside this contract"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Y. Chen, A. Gilyén, R. de Wolf, 'A Quantum Speed-Up for Approximating the Top Eigenvectors of a Matrix', SODA 2025, pp. 994–1036",
+     "identifier": "arXiv:2405.14765",
+     "locator": "arXiv abstract page",
+     "result": "Constant-gap setting; Algorithm 1 Õ(d^{1.75}); Algorithm 2 d^{1.5+o(1)}; top-q q·d^{1.5+o(1)}; classical Ω(d²) queries for any classical algorithm; quantum Ω̃(d^{1.5}) query lower bound",
+     "status": "provided and consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "Same paper, arXiv HTML renderings v1/v2",
+     "identifier": "arXiv:2405.14765v1, v2",
+     "locator": "Introduction (results summary, footnote 5), Section 2.1 (bounded error 2/3, QROM), Theorem 4.1 (noisy power method, K = 10|λ1|/γ·log(20d/ε), probability 0.9), Theorem 4.2, Corollary 4.3, Section 4.3 intro (Õ(d^{1.75}/(γ²ε)))",
+     "result": "Classical power-method iteration count; error and input model; Algorithm 1 cost; summaries of Corollaries 4.11, 4.12, 5.2, 5.4",
+     "status": "consulted partially (retrieval truncated before Section 4.4 and Section 5; formal statements of Corollaries 4.11, 5.2, 5.4 not read)"
+    },
+    {
+     "id": "S3",
+     "reference": "Same paper, ar5iv rendering",
+     "identifier": "https://ar5iv.labs.arxiv.org/html/2405.14765",
+     "locator": "Section 2.1 (O_A oracle, QROM, Õ(1)-bit reals), Theorem 2.8 (Low), Theorem 2.10 (block-encoding Õ(√s (s/ε)^{o(1)})), Section 3 summary (O(d log d/ε²) samples), Section 5 summary (hard instance (1/d)uuᵀ + N)",
+     "result": "Input model, block-encoding cost, tomography sample count, lower-bound construction",
+     "status": "consulted partially"
+    },
+    {
+     "id": "S4",
+     "reference": "Quantum Algorithm Zoo, entry 'Computing the Principal Eigenvector'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "entry 'Computing the Principal Eigenvector', reference [462]",
+     "result": "Nominal claim: Polynomial; Õ(d^{3/2}) quantum vs Õ(d²) classical",
+     "status": "provided and consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "M. Hardt, E. Price, 'The noisy power method: a meta algorithm with applications', NeurIPS 2014",
+     "identifier": null,
+     "locator": "as restated in S2 Theorem 4.1",
+     "result": "Noisy power method convergence",
+     "status": "cited in S2; not consulted directly"
+    },
+    {
+     "id": "S6",
+     "reference": "G. H. Low, Hamiltonian simulation with nearly optimal dependence on all parameters (as cited in S3 Theorem 2.8)",
+     "identifier": null,
+     "locator": "as restated in S3 Theorem 2.8",
+     "result": "Source of the d^{o(1)} factor in the block-encoding",
+     "status": "cited in S3; not consulted directly"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum upper bound (Corollary 4.11) exact form",
+     "reason": "Formal statement not retrieved; only the d^{1.5+o(1)} constant-γ, ε summary and linear 1/ε dependence (footnote 5) were read",
+     "evidence_needed": "Verbatim Corollary 4.11 / Theorem 4.6 with γ, ε, δ dependence and the form of the d^{o(1)} factor"
+    },
+    {
+     "field": "Classical lower bound statistic (Corollary 5.2)",
+     "reason": "Formal statement not retrieved; needed to confirm the worst-case vs expected statistic and the ε range for the Proposition 3 transfer",
+     "evidence_needed": "Verbatim Theorem 5.1 / Corollary 5.2"
+    },
+    {
+     "field": "Quantum query lower bound (Corollary 5.4) regime",
+     "reason": "Only the Ω̃(d^{1.5}) summary was read",
+     "evidence_needed": "Verbatim Corollary 5.4 with ε, γ regime"
+    },
+    {
+     "field": "QROM implementation cost",
+     "reason": "The source assumes unit-cost QROM; no implementation cost on the reference machine is given",
+     "evidence_needed": "A declared QROM/QRAM architecture with per-query and construction costs (needed only for a preloaded-memory variant)"
+    },
+    {
+     "field": "Finite-size crossover",
+     "reason": "No constants for either procedure",
+     "evidence_needed": "Explicit constants for the power method and for Algorithm 2's gate counts"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z84-1",
+   "field": "Input",
+   "change": "Preloaded coherent memory (QROM/QRAM) supplied as the input, with polylog per-query access cost as an architecture assumption and construction outside the per-instance account",
+   "expected_effect": "Proposition 3 no longer applies; quantum logical work d^{1.5+o(1)}·polylog vs classical Θ̃(d²) gives a polynomial (k = 4/3) separation, recorded under a named hardware/interface premise (kind (b)) rather than as established."
+  },
+  {
+   "based_on": "Z84-1",
+   "field": "Input",
+   "change": "Matrix entries given implicitly by a polylog-size classical circuit (structured oracle) instead of explicit data",
+   "expected_effect": "The oracle costs polylog gates, so the query separation d^{1/2} could carry to end-to-end work. The classical Ω(d²) bound holds only for black-box access, and structure-exploiting classical methods must be checked."
+  },
+  {
+   "based_on": "Z84-1",
+   "field": "Accuracy",
+   "change": "ε = 1/poly(d) instead of constant",
+   "expected_effect": "Quantum cost grows linearly in 1/ε (footnote 5) while classical grows only logarithmically. The query speedup shrinks and inverts for ε ≲ d^{-1/2} (unfavorable scaling)."
+  },
+  {
+   "based_on": "Z84-1",
+   "field": "Instances",
+   "change": "Gap γ decreasing with d",
+   "expected_effect": "Classical cost scales as 1/γ (power method) or 1/√γ (Lanczos). The quantum γ dependence (not verified for Algorithm 2; Algorithm 1 has 1/γ²) may erode the separation."
+  },
+  {
+   "based_on": "Z84-1",
+   "field": "Instances",
+   "change": "s-sparse A with sparse query access",
+   "expected_effect": "Quantum q·√s·d^{1+o(1)} (Corollary 4.11) vs classical O(s·d·log d) power method. A sparse classical lower bound is needed; with explicit data, Proposition 3 again bounds every hybrid procedure by reading costs."
+  },
+  {
+   "based_on": "Z84-1",
+   "field": "Output",
+   "change": "Quantum state |v1> instead of a classical vector (Corollary 4.12, (d/γ)^{1+o(1)})",
+   "expected_effect": "This is a different task. It needs a classical readout to be compared, and the explicit-data reading bound Ω(d²) still applies under classical input."
+  },
+  {
+   "based_on": "Z84-1",
+   "field": "Output",
+   "change": "Top-q eigenspace (classical description)",
+   "expected_effect": "Quantum q·d^{1.5+o(1)} vs classical block power/Lanczos Õ(q·d²). The query separation is the same; end to end, the explicit-data ceiling applies."
+  },
+  {
+   "based_on": "Z84-1",
+   "field": "Route",
+   "change": "Algorithm 1 (Gaussian phase estimation per entry, Theorem 4.5, Õ(d^{1.75}/(γ²ε)))",
+   "expected_effect": "Query-model speedup d^{1/4} (g = 1/8); the end-to-end explicit-data ceiling is unchanged."
+  },
+  {
+   "based_on": "Z84-1",
+   "field": "Workload",
+   "change": "M > 1 eigenvector tasks on matrices sharing a preloaded QROM, or repeated queries on the same matrix",
+   "expected_effect": "The QROM construction cost is amortised, but the per-query access cost remains; this is outside the M = 1 methodology."
+  }
+ ]
+}

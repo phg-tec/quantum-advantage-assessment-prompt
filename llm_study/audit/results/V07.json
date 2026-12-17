@@ -1,0 +1,336 @@
+{
+ "written_assessment": "V07-1 — Quantum data fitting (Wiebe, Braun and Lloyd, PRL 109, 050505 (2012), arXiv:1204.5242). Status: LLM assessment pending human review.\n\nVerdict: No claimed advantage within scope. The negative tier is (ii) parameter-restricted. The task is to estimate the normalized least-squares fit quality Q = ||P_F y||²/||y||² to an additive error δ with constant failure probability. Here F is an N×M fit matrix (N data points, M ≤ N fit functions), at most s nonzeros per row and column, and conditioning κ in the source's sense. Up to the I(F) embedding, Q is the quantity |⟨y|I(F)|λ⟩|² that Algorithm 2 estimates. The comparison is end-to-end logical work on the reference machine against a conjugate-gradient least-squares solver, either LSQR (Paige and Saunders 1982) or CG on the normal equations. The source states its result in an oracle model: oracles for the nonzero entries of F, plus a quantum black box that supplies copies of |y⟩. In that model it reports Õ(log N·s³κ⁴/(εδ²)) oracle queries for fit-quality estimation (Eq. 14 of S1, consulted through the ar5iv rendering). The abstract claims the method \"efficiently determines the quality of a least-squares fit over an exponentially large data set\", and the introduction says classical computers are unlikely to solve similar problems efficiently. That is an implied exponential advantage, but S1 gives no quantitative classical comparison.\n\nThe data being fitted are classical points (x_i, y_i), and the source substitutes quantum access for them. Under step 1(d), record 1 therefore gives both sides explicit classical data and fixes the classical readout to the scalar Q at additive error δ. Proposition 2 then applies, through a witness of my own construction. Take s ≥ 2 and let the columns of F be normalized indicators of disjoint blocks of s rows. Then F†F = I, κ = 1, the sparsity is s, and with y = (1,…,1) we get Q = 1. Replacing any single y_i by the word value N moves Q to about 1/s + o(1). No δ-accurate output can be correct for both instances when δ < (1 − 1/s)/4, which is guaranteed for δ < 1/8 because s ≥ 2. So every hybrid procedure needs at least (1 − 2p_f)N memory reads: L_in = Ω(N).\n\nFor the classical upper bound, CGLS/LSQR with k = O(κ log(1/δ)) iterations, each costing O(nnz(F) + N + M) = O(sN), returns ||F x_k||²/||y||² within δ. This gives U_C = O(sNκ log(1/δ)) word operations in the arithmetic model. The iteration count is my own derivation from the standard CG error bound, and finite precision adds at most a polylogarithmic factor. The resulting ceiling is S_E2E ≤ U_C/L_in = O(sκ log(1/δ)/(1 − 2p_f)). It is O(1) uniformly in N when s, κ and δ are fixed. Hence the negative tier is \"(ii) parameter-restricted\": it relies on these source-free parameters staying fixed.\n\nThe controlling cost is the shared input interface: reading the N explicitly supplied values. The classical solver pays this too, so it limits every procedure with this interface, not only the evaluated route. The evaluated quantum route has further costs. It must compute state-loading parameters for |y⟩ from the explicit data (Θ(N), construction case (iii)). It must implement the F oracle and each copy of |y⟩, at about O(N) or O(sN) gates per call with active lookup, or polylog N per call only under an unproven QRAM assumption. It also needs O(1/δ²) swap-test repetitions. With active lookup, its upper bound Õ(N·s³κ⁴/δ³·polylog N) is above the classical bound, so its end-to-end ratio goes to zero as the parameters grow.\n\nThe nominal exponential speedup survives only as a query count in the source's oracle model, and even there it has no matched classical counterpart, because the black box that prepares |y⟩ has no classical equivalent. The query-model type is therefore Not determined. End to end, the speedup is limited to the bounded ceiling above. A bounded type is not certified, because an O(1) ceiling alone does not establish Θ(1). The difference between the nominal claim and this result comes from the interface cost of loading the data, which the source acknowledges: the method is \"better suited for approximating the output of quantum devices than the classical outputs of experiments\".\n\nWhat could change the picture, listed as candidate variants: input given as states produced by a quantum device, preloaded coherent memory, low-rank sampling access (where dequantized regression, Gilyén–Lloyd–Tang 2018 and Chia et al. 2020, is the relevant comparator), a full classical λ vector as output (Algorithm 3), or δ that shrinks with N. Missing data:\n- an explicit overall success probability for the quantum route;\n- implementation costs for the oracles;\n- a published classical analysis at exactly this accuracy;\n- quantum lower bounds in the source's oracle model.\n\nSources I actually consulted: the arXiv abstract page and the ar5iv HTML of S1 (the arXiv PDFs could not be decoded); the arXiv abstract page of Gilyén–Lloyd–Tang (abstract only); and bibliographic search results for LSQR. Sources cited but not consulted: HHL 2009, Chia et al. 2020, Beals et al. 2001, and Saad's textbook.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V07-1",
+    "Algorithm": "Quantum data fitting (Wiebe, Braun, Lloyd 2012; Algorithm 2: fit-quality estimation via HHL-type inversion of I(F) and swap test)",
+    "Family": "Machine learning / linear systems (least-squares data fitting)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Estimate the normalized least-squares fit quality Q = ||P_F y||^2/||y||^2 = |<y|I(F)|lambda>|^2 (equivalently 1 - E/||y||^2, E = min_lambda ||F lambda - y||^2) for an N x M fit matrix F (M <= N) and data vector y.",
+    "Input access": "Audit promise (step 1(d)): F (s-sparse rows/columns, F_ij = f_j(x_i)) and y supplied as explicit classical data in memory (O(log N)-bit words); the quantum route must build its own sparse-entry oracle for F and state preparation for |y> from these data. Source model: quantum oracles for nonzero entries of F and a black box yielding copies of |y>.",
+    "Output and accuracy": "Classical scalar estimate of Q within additive error delta (source's delta in Eq. 14), constant failure probability p_f <= 1/3 (source: 'with high probability', unspecified).",
+    "Quantum primitive / cost": "Source (S1 Eq. 14, 16): O~(log N s^3 kappa^4/(epsilon delta^2)) oracle queries (inversion accuracy epsilon; epsilon = Theta(delta) needed, giving O~(log N s^3 kappa^4/delta^3), own derivation). End-to-end under explicit data: Theta(N) construction of loading parameters plus per-call oracle/state-preparation implementation: O~(N s^3 kappa^4/delta^3 polylog N) with active lookup; O(sN) + O~(polylog N s^3 kappa^4/delta^3) only under a QRAM assumption.",
+    "Classical comparator / cost": "CGLS/LSQR (Paige & Saunders 1982) on the sparse least-squares problem: O(kappa log(1/delta)) iterations of O(nnz(F)+N+M) = O(sN) work, then O(N) to form ||F x_k||^2/||y||^2: U_C = O(sN kappa log(1/delta)) (upper, selected implementation; iteration count own derivation from standard CG bound). Lower bound L_C = (1-2p_f)N (Proposition 2, every procedure).",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(ii) parameter-restricted",
+    "Logical scope": "Every hybrid procedure with explicit classical input of y (Proposition 2, common-witness sensitivity shown for instances with s >= 2, kappa = 1, delta < 1/8); end-to-end logical work, worst-case expected cost; ceiling O(s kappa log(1/delta)) is O(1) in N for fixed s, kappa, delta.",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "Implied exponential speedup ('efficiently determines the quality of a least-squares fit over an exponentially large data set') holds only as a query count in the source's oracle model with a |y> state-preparation black box, without a matched classical query model; under explicit classical data the Omega(N) loading cost, shared with the classical solver, limits the end-to-end speedup to O(s kappa log(1/delta)).",
+    "Scientific cautions": "Witness for Proposition 2 is own construction (block-indicator columns, y all ones, one entry changed to value N). Quantum query bound in S1 uses HHL-era simulation; source footnote corrects sparsity dependence. Source gives no overall success probability. QRAM per-query polylog cost is an unproven hardware assumption (b) and does not affect the ceiling since L_in holds for every procedure. If delta decreases with N, the quantum route's 1/delta^3 dependence versus classical log(1/delta) makes the comparison worse (unfavorable scaling). Source itself notes the method is better suited to outputs of quantum devices than to classical experimental data.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "S_E2E <= U_C/L_in = O(s kappa log(1/delta)/(1-2p_f)); O(1) for fixed s, kappa, delta (bounded, parameter-restricted).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (word-RAM + coprocessor), worst-case expected cost; source query count recorded separately in its oracle model.",
+    "Type evidence": "Only a ceiling O(s kappa log(1/delta)) is established; O(1) ceiling does not certify Theta(1). Source query bound polylog(N) in an oracle model (|y> state-preparation black box) has no matched classical lower bound, so the query-model type is not determined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None (step 1(d) audit promise: explicit classical data in place of quantum oracles/state preparation, and scalar readout of the fit quality at additive error delta)."
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra and regression",
+    "subfamily": "Scalar estimation from a least-squares solution (fit quality / overlap)"
+   },
+   "nominal_claim": {
+    "statement": "'efficiently determines the quality of a least-squares fit over an exponentially large data set' (abstract); 'it is unlikely that classical computers can efficiently solve similar problems' (introduction); fit quality via Algorithm 2 in O~(log N s^3 kappa^4/(epsilon delta^2)) queries (Eq. 14).",
+    "source": "S1 (Wiebe, Braun, Lloyd 2012), abstract, introduction, Eq. (14); input field 7: not specified",
+    "claimed_type": "Exponential (implied: polylog N vs classical dependence on N); no quantitative classical comparison stated",
+    "claimed_resource": "Oracle queries (query complexity in the sparse-oracle + state-preparation black-box model)"
+   },
+   "contract": {
+    "task": "Estimate Q = ||P_F y||^2/||y||^2 for least-squares fitting of y by the columns of F.",
+    "claim_under_test": "Superpolynomial (exponential) speedup in N of quantum over classical computation for estimating fit quality, end-to-end logical work.",
+    "input": {
+     "classical": "Explicit F (sparse format, <= s nonzeros per row/column) and y (N words of O(log N) bits) in memory.",
+     "quantum": "Same explicit data; the coprocessor receives information only through controller-issued operations; route must construct sparse-entry oracle for F and state preparation for |y> (source assumed these as black boxes)."
+    },
+    "output": "Classical scalar estimate of Q.",
+    "accuracy": "Additive error delta on Q (source's delta); inversion accuracy epsilon = Theta(delta) on the quantum side.",
+    "reliability": "Success probability >= 1 - p_f, p_f <= 1/3 constant (source: 'high probability').",
+    "instances": {
+     "N": "Number of data points (rows of F); M <= N fit functions.",
+     "family": "Real/complex N x M matrices F with row/column sparsity <= s, 1/kappa^2 <= ||F^dagger F||, ||F F^dagger|| <= 1 with kappa bounding sqrt of condition numbers (source normalization); arbitrary y.",
+     "parameters_and_scaling": "s, kappa, delta independent of N (free parameters, kept explicit; ceiling bounded when fixed); M <= N; word size O(log N); epsilon = Theta(delta); M = 1 task."
+    },
+    "workload": "One fit-quality estimate on one instance (M=1); quantum: O(1/delta^2) swap-test runs included.",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations + logical gates/measurements); source query count recorded separately",
+     "statistic": "Worst-case expected cost"
+    },
+    "comparator": "Best documented: conjugate-gradient least squares (LSQR / CGLS) on sparse F; dequantized regression not applicable under explicit data without sampling structure (listed as candidate variant).",
+    "route": "S1 Algorithm 2: HHL-type application of I(F)^{-1} I(F^dagger) to |y>, swap test with |y>, O(1/delta^2) samples; with oracles implemented from explicit data (active lookup) or QRAM (assumption)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Proposition 2 (explicit data) activated by the step 1(d) audit promise"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (data supplied explicitly; reading counted in run)",
+      "case": "Not applicable",
+      "evidence": "Contract"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic)",
+      "evidence": "Own"
+     },
+     "cost_per_run": {
+      "expression": "O(kappa log(1/delta)) LSQR/CGLS iterations x O(nnz(F)+N+M) = O(sN kappa log(1/delta)) word operations",
+      "unit": "word-RAM operations (arithmetic model, polylog finite-precision overhead)",
+      "conditions": "M <= N, sparsity s, condition number kappa",
+      "evidence": "S3 (method), S8 (standard CG bound; not consulted); iteration count to delta-accurate Q is own derivation: ||F x_k - P y|| <= 2((kappa-1)/(kappa+1))^k ||P y||"
+     },
+     "postprocessing": {
+      "expression": "O(N) to compute ||F x_k||^2/||y||^2",
+      "evidence": "Own"
+     },
+     "total": {
+      "expression": "U_C = O(sN kappa log(1/delta)); L_C = (1-2p_f)N",
+      "unit": "logical work",
+      "evidence": "S3, S8, own derivation; Proposition 2 (S6)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Theta(N) reads + O(N) work to compute state-loading parameters for |y> (e.g. partial-norm tree); O(sN) to build sparse access structure for F",
+      "case": "(iii) data-dependent construction; instance-independent compilation (i) reported outside; circuit compilation (ii) absorbed",
+      "evidence": "Own derivation from contract; S6 step 4(iii)"
+     },
+     "number_of_runs": {
+      "expression": "O(1/delta^2) swap-test samples, each including inversion repetitions; included in Eq. 14 query count O~(log N s^3 kappa^4/(epsilon delta^2))",
+      "evidence": "S1 Eq. (14), (16)"
+     },
+     "cost_per_run": {
+      "preparation": "2 copies of |y> per run (one inverted branch, one reference) times inversion repetitions: O(N) gates per copy with active loading circuit; O(polylog N) per copy only under QRAM assumption",
+      "primitive": "O~(log N s^3 kappa^4/epsilon) oracle queries per run (S1 Eq. 16); charged by implementation: O(sN) or O(N) gates per call with active lookup over explicit data, polylog N under QRAM assumption",
+      "measurement": "O(1) per run (one control-qubit measurement of the swap test)",
+      "oracle_charging": "End-to-end: charged at implementation cost; source bound kept in query model"
+     },
+     "postprocessing": {
+      "expression": "O(1/delta^2) to average swap-test outcomes and convert to Q",
+      "evidence": "S1 (swap-test sampling)"
+     },
+     "total": {
+      "expression": "Query model: O~(log N s^3 kappa^4/delta^3) with epsilon=Theta(delta). End-to-end (active lookup): O~(N s^3 kappa^4/delta^3 polylog N). End-to-end (QRAM assumption): O(sN) + O~(polylog N s^3 kappa^4/delta^3). Lower bound for every procedure: (1-2p_f)N.",
+      "unit": "queries / logical work",
+      "evidence": "S1 Eq. (14),(16); own derivation for implementation; Proposition 2 (S6)"
+     },
+     "shared_dependencies": "Reading the N entries of y is counted once in construction (quantum) and once in the run (classical); per-query lookup cost is separate from the one-time construction of the access structure; swap-test repetitions counted once inside Eq. 14."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Exponential end-to-end speedup for fit-quality estimation under explicit classical data",
+     "comparator": "LSQR/CGLS (U_C) and all procedures with explicit data (L_in)",
+     "L_C": "(1-2p_f)N (Proposition 2; all procedures)",
+     "U_C": "O(sN kappa log(1/delta)) (upper, selected implementation)",
+     "L_Q": "(1-2p_f)N (Proposition 2; every hybrid procedure with this interface)",
+     "U_Q": "O~(N s^3 kappa^4/delta^3 polylog N) active lookup; O(sN)+O~(polylog N s^3 kappa^4/delta^3) under QRAM assumption",
+     "inequality_for_S": "S_E2E <= U_C/L_in = O(s kappa log(1/delta)/(1-2p_f))",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling)",
+      "Proposition 2 (explicit data, common-witness sensitivity)"
+     ],
+     "scope": "Every hybrid procedure with explicit classical input; worst-case expected logical work; s, kappa, delta fixed for the O(1) ceiling",
+     "assumptions": "Word size O(log N); common-witness instance with s >= 2, kappa = 1, delta < 1/8; arithmetic-model classical bound with polylog finite-precision overhead",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(s kappa log(1/delta)); bounded for fixed parameters",
+     "type": "Not determined",
+     "g": "Not defined (only ceiling; g = 0 upper bound for fixed parameters)",
+     "k": null,
+     "justification": "A witness instance (disjoint s-row block columns, kappa=1, y all ones) changes Q from 1 to about 1/s when any single y_i is set to N, so every procedure must read (1-2p_f)N entries. LSQR computes Q within delta in O(sN kappa log(1/delta)). Ratio of these bounds is independent of N for fixed s, kappa, delta, excluding any growing speedup for every procedure with this interface."
+    },
+    {
+     "claim": "Polylogarithmic query complexity in N (source oracle model)",
+     "comparator": "No classical counterpart for the |y> state-preparation black box",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "O~(log N s^3 kappa^4/(epsilon delta^2)) queries (S1 Eq. 14)",
+     "inequality_for_S": "Not formed (no matched classical query model)",
+     "propositions_used": [],
+     "scope": "Source oracle model: sparse-entry oracle for F, black box producing copies of |y>",
+     "assumptions": "Oracles supplied at unit cost",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source states only a quantum upper bound; the state-preparation black box has no classical query analogue and no classical lower bound in a matched model is provided, so no query-model type is certified."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction/loading of y and F access (shared input interface)",
+      "cost": "Omega(N) for every procedure; Theta(N)-O(sN) for the route",
+      "S_j": "O(s kappa log(1/delta))"
+     },
+     {
+      "name": "Quantum processing (oracle calls charged by implementation)",
+      "cost": "O~(N s^3 kappa^4/delta^3 polylog N) active lookup; O~(polylog N s^3 kappa^4/delta^3) under QRAM",
+      "S_j": "O(kappa log(1/delta)/(s^2 kappa^4 delta^-3 polylog N)) -> may tend to 0 (active); large under QRAM"
+     },
+     {
+      "name": "Measurement (swap-test readout repetitions)",
+      "cost": "O(1/delta^2)",
+      "S_j": "O(sN kappa log(1/delta) delta^2)"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(1/delta^2)",
+      "S_j": "O(sN kappa log(1/delta) delta^2)"
+     }
+    ],
+    "dominant_component": "Loading/construction of explicit data (Omega(N), shared) under QRAM; oracle implementation under active lookup (route-specific, larger); the task-wide ceiling is set by the shared Omega(N) interface compared with classical O(sN kappa log(1/delta)).",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (reading N explicit entries)",
+     "Route-specific interface cost (per-query lookup without QRAM)",
+     "Unfavorable scaling if delta or kappa vary with N (quantum poly(kappa, 1/delta) vs classical kappa log(1/delta))"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "N. Wiebe, D. Braun, S. Lloyd, Quantum Algorithm for Data Fitting, Phys. Rev. Lett. 109, 050505 (2012)",
+     "identifier": "doi:10.1103/PhysRevLett.109.050505; arXiv:1204.5242",
+     "locator": "Abstract; introduction; oracle model; Eq. (3),(4) (|lambda> preparation), Eq. (5) isometry I(F), Eq. (14),(16) fit-quality cost, Eq. (17) tomography; limitations paragraph",
+     "supports": "Task, oracle model, quantum query bounds, nominal claim, source caveat on classical data",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML; PDF not decodable)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. W. Harrow, A. Hassidim, S. Lloyd, Quantum algorithm for linear systems of equations, PRL 103, 150502 (2009)",
+     "identifier": "doi:10.1103/PhysRevLett.103.150502",
+     "locator": null,
+     "supports": "Underlying inversion primitive",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "C. C. Paige, M. A. Saunders, LSQR: An algorithm for sparse linear equations and sparse least squares, ACM TOMS 8(1), 43-71 (1982)",
+     "identifier": "doi:10.1145/355984.355989",
+     "locator": null,
+     "supports": "Classical comparator method (CG-type sparse least squares)",
+     "status": "Bibliographic data consulted via search; content not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Gilyén, S. Lloyd, E. Tang, Quantum-inspired low-rank stochastic regression with logarithmic dependence on the dimension (2018)",
+     "identifier": "arXiv:1811.04909",
+     "locator": "Abstract",
+     "supports": "Dequantized low-rank regression under length-square sampling access (candidate variant comparator)",
+     "status": "Abstract consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "N.-H. Chia, A. Gilyén, T. Li, H.-H. Lin, E. Tang, C. Wang, Sampling-based sublinear low-rank matrix arithmetic framework for dequantizing quantum machine learning (STOC 2020)",
+     "identifier": "arXiv:1910.06151",
+     "locator": null,
+     "supports": "Dequantized regression comparator (candidate variant)",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "Methodology paper (Sections II-III, Propositions 1-4, appendix on gate sets)",
+     "identifier": null,
+     "locator": "Propositions 1, 2, 4",
+     "supports": "Interface ceiling, explicit-data lower bound, component diagnosis",
+     "status": "Restated in prompt; paper not attached"
+    },
+    {
+     "id": "S7",
+     "reference": "R. Beals, H. Buhrman, R. Cleve, M. Mosca, R. de Wolf, Quantum lower bounds by polynomials, J. ACM 48, 778-797 (2001)",
+     "identifier": "doi:10.1145/502090.502097",
+     "locator": null,
+     "supports": "Q(f) = Omega(sqrt(bs(f))) for candidate coherent-oracle variant",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "Standard conjugate-gradient convergence bound (e.g., Y. Saad, Iterative Methods for Sparse Linear Systems, 2nd ed., SIAM 2003)",
+     "identifier": null,
+     "locator": null,
+     "supports": "O(kappa log(1/delta)) iterations for CG on normal equations",
+     "status": "Not consulted; standard result used in own derivation"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum reliability",
+     "reason": "S1 states success 'with high probability' without explicit overall failure probability",
+     "evidence_needed": "Explicit success-probability analysis including amplification"
+    },
+    {
+     "field": "Oracle implementation cost",
+     "reason": "S1 assumes oracles for F and a black box for |y>; no implementation from classical data",
+     "evidence_needed": "Gate-level cost of sparse-entry oracle and state preparation from explicit data or a justified QRAM architecture"
+    },
+    {
+     "field": "Classical comparator at contract accuracy",
+     "reason": "No published analysis of fit-quality estimation to additive delta located; iteration count is own derivation",
+     "evidence_needed": "Published bound for CGLS/LSQR computing ||P_F y||^2/||y||^2 to additive delta, including finite precision"
+    },
+    {
+     "field": "Matched query-model comparison",
+     "reason": "No classical query model corresponds to the |y> state-preparation black box; no quantum lower bound in source model",
+     "evidence_needed": "Classical and quantum lower bounds in a common oracle model (e.g., coherent entry oracle for y)"
+    },
+    {
+     "field": "Bounded type certification",
+     "reason": "Only an O(1) ceiling is established",
+     "evidence_needed": "Quantum upper bound O(N) end-to-end without hardware assumptions, matching L_C"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V07-1",
+   "field": "Input",
+   "change": "y given as copies (or a preparation unitary) of a pure state produced by a quantum device, as in the source's tomography application; classical comparator works from measurement data only",
+   "expected_effect": "Removes the Omega(N) classical-data loading floor; comparison needs a copy-based or unitary-access lower bound for classical/measure-first protocols; a separation may become possible, but its contract differs"
+  },
+  {
+   "based_on": "V07-1",
+   "field": "Input",
+   "change": "Preloaded coherent memory (QRAM / coherent entry oracle) for y and F instead of explicit data",
+   "expected_effect": "Proposition 3 does not apply; classical randomized queries Omega(N) by sensitivity, quantum queries Omega(sqrt(N)) by block sensitivity (S7, own derivation); preparing |y> from entry queries can cost up to O(sqrt(N)); exponential query separation not expected in the worst case, at most polynomial"
+  },
+  {
+   "based_on": "V07-1",
+   "field": "Comparator",
+   "change": "Low-rank F with length-square sampling (SQ) access to F and y; dequantized regression (S4, S5)",
+   "expected_effect": "Classical cost polylog(N) poly(rank, kappa, ||F||_F/||F||, 1/delta); likely removes the exponential separation, leaving a polynomial gap in kappa, 1/delta"
+  },
+  {
+   "based_on": "V07-1",
+   "field": "Output",
+   "change": "Full classical fit-parameter vector lambda (Algorithm 3, tomography / compressed sensing)",
+   "expected_effect": "Output Omega(M) writes and tomography O~(log N s^3 M'^2 kappa^6/epsilon^3); source notes this may be exponentially expensive unless M' = polylog"
+  },
+  {
+   "based_on": "V07-1",
+   "field": "Route",
+   "change": "Replace HHL inversion and swap-test sampling with a modern QLSA (near-optimal kappa log(1/epsilon)) and amplitude estimation (1/delta)",
+   "expected_effect": "Reduces the poly(s, kappa, 1/delta) factors of the quantum route; does not alter the Omega(N) shared-interface ceiling under explicit data"
+  },
+  {
+   "based_on": "V07-1",
+   "field": "Accuracy",
+   "change": "delta = 1/poly(N) or kappa growing with N",
+   "expected_effect": "Quantum cost poly(kappa, 1/delta) vs classical kappa log(1/delta): unfavorable scaling; ceiling O(s kappa log(1/delta)) grows only logarithmically in 1/delta while quantum route cost grows polynomially"
+  }
+ ]
+}

@@ -1,0 +1,290 @@
+{
+ "written_assessment": "V49-1 — Simon's algorithm for Simon's problem (source contract, oracle/query model). LLM assessment pending human review.\n\nVerdict: Established advantage. The task is Simon's promise problem. A function f: {0,1}^n → {0,1}^m (m ≥ n) is given as a black-box oracle. The promise is that either f is one-to-one, or there is a nonzero s ∈ {0,1}^n such that f(x) = f(x') exactly when x' ∈ {x, x⊕s}. The algorithm must decide which case holds and, in the two-to-one case, output s. The comparator is the class of all bounded-error randomized classical algorithms with classical query access to the same oracle, and the resource is the number of oracle queries. In this model Simon's algorithm uses O(n) queries. Each run makes one coherent query, applies Hadamard layers before and after it, and measures the n-bit input register, which yields a uniformly random y with y·s = 0. An expected O(n) runs, or O(n + log 1/δ) runs at failure probability δ, give n−1 independent equations. Gaussian elimination over GF(2) then recovers s. Koiran, Nesme and Portier (S2, Theorem 1) prove that Ω(n) queries are necessary for every bounded-error quantum algorithm, so the quantum query cost is Θ(n). On the classical side, every bounded-error randomized algorithm needs Ω(2^{n/2}) queries. This bound is adapted from Simon's argument (S1), with details in Kitaev–Shen–Vyalyi (S4), as reported by Cai and Qiu (S3, Sec. 4.1). A birthday-type collision search matches it, and even a deterministic algorithm achieves O(2^{n/2}) queries (S3, Theorem 16). The query ratio is therefore S = Θ(2^{n/2}/n), both as the lower ratio L_C/U_Q and as the upper ratio U_C/L_Q. Because log S / log C_C → 1, g = 1 and the query-model type is Superpolynomial. The classical lower bound covers every admissible classical procedure, so the certificate holds for the whole task under this oracle contract. Simon presents the result in exactly this form, as an oracle (relativized) separation (S1, abstract).\n\nAccess, output and accuracy. The contract fixes the access to a black-box oracle on both sides. The quantum side receives a reversible coherent oracle U_f|x⟩|y⟩ = |x⟩|y⊕f(x)⟩, and the classical side receives evaluation queries. The output is a short classical string (a decision bit plus s). Because it has n bits, it adds no interface bottleneck: extraction costs n single-qubit measurements per run and O(n²) word operations of post-processing on a word-RAM with Θ(n)-bit words, i.e. O(n³) bit operations. The accuracy target is exact correctness with bounded failure probability (Las Vegas in Simon's formulation). The exact algorithm of Brassard–Høyer (S5), and the version of Cai–Qiu that uses 3n−3 queries (S3, Theorem 5), remove the failure probability with worst-case O(n) queries. This changes the reliability statistic, not the type. N is taken as the domain size 2^n, and n = log2 N is the input length. The speedup type is measured against the classical cost Θ(2^{n/2}), not against n.\n\nEnd to end. The superpolynomial type is proven only in the query model. The source leaves the oracle's implementation unspecified, and a coherent quantum implementation of f has no stated cost T_f. The end-to-end type is therefore Not determined. If the oracle is charged as one operation, the quantum logical work is O(n(n+m)) gates and measurements plus O(n²) word operations of post-processing, against at least Ω(2^{n/2}) operations classically. That reading treats the oracle as a primitive of the machine and is not an implementation account. If f is implemented by a circuit of size T_f, the quantum cost becomes O(n·T_f + n(n+m) + n²). The classical bound survives only if the classical side is still restricted to black-box evaluation and cannot read the circuit. With an explicit description of f the contract changes, and no unconditional classical lower bound is known (candidate variant). The controlling quantum cost under the declared resource is the O(n) oracle queries. No interface, overhead or classical-competition mechanism limits the result within its scope. The nominal claim of an exponential separation relative to an oracle survives unchanged as a query-model Superpolynomial type. One discrepancy concerns the classical bound: per secondary reports, Simon's own explicit classical bound has exponent below n/2 (a 2^{n/4}-type query threshold), which on its own would only give g ≥ 1/2. The tight Ω(2^{n/2}) bound reported by Cai–Qiu (S3) is needed to certify g = 1. Simon's full text was retrieved but could not be machine-read in this run. The statements attributed to S1 were checked against the abstract and against secondary restatements (S2, S3).",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V49-1",
+    "Algorithm": "Simon's algorithm (Simon 1997, SIAM J. Comput. 26(5):1474-1483)",
+    "Family": "Hidden subgroup / oracle separation (Simon's problem)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Simon's promise problem: given an oracle for f:{0,1}^n->{0,1}^m (m>=n) promised to be either one-to-one or two-to-one with f(x)=f(x') iff x' in {x, x XOR s} for some nonzero s, decide which case holds and output s in the two-to-one case.",
+    "Input access": "Black-box oracle for f. Quantum side: coherent reversible oracle U_f|x>|y>=|x>|y XOR f(x)>. Classical side: classical evaluation queries x -> f(x). The oracle implementation cost is unspecified (pure query model). N = 2^n is the domain size and n = log2 N the input length.",
+    "Output and accuracy": "Classical output: a decision bit plus the n-bit string s. Exact correctness is required with bounded failure probability (Las Vegas with expected O(n) runs in Simon's formulation; O(n + log(1/delta)) runs for failure probability delta).",
+    "Quantum primitive / cost": "Per run: H^{⊗n} on the input register, one coherent query to U_f, H^{⊗n}, then measurement of n qubits, which yields a uniform y with y·s=0. Expected O(n) runs, then Gaussian elimination over GF(2) (O(n^3) bit operations, O(n^2) word operations with Θ(n)-bit words). Query cost Θ(n): upper bound from S1 and lower bound Ω(n) from S2, Theorem 1.",
+    "Classical comparator / cost": "All bounded-error randomized classical query algorithms: Θ(2^{n/2}) queries. The lower bound Ω(2^{n/2}) is adapted from Simon's argument (S1; details in S4, as reported in S3, Sec. 4.1). The upper bound O(2^{n/2}) comes from birthday collision search; deterministic O(2^{n/2}) is S3, Theorem 16.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle/query model (relativized separation), task-wide against every bounded-error randomized classical query algorithm. Promise instances of Simon's problem, bounded failure probability, worst-case query count on the worst-case instance (quantum: expected or worst-case O(n); exact variants O(n) worst case).",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The nominal exponential oracle separation (S1) survives as a query-model Superpolynomial type with g = 1. Simon's own explicit classical bound, reported in secondary literature as a 2^{n/4}-type query threshold, gives only g >= 1/2. The tight Ω(2^{n/2}) bound (S3/S4) is needed for g = 1. No end-to-end type is established, because the oracle implementation is unspecified.",
+    "Scientific cautions": "The separation is relative to a black-box oracle and does not by itself give an end-to-end speedup for any explicitly given f. With a circuit description of f available to the classical side, no unconditional classical lower bound is known. Without the promise, quantum and classical query complexities are polynomially related. The full text of S1 was retrieved but not machine-readable in this run, so attributions to S1 rely on its abstract and on secondary restatements (S2, S3). Charging the oracle as unit cost is a query-model convention, not an implementation account.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1137/S0097539796298637",
+    "Speedup ceiling": "S_queries = O(2^{n/2}/n), from U_C = O(2^{n/2}) (S3, Thm 16 / birthday) and L_Q = Ω(n) (S2, Thm 1). End-to-end ceiling not determined.",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle queries (black-box f, bounded-error randomized classical vs bounded-error or Las Vegas quantum)",
+    "Type evidence": "L_C/U_Q = Ω(2^{n/2})/O(n) and U_C/L_Q = O(2^{n/2})/Ω(n), so S = Θ(2^{n/2}/n). log S / log C_C = (n/2 − log n + O(1))/(n/2 + O(1)) → 1, so g = 1 (Superpolynomial). Sources: S1, S2 (Thm 1), S3 (Sec. 4.1, Thms 5, 16), S4.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Algebraic / hidden structure (hidden subgroup problems)",
+    "subfamily": "Abelian HSP over Z_2^n: Simon's problem, classical decision+string output"
+   },
+   "nominal_claim": {
+    "statement": "Simon's problem can be solved exponentially faster in the quantum model than in the classical probabilistic model when f is given as an oracle (oracle relative to which BQP is not contained in BPP).",
+    "source": "S1 (abstract); field 7 of the input: not specified",
+    "claimed_type": "Exponential (superpolynomial)",
+    "claimed_resource": "Oracle queries / time relative to an oracle"
+   },
+   "contract": {
+    "task": "Decide whether f is one-to-one or XOR-mask two-to-one, and output s if two-to-one",
+    "claim_under_test": "Superpolynomial (exponential) reduction in oracle queries versus all classical randomized algorithms",
+    "input": {
+     "classical": "Classical black-box evaluation queries to f",
+     "quantum": "Coherent reversible oracle U_f (implementation unspecified)"
+    },
+    "output": "Classical decision bit plus n-bit string s",
+    "accuracy": "Exact answer",
+    "reliability": "Bounded failure probability (e.g., <= 1/3). Las Vegas expected-time in S1. Exact zero-error variants in S5 and S3.",
+    "instances": {
+     "N": "N = 2^n (domain size); n = input length",
+     "family": "All f:{0,1}^n->{0,1}^m satisfying Simon's promise",
+     "parameters_and_scaling": "n grows; m >= n (affects only oracle width); epsilon = 0 (exact); delta fixed; output length n bits; M = 1"
+    },
+    "workload": "M = 1, one instance, with O(n) quantum runs (shots) or O(n + log 1/delta) for failure delta",
+    "resource": {
+     "measure": "Oracle queries (query model). End-to-end logical work not determined.",
+     "statistic": "Worst-case instance; worst-case or expected queries (quantum), worst-case bounded-error queries (classical)"
+    },
+    "comparator": "All bounded-error randomized classical query algorithms (lower bound Ω(2^{n/2})); best-known upper bound birthday collision search / deterministic O(2^{n/2}) (S3)",
+    "route": "Simon's algorithm: Hadamard–query–Hadamard sampling of the orthogonal complement of s, repeated O(n) times, then GF(2) Gaussian elimination"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable (black-box oracle supplied)",
+      "evidence": "Contract"
+     },
+     "number_of_runs": {
+      "expression": "1 (randomized algorithm with bounded error)",
+      "evidence": "Contract"
+     },
+     "cost_per_run": {
+      "expression": "Θ(2^{n/2}) oracle queries; O(2^{n/2}·n) word operations for collision detection with hashing/sorting (own derivation)",
+      "unit": "queries (oracle charged as queries; implementation not charged)",
+      "conditions": "bounded error, worst-case instance",
+      "evidence": "Lower bound S1/S4 via S3 Sec. 4.1; upper bound S3 Thm 16 and birthday argument (own derivation)"
+     },
+     "postprocessing": {
+      "expression": "O(1) per detected collision: s = x XOR x'",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "Θ(2^{n/2}) queries",
+      "unit": "queries",
+      "evidence": "S3, S4, S1"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Instance-independent circuit (Hadamard layers); oracle supplied",
+      "case": "(i) instance-independent; oracle synthesis not charged (unspecified)",
+      "evidence": "S1"
+     },
+     "number_of_runs": {
+      "expression": "Expected O(n); O(n + log 1/delta) for failure delta; exact variants O(n) worst case (3n−3 queries in S3, Thm 5)",
+      "evidence": "S1, S3, S5"
+     },
+     "cost_per_run": {
+      "preparation": "Initialize n+m qubits; n Hadamards: O(n) gates",
+      "primitive": "1 oracle query (charged as a query, implementation unspecified) + n Hadamards",
+      "measurement": "n single-qubit measurements of the input register (the output register need not be measured)",
+      "unit": "queries; gates as secondary count",
+      "evidence": "S1"
+     },
+     "postprocessing": {
+      "expression": "GF(2) Gaussian elimination on an O(n)×n system: O(n^3) bit operations = O(n^2) word operations with Θ(n)-bit words. Optional check of f(0)=f(s) with 2 more queries.",
+      "evidence": "own derivation from S1 procedure"
+     },
+     "total": {
+      "expression": "Θ(n) queries; O(n(n+m)) gates/measurements + O(n^2) word ops if the oracle is unit-cost (not an implementation account)",
+      "unit": "queries",
+      "evidence": "S1 (upper), S2 Thm 1 (lower)"
+     },
+     "shared_dependencies": "Both sides call the same f. The oracle-implementation cost T_f is unspecified on both sides and is not charged. The quantum version requires a reversible implementation; the classical side does not."
+    }
+   },
+   "comparisons": [
+    {
+     "resource": "Oracle queries",
+     "claim": "Exponential query separation",
+     "comparator": "All bounded-error randomized classical query algorithms",
+     "L_C": "Ω(2^{n/2}) queries (lower, every classical procedure; S1/S4 via S3 Sec. 4.1)",
+     "U_C": "O(2^{n/2}) queries (upper; S3 Thm 16 deterministic; birthday collision search)",
+     "L_Q": "Ω(n) queries (lower, every bounded-error quantum procedure; S2 Thm 1)",
+     "U_Q": "O(n) queries (upper; S1; exact 3n−3 in S3 Thm 5)",
+     "inequality_for_S": "Ω(2^{n/2}/n) <= S_queries <= O(2^{n/2}/n)",
+     "propositions_used": "Evidence-to-claim matrix: L_C/U_Q and U_C/L_Q",
+     "scope": "Task-wide in the black-box oracle model",
+     "assumptions": "Promise holds; black-box access; bounded error",
+     "verdict": "Established advantage",
+     "ceiling": "O(2^{n/2}/n)",
+     "type": "Superpolynomial",
+     "g": 1,
+     "k": null,
+     "justification": "The classical lower bound covers every randomized query algorithm, and the quantum upper bound is O(n). The ratio Θ(2^{n/2}/n) has log S/log C_C → 1."
+    },
+    {
+     "resource": "End-to-end logical work",
+     "claim": "Exponential end-to-end speedup",
+     "comparator": "Same classical class",
+     "L_C": "Ω(2^{n/2}) operations if every query costs >= 1 operation and the classical side has only black-box access",
+     "U_C": "O(2^{n/2}·(T_f^C + n)) (own derivation)",
+     "L_Q": null,
+     "U_Q": "O(n·T_f^Q + n(n+m) + n^2) with T_f^Q the unspecified reversible oracle cost (own derivation)",
+     "inequality_for_S": "S >= Ω(2^{n/2})/O(n·T_f^Q + n(n+m) + n^2), only once T_f^Q is specified",
+     "propositions_used": "Step 0 (oracle charged at implementation cost)",
+     "scope": "Not established",
+     "assumptions": "Oracle implementation unspecified in S1",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Without an implementation of f there is no end-to-end account. Implementing f also opens white-box classical access, which changes the contract."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (primitive)",
+      "cost": "Θ(n) queries",
+      "S_j": "Θ(2^{n/2}/n)"
+     },
+     {
+      "name": "Hadamard layers + measurement",
+      "cost": "O(n^2) gates/measurements over O(n) runs",
+      "S_j": "Ω(2^{n/2}/n^2) (not part of the query resource)"
+     },
+     {
+      "name": "Classical post-processing (GF(2) elimination)",
+      "cost": "O(n^2) word ops",
+      "S_j": "Ω(2^{n/2}/n^2) (not part of the query resource)"
+     }
+    ],
+    "dominant_component": "Oracle queries, Θ(n), compared with classical Θ(2^{n/2}) queries",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting within the query model",
+     "Potential interface cost: unspecified oracle implementation T_f (end-to-end only)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. R. Simon, On the Power of Quantum Computation, SIAM J. Comput. 26(5):1474–1483 (1997)",
+     "identifier": "doi:10.1137/S0097539796298637",
+     "locator": "Abstract; quantum algorithm and classical lower bound (theorem numbers not verified)",
+     "result": "Problem definition, O(n)-query quantum algorithm, exponential classical probabilistic lower bound in the oracle model",
+     "status": "Provided. The SIAM page returned 403. A PDF copy was retrieved but its text was not machine-readable; the abstract was seen via search."
+    },
+    {
+     "id": "S2",
+     "reference": "P. Koiran, V. Nesme, N. Portier, A quantum lower bound for the query complexity of Simon's problem (arXiv:quant-ph/0501060); Theor. Comput. Sci. 380 (2007) 115–126",
+     "identifier": "arXiv:quant-ph/0501060",
+     "locator": "Sec. 1; Theorem 1 (T(n) >= (n+2+log2(2−4ε))/8); Lemma 3",
+     "result": "Quantum query lower bound Ω(n); Simon's algorithm O(n) queries with bounded error",
+     "status": "Consulted (arXiv HTML)"
+    },
+    {
+     "id": "S3",
+     "reference": "G. Cai, D. Qiu, Optimal separation in exact query complexities for Simon's problem (arXiv:1610.01920)",
+     "identifier": "arXiv:1610.01920",
+     "locator": "Introduction; Sec. 4.1 (randomized Ω(2^{n/2}) adapted from Simon, citing KSV; Theorem 6); Theorem 16; Theorem 5; Theorem 2",
+     "result": "Classical randomized Θ(√(2^n)); deterministic O(√(2^n)) upper bound; exact quantum O(n) (3n−3 queries)",
+     "status": "Consulted (ar5iv)"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Yu. Kitaev, A. H. Shen, M. N. Vyalyi, Classical and Quantum Computation, AMS (2002)",
+     "identifier": null,
+     "locator": null,
+     "result": "Details of the classical randomized Ω(2^{n/2}) lower bound (as cited by S3)",
+     "status": "Cited only (via S3)"
+    },
+    {
+     "id": "S5",
+     "reference": "G. Brassard, P. Høyer, An exact quantum polynomial-time algorithm for Simon's problem, ISTCS 1997",
+     "identifier": "arXiv:quant-ph/9704027",
+     "locator": null,
+     "result": "Zero-error worst-case polynomial-time quantum algorithm",
+     "status": "Cited only (via S2, S3)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation cost T_f",
+     "reason": "S1 specifies a black-box oracle",
+     "evidence_needed": "A concrete family of f with a reversible circuit cost and a matching classical hardness argument under the corresponding access model"
+    },
+    {
+     "field": "Exact theorem locators and constant exponent of Simon's own classical bound in S1",
+     "reason": "PDF text not machine-readable in this run; secondary reports give a 2^{n/4}-type threshold",
+     "evidence_needed": "Readable full text of S1 (Sec. on the classical lower bound)"
+    },
+    {
+     "field": "Simon's running-time expression for the quantum algorithm (time to compute f plus GF(2) linear algebra)",
+     "reason": "Not verifiable from consulted text",
+     "evidence_needed": "S1 full text"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V49-1",
+   "field": "Input",
+   "change": "White-box access: f given as an explicit polynomial-size classical circuit readable by the classical comparator",
+   "expected_effect": "Quantum end-to-end cost becomes O(n·T_f + poly(n)). The classical black-box lower bound no longer applies, and no unconditional or standard-hypothesis classical lower bound is identified, so the verdict would likely become Indeterminate or hypothesis-dependent."
+  },
+  {
+   "based_on": "V49-1",
+   "field": "Resource",
+   "change": "End-to-end logical work with a specified reversible oracle implementation of cost T_f(n) and classical access still black-box",
+   "expected_effect": "S_E2E >= Ω(2^{n/2})/O(n·T_f + n^2). Superpolynomial if T_f = 2^{o(n)}, but the black-box restriction becomes an interface assumption."
+  },
+  {
+   "based_on": "V49-1",
+   "field": "Reliability",
+   "change": "Zero-error worst-case requirement (exact algorithms: Brassard–Høyer; Cai–Qiu 3n−3 queries) versus classical deterministic Θ(2^{n/2})",
+   "expected_effect": "Same Θ(n) versus Θ(2^{n/2}) separation (S3). Type unchanged."
+  },
+  {
+   "based_on": "V49-1",
+   "field": "Instances",
+   "change": "Remove the promise (general period/structure finding on arbitrary f)",
+   "expected_effect": "Quantum and classical query complexities become polynomially related for total functions. The superpolynomial separation disappears."
+  },
+  {
+   "based_on": "V49-1",
+   "field": "Input",
+   "change": "Cryptanalytic setting (e.g., Even–Mansour/3-round Feistel) with superposition queries to a keyed oracle (Q2 model) versus classical queries",
+   "expected_effect": "Separation depends on the superposition-query access assumption. The end-to-end comparison involves the cost of the key-dependent oracle."
+  }
+ ]
+}

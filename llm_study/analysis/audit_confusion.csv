@@ -1,0 +1,8 @@
+Audit \ Prompt,Established,Best-known,Conditional,Named,Negative,Indeterminate,Outside
+Established,15,0,0,0,1,0,0
+Best-known,0,0,0,0,0,0,0
+Conditional,4,0,4,0,0,1,0
+Named,0,0,0,14,0,0,0
+Negative,0,0,1,1,24,2,0
+Indeterminate,0,0,0,1,4,18,0
+Outside,0,0,0,0,1,2,7

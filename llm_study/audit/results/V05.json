@@ -1,0 +1,356 @@
+{
+ "written_assessment": "V05-1: Dense quantum linear-system algorithm (Wossnig, Zhao and Prakash, PRL 120, 050502 (2018), arXiv:1704.06174). Verdict: No claimed advantage within scope, negative tier (i) route-specific, in end-to-end logical work on the reference machine. The task is a dense, well-conditioned Hermitian linear system Ax = b. The N×N matrix A and the vector b are supplied explicitly in classical memory. The output is a classical estimate, to fixed additive accuracy η, of a computational-basis readout of the normalized solution: the probability mass p_S = ||Π_S|x⟩||² on a stated index set S. The comparator is a Krylov iterative solver (CG on the normal equations, or MINRES), followed by direct evaluation of p_S. This is an audit-restricted source-linked contract with ||A|| ≤ 1, κ = O(1), and ε, η and δ fixed. In this regime ||A||_F = Θ(√N), which is the source's dense regime. The source itself frames dense QLSA against classical O(n^ω) solvers and outputs a quantum state built from a quantum-accessible memory. Step 1(d) therefore requires classical input data and a classical readout as audit promises. The nominal claim is \"a quadratic improvement over known quantum linear system algorithms\": Õ(κ²√n/ε) against HHL's Õ(κ²n/ε) for dense matrices with bounded spectral norm (abstract; Theorem 3; Discussion). That is a quantum-versus-quantum statement. It does not certify any speedup over classical computation.\n\nThe quantum route has three parts. First, it builds the binary-tree data structure of Lemma 1 from the explicit entries. Each insertion costs O(log²(mn)), so a dense matrix with w = N² entries needs O(N² log² N) classical operations and at least N² writes. This is a data-dependent construction, case (iii); the build cost is an own derivation, since the paper gives only the per-entry cost and does not charge construction in Theorem 3. Second, each run executes QSVE plus a controlled rotation and postselection, at a cost of O(κ²||A||_F polylog(n)/ε) = O(√N polylog N). Each run makes data-structure accesses whose polylog(N) cost is an unproven passive-QRAM hardware assumption. An active-circuit lookup over the N² stored entries could cost Θ(N²) operations per access, which would make the route strictly worse. Third, the readout needs R = O(log(1/δ)/η²) = O(1) computational-basis runs. The quantum upper bound is U_Q = O(N² log² N + √N polylog N) = O(N² log² N), and construction alone gives the route-specific lower bound L_Q = Ω(N²). Classically, a Hermitian system with κ = O(1) is solved to relative error ε by O(κ log(1/ε)) Krylov iterations. Each iteration is one dense matrix-vector product costing O(N²), so U_C = O(N²), plus O(N) to evaluate p_S. Gaussian elimination at O(N^ω), the source's own classical reference, is weaker in this regime. The dequantized solver of Shao and Montanaro, Õ(κ_F⁴κ²/ε²), costs Õ(N²) here because κ_F = Θ(√N). It also needs the same Θ(N²) sampling structure, so it is admissible but not more competitive. The matrix therefore gives S_E2E ≤ U_C/L_Q = O(1), a bounded ceiling for the evaluated route. The upper bounds alone even suggest the route may be slower by a log² N factor.\n\nThe query-model and end-to-end speedup types remain Not determined. In the source's data-structure access model, the quantum algorithm makes Õ(√N) accesses per run. No classical lower bound has been established in the matching sample-and-query model or for the readout task. On the end-to-end side, only an O(1) ceiling is available, with no classical lower bound to certify Θ(1). The controlling cost is the construction of the quantum-accessible data structure, a route-specific interface bottleneck. The classical comparator also reads Θ(N²) entries. However, no common-witness sensitivity or linear transfer bound has been shown for a fixed-accuracy readout of a normalized solution with κ = O(1); a single entry perturbation changes the normalized state by only O(1/√N) on generic instances. As a result, Ω(N²) has not been proven for every admissible hybrid procedure, and the negative result stays at tier (i) rather than (ii). Two data would sharpen the result: a task-wide Ω(N²) input lower bound for the readout relation, which would raise the tier to (ii) parameter-restricted, and a costed QRAM implementation. If κ is allowed to grow, the ceiling becomes O(min{κ log(1/ε), N^{ω−2}}) up to polylog factors. This permits at most a small polynomial gain, roughly N^{0.37} for N^{ω−2} ≤ κ ≤ N^{3/4}, and leaves it undecided for lack of classical lower bounds. That regime, the preloaded-QRAM contract against sampling-access classical solvers, and the later block-encoding route of Chakraborty, Gilyén and Jeffery are listed as candidate variants. This is an LLM assessment pending human review. The methodology paper and taxonomy supplement were not attached, so the taxonomy labels are provisional.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V05-1",
+    "Algorithm": "Dense quantum linear-system algorithm (QSVE-based QLSA with Kerenidis–Prakash-type memory data structure), Wossnig–Zhao–Prakash 2018",
+    "Family": "Linear systems / quantum linear-system algorithms (QLSA)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Solve a dense Hermitian N×N linear system Ax=b with ||A||≤1, κ=O(1); deliver an additive-η estimate of the computational-basis readout p_S=||Π_S|x⟩||² of the normalized solution |x⟩=A^{-1}b/||A^{-1}b|| for a stated index set S",
+    "Input access": "Classical: explicit entries of A (N² words) and b (N words) in RAM. Quantum route: the classical controller builds the Lemma 1 binary-tree data structure (O(log² N) per entry) and the coprocessor accesses it through row-state/row-norm maps U_M, U_N at O(polylog N) per access under a passive-QRAM assumption",
+    "Output and accuracy": "Classical scalar p_S to additive error η (fixed), with failure probability δ (fixed, e.g. 1/3). The quantum state |x̄⟩ is produced with ||x̄−x||≤ε (Euclidean, normalized states) and converted by computational-basis sampling",
+    "Quantum primitive / cost": "QSVE with precision 1/κ, controlled rotation and postselection: O(κ²||A||_F polylog(N)/ε)=O(√N polylog N) per run (Theorem 3). Plus O(N² log² N) data-structure construction and R=O(log(1/δ)/η²) readout runs. U_Q=O(N² log² N) under the QRAM assumption; route lower bound L_Q=Ω(N²) writes",
+    "Classical comparator / cost": "Krylov iterative solver (CG on normal equations or MINRES): O(κ log(1/ε)) dense matrix–vector products, O(N²) total for fixed κ,ε (upper bound, selected implementation), plus O(N) to evaluate p_S. Gaussian elimination O(N^ω) and the dequantized Shao–Montanaro solver Õ(κ_F⁴κ²/ε²)=Õ(N²) were considered and are not more competitive",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "End-to-end logical work on the word-RAM plus coprocessor; explicit classical input; worst-case cost; κ=O(1), ||A||≤1, fixed ε, η, δ; M=1. The ceiling S_E2E ≤ U_C/L_Q = O(N²)/Ω(N²) = O(1) applies to the evaluated route (data-structure construction plus QSVE). It does not cover every hybrid procedure, because no task-wide Ω(N²) lower bound has been established",
+    "Limiting mechanism": "Route-specific interface bottleneck",
+    "Nominal-claim discrepancy": "The source claims a quadratic improvement in n over known quantum linear-system algorithms (Õ(κ²√n/ε) vs HHL Õ(κ²n/ε)) for dense bounded-norm matrices. This is a quantum-to-quantum comparison in a preloaded-memory model that omits construction. Against classical computation with explicit data (framed in the source via O(n^ω) solvers), the √n per-run scaling does not survive end to end: Θ(N² log² N) construction matches the O(N²) classical Krylov cost. The difference comes from the interface cost (data-structure construction and the QRAM access assumption) and the classical baseline (O(N²) Krylov rather than O(n^ω) direct solvers)",
+    "Scientific cautions": "(1) The construction cost O(N² log² N) is an own derivation from Lemma 1 (per-entry O(log²(mn))); the paper does not charge it in Theorem 3. (2) Polylog per-access cost requires a passive-QRAM hardware assumption; an active-circuit lookup could cost Θ(N²) operations per access. (3) Theorem 3 keeps κ² although the proof notes amplitude amplification could reduce postselection overhead to κ; the success probability of postselection is not stated separately. (4) For growing κ the route ceiling is O(min{κ log(1/ε), N^{ω−2}}) up to polylog factors. This allows at most roughly N^{0.37} speedup when N^{ω−2} ≤ κ ≤ N^{3/4}, which is undecided for lack of classical lower bounds. (5) The classical Krylov bounds are standard results cited, not consulted in this run. (6) The tier stays route-specific because common-witness sensitivity over all N² entries is not established for a fixed-accuracy normalized-state readout. (7) The methodology paper and taxonomy supplement were not attached; the taxonomy labels are provisional",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1103/PhysRevLett.120.050502; arXiv:1704.06174",
+    "Speedup ceiling": "S_E2E = O(1) for the evaluated route (κ=O(1), fixed ε, η, δ). With κ free: O(min{κ log(1/ε), N^{ω−2}}·polylog N), route-specific",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (classical word operations plus logical gates/measurements); query model = accesses to the Lemma 1 data structure (quantum) vs sample-and-query access (classical)",
+    "Type evidence": "End-to-end: only upper bounds U_C=O(N²) and U_Q=O(N² log² N), plus the route lower bound L_Q=Ω(N²), are available. This gives a ceiling O(1); no L_C exists to certify Θ(1), so no g is determined. Query model: Õ(√N) quantum data-structure accesses per run vs Õ(N²) dequantized sampling-access upper bound (Shao–Montanaro, κ_F=Θ(√N)); no matching classical lower bound, so g_queries is not determined",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Following step 1(d), the matrix and vector are fixed as explicit classical data with a classical computational-basis readout p_S at additive η, and the regime is restricted to ||A||≤1 and κ=O(1) with fixed ε, η, δ (dense, ||A||_F=Θ(√N))"
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra: linear systems",
+    "subfamily": "Dense QLSA with quantum-accessible memory; quantum-state output converted to scalar readout"
+   },
+   "nominal_claim": {
+    "statement": "For dense matrices with spectral norm bounded by a constant, runtime O(κ²√n polylog(n)/ε), a quadratic improvement over known quantum linear system algorithms (HHL O(κ²n) for dense); general runtime O(κ²||A||_F polylog(n)/ε)",
+    "source": "Wossnig, Zhao, Prakash, PRL 120, 050502 (2018), abstract, Theorem 3, Discussion [S1]; field 7 of the input: not specified",
+    "claimed_type": "Polynomial (quadratic in n) relative to quantum algorithms; exponential relative to classical only when ||A||_F is bounded (Discussion: 'polylogarithmic time even if the matrix is non-sparse')",
+    "claimed_resource": "Runtime in the data-structure (QRAM) access model, construction excluded"
+   },
+   "contract": {
+    "task": "Dense Hermitian linear system Ax=b; estimate p_S=||Π_S|x⟩||² for the normalized solution",
+    "claim_under_test": "Polynomial (√N vs classical) speedup in end-to-end logical work for dense, well-conditioned systems with explicit classical data, implied by the source's framing against classical O(n^ω) solvers and by its Õ(κ²√n/ε) runtime",
+    "input": {
+     "classical": "Explicit A (N² words of b bits) and b (N words) in RAM; random access",
+     "quantum": "Same explicit data. The controller builds the Lemma 1 tree data structure (O(log² N) per entry) and the coprocessor accesses it through U_M, U_N; the per-access cost is polylog(N) only under an assumed passive QRAM"
+    },
+    "output": "Classical estimate of p_S (justified conversion: computational-basis measurement of |x̄⟩)",
+    "accuracy": "|estimate − p_S| ≤ η (fixed); the state error ε (fixed) contributes ≤ 2ε to the readout error",
+    "reliability": "Success probability ≥ 1−δ, δ fixed (<1/2)",
+    "instances": {
+     "N": "Matrix dimension n (input size N² words)",
+     "family": "Dense Hermitian A with ||A||≤1, κ=O(1) (hence ||A||_F=Θ(√N)); arbitrary b; index set S given explicitly",
+     "parameters_and_scaling": "N grows; κ, ε, η, δ fixed; b (bits per entry) = O(log N); s = N (dense); rank N; output length O(1)"
+    },
+    "workload": "M=1: one system, one readout; R=O(log(1/δ)/η²) quantum runs reuse a single built data structure",
+    "resource": {
+     "measure": "End-to-end logical work (word-RAM instructions plus logical gates/measurements); query model reported separately",
+     "statistic": "Worst case over admissible instances (expected work for randomized routes)"
+    },
+    "comparator": "Best documented: Krylov iterative solver (CG on normal equations/MINRES), O(κ log(1/ε)) dense mat-vecs. Considered: Gaussian elimination/fast matrix multiplication O(N^ω) (source's reference); dequantized Shao–Montanaro Õ(κ_F⁴κ²/ε²)",
+    "route": "Lemma 1 data-structure construction + Algorithm 2 (QSVE, controlled rotation, postselection) + computational-basis sampling"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (data already in RAM)",
+      "case": "Not applicable",
+      "evidence": "Contract"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic)",
+      "evidence": "Contract"
+     },
+     "cost_per_run": {
+      "expression": "O(κ log(1/ε)) iterations × O(N²) per dense mat-vec = O(N²) for fixed κ,ε; + O(N) to compute ||x||² and p_S",
+      "unit": "word operations (arithmetic model; finite precision with polylog overhead)",
+      "conditions": "Hermitian A, κ=O(1)",
+      "evidence": "Standard Krylov convergence bounds [S6], cited not consulted; own assembly. Upper bound for a selected implementation"
+     },
+     "postprocessing": {
+      "expression": "0",
+      "evidence": "Deterministic single run"
+     },
+     "total": {
+      "expression": "U_C = O(N² log(1/ε)) = O(N²)",
+      "direction": "upper",
+      "scope": "selected implementation"
+     },
+     "alternatives": "Gaussian elimination O(N^ω) [S1 intro, S7]; Shao–Montanaro Õ(κ_F⁴κ²/ε²) = Õ(N²κ⁶/ε²) plus Θ(N²) build of the sampling structure [S2]"
+    },
+    "quantum": {
+     "construction": {
+      "expression": "N² insertions × O(log² N) = O(N² log² N) classical operations for A; O(N log² N) for b; at least N² writes",
+      "case": "(iii) data-dependent construction",
+      "evidence": "Own derivation from Lemma 1 per-entry cost [S1]"
+     },
+     "number_of_runs": {
+      "expression": "R = O(log(1/δ)/η²) = O(1) for fixed η, δ (independent samples)",
+      "evidence": "Hoeffding/Chernoff bound for a Bernoulli mean; own derivation"
+     },
+     "cost_per_run": {
+      "preparation": "|b⟩ via data structure: O(polylog N) under the QRAM assumption",
+      "primitive": "QSVE (Theorem 2, O(polylog(mn)/δ_sve) with δ_sve||A||_F ≤ 1/κ) + controlled rotation + postselection: O(κ²||A||_F polylog N/ε) = O(√N polylog N) including expected postselection repetitions (Theorem 3)",
+      "measurement": "One computational-basis measurement of the output register: O(log N)",
+      "oracle_charging": "Data-structure accesses charged at O(polylog N) each under an unproven passive-QRAM assumption (premise b). With an active-circuit lookup, cost per access could be Θ(N²) and is not charged here",
+      "evidence": "[S1] Lemma 1, Lemma 2, Theorem 2, Theorem 3"
+     },
+     "postprocessing": {
+      "expression": "O(R) counting of outcomes in S",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "U_Q = O(N² log² N + R·√N polylog N) = O(N² log² N); L_Q(route) = Ω(N²)",
+      "direction": "upper and route-specific lower",
+      "scope": "evaluated route under the QRAM access assumption"
+     },
+     "shared_dependencies": "The data structure is built once and reused across all R runs (charged once). Access costs are counted inside the primitive and are not added again to construction. The b-state preparation uses the same structure"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial end-to-end speedup over classical for dense well-conditioned systems with explicit data and scalar readout",
+     "comparator": "Krylov solver O(N²) (best documented); O(N^ω) and Shao–Montanaro considered",
+     "L_C": null,
+     "U_C": "O(N² log(1/ε)) = O(N²) (upper, selected implementation)",
+     "L_Q": "Ω(N²) writes for data-structure construction (route-specific)",
+     "U_Q": "O(N² log² N) under the QRAM assumption",
+     "inequality_for_S": "S_E2E ≤ U_C/L_Q = O(1)",
+     "propositions_used": [
+      "Evidence-to-claim matrix: U_C with route L_Q gives a route-specific ceiling",
+      "Proposition 1 (interface ceiling), applied only to the route (no universal L_in)"
+     ],
+     "scope": "Evaluated quantum route (Lemma 1 structure + Algorithm 2)",
+     "assumptions": "κ=O(1), ||A||≤1, fixed ε, η, δ; explicit classical data; M=1",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1), route-specific",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The quantum route must write all N² entries into its data structure before any run, so C_Q^E2E = Ω(N²). A classical Krylov solver delivers the same scalar in O(N²) for constant κ and ε. The ratio is therefore O(1) for this route, and the route's upper bound is even log² N larger. No task-wide Ω(N²) bound is available, so the exclusion is route-specific (tier i), and Θ(1) is not certified."
+    },
+    {
+     "claim": "Polynomial speedup in the source's data-structure access (query) model",
+     "comparator": "Classical sample-and-query algorithms with the same structure (Shao–Montanaro)",
+     "L_C": null,
+     "U_C": "Õ(κ_F⁴κ²/ε²) = Õ(N²) samples/queries for κ_F=Θ(√N) [S2]",
+     "L_Q": null,
+     "U_Q": "Õ(√N) data-structure accesses per run × O(1) runs [S1]",
+     "inequality_for_S": "Only upper bounds on both sides: no ratio certified",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone give Indeterminate"
+     ],
+     "scope": "Access/query model; the input differs from record 1 (preloaded structure). Reported for information only, see candidate variants",
+     "assumptions": "Preloaded structure, construction excluded; QRAM access assumption on the quantum side",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "There is an Õ(√N) vs Õ(N²) gap between upper bounds, but no classical lower bound in the sample-and-query model for this readout task is documented. This is not the record-1 contract and does not determine its verdict."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (data structure build, case iii)",
+      "cost": "Θ(N² log² N) operations, at least N² writes",
+      "S_j": "O(1) (≤ O(N²)/Ω(N²)); possibly Θ(1/log² N) relative to the O(N²) Krylov upper bound"
+     },
+     {
+      "name": "Loading (|b⟩ prep and data accesses per run)",
+      "cost": "R × Õ(√N) accesses at polylog each (QRAM assumption)",
+      "S_j": "Ω̃(N^{1.5}) relative to U_C (not limiting)"
+     },
+     {
+      "name": "Quantum processing (QSVE, rotation, postselection)",
+      "cost": "R × O(√N polylog N)",
+      "S_j": "Ω̃(N^{1.5}) (not limiting)"
+     },
+     {
+      "name": "Extraction (measurement)",
+      "cost": "R × O(log N)",
+      "S_j": "large (not limiting)"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(R)",
+      "S_j": "large (not limiting)"
+     }
+    ],
+    "dominant_component": "Construction of the quantum-accessible data structure: Θ(N² log² N), compared with classical C_C ≤ O(N²)",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Route-specific interface bottleneck (construction/loading of the quantum-accessible memory)",
+     "Quantum overhead risk: per-access cost under a non-QRAM implementation (unquantified)",
+     "Classical competition: the O(N²) Krylov solver rather than O(N^ω) direct solvers"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "L. Wossnig, Z. Zhao, A. Prakash, Quantum Linear System Algorithm for Dense Matrices, Phys. Rev. Lett. 120, 050502 (2018)",
+     "identifier": "doi:10.1103/PhysRevLett.120.050502; arXiv:1704.06174v2",
+     "locator": "Abstract; Introduction (classical O(n^ω), Cholesky; output 'does not provide access to the coordinates'); Lemma 1 (O(log²(mn)) per entry, O(polylog) access); Theorem 2 (QSVE); Theorem 3 / Algorithm 2 (O(κ²||A||_F polylog(n)/ε)); Discussion (HHL O(κ²n) comparison, Berry–Childs, polylog for bounded ||A||_F)",
+     "supports": "Quantum route costs, access model, nominal claim",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "C. Shao, A. Montanaro, Faster quantum-inspired algorithms for solving linear systems",
+     "identifier": "arXiv:2103.10309",
+     "locator": "Abstract",
+     "supports": "Dequantized comparator Õ(κ_F⁴κ²/ε²) in a QRAM-like sampling-access model, output as a sample/query data structure",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Chakraborty, A. Gilyén, S. Jeffery, The power of block-encoded matrix powers: improved regression techniques via faster Hamiltonian simulation, ICALP 2019",
+     "identifier": "arXiv:1804.01973",
+     "locator": "Abstract",
+     "supports": "Later quantum route with exponentially improved precision dependence for non-sparse matrices (candidate Route variant)",
+     "status": "Consulted (abstract page only); exact bound not verified"
+    },
+    {
+     "id": "S4",
+     "reference": "I. Kerenidis, A. Prakash, Quantum recommendation systems (ITCS 2017)",
+     "identifier": "arXiv:1603.08675",
+     "locator": null,
+     "supports": "Origin of the data structure used in Lemma 1",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "A. W. Harrow, A. Hassidim, S. Lloyd, Quantum algorithm for linear systems of equations, PRL 103, 150502 (2009)",
+     "identifier": "doi:10.1103/PhysRevLett.103.150502",
+     "locator": null,
+     "supports": "HHL runtime Õ(κ²s²/ε) as quoted in S1",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "Standard Krylov-subspace convergence theory (CG: Hestenes–Stiefel 1952; MINRES/CGNR: e.g., Saad, Iterative Methods for Sparse Linear Systems)",
+     "identifier": null,
+     "locator": null,
+     "supports": "O(κ log(1/ε)) iterations of O(N²) dense mat-vecs",
+     "status": "Not consulted; standard result used as an admissible classical upper bound"
+    },
+    {
+     "id": "S7",
+     "reference": "Fast matrix multiplication exponent ω ≤ 2.373 as quoted in S1",
+     "identifier": null,
+     "locator": "S1 Introduction",
+     "supports": "O(N^ω) direct solver (source's classical reference)",
+     "status": "Seen via S1 only"
+    },
+    {
+     "id": "S8",
+     "reference": "A. Gilyén, Z. Song, E. Tang, An improved quantum-inspired algorithm for linear regression, Quantum 6, 754 (2022)",
+     "identifier": "doi:10.22331/q-2022-06-30-754",
+     "locator": null,
+     "supports": "Alternative dequantized comparator",
+     "status": "Seen in search results; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Negative tier upgrade (universal input floor)",
+     "reason": "No common-witness sensitivity or randomized query lower bound Ω(N²) is established for fixed-accuracy readout of the normalized solution with κ=O(1)",
+     "evidence_needed": "A task-wide lower bound (Proposition 2 or 3) of Ω(N²) reads for every hybrid procedure"
+    },
+    {
+     "field": "Quantum per-access implementation cost",
+     "reason": "The polylog access to the Lemma 1 structure assumes passive QRAM; no gate-level implementation cost is given",
+     "evidence_needed": "Costed QRAM or active-lookup circuit for the data structure on the reference machine"
+    },
+    {
+     "field": "End-to-end speedup type",
+     "reason": "Only upper bounds on classical cost; O(1) ceiling does not certify Θ(1)",
+     "evidence_needed": "Classical lower bound L_C for the readout task"
+    },
+    {
+     "field": "Postselection success probability / amplitude amplification",
+     "reason": "Theorem 3 keeps κ² while the proof mentions reduction to κ; failure probability of postselection is not stated separately",
+     "evidence_needed": "Explicit success-probability analysis (irrelevant for κ=O(1) but needed for the growing-κ variant)"
+    },
+    {
+     "field": "Query-model classical lower bound",
+     "reason": "No lower bound in the sample-and-query model for this task was found",
+     "evidence_needed": "SQ-model lower bound for estimating readouts of A^{-1}b with κ_F=Θ(√N)"
+    },
+    {
+     "field": "Methodology paper and taxonomy supplement",
+     "reason": "Not attached to this run",
+     "evidence_needed": "Supplement taxonomy to finalize task_family/subfamily labels"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V05-1",
+   "field": "Instances",
+   "change": "Let κ grow polynomially, κ=N^c, with ε, η fixed",
+   "expected_effect": "The classical upper bound becomes O(N² min{N^c, N^{ω−2}}) and the quantum route O(N² log² N + N^{2c+1/2}). The route ceiling grows to O(min{κ, N^{ω−2}}), roughly N^{0.37} at most for N^{ω−2} ≤ κ ≤ N^{3/4}. Without classical lower bounds this is likely Indeterminate"
+  },
+  {
+   "based_on": "V05-1",
+   "field": "Input",
+   "change": "Preloaded Lemma 1 data structure (construction excluded): the quantum side gets QRAM access and the classical side gets the matching sample-and-query access",
+   "expected_effect": "Construction leaves the account. Quantum Õ(√N) accesses per run vs dequantized Õ(κ_F⁴κ²/ε²)=Õ(N²): an apparent polynomial gap in upper bounds that depends on the QRAM hardware premise (b) and needs a classical SQ lower bound"
+  },
+  {
+   "based_on": "V05-1",
+   "field": "Route",
+   "change": "Replace Algorithm 2 with the block-encoding/QSVT-based solver of Chakraborty–Gilyén–Jeffery (linear κ, polylog(1/ε))",
+   "expected_effect": "Lower per-run cost; the Θ(N²) construction ceiling is unchanged, so the bounded route ceiling should persist for κ=O(1)"
+  },
+  {
+   "based_on": "V05-1",
+   "field": "Output",
+   "change": "Full classical solution vector to ℓ2 error ε",
+   "expected_effect": "Tomography needs Ω̃(N/ε²) runs, adding Õ(N^{1.5}) quantum work and Ω(N) output writes. The construction Θ(N²) still dominates, so the ceiling stays O(1) or the route becomes slower"
+  },
+  {
+   "based_on": "V05-1",
+   "field": "Instances",
+   "change": "Matrices with bounded ||A||_F (approximately low rank)",
+   "expected_effect": "Quantum per-run cost becomes polylog, but explicit dense input still costs Θ(N²) to build. Dequantized algorithms poly(κ_F, 1/ε) become strong competitors with sampling access"
+  },
+  {
+   "based_on": "V05-1",
+   "field": "Workload",
+   "change": "M related systems sharing A with different b or readouts (reuse of the built structure)",
+   "expected_effect": "Construction amortizes over M; the per-task comparison becomes Õ(√N) quantum vs classical O(N²) per solve (or O(N^ω) factorization once + O(N²) per solve), still limited by the classical O(N²) per-solve cost"
+  },
+  {
+   "based_on": "V05-1",
+   "field": "Comparator",
+   "change": "Use the source's own classical reference O(N^ω) (Gaussian elimination/fast matrix multiplication) instead of Krylov",
+   "expected_effect": "The ceiling loosens to O(N^{ω−2}) polynomial, but this comparator is not the best documented for κ=O(1)"
+  }
+ ]
+}

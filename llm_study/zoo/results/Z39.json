@@ -1,0 +1,315 @@
+{
+ "written_assessment": "Record Z39-1 — Welded-tree traversal by continuous-time quantum walk (Childs, Cleve, Deotto, Farhi, Gutmann and Spielman, STOC 2003, arXiv:quant-ph/0209131). LLM assessment pending human review.\n\nVerdict: Established advantage, Superpolynomial type, in the oracle-query model, against all classical randomized algorithms. The task is the one stated in the source (S1, Sec. II). The input is a random welded-tree graph G'_n: two balanced binary trees of height n whose leaves are joined by a random alternating cycle. Each vertex has a random 2n-bit name, and the edges carry a random consistent colouring with nine colours. The graph is available only through a black-box oracle that maps (name, colour) to the neighbour's name, or to 11…1 if there is none (S1, Sec. III.B). Given the ENTRANCE name, the algorithm must output the EXIT name exactly, with constant success probability. Two bounds decide the comparison.\n• Quantum upper bound: a run evolves the walk for a time drawn uniformly from [0, n^4/(2ε)] and outputs the EXIT with probability greater than (1−ε)/(2n) (S1, Theorem 3, Sec. III.D). Each run uses poly(n) oracle calls through the simulation H = Σ_c V_c† T V_c (S1, Sec. III.B, Eq. 20). Repeating O(n) times and checking each candidate with nine classical queries (own derivation: EXIT is the only vertex other than ENTRANCE with degree 2) gives U_Q = poly(n) queries. The source does not state the polynomial degree.\n• Classical lower bound: any classical algorithm making at most 2^{n/6} queries finds the EXIT with probability at most 4·2^{−n/6} (S1, Theorem 9, Sec. IV). Fenner and Zhang strengthen this to at most O(n·2^{−n/3}) success with 2^{n/3} queries (S3, Theorem 1.2). For any constant success probability, this gives L_C = Ω(2^{n/3}) queries for every classical procedure. The oracle model defines the task, so this is a task-wide classical bound, not a regime restriction.\n• Classical upper bound: graph search from ENTRANCE over all 2^{n+2}−2 vertices, with at most nine queries per vertex, gives U_C = O(2^n) queries (own derivation). Hence log C_C = Θ(n) while log C_Q = O(log n), so g = 1. The query speedup lies between 2^{n/3}/poly(n) and O(2^n).\nThe Zoo states the oracle as an adjacency list. With maximum degree 3 and nine colours, the two oracle forms simulate each other with a constant factor, so the types are unchanged (own derivation). Newer quantum routes lower U_Q to O(n^{1.5} log n) zero-error queries (Li, Li and Luo, S4) and to O(n) queries with O(n^2) time (Jeffery and Zur, S5, checked at abstract level). The headline verdict does not need them.\n\nWhat is proven is a query-model separation, and with unit-cost oracle calls a relativized time separation: the source shows that the non-oracle gate cost of the walk simulation is polynomial (T uses O(n) gates; S1, Sec. III.B), and classical work is at least the number of queries. End to end on the reference machine, the comparison stays in the source's query model. The source defines the graph only as a random black box and gives no oracle implementation. On this point the explicit-data and classical-access propositions pull the other way:\n• If the graph is stored as an explicit table of the 2^{n+2}−2 vertices, both sides must construct and read it. The classical-access transfer (Proposition 3) then keeps every hybrid procedure at Ω(2^{n/3}) reads against a classical O(2^n) search. That caps any speedup at most polynomial (own derivation).\n• If the oracle is a poly(n)-size circuit, the classical algorithm can read it. The black-box lower bound no longer applies, and hardness would need an unproven premise such as cryptographic pseudorandomness or obfuscation.\nThe end-to-end type is therefore \"Not determined\". Settling it requires a specified oracle implementation together with a classical lower bound for that implementation.\n\nDiagnosis and nominal claim. In the query account the controlling quantum component is the set of oracle calls in the Hamiltonian simulation, poly(n) in total. Preparing |ENTRANCE⟩ and measuring the 2n-bit output cost O(n) per run, and verification costs O(1) queries per run. None of these components brings the ratio near the classical floor of 2^{Ω(n)}, so the limiting-mechanism label is None. The Zoo's nominal claim (\"Superpolynomial\"; poly(n) queries against classical impossibility) holds as a query-model type with g = 1. Three corrections apply:\n• \"Provably impossible\" should read: needs 2^{Ω(n)} queries for non-negligible success.\n• The speedup belongs to this specific graph family. On the unrandomized welded tree G_n, a classical algorithm finds the EXIT in O(n^2) steps (S1, Sec. II).\n• The claim is not an end-to-end statement, because the oracle implementation lies outside the contract.\nChanging the output also matters: the algorithm returns the EXIT name, not a path (S1, Sec. V). Finding a path needs Ω(2^{n/12}) quantum queries (Carolan, Childs, Coudron and Gilani 2026, S6, abstract level), which would remove the exponential separation for that output. This is listed as a candidate variant and not assessed.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z39-1",
+    "Algorithm": "Continuous-time quantum walk traversal of the randomly welded binary trees G'_n (Childs, Cleve, Deotto, Farhi, Gutmann, Spielman, STOC 2003, arXiv:quant-ph/0209131)",
+    "Family": "Welded Tree (Quantum Algorithm Zoo, oracular algorithms)",
+    "Record class": "Documented",
+    "In 100-case sample": "Not documented",
+    "Task": "Given black-box oracle access to a random welded-tree graph G'_n (two height-n binary trees whose leaves are joined by a random alternating cycle; random 2n-bit vertex names; random consistent 9-colour edge colouring) and the name of ENTRANCE, output the 2n-bit name of EXIT.",
+    "Input access": "Coloured-edge oracle v_c(a) returning the neighbour's name along colour c, or 11…1 if there is none; classical side: classical queries; quantum side: unitary U_c|a,b> = |a, b xor v_c(a)> (and V_c with a flag qubit) (S1 Sec. III.B, Eqs. 7–8). ENTRANCE name given classically. The oracle implementation is unspecified (black box).",
+    "Output and accuracy": "Classical 2n-bit string equal to the EXIT name (exact); success probability at least a constant (e.g. 2/3), amplifiable by repetition with oracle verification.",
+    "Quantum primitive / cost": "Continuous-time quantum walk e^{-iHt}, H = γ·adjacency, t uniform in [0, n^4/(2ε)], success > (1−ε)/(2n) per run (S1 Theorem 3); simulated as H = Σ_c V_c† T V_c via the Lie product formula with poly(n) oracle calls and poly(n) gates (S1 Sec. III.B); O(n) repetitions → poly(n) queries in total. Newer routes: O(n^{1.5} log n) zero-error queries (S4), O(n) queries and O(n^2) time (S5).",
+    "Classical comparator / cost": "All classical randomized query algorithms: ≤2^{n/6} queries → success ≤ 4·2^{−n/6} (S1 Theorem 9); ≤2^{n/3} queries → success ≤ O(n·2^{−n/3}) (S3 Theorem 1.2). Hence Ω(2^{n/3}) queries for constant success. Admissible upper bound: exhaustive graph search, O(2^n) queries, deterministic (own derivation).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Task-wide in the coloured-oracle query model (the oracle model defines the task): every classical randomized algorithm versus the Childs et al. quantum-walk route; worst-case over the random welded-tree family with constant success probability. With unit-cost oracle calls this also holds as an oracle-relative time separation. End-to-end on the reference machine: not determined, because the oracle implementation is unspecified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's 'Superpolynomial' label survives as a query-model type (g = 1; S between 2^{n/3}/poly(n) and O(2^n)). Corrections: 'provably impossible classically' means 2^{Ω(n)} queries are needed for non-negligible success; the Zoo's adjacency-list oracle equals the source's coloured oracle up to a constant factor; the separation is not established end to end because the oracle implementation is outside the contract; the speedup holds for the randomised weld G'_n, not for the unrandomised G_n (classical O(n^2), S1 Sec. II); the output is the EXIT name, not a path.",
+    "Scientific cautions": "(1) Black-box separation: if the oracle is realised by a poly(n)-size circuit, the classical lower bound does not apply (white-box access), and hardness would need an unproven cryptographic or obfuscation premise. (2) With an explicit adjacency table, the classical-access transfer (Proposition 3) bounds every hybrid procedure by Ω(2^{n/3}) reads against a classical O(2^n), so any speedup is at most polynomial (own derivation). (3) Path-finding is a different output: Ω(2^{n/12}) quantum queries (S6, abstract only). (4) The source gives no explicit polynomial degree for the query and gate count of the Hamiltonian simulation. (5) The Fenner–Zhang bound was checked only through the ar5iv rendering, which shows an apparent typo in a final displayed expression; the headline verdict also follows from S1 Theorem 9 alone.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Query model: S ≤ U_C/L_Q = O(2^n) (U_C = O(2^n) by exhaustive search, L_Q ≥ 1); lower ratio S ≥ Ω(2^{n/3})/poly(n). End to end: no ceiling or certificate without an oracle implementation.",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle queries to the coloured-edge black box (worst-case over the instance family, bounded error); also oracle-relative gate count with unit-cost oracle calls.",
+    "Type evidence": "L_C = Ω(2^{n/3}) (S3 Thm 1.2; Ω(2^{n/6}) from S1 Thm 9) and U_C = O(2^n) give log C_C = Θ(n); U_Q = poly(n) (S1 Thm 3 + Sec. III.B) gives log C_Q = O(log n); so g = lim log S / log C_C = 1, Superpolynomial (exponential in n). k undefined (g = 1).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Graph problems in oracle models",
+    "subfamily": "Black-box graph traversal: output the name of a distinguished vertex"
+   },
+   "nominal_claim": {
+    "statement": "Starting from one root, a quantum computer can find the other root using poly(n) queries, whereas this is provably impossible using classical queries; quantum computers can exponentially outperform classical computers at this task for at least some graphs.",
+    "source": "Quantum Algorithm Zoo, entry 'Welded Tree', citing [26] Childs et al. STOC 2003 (arXiv:quant-ph/0209131)",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Oracle queries"
+   },
+   "contract": {
+    "task": "Black-box traversal of the welded tree G'_n: given the ENTRANCE name, output the EXIT name.",
+    "claim_under_test": "Quantum poly(n) queries versus classical 2^{Ω(n)} queries (superpolynomial query separation against all classical algorithms).",
+    "input": {
+     "classical": "Classical queries (name, colour) → neighbour name or 11…1; ENTRANCE name given; graph drawn at random (random weld, random 2n-bit names, random 9-colour consistent colouring).",
+     "quantum": "Coherent oracle U_c (and V_c with a flag bit) for each of the 9 colours (S1 Sec. III.B, Eqs. 7–8); ENTRANCE name given classically. Implementation cost unspecified, so the comparison is kept in the query model."
+    },
+    "output": "Classical 2n-bit EXIT name (decision-free exact value).",
+    "accuracy": "Exact (the output must equal the EXIT name).",
+    "reliability": "Success probability ≥ 2/3 (any constant); the quantum route amplifies by O(n) repetitions with candidate verification.",
+    "instances": {
+     "N": "N = n, the height of each binary tree; the graph has V = 2^{n+2} − 2 vertices; names have 2n bits.",
+     "family": "Random welded trees G'_n (alternating random cycle between leaves; random names; random consistent 9-colouring).",
+     "parameters_and_scaling": "Degree ≤ 3 and the 9 colours are fixed; name length 2n grows with N; ε (walk-time parameter) fixed; δ fixed constant; output length 2n bits; M = 1."
+    },
+    "workload": "One instance, one EXIT-name output (M = 1); the quantum route repeats O(n) runs internally.",
+    "resource": {
+     "measure": "Oracle queries (primary); oracle-relative gate count reported as secondary; end-to-end work not determinable without an oracle implementation.",
+     "statistic": "Worst case over the instance family (classical bound proven for the random-instance distribution, which implies the worst case) at bounded error."
+    },
+    "comparator": "All classical randomized query algorithms (task-wide lower bound S1 Thm 9, S3 Thm 1.2); admissible classical upper bound: exhaustive graph search O(2^n) queries.",
+    "route": "Childs et al. continuous-time quantum walk with time uniform in [0, n^4/(2ε)], Lie-product Hamiltonian simulation via coloured oracles, computational-basis measurement, O(n) repetitions."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (instance supplied as an oracle)",
+      "case": "not applicable (black box); an explicit oracle implementation would be case (iii)",
+      "evidence": "S1 Sec. II–III.B"
+     },
+     "number_of_runs": "1 (deterministic search) for the upper bound; the lower bound covers every randomized procedure",
+     "cost_per_run": {
+      "lower_bound": "Ω(2^{n/3}) queries for constant success (S3 Thm 1.2); Ω(2^{n/6}) (S1 Thm 9)",
+      "upper_bound": "≤ 9·(2^{n+2} − 2) = O(2^n) queries and O(2^n) word operations with a hashed visited set (own derivation; 2n-bit names fit in O(1) words of Θ(log V) bits)",
+      "unit": "oracle queries (and word-RAM operations for the upper bound)"
+     },
+     "postprocessing": "0 (the EXIT is identified as the degree-2 vertex ≠ ENTRANCE during search)",
+     "total": "Θ between Ω(2^{n/3}) and O(2^n) queries; log C_C = Θ(n)"
+    },
+    "quantum": {
+     "construction": {
+      "expression": "poly(n) classical generation of the walk circuit, independent of the instance (the instance enters only through oracle calls)",
+      "case": "(i) instance-independent compilation, reported up front",
+      "evidence": "S1 Sec. III.B"
+     },
+     "number_of_runs": "R_Q = O(n log(1/δ)), from per-run success > (1−ε)/(2n) (S1 Thm 3) plus verification (own derivation); the source states poly(n) repetitions",
+     "cost_per_run": {
+      "preparation": "O(n) gates to prepare |ENTRANCE> (2n-bit basis state); no queries",
+      "primitive": "e^{-iHt}, t ≤ n^4/(2ε), H = Σ_c V_c† T V_c over 9 colours; each V_c, V_c† is one query; T uses O(n) gates; Lie product formula → poly(n) queries and poly(n) gates; degree not stated (S1 Sec. III.B–III.D)",
+      "measurement": "Measure 2n qubits, O(n); classical verification of the candidate with ≤ 9 classical oracle queries (own derivation)",
+      "oracle_charging": "Charged as queries (implementation unspecified)"
+     },
+     "postprocessing": "O(n) per run to compare and verify candidates",
+     "total": "poly(n) queries and poly(n) oracle-relative gates (S1); alternative routes O(n^{1.5} log n) zero-error queries (S4), O(n) queries / O(n^2) time (S5)",
+     "shared_dependencies": "The verification queries are counted once, in measurement/postprocessing; the oracle queries inside V_c are counted only in the primitive."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial query separation for the welded-tree EXIT-finding task",
+     "comparator": "All classical randomized query algorithms",
+     "L_C": "Ω(2^{n/3}) queries for constant success (S3 Thm 1.2); Ω(2^{n/6}) (S1 Thm 9); lower, valid for every classical procedure",
+     "U_C": "O(2^n) queries (exhaustive search; own derivation; upper, selected implementation)",
+     "L_Q": "≥ 1 query (trivial); no nontrivial quantum lower bound consulted",
+     "U_Q": "poly(n) queries (S1 Thm 3, Sec. III.B); O(n) (S5) for an alternative route",
+     "inequality_for_S": "2^{n/3}/poly(n) ≤ S_queries ≤ O(2^n)",
+     "propositions_used": "Evidence-to-claim matrix: L_C / U_Q; definition of g",
+     "scope": "Coloured-oracle (equivalently adjacency-list) query model; random welded-tree family; constant success probability; task-wide on the classical side",
+     "assumptions": "Oracle calls counted as unit queries; the oracle model is part of the contract",
+     "verdict": "Established advantage",
+     "ceiling": "O(2^n)",
+     "type": "Superpolynomial",
+     "g": "1",
+     "k": null,
+     "justification": "Every classical algorithm needs 2^{Ω(n)} queries for constant success, while the quantum walk uses poly(n) queries. Because log C_C = Θ(n) and log C_Q = O(log n), g = 1. The classical bound covers every classical procedure, so the certificate is task-wide in the query model."
+    },
+    {
+     "claim": "Oracle-relative time (oracle calls at unit cost, non-oracle gates and word operations charged)",
+     "comparator": "All classical randomized algorithms (classical work ≥ queries)",
+     "L_C": "Ω(2^{n/3}) operations (each query is ≥ 1 operation)",
+     "U_C": "O(2^n) word operations (own derivation)",
+     "L_Q": null,
+     "U_Q": "poly(n) gates + poly(n) queries (S1 Sec. III.B); O(n^2) time (S5, abstract)",
+     "inequality_for_S": "S ≥ 2^{n/3}/poly(n)",
+     "propositions_used": "Evidence-to-claim matrix: L_C / U_Q",
+     "scope": "Relativized (black-box) machine only",
+     "assumptions": "Oracle call charged as one operation on both sides",
+     "verdict": "Established advantage",
+     "ceiling": "O(2^n)",
+     "type": "Superpolynomial",
+     "g": "1",
+     "k": null,
+     "justification": "The non-oracle gate cost is polynomial according to the source, and classical work is at least the number of queries. This remains a relativized statement and is not an end-to-end certificate."
+    },
+    {
+     "claim": "End-to-end work on the reference machine",
+     "comparator": "Not determinable",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not determined",
+     "propositions_used": "Propositions 2–3 identify the effect of an explicit-table implementation (candidate variant)",
+     "scope": "Requires an oracle implementation",
+     "assumptions": "None",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source specifies no oracle implementation. With an explicit table, Proposition 3 bounds every hybrid procedure by Ω(2^{n/3}) reads against a classical O(2^n), capping the speedup at polynomial. With a succinct circuit, the classical black-box bound no longer applies. The end-to-end type therefore stays undetermined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Quantum processing: oracle calls and gates in the Hamiltonian simulation (all repetitions)",
+      "cost": "poly(n) queries + poly(n) gates",
+      "S_j": "2^{Ω(n)}/poly(n)"
+     },
+     {
+      "name": "Preparation of |ENTRANCE>",
+      "cost": "O(n^2) over O(n) runs",
+      "S_j": "2^{Ω(n)}/n^2"
+     },
+     {
+      "name": "Measurement and classical verification",
+      "cost": "O(n^2) operations + O(n) queries in total",
+      "S_j": "2^{Ω(n)}/n^2"
+     },
+     {
+      "name": "Instance-independent circuit generation (up front, case (i))",
+      "cost": "poly(n)",
+      "S_j": "reported separately"
+     }
+    ],
+    "dominant_component": "Quantum processing (poly(n) oracle calls in the walk simulation), compared with a classical cost of at least 2^{n/3} queries",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting in the query model; the end-to-end extension depends on the oracle implementation (interface), which is unspecified"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. M. Childs, R. Cleve, E. Deotto, E. Farhi, S. Gutmann, D. A. Spielman, Exponential algorithmic speedup by quantum walk, Proc. 35th STOC (2003) 59–68",
+     "identifier": "arXiv:quant-ph/0209131; DOI 10.1145/780542.780552",
+     "locator": "Sec. II (G_n, G'_n, task, classical O(n^2) for G_n); Sec. III.B (oracle Eqs. 7–8, H = Σ V_c† T V_c Eq. 20, T with O(n) gates); Sec. III.D Lemmas 1–2, Theorem 3; Sec. IV Theorem 9; Sec. V (no path output)",
+     "supports": "Task, oracle model, quantum U_Q = poly(n), classical L_C 2^{n/6}",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML)"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Welded Tree'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Welded Tree', speedup label Superpolynomial, ref. [26]",
+     "supports": "Nominal claim",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "S. A. Fenner, Y. Zhang, A note on the classical lower bound for a quantum walk algorithm",
+     "identifier": "arXiv:quant-ph/0312230",
+     "locator": "Theorem 1.2",
+     "supports": "L_C: ≤2^{n/3} queries → success O(n·2^{−n/3})",
+     "status": "Consulted (ar5iv HTML); not provided"
+    },
+    {
+     "id": "S4",
+     "reference": "G. Li, L. Li, J. Luo, Recovering the original simplicity: succinct and deterministic quantum algorithm for the welded tree problem, SODA 2024",
+     "identifier": "arXiv:2304.08395",
+     "locator": "Lemma 2.1, Theorem 4.1, Algorithm 2 (Sec. 5)",
+     "supports": "Alternative quantum route: O(n^{1.5} log n) zero-error queries, adjacency-list oracle",
+     "status": "Consulted (ar5iv HTML); not provided"
+    },
+    {
+     "id": "S5",
+     "reference": "S. Jeffery, S. Zur, Multidimensional quantum walks, with application to k-distinctness, TheoretiCS 4 (2025)",
+     "identifier": "arXiv:2208.13492",
+     "locator": "Abstract",
+     "supports": "Alternative quantum route: O(n) queries, O(n^2) time",
+     "status": "Consulted (abstract only); not provided"
+    },
+    {
+     "id": "S6",
+     "reference": "J. Carolan, A. M. Childs, M. Coudron, A. S. Gilani, A quantum lower bound for path finding in welded trees (2026)",
+     "identifier": "arXiv:2609.26712",
+     "locator": "Abstract",
+     "supports": "Path-finding variant: Ω(2^{n/12}) quantum queries",
+     "status": "Consulted (abstract only); not provided"
+    },
+    {
+     "id": "S7",
+     "reference": "A. M. Childs, M. Coudron, A. S. Gilani, Quantum algorithms and the power of forgetting; and arXiv:2611.05912 'Algorithmic wave-particle duality: pathfinding in welded trees is hard'",
+     "identifier": "arXiv:2211.12447; arXiv:2611.05912",
+     "locator": null,
+     "supports": "Context for the path-finding variant",
+     "status": "Seen in search results only; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum U_Q degree (S1 route)",
+     "reason": "S1 states poly(n) queries and gates without an explicit exponent",
+     "evidence_needed": "Explicit Lie-product error analysis for t = O(n^4), or adoption of the S4/S5 routes as a Route variant"
+    },
+    {
+     "field": "End-to-end cost",
+     "reason": "Oracle implementation unspecified (random graph with random names)",
+     "evidence_needed": "A concrete oracle implementation (explicit table with access model, or succinct circuit) and a classical lower bound valid for that implementation"
+    },
+    {
+     "field": "Quantum lower bound L_Q",
+     "reason": "No quantum lower bound for EXIT-finding was consulted",
+     "evidence_needed": "A quantum query lower bound for the welded-tree EXIT task (only needed to sharpen the query ceiling)"
+    },
+    {
+     "field": "Fenner–Zhang verification",
+     "reason": "Only the ar5iv rendering was read; an apparent typo appears in a displayed expression",
+     "evidence_needed": "Check against the PDF; the verdict does not depend on it (S1 Thm 9 suffices)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z39-1",
+   "field": "Input",
+   "change": "Replace the black-box oracle with an explicit adjacency table of the 2^{n+2}−2 vertices stored in classical memory (quantum side via controller-issued loading or active lookup)",
+   "expected_effect": "Construction or reading of Θ(2^n) entries is shared. Proposition 3 transfers the classical query lower bound, so every hybrid procedure needs Ω(2^{n/3}) reads, against a classical O(2^n). Superpolynomial speedup is excluded; at most a polynomial ceiling O(2^{2n/3}) (g ≤ 2/3) remains."
+  },
+  {
+   "based_on": "Z39-1",
+   "field": "Input",
+   "change": "Oracle realised by a poly(n)-size classical circuit (succinct or pseudorandom welded tree) given to both sides",
+   "expected_effect": "The black-box classical lower bound no longer applies (white-box access). The quantum end-to-end cost becomes poly(n), and a favourable result would need a named cryptographic or obfuscation hypothesis."
+  },
+  {
+   "based_on": "Z39-1",
+   "field": "Output",
+   "change": "Require an explicit ENTRANCE–EXIT path instead of the EXIT name",
+   "expected_effect": "Quantum path finding needs Ω(2^{n/12}) queries (S6), so both sides are exponential and the superpolynomial separation is expected to disappear."
+  },
+  {
+   "based_on": "Z39-1",
+   "field": "Route",
+   "change": "Jeffery–Zur multidimensional quantum walk (O(n) queries, O(n^2) time) or Li–Li–Luo deterministic coined walk (O(n^{1.5} log n) zero-error queries, adjacency-list oracle)",
+   "expected_effect": "Sharper explicit U_Q and zero error; same superpolynomial query type."
+  },
+  {
+   "based_on": "Z39-1",
+   "field": "Instances",
+   "change": "Unrandomised welded tree G_n (leaves identified) instead of G'_n",
+   "expected_effect": "A classical O(n^2)-step algorithm exists (S1 Sec. II), so classical competition removes the exponential separation."
+  },
+  {
+   "based_on": "Z39-1",
+   "field": "Resource",
+   "change": "Physical elapsed time with a QRAM or active-lookup oracle implementation",
+   "expected_effect": "Per-query access cost of order 2^n for active lookup would dominate. The outcome depends on architecture assumptions (an interface bottleneck)."
+  }
+ ]
+}

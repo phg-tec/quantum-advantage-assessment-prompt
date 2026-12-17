@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use this prompt or its study, please cite it as below, together with the article."
+title: "Quantum-advantage assessment prompt: frozen prompt, scripts and study"
+type: software
+version: 1.0.0
+date-released: 2026-12-17
+license:
+  - CC-BY-4.0
+  - MIT
+authors:
+  - family-names: "Herrero Gómez"
+    given-names: Pablo
+    affiliation: "Department of Computer Science Technology and Computation, Universidad de Alicante"
+  - family-names: "Jimeno Morenilla"
+    given-names: Antonio
+    affiliation: "Department of Computer Science Technology and Computation, Universidad de Alicante"
+  - family-names: "Pujol-López"
+    given-names: Francisco
+    affiliation: "Department of Computer Science Technology and Computation, Universidad de Alicante"
+  - family-names: Mora
+    given-names: Higinio
+    affiliation: "Department of Computer Science Technology and Computation, Universidad de Alicante"
+keywords:
+  - quantum advantage
+  - end-to-end cost model
+  - quantum algorithms
+  - computational complexity
+  - language-model agent
+references:
+  - type: article
+    title: "An End-to-End Cost Model and Evidence Framework for Quantum Advantage"
+    authors:
+      - family-names: "Herrero Gómez"
+        given-names: Pablo
+      - family-names: "Jimeno Morenilla"
+        given-names: Antonio
+      - family-names: "Pujol-López"
+        given-names: Francisco
+      - family-names: Mora
+        given-names: Higinio

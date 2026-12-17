@@ -1,0 +1,529 @@
+{
+ "written_assessment": "LLM assessment pending human review. Scope of sources: I could not read Lloyd (1996) [S1] directly. The MIT-hosted PDF downloaded, but it is a scanned image with no machine-readable text, and science.org refused access (HTTP 403). Lloyd's cost scaling is therefore taken from the restatement in Brown, Munro and Kendon [S2, Sec. 2.1, Eqs. 4–5], which I read. The statement that the task is BQP-complete is taken from Haah, Hastings, Kothari and Low [S3, Sec. 1]. S3 cites Feynman (1985), Childs (2004) and Nagaj (2010) for it; I saw those three cited but did not read them. Product-formula gate counts come from Childs et al. [S7, Table 1]. No previously assessed record was supplied, so there are no prior verdicts to compare against.\n\nV37-1 (record 1, source contract restricted for the audit). Verdict: Advantage under a named hypothesis. The task is to estimate, to additive error ε and with success probability at least 2/3, the expectation of a specified O(1)-local observable O (with ‖O‖ ≤ 1) in the state e^{-iHt}|0^n⟩. Here H = Σ_{j=1}^{ℓ} H_j is a k-local Hamiltonian on n qubits, given classically, with k fixed, ℓ = poly(n), ‖H_j‖ ≤ Λ = O(1), t = poly(n), and ε as small as 1/poly(n) allowed. N = 2^n is the Hilbert-space dimension, so the input has only poly(n) = polylog N words. The comparator is the best documented general classical method, namely explicit state-vector (Schrödinger) integration. The resource is end-to-end logical work on the reference machine, worst case over the family. The premise is of kind (a): BQP ⊄ BPP. It reaches this task through the published BQP-completeness of local-Hamiltonian dynamics: Feynman's clock construction as cited in [S3, Sec. 1, together with Fey85, Chi04 and Nag10]. Lloyd's route outputs a quantum state. Lloyd nevertheless claims an advantage over classical simulation, so step 1(d) applies and the contract adds a classical readout (a local observable at additive accuracy) as an audit promise. Without that readout, the quantum state could not be compared with any classical output.\n\nQuantum cost account. Lloyd's first-order Trotter decomposition needs r ∝ t²/ε steps and about t²·ℓ·g²/ε operations, where g is the local dimension [S2, Eqs. 4–5]. Writing the commutator constants explicitly gives a per-run gate count G = O(ℓ³Λ²t²4^k ε^{-1} polylog) (my own derivation). Per-instance construction is case (iii). It generates the O(G)-long instruction list from the O(ℓ)-word description of H, and synthesises a fixed-size k-qubit unitary for each term once (case (ii) with constant k). Both are absorbed by the execution cost. Preparing |0^n⟩ costs O(n) per shot. Reading out a fixed local observable takes R = O(ε^{-2} log(1/δ)) shots by Hoeffding's inequality (my own derivation; Lloyd's readout analysis could not be checked), and the classical averaging costs O(R). The total is U_Q = O(G·R) = poly(n, t, 1/ε) = polylog N. The best documented classical method applies the same ℓr local updates to the 2^n-entry state vector, giving U_C = O(N·2^k·ℓ·r) = O(2^n poly(n)) (my own checkable upper bound). Path-sum methods trade this for polynomial space and longer time. Specialised methods (tensor networks, light-cone methods) have no worst-case cost analysis in the sources consulted for this family. No unconditional classical lower bound is known, and none is expected: the task lies in BQP ⊆ PSPACE, so a superpolynomial lower bound would separate P from PSPACE. S3 states only that \"all known classical algorithms\" take exponential time. That is a description of known methods, not a tight bound L_bk for a specified best-known algorithm. A certificate of advantage over best-known classical methods is therefore not issued, and the favourable comparison holds only under the hypothesis.\n\nQuery and end-to-end status. There is no designated oracle, because the Hamiltonian is given explicitly. The query-model type is therefore Not determined, and the end-to-end type is also Not determined, since only upper guarantees exist on both sides. Under the hypothesis, the claimed type is Superpolynomial by the limsup convention: on infinitely many n the classical cost is n^{ω(1)} while the quantum cost is poly(n), so g = 1 along that subsequence. The quantum route's dominant cost is the Trotter circuit times the readout repetitions. Neither limits the claimed separation, so the limiting mechanism is None. Three cautions apply. First, the separation needs t (and the 1/ε admitted) to grow polynomially with n. For geometrically local H at constant t, Lieb–Robinson light cones confine a local observable to O(1) qubits, which makes the task classically easy; I give this as my own reasoning, with the mechanism mentioned in S3. Second, the explicit ε^{-1} and t² factors of the first-order formula are improved by later methods (S3 Thm 1; S7). Third, the source's nominal 'exponential' claim survives only under the hypothesis, not as a certified query-model or end-to-end type.\n\nV37-2 (controlled variant of V37-1; changed fields: Input, Output, Accuracy). Verdict: No claimed advantage within scope, negative tier (iii) conditional. The input is fixed to |0^n⟩ and H is the same compact k-local Hamiltonian; this restriction does not change any cost. The output is all N = 2^n complex amplitudes of e^{-iHt}|0^n⟩, written explicitly to classical memory, within ℓ2 distance ε of the true vector up to a global phase. All other fields are unchanged: t = poly(n), ε as small as 1/poly(n), success probability 2/3, end-to-end logical work, state-vector comparator. The new output requirement creates a floor that every procedure must pay, and the classical method pays it too. Take the witness instance H = Σ_j X_j with t = π/4. Every amplitude then has magnitude 2^{-n/2}. Any vector within ℓ2 distance ε ≤ 1/2 of it, up to phase, must have at least (1 − ε²)N nonzero entries. Every procedure that succeeds with probability 1 − δ therefore performs L_out ≥ (1 − δ)(1 − ε²)N = Ω(N) word writes in expectation (Proposition 1, output term; my own derivation). The classical state-vector method meets this floor up to a poly(n) factor: U_C = O(N·2^k·ℓ·r) = O(N·ℓ³Λ²t²2^k/ε), deterministically, with O(log(GN/ε))-bit words, i.e. O(1) words per amplitude.\n\nThe interface ceiling is S_E2E ≤ U_C / L_out = O(ℓ³Λ²t²2^k/ε) = poly(n, t, 1/ε). In the declared regime this is polylog N. Since C_C ≥ N, we have log C_C = Ω(log N), so the ceiling rules out every positive classical-cost-relative exponent g, not just N^c speedups. This is a task-wide result: it rests on an output lower bound valid for every admissible procedure plus an admissible classical upper bound. It is tier (iii) rather than (ii) because the ceiling is polylogarithmic, not O(1), and holds only while t and 1/ε grow polynomially. Neither type is determined: the evidence leaves open whether S stays bounded or grows sub-polynomially, and there is no oracle. The limiting cost is the explicit output of N amplitudes. It is a shared interface bottleneck, paid by both procedures. Lloyd's own route would do worse, because rebuilding the amplitudes from measurements needs many copies of the state (pure-state tomography). That copy count is a route-specific cost; I did not consult the tomography source, so no precise copy bound is recorded. The nominal exponential speedup does not survive this contract in any resource. The discrepancy comes from an interface cost, namely the full classical output requirement.\n\nSources:\n- [S2] https://ar5iv.labs.arxiv.org/html/1004.5528 (consulted)\n- [S3] https://ar5iv.labs.arxiv.org/html/1801.03922 (consulted)\n- [S7] https://ar5iv.labs.arxiv.org/html/1711.10980 (consulted)\n- [S1] https://fab.cba.mit.edu/classes/862.22/notes/computation/Lloyd-1996.pdf (retrieved, but the text could not be extracted)\n- [S1] https://www.science.org/doi/10.1126/science.273.5278.1073 (access refused, HTTP 403)\n- https://en.wikipedia.org/wiki/Hamiltonian_simulation (consulted, not relied on)\n- [S6] https://ar5iv.labs.arxiv.org/html/0908.4219 (seen in search results only)",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V37-1",
+    "Algorithm": "Lloyd universal quantum simulation (first-order Trotter product formula for k-local Hamiltonians), Lloyd, Science 273, 1073 (1996)",
+    "Family": "Not assigned (new case); descriptive: Hamiltonian simulation",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Estimate <0^n| e^{iHt} O e^{-iHt} |0^n> for a classically specified k-local Hamiltonian H on n qubits and a specified O(1)-local observable O",
+    "Input access": "Classical description of H = sum_{j=1}^{l} H_j (each term on <= k qubits, l = poly(n), ||H_j|| <= Lambda = O(1)), time t, observable O, all in classical memory (poly(n) words); the quantum side receives them through controller-issued gates; no oracle",
+    "Output and accuracy": "Classical estimate of <O>(t) within additive error eps (eps down to 1/poly(n) admitted), success probability >= 2/3 (readout fixed as audit promise per step 1(d), since Lloyd's route outputs a quantum state while claiming advantage over classical simulation)",
+    "Quantum primitive / cost": "First-order Trotter circuit, r ∝ t^2/eps steps, ~ t^2 l g^2/eps operations [S2 Eqs. 4-5]; explicit G = O(l^3 Lambda^2 t^2 4^k eps^-1 polylog) gates per run; R = O(eps^-2 log(1/delta)) shots; U_Q = poly(n,t,1/eps) = polylog N",
+    "Classical comparator / cost": "Explicit state-vector (Schrodinger) integration of the same product formula: U_C = O(N 2^k l r) = O(2^n poly(n)) (own derivation, upper bound, selected implementation); no unconditional lower bound; no published tight L_bk for the most competitive methods; BQP-completeness (S3 citing Fey85, Chi04, Nag10) gives conditional hardness",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Task-wide classical class under hypothesis (a) BQP ⊄ BPP, transferred through the published BQP-completeness of local-Hamiltonian dynamics (Feynman clock construction; cited in S3 Sec. 1); quantum side: Lloyd first-order Trotter route; end-to-end logical work, worst case over family with t = poly(n), eps >= 1/poly(n), fixed k, l = poly(n)",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "Source implies exponential speedup over classical simulation for efficient simulation of local systems; it survives only as a hypothesis-qualified superpolynomial claim (BQP ⊄ BPP), requires an explicit classical readout and t growing with n; no certified query-model or end-to-end type",
+    "Scientific cautions": "(1) Lloyd 1996 text could not be machine-read; scaling taken from restatement in S2. (2) For geometrically local H at constant t, Lieb-Robinson light cones make local-observable estimation classically efficient (own reasoning; mechanism discussed in S3), so hardness needs t growing with n. (3) A superpolynomial unconditional classical lower bound would imply P != PSPACE. (4) Statements that 'all known classical algorithms run in exponential time' (S3) are not a tight L_bk. (5) Lloyd's eps^-1 t^2 dependence is improved by later routes (S3 Thm 1, S7 Table 1) without changing the verdict. (6) For exponentially long t, classical exact diagonalization O(N^3) is t-independent and would compete.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "No task-wide ceiling; route ratio bounded only by U_C/L_Q <= O(2^n poly(n)) = O(N polylog N)",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (hypothesis-qualified); no oracle model in the contract",
+    "Type evidence": "Under BQP ⊄ BPP no poly(n) classical algorithm solves all instances, so C_C = n^{omega(1)} on infinitely many n while U_Q = poly(n); limsup convention gives g = 1 along that subsequence (hypothesis-qualified Superpolynomial). Certified types require classical lower bounds, which do not exist.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Fixed k, l = poly(n), Lambda = O(1), t = poly(n), eps down to 1/poly(n), initial state |0^n>, and a classical readout of an O(1)-local observable at additive eps with success >= 2/3 fixed as audit promise."
+   },
+   "taxonomy": {
+    "task_family": "Simulation of quantum dynamics",
+    "subfamily": "Local-observable estimation after k-local Hamiltonian time evolution"
+   },
+   "nominal_claim": {
+    "statement": "Feynman's 1982 conjecture that quantum computers can be programmed to simulate any local quantum system is shown to be correct; quantum computers simulate locally interacting quantum systems efficiently, whereas classical simulation of general quantum systems is exponentially costly (implied).",
+    "source": "Lloyd 1996 [S1] abstract/introduction (seen via search snippet of MIT-hosted PDF); restated in S2 Sec. 2.1",
+    "claimed_type": "Superpolynomial (exponential, implied)",
+    "claimed_resource": "Number of operations / simulation time (not precisely specified)"
+   },
+   "contract": {
+    "task": "Estimate the expectation value of a specified O(1)-local observable after time evolution under a k-local Hamiltonian from |0^n>",
+    "claim_under_test": "Quantum end-to-end logical work poly(n,t,1/eps) versus superpolynomial classical work",
+    "input": {
+     "classical": "Explicit list of l local terms (each a 2^k x 2^k matrix of O(1) words), t, O in classical memory",
+     "quantum": "Same classical description, compiled by the controller into gates; no coherent oracle or QRAM"
+    },
+    "output": "Classical scalar estimate of <O>(t)",
+    "accuracy": "Additive error eps, eps >= 1/poly(n) (inverse-polynomial admitted)",
+    "reliability": "Success probability >= 2/3 (delta = 1/3; amplifiable at O(log 1/delta))",
+    "instances": {
+     "N": "N = 2^n Hilbert-space dimension (n qubits)",
+     "family": "k-local Hamiltonians on n qubits, k fixed, l = poly(n) terms, ||H_j|| <= Lambda = O(1); initial state |0^n>; O(1)-local O with ||O|| <= 1",
+     "parameters_and_scaling": "n = log2 N grows; k, Lambda, k_O fixed; l = poly(n) = polylog N; t = poly(n); eps >= 1/poly(n); delta fixed; input size poly(n) words; output length O(1) words; M = 1"
+    },
+    "workload": "M = 1: one instance, one observable, with the shots needed for eps and delta",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations plus logical gates/measurements)",
+     "statistic": "Worst case over the admissible family"
+    },
+    "comparator": "Best documented general classical method: explicit state-vector integration (own derivation of cost); path-sum and specialised methods considered",
+    "route": "Lloyd first-order Trotter product formula, followed by repeated local Pauli measurements and classical averaging"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract with audit restriction)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Step 1(d) readout interface"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): read the O(l) local terms, O(l 4^k) word operations; compute r",
+     "number_of_runs": "R_C = 1 (deterministic)",
+     "cost_per_run": "Allocate N-entry complex vector (O(N)), apply l*r local updates each O(2^k N): O(N 2^k l r) with r = O(l^2 Lambda^2 t^2/eps); finite precision O(log(GN/eps)) bits = O(1) words per amplitude (polylog overhead)",
+     "postprocessing": "Compute <O> from the vector: O(N 2^{k_O})",
+     "total": "U_C = O(N 2^k l^3 Lambda^2 t^2 / eps) = O(2^n poly(n)) word operations; upper bound for a selected implementation (own derivation); no unconditional lower bound; conditional superpolynomial lower bound in n under BQP ⊄ BPP [S3, S4-S6]"
+    },
+    "quantum": {
+     "construction": "Case (iii): generate instruction list of length O(G) from the O(l)-word description; case (ii): synthesis of each fixed-size k-qubit unitary exp(-i H_j t/r) once per term, O(l * f(k) * polylog(1/eps)) with k fixed; circuit reused across shots and charged once; absorbed by execution",
+     "number_of_runs": "R = O(16^{k_O} eps^-2 log(1/delta)) shots (Hoeffding over Pauli decomposition of O; own derivation)",
+     "cost_per_run": "prep: O(n) gates for |0^n>; prim: G = O(l r 4^k polylog) = O(l^3 Lambda^2 t^2 4^k eps^-1 polylog) gates (Lloyd scaling ∝ t^2 l g^2/eps [S2 Eqs. 4-5], commutator constants explicit by own derivation); meas: O(k_O) single-qubit measurements; no oracle calls (explicit description compiled into gates)",
+     "postprocessing": "O(R) word operations to average shot outcomes",
+     "total": "U_Q = O(R*G) = O(l^3 Lambda^2 t^2 4^k eps^-3 log(1/delta) polylog) = poly(n) = polylog N",
+     "shared_dependencies": "Both sides read the same O(l)-word input once; the r Trotter steps appear in the quantum gate count and, by choice of the classical implementation, in U_C; each is charged once per side"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup for local-observable estimation",
+     "comparator": "All admissible classical algorithms (conditional), best documented: state-vector integration",
+     "L_C": "None unconditional; under BQP ⊄ BPP, n^{omega(1)} on infinitely many n (via BQP-completeness, S3 Sec. 1 citing Fey85, Chi04, Nag10)",
+     "U_C": "O(2^n poly(n)) (own derivation)",
+     "L_Q": "Omega(n) trivial (read input); S3 Thm 3 gives Omega~(Tn) gates for local observables for a 1D piecewise-constant family (not identical to this family)",
+     "U_Q": "poly(n, t, 1/eps) = polylog N",
+     "inequality_for_S": "Unconditional: only upper guarantees, Indeterminate; under hypothesis S_E2E superpolynomial along a subsequence",
+     "propositions_used": "Hypothesis-qualified transfer through published BQP-completeness; no interface proposition binds",
+     "scope": "Whole classical class under hypothesis; quantum Lloyd route",
+     "assumptions": "BQP ⊄ BPP (standard complexity hypothesis, kind (a)); t = poly(n); eps >= 1/poly(n)",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "None task-wide",
+     "type": "Superpolynomial (hypothesis-qualified)",
+     "g": null,
+     "k": null,
+     "justification": "The task with t = poly(n) and inverse-polynomial eps is BQP-complete (S3 citing Feynman's clock construction), so a polynomial classical algorithm would put BQP in BPP. Lloyd's route is poly(n) end to end. No unconditional classical lower bound or tight published L_bk exists, so the favourable result is recorded under the hypothesis."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "Not applicable (no oracle)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not defined",
+     "propositions_used": "None",
+     "scope": "Contract has explicit input; no designated oracle",
+     "assumptions": null,
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The Hamiltonian is supplied explicitly and compiled into gates, so no query-model comparison is defined; the type stays Not determined."
+    },
+    {
+     "claim": "End-to-end certified type",
+     "comparator": "State-vector integration",
+     "L_C": "None (no published tight L_bk)",
+     "U_C": "O(2^n poly(n))",
+     "L_Q": "Omega(n)",
+     "U_Q": "poly(n)",
+     "inequality_for_S": "S_E2E <= U_C/L_Q = O(2^n poly(n)); no lower ratio",
+     "propositions_used": "Evidence-to-claim matrix: upper guarantees alone",
+     "scope": "Unconditional",
+     "assumptions": "None",
+     "verdict": "Indeterminate (unconditional status); record verdict carried by the hypothesis",
+     "ceiling": "O(N polylog N), non-binding",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Without a classical lower bound or a tight cost of a specified best-known algorithm, the end-to-end type cannot be certified unconditionally."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (instruction list, per-term synthesis)",
+      "cost": "O(G) + O(l f(k) polylog(1/eps))",
+      "S_j": "Relative to U_C: O(2^n poly(n))/poly(n); not dominant"
+     },
+     {
+      "name": "Preparation",
+      "cost": "O(n R)",
+      "S_j": "Not dominant"
+     },
+     {
+      "name": "Quantum processing (Trotter circuit x shots)",
+      "cost": "O(G R) = O(l^3 Lambda^2 t^2 4^k eps^-3 log(1/delta) polylog)",
+      "S_j": "Relative to best-known upper bound U_C: 2^n / poly(n); under hypothesis superpolynomial"
+     },
+     {
+      "name": "Extraction (local measurements)",
+      "cost": "O(k_O R)",
+      "S_j": "Not dominant"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(R)",
+      "S_j": "Not dominant"
+     }
+    ],
+    "dominant_component": "Quantum processing: Trotter circuit G = O(l^3 Lambda^2 t^2 4^k / eps) gates repeated R = O(eps^-2) times, compared with classical U_C = O(2^n poly(n)) (upper bound only)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting the hypothesis-qualified advantage",
+     "Unfavorable scaling (caution): t constant with geometrically local H makes the task classically easy; eps exponentially small makes the first-order eps^-1 cost exponential"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. Lloyd, Universal Quantum Simulators, Science 273(5278), 1073-1078 (1996)",
+     "identifier": "doi:10.1126/science.273.5278.1073",
+     "locator": "Abstract/introduction (seen via search snippet); full text retrieved from MIT mirror but scanned PDF not machine-readable; science.org returned 403",
+     "result": "Defines the algorithm and the efficiency claim for local quantum systems",
+     "status": "Provided; retrieved but not readable; content verified only via S2 and search snippet"
+    },
+    {
+     "id": "S2",
+     "reference": "K. L. Brown, W. J. Munro, V. M. Kendon, Using Quantum Computers for Quantum Simulation (Entropy, 2010)",
+     "identifier": "arXiv:1004.5528",
+     "locator": "Sec. 2.1 'Lloyd's method', Eqs. 4-5",
+     "result": "Restates Lloyd: first-order Trotter, eps ∝ t^2/tau, tau ∝ t^2/eps, total operations ∝ t^2 n g^2/eps (n local terms, g max local dimension); classical simulation limited to small systems; quantum simulation gives limited access to results",
+     "status": "Consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S3",
+     "reference": "J. Haah, M. B. Hastings, R. Kothari, G. H. Low, Quantum algorithm for simulating real time evolution of lattice Hamiltonians",
+     "identifier": "arXiv:1801.03922",
+     "locator": "Sec. 1 Background; Theorem 1; Theorem 2; Theorem 3; Sec. 1.2 / Lemma 5",
+     "result": "Hamiltonian simulation is complete for BQP (citing Fey85, Chi04, Nag10); all known classical algorithms exponential; O(Tn polylog(Tn/eps)) gates for lattice Hamiltonians; Omega~(Tn) gate lower bound for 1D piecewise-constant Hamiltonians, also for local observables when T >= n; Lieb-Robinson light cone",
+     "status": "Consulted (ar5iv HTML, first 100k characters)"
+    },
+    {
+     "id": "S4",
+     "reference": "R. P. Feynman, Quantum mechanical computers (1985)",
+     "identifier": null,
+     "locator": "Cited as Fey85 in S3",
+     "result": "Clock construction underlying BQP-hardness of Hamiltonian dynamics",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "A. M. Childs, PhD thesis (2004)",
+     "identifier": null,
+     "locator": "Cited as Chi04 in S3",
+     "result": "BQP-completeness of Hamiltonian simulation (as cited)",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "D. Nagaj, Fast universal quantum computation with railroad-switch local Hamiltonians (2010)",
+     "identifier": "arXiv:0908.4219",
+     "locator": "Cited as Nag10 in S3",
+     "result": "BQP-universality of time-independent local Hamiltonian evolution (as cited)",
+     "status": "Seen in search results; not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "A. M. Childs, D. Maslov, Y. Nam, N. J. Ross, Y. Su, Toward the first quantum simulation with quantum speedup",
+     "identifier": "arXiv:1711.10980",
+     "locator": "Sec. 3, Table 1; Appendix C.1; Sec. 2; Appendix B",
+     "result": "First-order product formula gate complexity O(t^2/eps), higher-order O(5^{2k} t^{1+1/2k}/eps^{1/2k}); classical numerical studies limited to ~22-25 spins",
+     "status": "Consulted (ar5iv HTML, partial)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Lloyd 1996 exact error bound and locators",
+     "reason": "Primary PDF is scanned and not machine-readable; publisher page inaccessible",
+     "evidence_needed": "Readable text of Lloyd 1996 to confirm the Trotter error term, operation count and readout discussion"
+    },
+    {
+     "field": "Classical lower bound L_C",
+     "reason": "No unconditional superpolynomial lower bound exists (would imply P != PSPACE)",
+     "evidence_needed": "Unconditional separation (not expected) or a tight published L_bk for the most competitive classical method on this family"
+    },
+    {
+     "field": "L_bk for best-known classical methods",
+     "reason": "Tensor-network, light-cone and path-sum methods have no worst-case cost analysis at the contract accuracy in the consulted sources",
+     "evidence_needed": "Published tight cost of a specified best-known classical algorithm on BQP-hard instances"
+    },
+    {
+     "field": "Source parameter regime (t, eps)",
+     "reason": "Lloyd's contract does not fix how t and eps scale with n; the audit restriction fixes t = poly(n), eps >= 1/poly(n)",
+     "evidence_needed": "Source statement of the intended regime"
+    },
+    {
+     "field": "Readout procedure in source",
+     "reason": "Lloyd's measurement/readout analysis could not be verified",
+     "evidence_needed": "Lloyd's text on extracting observables or correlation functions"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V37-2",
+    "Algorithm": "Lloyd universal quantum simulation (first-order Trotter product formula for k-local Hamiltonians), Lloyd, Science 273, 1073 (1996)",
+    "Family": "Not assigned (new case); descriptive: Hamiltonian simulation",
+    "Record class": "Controlled variant",
+    "In 100-case sample": null,
+    "Task": "Output the amplitudes of e^{-iHt}|0^n> after evolution under a compact k-local Hamiltonian",
+    "Input access": "Compact classical description of k-local H (l = poly(n) terms, O(l) words), initial all-zero product state |0^n>; quantum side via controller-issued gates; no oracle",
+    "Output and accuracy": "All N = 2^n complex amplitudes written explicitly in classical memory, within l2 distance eps of the true vector up to a global phase (eps <= 1/2, down to 1/poly(n)); success probability >= 2/3",
+    "Quantum primitive / cost": "Lloyd Trotter circuit G = O(l^3 Lambda^2 t^2 4^k / eps) per copy plus a readout that must write N amplitudes; every procedure needs >= (1-delta)(1-eps^2) N word writes; route readout (pure-state tomography) needs many copies (not quantified)",
+    "Classical comparator / cost": "State-vector integration: U_C = O(N 2^k l r) = O(N l^3 Lambda^2 t^2 2^k / eps) = O(N polylog N), deterministic, outputs the vector directly (own derivation)",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(iii) conditional",
+    "Logical scope": "Task-wide: every procedure (quantum or hybrid) satisfying the explicit full-vector output contract; end-to-end logical work, worst case over k-local H with t = poly(n), eps >= 1/poly(n)",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "Nominal exponential speedup does not survive in any resource: explicit output of N amplitudes costs Omega(N) for every procedure, and the classical method attains N poly(n); the discrepancy is the full classical output requirement (interface cost)",
+    "Scientific cautions": "(1) Ceiling is polylogarithmic only while t and 1/eps are poly(n); with larger t or 1/eps the ratio bound poly(n,t,1/eps) grows. (2) The Omega(N) output floor uses the witness H = sum_j X_j, t = pi/4 (own derivation); memory assumed zero-initialized does not help since >= (1-eps^2)N nonzero entries must be written. (3) Krylov/Taylor classical methods would lower U_C to roughly N poly(n) log(1/eps) (not consulted). (4) Lloyd's own route needs pure-state tomography, a route-specific cost exceeding the classical cost; precise copy bound not verified.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "S_E2E <= U_C / L_out = O(l^3 Lambda^2 t^2 2^k / eps) = poly(n,t,1/eps) = O(polylog N) in the declared regime; since log C_C >= log N, this excludes any g > 0",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine; no oracle model",
+    "Type evidence": "Only a polylogarithmic ceiling is established; whether S is bounded or grows subpolynomially is not determined; g = 0 is forced if S diverges.",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Changed fields Input (initial state fixed to |0^n>, cost-neutral), Output (all N amplitudes explicitly) and Accuracy (l2 tolerance eps up to global phase); all other fields as V37-1."
+   },
+   "taxonomy": {
+    "task_family": "Simulation of quantum dynamics",
+    "subfamily": "Full classical state-vector output after k-local Hamiltonian evolution"
+   },
+   "nominal_claim": {
+    "statement": "Feynman's 1982 conjecture that quantum computers can be programmed to simulate any local quantum system is shown to be correct; efficient quantum simulation versus exponentially costly classical simulation (implied).",
+    "source": "Lloyd 1996 [S1] abstract/introduction; restated in S2 Sec. 2.1",
+    "claimed_type": "Superpolynomial (exponential, implied)",
+    "claimed_resource": "Number of operations / simulation time (not precisely specified)"
+   },
+   "contract": {
+    "task": "Compute all amplitudes of e^{-iHt}|0^n> for compact k-local H",
+    "claim_under_test": "Whether any speedup survives when the full N-component state vector must be output classically",
+    "input": {
+     "classical": "Explicit list of l local terms, t; initial state |0^n>",
+     "quantum": "Same description compiled into gates; initial |0^n>"
+    },
+    "output": "Explicit classical list of N = 2^n complex amplitudes",
+    "accuracy": "l2 distance <= eps up to global phase, eps <= 1/2, down to 1/poly(n)",
+    "reliability": "Success probability >= 2/3",
+    "instances": {
+     "N": "N = 2^n amplitudes (Hilbert-space dimension)",
+     "family": "k-local H on n qubits, k fixed, l = poly(n), ||H_j|| <= Lambda = O(1), t = poly(n)",
+     "parameters_and_scaling": "n = log2 N grows; k, Lambda fixed; l, t poly(n); eps >= 1/poly(n); output length N complex words, each O(log(GN/eps)) bits = O(1) words; M = 1"
+    },
+    "workload": "M = 1",
+    "resource": {
+     "measure": "End-to-end logical work",
+     "statistic": "Worst case (expected work on the worst-case input for randomized procedures)"
+    },
+    "comparator": "Explicit state-vector integration (as V37-1)",
+    "route": "Lloyd first-order Trotter circuit; the readout stage necessarily becomes an amplitude-reconstruction (tomography) procedure because of the new output"
+   },
+   "variant": {
+    "variant_of": "V37-1",
+    "changed_fields": [
+     "Input",
+     "Output",
+     "Accuracy"
+    ],
+    "change": "Initial state fixed to |0^n> (cost-neutral); output changes from one local expectation value to all N amplitudes written classically; accuracy changes from additive eps on a scalar to l2 eps on the vector up to global phase",
+    "cost_effect": "Adds an output floor L_out = Omega(N) word writes to every procedure; classical state-vector method already produces the vector at O(N poly(n)); ratio capped at poly(n) = polylog N",
+    "proposition_or_mechanism": "Proposition 1 (interface ceiling, output term); shared output-interface bottleneck"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): read O(l) terms, O(l 4^k)",
+     "number_of_runs": "R_C = 1 (deterministic)",
+     "cost_per_run": "O(N 2^k l r), r = O(l^2 Lambda^2 t^2/eps); vector written in place (N words)",
+     "postprocessing": "0 (vector already in output format)",
+     "total": "U_C = O(N l^3 Lambda^2 t^2 2^k / eps) = O(N polylog N) word operations (own derivation, upper bound)"
+    },
+    "quantum": {
+     "construction": "As V37-1: case (iii) instruction list O(G), case (ii) fixed-size synthesis; charged once",
+     "number_of_runs": "Number of copies needed for amplitude reconstruction to l2 eps: not quantified from consulted sources (route-specific, grows at least with N for tomography)",
+     "cost_per_run": "prep O(n); prim G = O(l^3 Lambda^2 t^2 4^k / eps polylog); meas O(n) per copy",
+     "postprocessing": "Reconstruction and writing of N amplitudes: >= (1-delta)(1-eps^2) N word writes (task-wide floor)",
+     "total": "L_Q >= L_out = Omega(N) for every procedure; route U_Q not quantified (exceeds N*G under tomography)",
+     "shared_dependencies": "The Omega(N) output writes are paid by both sides; Trotter step count r appears in both accounts by choice of classical implementation; each charged once"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Any growing end-to-end speedup for full amplitude output",
+     "comparator": "State-vector integration (admissible classical upper bound)",
+     "L_C": "Omega(N) (output floor applies to classical too)",
+     "U_C": "O(N l^3 Lambda^2 t^2 2^k / eps)",
+     "L_Q": "(1-delta)(1-eps^2) N = Omega(N) word writes, every procedure (own derivation via Proposition 1 output term; witness H = sum_j X_j, t = pi/4)",
+     "U_Q": null,
+     "inequality_for_S": "S_E2E <= U_C / L_out = O(l^3 Lambda^2 t^2 2^k / eps)",
+     "propositions_used": "Proposition 1 (interface ceiling, output requirement)",
+     "scope": "Every admissible procedure with the explicit-vector output interface",
+     "assumptions": "t = poly(n), eps >= 1/poly(n), k fixed, l = poly(n)",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(polylog N); excludes N^c speedups and any g > 0 because log C_C >= log N",
+     "type": "Not determined",
+     "g": "g = 0 if S diverges (forced by ceiling)",
+     "k": null,
+     "justification": "For the witness instance all N amplitudes have modulus 2^{-n/2}, so any eps-close vector (eps <= 1/2) has >= (1-eps^2)N nonzero entries, forcing Omega(N) writes for every procedure. The classical state-vector method meets this within a poly(n) factor. Hence the ratio is at most poly(n,t,1/eps) = polylog N in the regime, a task-wide tier (iii) ceiling."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "Not applicable (no oracle)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not defined",
+     "propositions_used": "None",
+     "scope": "Explicit input; no designated oracle",
+     "assumptions": null,
+     "verdict": "No claimed advantage within scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "No oracle is designated, so no query-model comparison is defined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction",
+      "cost": "O(G)",
+      "S_j": "O(N poly(n))/poly(n), not dominant"
+     },
+     {
+      "name": "Quantum processing (Trotter circuit per copy x copies)",
+      "cost": "G x (number of copies, not quantified)",
+      "S_j": "Route-specific; not quantified"
+     },
+     {
+      "name": "Extraction and output writing",
+      "cost": ">= (1-delta)(1-eps^2) N word writes (task-wide); route tomography larger",
+      "S_j": "<= U_C / Omega(N) = poly(n) = polylog N"
+     }
+    ],
+    "dominant_component": "Extraction/output writing of N amplitudes, Omega(N), compared with classical U_C = O(N poly(n))",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (explicit output of N amplitudes)",
+     "Route-specific interface cost (tomography copies) for Lloyd's route"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. Lloyd, Universal Quantum Simulators, Science 273(5278), 1073-1078 (1996)",
+     "identifier": "doi:10.1126/science.273.5278.1073",
+     "locator": "Abstract/introduction (search snippet); PDF not machine-readable",
+     "result": "Algorithm definition and nominal claim",
+     "status": "Provided; retrieved but not readable"
+    },
+    {
+     "id": "S2",
+     "reference": "K. L. Brown, W. J. Munro, V. M. Kendon, Using Quantum Computers for Quantum Simulation",
+     "identifier": "arXiv:1004.5528",
+     "locator": "Sec. 2.1, Eqs. 4-5; Sec. 1; Sec. 3",
+     "result": "Lloyd operation count ∝ t^2 n g^2/eps; quantum simulation gives only polynomial-sized results, limited access to the state",
+     "status": "Consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "J. Haah, M. B. Hastings, R. Kothari, G. H. Low, Quantum algorithm for simulating real time evolution of lattice Hamiltonians",
+     "identifier": "arXiv:1801.03922",
+     "locator": "Sec. 1; Theorems 1-3",
+     "result": "Context on gate complexity and classical exponential cost",
+     "status": "Consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "A. M. Childs, D. Maslov, Y. Nam, N. J. Ross, Y. Su, Toward the first quantum simulation with quantum speedup",
+     "identifier": "arXiv:1711.10980",
+     "locator": "Table 1",
+     "result": "First-order product formula O(t^2/eps) gates",
+     "status": "Consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum route copy count for amplitude reconstruction",
+     "reason": "Pure-state tomography sample complexity source not consulted",
+     "evidence_needed": "Copy-complexity theorem for pure-state tomography at l2/trace-distance eps covering collective measurements"
+    },
+    {
+     "field": "Sharper classical upper bound",
+     "reason": "Krylov/Taylor action-of-exponential methods not consulted",
+     "evidence_needed": "Published cost analysis giving N poly(n) log(1/eps) to tighten the ceiling"
+    },
+    {
+     "field": "Whether S is bounded or grows subpolynomially",
+     "reason": "Only a ceiling is available",
+     "evidence_needed": "A quantum procedure attaining O(N polylog N) for full-vector output, or a matching lower bound of order N poly(n)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V37-1",
+   "field": "Instances",
+   "change": "Geometrically local H with constant t (and bounded degree)",
+   "expected_effect": "The Lieb-Robinson light cone confines a local observable to O(1) qubits, so classical cost becomes poly(n) or constant; the hypothesis-based separation is expected to disappear (bounded or polylogarithmic ceiling)."
+  },
+  {
+   "based_on": "V37-1",
+   "field": "Instances",
+   "change": "t growing exponentially in n",
+   "expected_effect": "Lloyd's quantum cost grows as t^2, while classical exact diagonalisation costs O(N^3), independent of t; the classical method could win for t >> N^{3/2}."
+  },
+  {
+   "based_on": "V37-1",
+   "field": "Accuracy",
+   "change": "eps exponentially small in n",
+   "expected_effect": "Lloyd's first-order cost eps^-1 and the eps^-2 shot count become exponential; the advantage would need polylog(1/eps) simulation methods and coherent (amplitude) estimation."
+  },
+  {
+   "based_on": "V37-1",
+   "field": "Route",
+   "change": "Higher-order product formulas, or the Haah et al. lattice algorithm (O(Tn polylog) gates), plus amplitude estimation for readout",
+   "expected_effect": "Lowers the polynomial degree of U_Q (eps^-2 shots become eps^-1 coherent repetitions); the hypothesis-based verdict is not expected to change."
+  },
+  {
+   "based_on": "V37-1",
+   "field": "Output",
+   "change": "Return a computational-basis sample from e^{-iHt}|0^n> instead of a local expectation value",
+   "expected_effect": "A sampling task whose classical hardness rests on different hypotheses (e.g. non-collapse of PH for exact or multiplicative sampling); the premise would change."
+  },
+  {
+   "based_on": "V37-1",
+   "field": "Output",
+   "change": "Quantum state e^{-iHt}|0^n> as output, with no classical readout",
+   "expected_effect": "No matched classical output without a conversion; outside comparison scope unless a readout is fixed."
+  },
+  {
+   "based_on": "V37-1",
+   "field": "Input",
+   "change": "Sparse-Hamiltonian oracle access instead of an explicit k-local description",
+   "expected_effect": "Defines a query-model contract in which no-fast-forwarding Omega(t) query lower bounds and query separations can be assessed; the oracle implementation cost must then be charged end to end."
+  },
+  {
+   "based_on": "V37-1",
+   "field": "Comparator",
+   "change": "Specialised classical methods (tensor networks, Pauli-path propagation, low-entanglement simulation) restricted to their tractable families",
+   "expected_effect": "Could supply polynomial classical upper bounds on restricted instance families, narrowing the hypothesis-based advantage to instances outside those families."
+  }
+ ]
+}

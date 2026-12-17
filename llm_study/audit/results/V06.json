@@ -1,0 +1,552 @@
+{
+ "written_assessment": "LLM assessment, pending human review. Both records are audited against Lloyd, Mohseni and Rebentrost, \"Quantum principal component analysis\", Nature Physics 10, 631 (2014), arXiv:1307.0401 [S1]. I read its arXiv abstract and the ar5iv full text. The comparator sources I read are: Tang, PRL 127, 060503 (2021), arXiv:1811.00414 [S2], via the abstract and ar5iv text (Theorems 6 and 8); Chen, Cotler, Huang and Li, arXiv:2111.05881 [S3], via the ar5iv text (Theorems 1.3, 5.11 and 5.13, read only in part); and the abstracts of Huang et al., Science 376, 1182 (2022) [S4], Kimmel et al., arXiv:1608.00281 [S5], and Chen et al., arXiv:2111.05874 [S8]. I saw Go et al., arXiv:2412.02134 [S6] only in search results. I did not consult Drineas, Kannan and Mahoney (2006) [S7]; it is cited from background knowledge. The methodology paper and its supplement were not attached. Propositions 1–4 are applied as the prompt restates them.\n\nV06-1 (record 1, an audit-restricted source contract). Verdict: No claimed advantage within scope, negative tier (ii), parameter-restricted. The task is to estimate the leading eigenvalues of the normalized covariance (density) matrix ρ = AA†/‖A‖_F², built from a data matrix A of dimension d×m. A has N = d·m entries stored explicitly in classical memory. The eigenvalues to report are those at or above a fixed threshold τ, each to additive error ε, with failure probability δ ≤ 1/3. The resource is end-to-end logical work on the reference machine. The comparator is classical length-squared (ℓ2) column sampling followed by a small eigendecomposition [S7]; Tang's dequantized PCA [S2, Thm 8] is its sampling-access form. The source's headline claim, \"exponentially faster than any existing algorithm\" [S1, abstract], comes from a quantum input model: copies of ρ, or a qRAM oracle |i⟩|0⟩|0⟩ → |i⟩|a_i⟩|‖a_i‖⟩ over the data [S1]. Rule 1(d) therefore replaces quantum access with classical input data and requires a classical eigenvalue readout. Under this interface, Proposition 2 applies, and the identity-matrix witness gives common-witness sensitivity. At that witness ρ = I/d. Changing any single entry to a value of order d pushes the top eigenvalue to 1 − O(1/d), so no answer with ε < 1/3 is correct for both instances. Every hybrid procedure therefore needs at least (1−2δ)N memory reads. This means the qRAM, or any state-preparation structure, must be built from all N entries before the O(ε⁻³)-copy density-matrix exponentiation and phase estimation of [S1] can run.\n\nThe quantum route is qRAM or active-lookup copy preparation, then about O(ε⁻³) partial-swap steps of O(log d) gates each, phase estimation, and O(τ⁻¹ log(1/τδ)) samples. Its cost is O(N) for construction plus O(ε⁻³τ⁻¹ log(1/τδ)) copies. Each copy costs polylog N under an assumed passive QRAM, or O(N log(N/ε)) gates under active lookup. With ε and τ fixed, U_Q is therefore O(N) under the QRAM premise and O(N log N) without it. The classical route is my own derivation from [S7]. Reading A, computing column norms and drawing c = O(ε⁻² log(1/δ)) columns by length-squared sampling gives a sketch C with ‖AA† − CC†‖_F ≤ ε‖A‖_F² (expectation bound plus Markov and median amplification). Weyl's inequality then bounds the eigenvalue errors, and eigendecomposing the c×c Gram matrix gives U_C = O(N + dε⁻⁴ + ε⁻⁶) up to log factors, which is O(N) at fixed ε. Combining the classical upper bound U_C with the quantum lower bound L_Q gives S_E2E ≤ U_C/L_Q = O(1) (Proposition 1). Combining L_C with U_Q gives a lower bound on S of Ω(1/log N), or Ω(1) under QRAM. In memory reads, both sides are bounded by (1−2δ)N below and N above, so the query-model speedup is bounded (Θ(1)). The end-to-end type is not determined: the evidence gives an O(1) ceiling, but certifying Θ(1) would need the QRAM premise.\n\nThe controlling cost is reading the explicit data. Both procedures pay it, so the mechanism is a shared-interface bottleneck. The ceiling holds while ε⁻⁴ = O(m) and ε⁻⁶ = O(N), which is why the tier is parameter-restricted. The nominal exponential speedup survives neither in queries nor end to end under this contract; the gap comes from the cost of the input interface. Tang's result [S2] shows a further point: even if the classical side is given matching ℓ2-sampling-and-query access instead of explicit data, it is only polynomially slower (Õ(T·K¹²/(ε_σ⁶ε_v¹²)) versus Õ(T·K·ε⁻³)). Classical competition therefore also caps the exponential claim in the preloaded-access model. That variant was not assessed; it is listed as a candidate.\n\nV06-2 (record 2, controlled variant of V06-1). This variant changes Input to physical copies of an unknown density operator ρ on C^d, Output to the leading eigen-information delivered as measurement outcomes, and, as a consequence of the task statement, Instances to arbitrary density operators. Accuracy (additive ε on eigenvalues, ε and τ fixed), Reliability (δ ≤ 1/3) and Workload (M = 1) are kept. Verdict: Established advantage, superpolynomial, in both consumed copies and logical work. The comparator is every protocol without quantum memory, meaning adaptive single-copy measurements followed by classical processing. With the coprocessor disabled, the reference machine cannot access ρ at all, so the only admissible classical-processing comparator is this measurement-only class; the source itself compares against tomography [S1]. The quantum route is the source's procedure: density-matrix exponentiation with n = O(t²/ε) copies, phase estimation with t = O(1/ε), and O(ε⁻³) copies per eigenvalue sample [S1]. It uses O(ε⁻³τ⁻¹ log(1/τδ)) copies and O(ε⁻³τ⁻¹ log(1/τδ)·log d) gates up to polylog synthesis factors, which is O(1) copies and O(log d) gates at fixed ε and τ.\n\nThe lower bound is my own derivation from identified results. Any procedure that outputs the largest eigenvalue to additive ε < (1−1/d)/2 with probability at least 2/3 distinguishes a pure state (λ_max = 1) from the maximally mixed state (λ_max = 1/d), which is purity testing. Chen, Cotler, Huang and Li prove that algorithms without quantum memory need Ω(2^{n/2}) = Ω(√d) copies for purity testing, including adaptive protocols [S3, Thm 1.3 and Thm 5.11], and that this is tight [S3, Thm 5.13]. The comparator class therefore needs L_C = Ω(√d) copies, and at least as many logical operations, since each consumed copy must be measured. So S ≥ L_C/U_Q = Ω(√d) in copies and Ω(√d/log d) in logical work. Because C_Q = O(log d) while C_C ≥ √d, log S/log C_C → 1, so g = 1 and the type is superpolynomial in both resource models. Huang et al. [S4] independently report an exponential advantage for principal component analysis of noisy states when the data are held in quantum memory (abstract only consulted).\n\nThe scope is narrow. This is a separation in learning from copies, between coherent multi-copy processing with quantum memory and memoryless measurement. It is not a speedup over classical computation on classical data, which record V06-1 rules out. The certificate needs ε⁻³ = o(√d/log d); it fails if ε shrinks with d. It needs a quantum memory of O(log d) qubits plus ancillas. It covers only the eigenvalue part of the output, which is enough because the output includes the eigenvalues. Explicit eigenvectors, as classical vectors, would add Ω(d) output and tomography costs. Kimmel et al. [S5] and, per search results, Go et al. [S6] show that the density-matrix-exponentiation copy count Θ(t²/ε) is optimal for that subroutine. This limits improvement within the route; it is not a task-wide floor. Under this variant the nominal exponential claim survives as a copy-model and logical-work separation. The source's baseline is compressive tomography, O(Rd log d) [S1]; the task-wide memoryless floor Ω(√d) [S3] is the one that certifies the separation. The verdict differs from V06-1 because the declared changes to Input and Instances remove Proposition 2's explicit-data floor and activate the purity-testing lower bound for memoryless protocols.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V06-1",
+    "Algorithm": "Quantum principal component analysis (Lloyd, Mohseni, Rebentrost 2014): density-matrix exponentiation by repeated partial swaps, then quantum phase estimation, sampling of eigenvalue/eigenvector registers; qRAM-based covariance-matrix application",
+    "Family": "Not assigned (new case; historical label not documented)",
+    "Record class": "Documented",
+    "In 100-case sample": "Not documented",
+    "Task": "Estimate the leading eigenvalues (those >= threshold tau) of the normalized covariance/density matrix rho = AA^dagger/||A||_F^2 of classical data A (d x m)",
+    "Input access": "Classical: N = d*m entries of A stored explicitly in classical RAM (word-RAM reads). Quantum: same explicit memory; the controller must build qRAM or state-preparation data (copies of rho) from the stored entries (audit promise replacing the source's assumed qRAM / copies of rho, rule 1(d))",
+    "Output and accuracy": "Classical list of eigenvalue estimates for eigenvalues >= tau, each to additive error eps (normalized units), eps and tau fixed constants; failure probability delta <= 1/3",
+    "Quantum primitive / cost": "Construction O(N) (qRAM/state-prep tree from explicit data); O(eps^-3 tau^-1 log(1/(tau delta))) copies of rho, each costing polylog N under a passive-QRAM premise or O(N log(N/eps)) gates by active lookup; DME + phase estimation O(eps^-3 log d) gates; total O(N) [QRAM premise] or O(N log N) [active lookup] at fixed eps, tau; lower bound (1-2delta)N reads (Prop. 2)",
+    "Classical comparator / cost": "Length-squared column sampling (Drineas-Kannan-Mahoney / Frieze-Kannan-Vempala; dequantized form: Tang 2021 Thm 8) + Weyl + c x c eigendecomposition: O(N + d eps^-4 + eps^-6) up to log factors (own derivation) = O(N) at fixed eps; lower bound (1-2delta)N reads (Prop. 2)",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(ii) parameter-restricted",
+    "Logical scope": "Every hybrid procedure with explicit classical data input (Prop. 2 lower bound valid for all admissible procedures) versus an admissible classical upper bound; end-to-end logical work, worst-case expected cost; holds for fixed eps, tau, delta (more generally eps^-4 = O(m), eps^-6 = O(N))",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "Source claims time 'exponentially faster than any existing algorithm' (abstract) under copies-of-rho / qRAM input. Under explicit classical data the speedup does not survive as a query-model type (reads Theta(1)) or end to end (ceiling O(1)); the difference is produced by the interface cost of loading data. Tang (2021) further shows the gap is only polynomial even in a matched l2-sampling-access model (classical baseline).",
+    "Scientific cautions": "Unconditional lower ratio is only Omega(1/log N) (active lookup), so Theta(1) is not certified without a QRAM premise; Lloyd et al. give inconsistent eps-scalings (eps = O(1/sqrt n) vs O(1/n)) for DME accuracy; the classical U_C is an own derivation from DKM (locator not verified in this run); tier becomes uncertain if eps decreases polynomially with N; eigenvector outputs (rather than eigenvalues) need gap assumptions and were not assessed.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1038/nphys3029; arXiv:1307.0401",
+    "Speedup ceiling": "S_E2E <= U_C/L_Q = O(N)/((1-2delta)N) = O(1) for fixed eps, tau, delta; lower ratio L_C/U_Q = Omega(1/log N) (Omega(1) under QRAM premise)",
+    "Query-model speedup type": "Bounded",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query model: classical memory reads of the N explicit entries (both sides between (1-2delta)N and N). End-to-end: logical work on word-RAM + coprocessor.",
+    "Type evidence": "Reads: Prop. 2 lower bound and trivial N-read upper bound on both sides give S_reads in [1-2delta, 1/(1-2delta)] = Theta(1). End to end: only ceiling O(1) and lower ratio Omega(1/log N); Theta(1) requires QRAM per-access polylog premise.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Quantum data access (copies of rho / qRAM oracle) is replaced by explicitly stored classical data with a classical eigenvalue readout (rule 1(d) audit promise), with eps, tau and delta fixed constants and A stored densely (N = d*m)."
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra / spectral analysis of classical data",
+    "subfamily": "Leading eigenvalue (principal component) estimation of a normalized PSD covariance matrix"
+   },
+   "nominal_claim": {
+    "statement": "Multiple copies of a quantum system with density matrix rho can be used to construct e^{-i rho t}, allowing quantum principal component analysis of an unknown low-rank density matrix that reveals eigenvectors corresponding to the large eigenvalues in time exponentially faster than any existing algorithm.",
+    "source": "Lloyd, Mohseni, Rebentrost, Nature Physics 10, 631 (2014), abstract [S1]",
+    "claimed_type": "Exponential (superpolynomial)",
+    "claimed_resource": "Time (O(R log d) self-tomography vs O(R d log d) compressive tomography; O(n log d) for exponentiating X = A^dagger A with qRAM)"
+   },
+   "contract": {
+    "task": "Given data matrix A in C^{d x m} explicitly, output estimates of all eigenvalues of rho = AA^dagger/||A||_F^2 that are >= tau",
+    "claim_under_test": "Exponential (or any growing) end-to-end speedup of quantum PCA over the best classical method",
+    "input": {
+     "classical": "Explicit entries of A in RAM, O(log N)-bit words, N = d*m",
+     "quantum": "Same explicit memory; quantum side must construct qRAM/state-preparation for copies of rho from the stored entries (charged)"
+    },
+    "output": "Classical list of eigenvalue estimates (length <= 1/tau)",
+    "accuracy": "Additive eps per eigenvalue of normalized rho, eps fixed constant < 1/3",
+    "reliability": "Success probability >= 2/3 (delta <= 1/3)",
+    "instances": {
+     "N": "N = d*m explicit entries",
+     "family": "All complex/real d x m data matrices with O(log N)-bit entries, not all zero",
+     "parameters_and_scaling": "d, m grow with N; eps, tau, delta fixed; b = O(log N); q = O(log d) data qubits for rho; rank/effective rank R <= 1/tau relevant eigenvalues; output length O(1/tau) fixed; M = 1"
+    },
+    "workload": "Single task, single input (M = 1)",
+    "resource": {
+     "measure": "End-to-end logical work on reference machine; secondary: memory reads",
+     "statistic": "Worst-case expected cost (Prop. 2 statistic)"
+    },
+    "comparator": "Best documented classical method: length-squared sampling sketch + eigendecomposition (DKM/FKV); Tang 2021 dequantized PCA as sampling-access form",
+    "route": "Lloyd et al. route: build data access, prepare copies of rho, DME with O(t^2/eps) copies, phase estimation t = O(1/eps), sample eigenvalue register"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract with rule 1(d) classical interface)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Proposition 2 (explicit data) and Proposition 1 (interface ceiling)"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(N) to read A and compute column norms / sampling tree",
+      "case": "(iii) data-dependent construction",
+      "unit": "word-RAM operations",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": "1 sketch, amplified by O(log(1/delta)) independent sketches with coordinatewise median (constant for fixed delta)",
+     "cost_per_run": {
+      "expression": "sample c = O(eps^-2) columns O(c log m); Gram matrix C^dagger C O(d c^2); eigendecomposition O(c^3 polylog(1/eps))",
+      "unit": "word-RAM operations",
+      "conditions": "E||AA^dagger - CC^dagger||_F <= ||A||_F^2/sqrt(c) [S7], Markov + Weyl inequality",
+      "evidence": "own derivation from S7 (not consulted in this run)"
+     },
+     "postprocessing": "Median of O(log 1/delta) estimates, thresholding at tau: O(c log(1/delta))",
+     "total": "U_C = O(N + d eps^-4 + eps^-6) up to log factors = O(N) for fixed eps; L_C = (1-2delta)N reads (Prop. 2)"
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Theta(N): read all entries, compute norms and state-preparation angles, load qRAM (or compile active lookup circuit)",
+      "case": "(iii) data-dependent construction",
+      "unit": "word-RAM operations plus memory initialization",
+      "evidence": "Prop. 2; S1 assumes qRAM without cost analysis"
+     },
+     "number_of_runs": "O(tau^-1 log(1/(tau delta))) eigenvalue samples, each consuming O(eps^-3) copies of rho [S1]",
+     "cost_per_run": {
+      "preparation": "O(eps^-3) copies of rho per sample; per copy polylog N (passive QRAM premise, unproven hardware assumption) or O(N log(N/eps)) gates (active word-controlled lookup)",
+      "primitive": "DME partial swaps e^{-iS dt}: O(log d) gates each, O(eps^-3) steps, controlled for phase estimation with t = O(1/eps) [S1]",
+      "measurement": "O(log(1/eps)) qubit measurements of eigenvalue register per sample",
+      "oracle_charging": "Oracle (qRAM) calls charged at implementation cost; QRAM per-access cost is an assumption"
+     },
+     "postprocessing": "Histogram of eigenvalue samples: O(tau^-1 log(1/(tau delta)))",
+     "total": "U_Q = O(N) + O(eps^-3 tau^-1 log(1/(tau delta)) * [polylog N or N log(N/eps)]) = O(N) [QRAM] or O(N log N) [active lookup] at fixed eps, tau; L_Q = (1-2delta)N (Prop. 2)",
+     "shared_dependencies": "The N explicit reads are charged once in construction; copy preparation reuses the constructed access structure and is charged per access, not as reconstruction."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Growing end-to-end speedup",
+     "comparator": "Length-squared sampling sketch (own derivation from S7)",
+     "L_C": "(1-2delta)N reads (Prop. 2, all procedures)",
+     "U_C": "O(N + d eps^-4 + eps^-6) (own derivation)",
+     "L_Q": "(1-2delta)N (Prop. 2, all hybrid procedures)",
+     "U_Q": "O(N log N) active lookup; O(N) under QRAM premise",
+     "inequality_for_S": "Omega(1/log N) <= S_E2E <= O(1)",
+     "propositions_used": [
+      "Proposition 1",
+      "Proposition 2"
+     ],
+     "scope": "Every hybrid procedure with explicit-data interface; fixed eps, tau, delta",
+     "assumptions": "Dense explicit storage; common-witness sensitivity via identity-matrix witness (own derivation); eps < 1/3",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Witness A = I_d gives rho = I/d; altering any single entry to magnitude ~d raises lambda_max to 1-O(1/d), so every correct procedure must read (1-2delta)N entries. Classical sketch costs O(N) at fixed eps, so S <= O(1) for every quantum procedure. Theta(1) is not certified because the unconditional quantum upper bound carries a log N factor."
+    },
+    {
+     "claim": "Speedup in memory reads (query model)",
+     "comparator": "Any classical procedure reading all entries",
+     "L_C": "(1-2delta)N",
+     "U_C": "N",
+     "L_Q": "(1-2delta)N",
+     "U_Q": "N",
+     "inequality_for_S": "1-2delta <= S_reads <= 1/(1-2delta)",
+     "propositions_used": [
+      "Proposition 2"
+     ],
+     "scope": "Reads of explicit memory",
+     "assumptions": "Same as above",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "Theta(1)",
+     "type": "Bounded",
+     "g": 0,
+     "k": null,
+     "justification": "Both sides are sandwiched between (1-2delta)N and N reads."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction / data loading",
+      "cost": "Theta(N)",
+      "S_j": "O(1)"
+     },
+     {
+      "name": "Copy preparation",
+      "cost": "O(eps^-3 polylog N) [QRAM] or O(eps^-3 N log N) [active]",
+      "S_j": "Omega(N/polylog N) or O(1/log N)"
+     },
+     {
+      "name": "DME + phase estimation",
+      "cost": "O(eps^-3 log d)",
+      "S_j": "Omega(N/log d)"
+     },
+     {
+      "name": "Measurement + histogram",
+      "cost": "O(tau^-1 log(1/eps))",
+      "S_j": "Omega(N)"
+     }
+    ],
+    "dominant_component": "Construction/data loading Theta(N) (with active lookup, copy preparation O(N log N) dominates)",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (explicit data reading)",
+     "Classical competition (dequantization in sampling-access model, S2)",
+     "Quantum overhead (QRAM per-access cost if active lookup)"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. Lloyd, M. Mohseni, P. Rebentrost, Quantum principal component analysis, Nature Physics 10, 631-633 (2014)",
+     "identifier": "doi:10.1038/nphys3029; arXiv:1307.0401",
+     "locator": "Abstract; Eq. (1) DME with n = O(t^2 eps^-1) copies; Eq. (2) phase-estimation output; O(1/eps^3) copies for accuracy eps; qRAM covariance section (time O(n log d)); self-tomography O(R log d) vs compressive tomography O(R d log d)",
+     "result": "Quantum route, costs and nominal claim",
+     "status": "Provided and consulted (arXiv abstract + ar5iv full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "E. Tang, Quantum principal component analysis only achieves an exponential speedup because of its state preparation assumptions, Phys. Rev. Lett. 127, 060503 (2021)",
+     "identifier": "doi:10.1103/PhysRevLett.127.060503; arXiv:1811.00414",
+     "locator": "Theorem 8 (dequantized PCA, O~(T K^12/(eps_sigma^6 eps_v^12) log^3(1/delta))); Theorem 6 (quantum PCA O~(T K min(eps_sigma,delta)^-3))",
+     "result": "Dequantized comparator in sampling-and-query access; gap only polynomial",
+     "status": "Consulted (abstract + ar5iv text)"
+    },
+    {
+     "id": "S7",
+     "reference": "P. Drineas, R. Kannan, M. W. Mahoney, Fast Monte Carlo algorithms for matrices I: approximating matrix multiplication, SIAM J. Comput. 36(1), 132-157 (2006)",
+     "identifier": null,
+     "locator": "Main length-squared sampling theorem (locator not verified in this run)",
+     "result": "E||AA^T - CC^T||_F <= ||A||_F^2/sqrt(c) used in own classical U_C derivation",
+     "status": "Not consulted; cited from background knowledge"
+    },
+    {
+     "id": "S9",
+     "reference": "Methodology paper (Sections II-III, Propositions 1-4, appendix proposition)",
+     "identifier": null,
+     "locator": "As restated in the prompt",
+     "result": "Propositions 1 and 2, verdict rules",
+     "status": "Not attached; prompt restatement used"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "QRAM per-access cost",
+     "reason": "S1 assumes qRAM without implementation cost",
+     "evidence_needed": "Architecture-level cost of qRAM queries on the reference machine to certify Theta(1) rather than Omega(1/log N) lower ratio"
+    },
+    {
+     "field": "Classical U_C locator",
+     "reason": "DKM theorem not consulted in this run",
+     "evidence_needed": "Verified theorem statement and locator in S7 (or equivalent FKV result)"
+    },
+    {
+     "field": "DME accuracy scaling",
+     "reason": "S1 states eps = O(1/sqrt n) and eps = O(1/n) in different places",
+     "evidence_needed": "Rigorous DME error analysis (e.g., arXiv:2412.02134) to fix copy count; does not affect the O(1) ceiling"
+    },
+    {
+     "field": "Family / BibTeX keys / sample membership",
+     "reason": "New case; historical metadata not documented",
+     "evidence_needed": "Original project record"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V06-2",
+    "Algorithm": "Quantum principal component analysis (Lloyd, Mohseni, Rebentrost 2014): density-matrix exponentiation with copies of rho + phase estimation (self-tomography of unknown state)",
+    "Family": "Not assigned (new case; historical label not documented)",
+    "Record class": "Controlled variant",
+    "In 100-case sample": "Not documented",
+    "Task": "Analyze spectral components of an unknown quantum state: estimate the leading eigenvalues (>= tau) of an unknown density operator rho on C^d, with eigenvector information available through measurement",
+    "Input access": "Multiple physical copies of unknown rho (n = log2 d qubits each); quantum route may hold copies coherently in quantum memory; comparator class measures each copy individually (adaptive, no quantum memory) and processes outcomes classically",
+    "Output and accuracy": "Leading eigen-information as classical measurement outcomes: eigenvalue estimates >= tau to additive eps (eps, tau fixed, eps < 1/3), plus samples of eigenvector register; delta <= 1/3",
+    "Quantum primitive / cost": "O(eps^-3 tau^-1 log(1/(tau delta))) copies and O(eps^-3 tau^-1 log(1/(tau delta)) log d) gates (up to polylog synthesis factors) = O(1) copies, O(log d) gates at fixed eps, tau",
+    "Classical comparator / cost": "Every protocol without quantum memory (adaptive single-copy measurements + classical processing): lower bound Omega(2^{n/2}) = Omega(sqrt d) copies and logical operations via reduction from purity testing (Chen-Cotler-Huang-Li Thm 5.11); source baseline compressive tomography O(R d log d)",
+    "Verdict": "Established advantage",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Copy-access learning model: quantum procedure with quantum memory vs the entire class of memoryless (single-copy, adaptive) measurement protocols; worst case over all density operators on C^d; fixed eps < 1/3, tau, delta; d -> infinity. Not a separation from classical computation on classical data.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The nominal exponential claim survives in this contract as a superpolynomial separation in copies and logical work against memoryless measurement protocols. The source's quantitative baseline (compressive tomography O(R d log d)) is replaced by the task-wide memoryless floor Omega(sqrt d); the claim does not extend to classical computation on classical data (see V06-1).",
+    "Scientific cautions": "Comparator is the measurement-only class, since the coprocessor-disabled machine cannot access rho; separation is quantum memory vs no quantum memory. The lower bound is an own reduction (eigenvalue estimation solves pure-vs-maximally-mixed purity testing) from S3 Thm 5.11, whose formal hypotheses were only partly read. The certificate needs eps^-3 = o(sqrt d / log d). Requires coherent quantum memory of O(log d) qubits plus ancillas and fault-tolerant execution not charged beyond logical gates. Eigenvector outputs as explicit vectors would add Omega(d) output and tomography costs. DME copy count Theta(t^2/eps) is optimal for that subroutine (S5, S6), a route-level not task-level bound.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1038/nphys3029; arXiv:1307.0401",
+    "Speedup ceiling": "No finite ceiling established (no classical upper bound for the full eigenvalue task assessed); lower ratio S >= Omega(sqrt d) copies, Omega(sqrt d / log d) logical work",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Superpolynomial",
+    "Type resource model": "Query model: number of consumed copies of rho (sample complexity). End-to-end: logical work (gates, measurements, classical instructions) with copies supplied by the interface.",
+    "Type evidence": "C_Q = O(1) copies / O(log d) gates at fixed eps; C_C >= Omega(sqrt d) copies and operations; hence log S / log C_C -> 1, g = 1 in both models.",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Changes Input (physical copies of unknown rho instead of explicit classical data), Output (eigen-information as measurement outcomes) and Instances (arbitrary density operators on C^d); accuracy, reliability, workload and fixed eps, tau, delta kept from V06-1."
+   },
+   "taxonomy": {
+    "task_family": "Quantum state learning / property estimation from copies",
+    "subfamily": "Spectral (principal component) estimation of an unknown density operator"
+   },
+   "nominal_claim": {
+    "statement": "Multiple copies of an unknown density matrix allow e^{-i rho t} and quantum PCA revealing eigenvectors with large eigenvalues exponentially faster than any existing algorithm; self-tomography O(R log d) vs compressive tomography O(R d log d).",
+    "source": "Lloyd, Mohseni, Rebentrost (2014) [S1]",
+    "claimed_type": "Exponential (superpolynomial)",
+    "claimed_resource": "Time / copies"
+   },
+   "contract": {
+    "task": "Estimate eigenvalues >= tau of unknown rho to additive eps from copies; eigenvector information via measurement samples",
+    "claim_under_test": "Growing advantage of the quantum (quantum-memory) route over every memoryless measurement-and-classical-processing protocol",
+    "input": {
+     "classical": "Classical outcomes of single-copy (possibly adaptive) measurements on copies of rho; no quantum memory",
+     "quantum": "Physical copies of rho processed coherently (DME uses copies sequentially with a stored target register)"
+    },
+    "output": "Classical measurement outcomes yielding eigenvalue estimates (and eigenvector-register samples)",
+    "accuracy": "Additive eps per eigenvalue, eps fixed < 1/3",
+    "reliability": "Success probability >= 2/3",
+    "instances": {
+     "N": "d = 2^n (Hilbert-space dimension); data-register width log2 d qubits",
+     "family": "All density operators on C^d",
+     "parameters_and_scaling": "d grows; eps, tau, delta fixed; eps must satisfy eps^-3 = o(sqrt d / log d) if allowed to vary; M = 1"
+    },
+    "workload": "Single task, single unknown state (M = 1)",
+    "resource": {
+     "measure": "Consumed copies; end-to-end logical work",
+     "statistic": "Worst case over instances, fixed success probability"
+    },
+    "comparator": "Class of all protocols without quantum memory (adaptive single-copy measurements + classical processing); source baseline compressive tomography",
+    "route": "Lloyd et al. DME (n = O(t^2/eps)) + phase estimation (t = O(1/eps)), O(eps^-3) copies per sample"
+   },
+   "variant": {
+    "variant_of": "V06-1",
+    "changed_fields": [
+     "Input",
+     "Output",
+     "Instances"
+    ],
+    "change": "Input: physical copies of unknown rho instead of explicit classical data; Output: leading eigen-information as measurement outcome; Instances: arbitrary density operators (induced by the task statement)",
+    "cost_effect": "Removes the Theta(N) explicit-data loading floor (Prop. 2 no longer applies); quantum cost becomes O(eps^-3 log d); comparator must obtain information from single-copy measurements and inherits the Omega(sqrt d) purity-testing floor",
+    "proposition_or_mechanism": "Copy-based access lower bound for memoryless protocols (S3 Thm 5.11) via reduction from purity testing; evidence-to-claim rule L_C/U_Q"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (no data structure; copies supplied)",
+      "case": "Not applicable",
+      "evidence": "contract"
+     },
+     "number_of_runs": ">= Omega(sqrt d) single-copy measurements (each consumes one copy)",
+     "cost_per_run": {
+      "expression": ">= 1 operation per measured copy",
+      "unit": "logical operations",
+      "evidence": "S3 Thm 1.3/5.11 + own reduction"
+     },
+     "postprocessing": "Classical estimation from outcomes: not bounded above in this run",
+     "total": "L_C = Omega(sqrt d) copies and operations; U_C for full task not established (purity testing alone O(sqrt d), S3 Thm 5.13)"
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Instance-independent circuit for DME + phase estimation; O(eps^-3 log d) gates, compilation (ii) absorbed",
+      "case": "(i)/(ii)",
+      "evidence": "S1"
+     },
+     "number_of_runs": "O(tau^-1 log(1/(tau delta))) eigenvalue samples",
+     "cost_per_run": {
+      "preparation": "Consumption of O(eps^-3) supplied copies (DME); target register initialized from one copy",
+      "primitive": "O(eps^-3) controlled partial swaps of O(log d) gates each; phase estimation with t = O(1/eps); polylog synthesis overhead for rotation angles",
+      "measurement": "O(log(1/eps)) qubits of eigenvalue register (+ eigenvector register if sampled)",
+      "oracle_charging": "No oracle; copies counted as consumed resource, gates charged at implementation"
+     },
+     "postprocessing": "Histogram O(tau^-1 log(1/(tau delta)))",
+     "total": "U_Q = O(eps^-3 tau^-1 log(1/(tau delta))) copies and O(eps^-3 tau^-1 log(1/(tau delta)) log d polylog(1/eps)) logical operations = O(1) copies, O(log d) operations at fixed eps, tau",
+     "shared_dependencies": "Copies are charged once per consumption; the target register reused across DME steps is charged once."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial reduction in consumed copies",
+     "comparator": "All memoryless (single-copy, adaptive) measurement protocols",
+     "L_C": "Omega(sqrt d) copies (own reduction from S3 Thm 5.11)",
+     "U_C": null,
+     "L_Q": "Omega(1)",
+     "U_Q": "O(eps^-3 tau^-1 log(1/(tau delta))) = O(1) copies [S1]",
+     "inequality_for_S": "S_copies >= L_C/U_Q = Omega(sqrt d)",
+     "propositions_used": [
+      "Copy-access lower-bound theorem for protocols without quantum memory (S3)",
+      "Evidence-to-claim rule L_C/U_Q"
+     ],
+     "scope": "Entire class of memoryless protocols; worst case over density operators on C^d",
+     "assumptions": "eps < (1-1/d)/2 fixed; success >= 2/3",
+     "verdict": "Established advantage",
+     "ceiling": null,
+     "type": "Superpolynomial",
+     "g": 1,
+     "k": null,
+     "justification": "Any algorithm outputting lambda_max to additive eps < 1/2 distinguishes pure states (lambda_max = 1) from I/d (lambda_max = 1/d), so S3's Omega(2^{n/2}) purity-testing lower bound applies to every memoryless protocol; the quantum route uses O(1) copies at fixed eps, so log S/log C_C -> 1."
+    },
+    {
+     "claim": "End-to-end logical-work advantage",
+     "comparator": "All memoryless measurement protocols",
+     "L_C": "Omega(sqrt d) operations (>= 1 per measured copy)",
+     "U_C": null,
+     "L_Q": "Omega(log d) (register width)",
+     "U_Q": "O(log d * polylog(1/eps)) at fixed eps, tau",
+     "inequality_for_S": "S_E2E >= Omega(sqrt d / log d)",
+     "propositions_used": [
+      "Copy-access lower bound (S3) lifted to logical work",
+      "Appendix proposition (gate set/topology: polylog overhead)"
+     ],
+     "scope": "Same as above; copies supplied by interface, their physical preparation outside both accounts",
+     "assumptions": "Coherent quantum memory of O(log d) qubits; logical (error-corrected) gates",
+     "verdict": "Established advantage",
+     "ceiling": null,
+     "type": "Superpolynomial",
+     "g": 1,
+     "k": null,
+     "justification": "C_Q = O(log d) and C_C >= sqrt d give log S / log C_C >= 1 - O(log log d / log d) -> 1; the end-to-end status is certified in logical work, not physical time."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Copy consumption + DME primitive",
+      "cost": "O(eps^-3 log d)",
+      "S_j": "Omega(sqrt d / log d)"
+     },
+     {
+      "name": "Phase-estimation control",
+      "cost": "O(eps^-1 log(1/eps)) additional gates",
+      "S_j": "Omega(sqrt d)"
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(tau^-1 log(1/eps))",
+      "S_j": "Omega(sqrt d)"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(tau^-1)",
+      "S_j": "Omega(sqrt d)"
+     }
+    ],
+    "dominant_component": "DME primitive O(eps^-3 log d), compared with classical (memoryless) cost >= Omega(sqrt d)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None (supported advantage)",
+     "Unfavorable scaling would apply if eps decreased with d (eps^-3 must be o(sqrt d / log d))"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. Lloyd, M. Mohseni, P. Rebentrost, Nature Physics 10, 631 (2014)",
+     "identifier": "doi:10.1038/nphys3029; arXiv:1307.0401",
+     "locator": "Eq. (1) DME n = O(t^2/eps); Eq. (2); O(1/eps^3) copies; self-tomography O(R log d) vs compressive tomography O(R d log d); requirement that a few eigenvalues be large",
+     "result": "Quantum route and nominal claim",
+     "status": "Provided and consulted (abstract + ar5iv full text)"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Chen, J. Cotler, H.-Y. Huang, J. Li, Exponential separations between learning with and without quantum memory",
+     "identifier": "arXiv:2111.05881",
+     "locator": "Thm 1.3 (informal), Thm 5.11 (purity testing lower bound Omega(2^{n/2}) without quantum memory, adaptive protocols via Def. 4.15), Thm 5.13 (matching O(2^{n/2}) upper bound); O(1) with two-copy SWAP test",
+     "result": "Task-wide lower bound for memoryless comparator class",
+     "status": "Consulted (ar5iv text, first part only)"
+    },
+    {
+     "id": "S4",
+     "reference": "H.-Y. Huang et al., Quantum advantage in learning from experiments, Science 376, 1182-1186 (2022)",
+     "identifier": "arXiv:2112.00778",
+     "locator": "Abstract",
+     "result": "Exponential advantage for quantum PCA on noisy states with quantum memory vs conventional experiments (supporting)",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S5",
+     "reference": "S. Kimmel, C. Y.-Y. Lin, G. H. Low, M. Ozols, T. J. Yoder, Hamiltonian simulation with optimal sample complexity",
+     "identifier": "arXiv:1608.00281",
+     "locator": "Abstract",
+     "result": "Lloyd-Mohseni-Rebentrost DME procedure is optimal for its task (route-level)",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S6",
+     "reference": "Go, Kwon, Park, Patel, Wilde, Sample-based Hamiltonian and Lindbladian simulation: non-asymptotic analysis of sample complexity",
+     "identifier": "arXiv:2412.02134",
+     "locator": "Search-result summary",
+     "result": "DME sample complexity <= 4t^2/eps with matching lower bound",
+     "status": "Seen in search results only"
+    },
+    {
+     "id": "S8",
+     "reference": "S. Chen, J. Cotler, H.-Y. Huang, J. Li, A hierarchy for replica quantum advantage",
+     "identifier": "arXiv:2111.05874",
+     "locator": "Abstract",
+     "result": "Bounded-replica (k-copy) protocols: relevant to candidate comparator variant",
+     "status": "Consulted (abstract only)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Formal hypotheses of S3 Thm 5.11",
+     "reason": "Only the informal statement and model definitions were read",
+     "evidence_needed": "Full theorem text confirming worst-case/adaptive scope and success-probability parameters"
+    },
+    {
+     "field": "Classical (memoryless) upper bound for the full eigenvalue task",
+     "reason": "Not needed for the verdict but needed for a ceiling/exact g interval",
+     "evidence_needed": "Single-copy spectrum estimation/tomography upper bound (e.g., Haah et al. 2017, not consulted)"
+    },
+    {
+     "field": "Quantum memory and fault-tolerance overhead",
+     "reason": "Logical-work account only; physical time not assessed",
+     "evidence_needed": "Error-correction and memory-coherence costs for O(eps^-3) sequential copy interactions"
+    },
+    {
+     "field": "Family / BibTeX keys / sample membership",
+     "reason": "New case",
+     "evidence_needed": "Original project record"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V06-1",
+   "field": "Input",
+   "change": "Preloaded l2-sampling-and-query access / QRAM data structure supplied to both sides (Tang's SQ model) instead of explicit data",
+   "expected_effect": "Removes Theta(N) loading; quantum O~(T K eps^-3) (or O~(T K eps^-1) with block-encodings) vs Tang Thm 8 O~(T K^12 eps_sigma^-6 eps_v^-12): at most polynomial speedup; classical competition controls"
+  },
+  {
+   "based_on": "V06-1",
+   "field": "Accuracy",
+   "change": "eps = 1/poly(N) (decreasing accuracy)",
+   "expected_effect": "Classical sketch cost grows as eps^-4 d + eps^-6 and quantum as eps^-3 per-copy cost (or eps^-1 with improved routes); O(1) ceiling may fail; requires sharper bounds"
+  },
+  {
+   "based_on": "V06-1",
+   "field": "Output",
+   "change": "Explicit classical top eigenvectors (d components each) or eigenvector expectation values with gap assumption",
+   "expected_effect": "Adds Omega(d) output writes on both sides; quantum route needs tomography of |chi_i> (O(d/eps^2) copies), worsening the quantum account"
+  },
+  {
+   "based_on": "V06-1",
+   "field": "Instances",
+   "change": "Sparse data with nnz(A) << d*m",
+   "expected_effect": "Prop. 2 floor becomes Omega(nnz); classical sampling also O(nnz); ceiling likely remains O(1)"
+  },
+  {
+   "based_on": "V06-1",
+   "field": "Route",
+   "change": "Block-encoding/QSVT-based PCA (Chakraborty-Gilyen-Jeffery, cited in Tang) with eps^-1 dependence",
+   "expected_effect": "Improves eps-dependence of quantum processing but not the Theta(N) shared loading floor"
+  },
+  {
+   "based_on": "V06-2",
+   "field": "Comparator",
+   "change": "Allow entangled measurements on k = O(1) replicas (bounded quantum memory) or full quantum procedures",
+   "expected_effect": "Purity testing becomes O(1) copies with 2-copy measurements (S3, S8); the separation for this task would shrink or vanish"
+  },
+  {
+   "based_on": "V06-2",
+   "field": "Accuracy",
+   "change": "eps decreasing with d",
+   "expected_effect": "Quantum copies grow as eps^-3 (DME optimal per S5/S6); certificate requires eps^-3 = o(sqrt d / log d); unfavorable scaling otherwise"
+  },
+  {
+   "based_on": "V06-2",
+   "field": "Output",
+   "change": "Classical description of the principal eigenvector",
+   "expected_effect": "Output Omega(d) and tomography of |chi_1> needed on the quantum side; separation reduces to at most polynomial"
+  }
+ ]
+}

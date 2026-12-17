@@ -1,0 +1,330 @@
+{
+ "written_assessment": "Z55-1: Ambainis–Špalek quantum maximum-flow algorithm (arXiv:quant-ph/0508205, Theorem 6, list model). This is an LLM assessment pending human review.\n\nVerdict: No claimed advantage within scope, negative tier (iii) conditional. The task is computing an exact maximum flow, written out as an explicit per-edge flow assignment, on directed networks with n vertices, m edges and integer capacities at most U ≤ n^{1/4}. The quantum side has coherent adjacency-list access; the classical side reads the same lists explicitly. The classical comparators are the best documented methods: the almost-linear m^{1+o(1)} max-flow algorithm of Chen et al. (arXiv:2203.00671; deterministic version in arXiv:2309.16629) and the dense-graph algorithm of van den Brand et al. (arXiv:2101.05719, Theorem 1.4). The latter runs in Õ(m log U + n^{1.5} log² U) time, succeeds with high probability, and is nearly linear for m ≥ n^{1.5}. The resource is worst-case logical work on the word-RAM-plus-coprocessor reference machine.\n\nThe source and the Zoo claim a polynomial speedup. The source's own wording is that the algorithm is \"polynomially faster\" when m = Ω(n^{1+ε}) and U is small, with the largest gain for dense networks. That claim compares against the classical bounds it cites: Goldberg–Rao O(min(n^{2/3}, m^{1/2}) m log(n²/m) log U), Even–Tarjan and Dinic. Against those baselines, the upper bound U_Q = O(min{n^{7/6}√m U^{1/3}, √(nU) m} log n) is indeed polynomially smaller for m well above n^{7/6}. For example, at m = n² it is n^{13/6}U^{1/3} log n against n^{8/3} log n log U.\n\nAgainst current classical methods the claim does not hold. Both terms of U_Q are at least m log n, because n^{7/6}√m ≥ m whenever m ≤ n² and U ≥ 1. The documented quantum guarantee is therefore never below the documented classical guarantee in any regime.\n\nA task-wide ceiling follows from the output requirement, using an own checkable derivation (D1). Take a layered unit-capacity DAG: w² fan-in vertices, then L layers of w vertices joined by complete bipartite graphs, then w² fan-out vertices. Every internal vertex has equal in-degree and out-degree, and the cut {s} has capacity w². Under these conditions the all-ones flow is the unique maximum flow. So for every n ≤ m = O(n^{1.5}) and every U ≥ 1, the family contains instances on which any correct procedure must report Θ(m) nonzero edge flows: L_out = Ω(m) word writes, valid for every quantum or classical procedure whatever its input oracle. Combining this with U_C gives:\n- At m = Θ(n^{1.5}): U_C = Õ(n^{1.5}), so S_E2E = O(polylog n) for every admissible procedure. This is tier (iii), and it lies inside the regime m = Ω(n^{1+ε}) where the source claims a polynomial speedup.\n- For n ≤ m = o(n^{1.5}): the ceiling is m^{o(1)} log U, which still excludes a polynomial (g > 0) speedup but is not shown to be polylogarithmic.\n\nThe dense regime m = ω(n^{1.5}), where the source places its largest gain, stays open in the strict sense. No lower bound is available either for the evaluated route or for every procedure under the list interface, beyond an output floor of Ω(n^{1.5}) obtained by embedding. The only certified task-wide ceiling there is Õ(m/n^{1.5}), i.e. Õ(√n) at m = n². What the evidence does show is that the route's upper bound exceeds the classical upper bound Õ(m) by about n^{1/6}U^{1/3} at m = n². So no favorable comparison is supported in any regime.\n\nThe controlling mechanism is classical competition: newer near-linear classical algorithms removed the 2005 baseline the speedup was measured against. The limiting cost that makes the ceiling task-wide is the Ω(m) explicit-output requirement, which both procedures pay. The nominal discrepancy comes from the classical baseline.\n\nOn queries versus end-to-end cost: Theorem 6 counts oracle queries to the adjacency list at unit cost. It includes O(log n) repetitions of each Grover search or counting subroutine to reach success probability 1 − 1/n, and uses O(n²) classical memory to hold per-edge flows. On the reference machine, the implementation of the coherent list oracle over explicitly stored data is unspecified. An active lookup would cost O(m) per call; QRAM-like access requires an architecture assumption. The end-to-end quantum cost is therefore not determined. The output ceiling does not depend on this, because it applies to any procedure that must write the flow.\n\nIn the query model, the quantum route's query upper bound is at least about m, which is no better than the trivial classical strategy of reading all m list entries. The source's own Ω(n²) query lower bound (Theorem 7) holds for U = n, outside the U ≤ n^{1/4} regime. Query-model and end-to-end types are therefore Not determined.\n\nEvidence that would sharpen the result:\n- a lower bound for the evaluated route, or for every procedure, in the dense regime;\n- a classical algorithm of polylogarithmic overhead for m < n^{1.5} (to raise the tier there);\n- a specified cost for the oracle implementation.\n\nSeparate contracts are listed as candidate variants and were not assessed: value-only or min-cut output, the adjacency-matrix model, and the bipartite-matching query results of Lin–Lin and Blikstad et al.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z55-1",
+    "Algorithm": "Ambainis–Špalek quantum maximum-flow algorithm for integer networks (Dinic-style layered blocking flows with Grover search and quantum counting), list model, Theorem 6 of arXiv:quant-ph/0508205 (STACS 2006, LNCS 3884, pp. 172–183)",
+    "Family": "Network flows (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Exact maximum s–t flow in a directed network with n vertices, m edges and integer capacities at most U ≤ n^{1/4}, output as an explicit per-edge flow assignment (list of edges with nonzero flow and their values).",
+    "Input access": "Quantum: coherent adjacency-list oracle (arrays N_v of length d_v with holes, plus edge capacities), each query charged at unit cost in the source; implementation on the reference machine unspecified. Classical: the same adjacency lists and capacities stored explicitly in word-RAM memory.",
+    "Output and accuracy": "Exact maximum flow (zero error), explicit classical per-edge flows; success probability ≥ 1 − 1/n for the quantum route (source convention, O(log n) repetitions per subroutine); classical comparators succeed w.h.p. (Chen et al.; van den Brand et al. 2021) or deterministically (van den Brand et al. 2023).",
+    "Quantum primitive / cost": "At most k = min(n^{2/3}U^{1/3}, √(mU)) Dinic phases. Each phase computes the layered residual network by Grover-based BFS in O(√(nm) log n) and finds a blocking flow by DFS with Grover search over enabled vertices in O(√(j m A_j U) + √(nm)). A final stage of O(k) augmenting paths costs O(√(nm)) each (Even–Tarjan Lemma 5). Total O(min{n^{7/6}√m U^{1/3}, √(nU) m} log n) time, with oracle queries at unit cost (source upper bound, S1 Theorem 6). This is ≥ m log n for all m ≤ n², U ≥ 1. Classical memory O(n²) holds per-edge flows.",
+    "Classical comparator / cost": "Chen, Kyng, Liu, Peng, Probst Gutenberg, Sachdeva (FOCS 2022): exact max flow in m^{1+o(1)} time for polynomially bounded integer capacities (randomized); deterministic m^{1+o(1)} in van den Brand et al. (FOCS 2023). Van den Brand, Lee, Liu, Saranurak, Sidford, Song, Wang (STOC 2021), Theorem 1.4: min-cost maximum flow w.h.p. in Õ(m log(UW) + n^{1.5} log²(UW)), nearly linear for m ≥ n^{1.5}. All are upper bounds on selected implementations. U_C = min{m^{1+o(1)}, Õ(m + n^{1.5})}. Source-era comparator: Goldberg–Rao O(min(n^{2/3}, m^{1/2}) m log(n²/m) log U).",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(iii) conditional",
+    "Logical scope": "Task-wide (every procedure that must output an explicit maximum flow, regardless of input oracle). Worst-case logical work over instances with given (n, m), any 1 ≤ U ≤ n^{1/4}. Polylogarithmic ceiling at m = Θ(n^{1.5}); subpolynomial ceiling m^{o(1)} log U for n ≤ m = o(n^{1.5}). In the dense regime m = ω(n^{1.5}) only a weaker task-wide ceiling Õ(m/n^{1.5}) holds, and the route's upper bound exceeds the classical upper bound, so no favorable comparison is supported in any regime.",
+    "Limiting mechanism": "Classical competition",
+    "Nominal-claim discrepancy": "Zoo/source claim a polynomial speedup (source: 'polynomially faster when m = Ω(n^{1+ε}) and U is small', largest for dense networks) relative to Goldberg–Rao/Even–Tarjan/Dinic. Against the m^{1+o(1)} and Õ(m + n^{1.5}) classical algorithms, the quantum upper bound (≥ m log n) is never smaller than the classical upper bound. With the Ω(m) explicit-output floor, polynomial speedup is excluded for every procedure at m = Θ(n^{1.5}) (polylog ceiling) and for n ≤ m = o(n^{1.5}) (m^{o(1)} ceiling). The nominal type survives neither as a query-model nor as an end-to-end type; the discrepancy source is the classical baseline.",
+    "Scientific cautions": "(1) The ceiling rests on an own derivation (D1): a layered unit-capacity Eulerian DAG whose unique max flow saturates all Θ(m) edges, valid for n ≤ m = O(n^{1.5}). It depends on the output contract requiring explicit edge flows; a value-only or compressed output removes it. (2) The m^{1+o(1)} bound hides a superpolylogarithmic factor, so for m = o(n^{1.5}) the ceiling is subpolynomial, not polylogarithmic. (3) Dense regime m = ω(n^{1.5}): no lower bound for the route or task-wide beyond the Ω(n^{1.5}) embedded output floor (and the Ω(n^{1.5}) matching adversary bound in the matrix model mentioned in S1); comparison there rests on upper bounds only. (4) Theorem 7's Ω(n²) query lower bound is for U = n, outside the U ≤ n^{1/4} regime of Theorem 6. (5) The source charges list-oracle queries at unit cost and does not assume or cost QRAM; its O(n²) classical memory may need lazy initialization to avoid O(n²) set-up on sparse graphs. (6) The Zoo cites STACS 2007; the paper appeared in STACS 2006 (LNCS 3884).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:quant-ph/0508205; DOI 10.1007/11672142_13; comparators arXiv:2203.00671, arXiv:2309.16629, arXiv:2101.05719",
+    "Speedup ceiling": "S_E2E = O(polylog n) for every admissible procedure at m = Θ(n^{1.5}). S_E2E ≤ m^{o(1)} log U for n ≤ m = o(n^{1.5}). For m = ω(n^{1.5}) only S_E2E = Õ(m/n^{1.5}) task-wide (Õ(√n) at m = n²). The evaluated route's documented upper bound is ≥ m log n, i.e. ≥ n^{1/6}U^{1/3}/polylog n above the classical upper bound at m = n².",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Worst-case logical work on the reference machine (word-RAM + quantum coprocessor); source bounds in the adjacency-list query/time model with unit-cost oracle queries.",
+    "Type evidence": "No speedup is attained. The ceiling gives g = 0 at m = Θ(n^{1.5}) (polylog ceiling, log C_C = Θ(log n)) and g = 0 for m = n^{1+α}, 0 ≤ α < 1/2 (m^{o(1)} ceiling). In the query model, the route's query upper bound (≥ m) does not beat the trivial classical O(m + n) reading strategy, and no matching lower bounds exist for U ≤ n^{1/4}. End-to-end oracle implementation is unspecified.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Graph problems / combinatorial optimization (explicit classical solution output)",
+    "subfamily": "Exact maximum flow in integer-capacity directed networks, adjacency-list access, explicit flow output"
+   },
+   "nominal_claim": {
+    "statement": "Given adjacency-list access to a network with n vertices, m edges, and integer capacities at most U ≤ n^{1/4}, Ambainis and Špalek give a quantum algorithm to find a maximum flow in time O(min{n^{7/6}√m U^{1/3}, √(nU) m} log n). Source: 'polynomially faster when m = Ω(n^{1+ε}) and U is small'; 'the speedup is biggest for dense networks'.",
+    "source": "Quantum Algorithm Zoo, entry 'Network flows' [168]; Ambainis–Špalek arXiv:quant-ph/0508205 Sections 1 and 6",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Time (adjacency-list query model with unit-cost queries plus classical steps)"
+   },
+   "contract": {
+    "task": "Compute an exact maximum s–t flow in a directed integer-capacity network.",
+    "claim_under_test": "Polynomial speedup in worst-case running time of the Ambainis–Špalek algorithm over the best classical algorithm for exact max flow with U ≤ n^{1/4}, for m = Ω(n^{1+ε}).",
+    "input": {
+     "classical": "Adjacency lists (out-neighbors and capacities) of n vertices stored explicitly in word-RAM memory, total size Θ(n + m) words.",
+     "quantum": "Coherent list-model oracle (v, i) ↦ N_v[i] (with holes) and its capacity, unit cost per query in the source. Cost of providing this oracle from explicit memory is not specified (audit promise: same explicit lists available to the classical side)."
+    },
+    "output": "Explicit classical maximum flow: for each edge with nonzero flow, its identity and integer flow value (the source stores current flow and direction per edge).",
+    "accuracy": "Exact (the reported assignment must be a feasible flow of maximum value).",
+    "reliability": "Success probability ≥ 1 − 1/n (source); classical comparators w.h.p. or deterministic.",
+    "instances": {
+     "N": "Instance size indexed by (n, m): n vertices, m edges; input length Θ((n + m) log n) bits",
+     "family": "Directed networks with designated source s and sink t, integer capacities in [1, U], U ≤ n^{1/4}",
+     "parameters_and_scaling": "n grows; m varies with n between n and n² (free in the source and decisive for the comparison); U ≤ n^{1/4} may grow with n; ε = 0 (exact); δ ≤ 1/n; workload M = 1."
+    },
+    "workload": "One max-flow computation on one network (M = 1).",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (source bound in queries/time with unit-cost oracle)",
+     "statistic": "Worst case over instances with given (n, m, U); expected for randomized procedures on the worst-case input"
+    },
+    "comparator": "Best documented classical: Chen et al. 2022 m^{1+o(1)} (deterministic: van den Brand et al. 2023) and van den Brand et al. 2021 Õ(m + n^{1.5}) (Theorem 1.4).",
+    "route": "Ambainis–Špalek Theorem 6 list-model algorithm: Dinic phases with Grover-based layered-network construction and blocking-flow DFS, quantum counting, O(log n) repetitions per subroutine."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii) not needed: the adjacency lists are supplied explicitly; no per-instance build beyond the algorithms' internal data structures, which are included in their running times (S5, S6, S7).",
+     "number_of_runs": "R_C = 1 (randomized w.h.p. for S5/S7; deterministic for S6).",
+     "cost_per_run": "min{m^{1+o(1)} (S5, S6), O~(m log U + n^{1.5} log² U) (S7 Theorem 1.4)} word operations. Upper bounds on selected implementations; arithmetic/word-RAM model with polynomially bounded integers.",
+     "postprocessing": "Writing the explicit flow: O(m), included in the running times.",
+     "total": "U_C = min{m^{1+o(1)}, Õ(m + n^{1.5})}. L_C = Ω(m) on the D1 forced-support instances for n ≤ m = O(n^{1.5}) (output writes). Hence C_C^E2E = Θ̃(n^{1.5}) at m = Θ(n^{1.5})."
+    },
+    "quantum": {
+     "construction": "Case (iii): coherent list oracle over explicitly stored data; implementation and loading cost not specified by the source (unknown, not zero). Classical working memory O(n²) for per-edge flows (S1 Section 6); initialization cost unspecified (lazy initialization would avoid O(n²)).",
+     "number_of_runs": "One run of the hybrid algorithm; each Grover/counting subroutine repeated O(log n) times for success ≥ 1 − 1/n (S1 Section 2).",
+     "cost_per_run": {
+      "preparation": "Per oracle query: cost of the list-oracle implementation (unspecified on the reference machine; active lookup over an explicit table would cost O(m) per call; QRAM requires an architecture assumption). The source charges each query at unit cost.",
+      "primitive": "O(k√(nm) log n) queries/time with k = min(n^{2/3}U^{1/3}, √(mU)): layered network O(√(nm) log n) per phase (Theorem 1), blocking flow O(√(j m A_j U) + √(nm)) per phase, final O(k) augmenting paths at O(√(nm)) each. Oracle calls charged as queries (S1 Theorem 6).",
+      "measurement": "Measurements of Grover/counting outcomes, O(1) per subroutine invocation, included in the O(log n) repetitions."
+     },
+     "postprocessing": "Classical updates of per-edge flows and vertex status, within the stated time; writing the explicit output requires Ω(m) word writes on D1 instances.",
+     "total": "U_Q = O(min{n^{7/6}√m U^{1/3}, √(nU) m} log n) in the source's unit-cost-query model (≥ m log n). L_Q = Ω(m) word writes for every procedure on D1 instances (n ≤ m = O(n^{1.5})); Ω(n^{1.5}) by embedding for larger m. End-to-end U_Q requires the oracle implementation cost (missing). Shared dependencies: the output-writing floor is counted once in L_Q and is the same floor that bounds L_C; oracle-implementation cost is charged inside preparation only."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial speedup in worst-case end-to-end logical work, regime n ≤ m = O(n^{1.5}) (includes m = Ω(n^{1+ε}) for 0 < ε ≤ 1/2)",
+     "comparator": "van den Brand et al. 2021 (Õ(m + n^{1.5})); Chen et al. 2022 / van den Brand et al. 2023 (m^{1+o(1)})",
+     "L_C": "Ω(m) output writes on D1 instances",
+     "U_C": "min{m^{1+o(1)}, Õ(m log U + n^{1.5} log² U)}",
+     "L_Q": "Ω(m) word writes for every procedure on D1 instances (output bound, independent of the input oracle)",
+     "U_Q": "O(min{n^{7/6}√m U^{1/3}, √(nU) m} log n) queries/time (unit-cost oracle)",
+     "inequality_for_S": "S_E2E ≤ U_C / L_out = O(polylog n) at m = Θ(n^{1.5}); ≤ m^{o(1)} log U for n ≤ m = o(n^{1.5})",
+     "propositions_used": "Proposition 1 (interface ceiling) with the output bound Ω(K) writes for K reported words; own derivation D1 (common forced-support instance family)",
+     "scope": "Every procedure (quantum or classical) satisfying the explicit-flow output contract; worst-case statistic over the (n, m) family",
+     "assumptions": "Explicit per-edge flow output; capacities integer ≤ U, U ≥ 1; worst case over instances with given (n, m); polynomially bounded capacities for the classical comparators",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(polylog n) at m = Θ(n^{1.5}); m^{o(1)} log U for n ≤ m = o(n^{1.5})",
+     "type": "Not determined",
+     "g": "0 at most (ceiling); no attained speedup",
+     "k": null,
+     "justification": "D1 gives, for every n ≤ m = O(n^{1.5}), unit-capacity instances whose unique maximum flow is nonzero on all Θ(m) edges. Any correct procedure must therefore write Ω(m) words (expected ≥ (1−δ)·Θ(m)). The classical algorithms of S7 (nearly linear for m ≥ n^{1.5}) and S5/S6 (m^{1+o(1)}) are within polylog, respectively m^{o(1)}, of this floor. The ratio U_C/L_out bounds the speedup of every quantum procedure, including the evaluated route, and excludes a polynomial speedup in this regime."
+    },
+    {
+     "claim": "Polynomial speedup in worst-case end-to-end logical work, dense regime m = ω(n^{1.5}) (source: 'biggest for dense networks')",
+     "comparator": "van den Brand et al. 2021, Theorem 1.4 (Õ(m) for m ≥ n^{1.5})",
+     "L_C": "Ω(n^{1.5}) output writes (D1 embedded on part of the vertex set)",
+     "U_C": "Õ(m log U)",
+     "L_Q": "Ω(n^{1.5}) output writes for every procedure; no route-specific lower bound available",
+     "U_Q": "O(min{n^{7/6}√m U^{1/3}, √(nU) m} log n) ≥ m log n (unit-cost oracle); e.g. O(n^{13/6}U^{1/3} log n) at m = n²",
+     "inequality_for_S": "S_E2E ≤ Õ(m/n^{1.5}) task-wide; upper-vs-upper comparison only for the route",
+     "propositions_used": "Proposition 1 (output part); evidence-to-claim matrix (upper guarantees alone)",
+     "scope": "Task-wide ceiling for every procedure; route comparison by upper bounds only",
+     "assumptions": "As above; oracle at unit cost for the quantum upper bound",
+     "verdict": "Indeterminate",
+     "ceiling": "Õ(m/n^{1.5}) (Õ(√n) at m = n²)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Only upper guarantees exist for the route, so no ratio is certified. The route's documented bound exceeds the documented classical bound by about n^{1/6}U^{1/3}/polylog n at m = n², so no favorable comparison is supported. Deciding the regime needs a lower bound on the route or on every procedure under the list interface."
+    },
+    {
+     "claim": "Speedup in the adjacency-list query model (unit-cost oracle queries)",
+     "comparator": "Classical reading of all list entries (O(m + n) queries) and the classical algorithms above",
+     "L_C": null,
+     "U_C": "O(m + n) queries (read all lists)",
+     "L_Q": "None in the U ≤ n^{1/4} regime (S1 Theorem 7's Ω(n²) holds for U = n)",
+     "U_Q": "O(k√(nm) log n) ≥ m log n queries",
+     "inequality_for_S": "None certified",
+     "propositions_used": "Evidence-to-claim matrix",
+     "scope": "Route-specific, list query model",
+     "assumptions": "Unit-cost oracle",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The route's query upper bound is not below the trivial classical query upper bound, and no matching lower bounds exist in the regime. No query-model speedup is supported, and none is certified either way."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle access / data loading (list oracle over explicit memory)",
+      "cost": "Number of queries O(k√(nm) log n) × per-query implementation cost (unspecified; unit cost in the source)",
+      "S_j": "Not determined (implementation missing); ≤ Õ(m)/(m log n) even at unit cost"
+     },
+     {
+      "name": "Quantum processing (Grover search and counting in BFS and DFS phases)",
+      "cost": "O(min{n^{7/6}√m U^{1/3}, √(nU) m} log n) operations, upper bound",
+      "S_j": "Ratio of upper bounds ≤ polylog at m ≤ n^{1.5}; tends to 0 for dense m (e.g. Õ(n²)/(n^{13/6}U^{1/3}))"
+     },
+     {
+      "name": "Measurement / repetitions",
+      "cost": "O(log n) repetitions per subroutine, included above",
+      "S_j": "Absorbed in the processing component"
+     },
+     {
+      "name": "Classical processing and explicit output",
+      "cost": "Ω(m) writes on D1 instances (shared floor); O(n²) memory whose initialization is unspecified",
+      "S_j": "≤ U_C/m = O(polylog n) at m = Θ(n^{1.5}); m^{o(1)} log U for m = o(n^{1.5})"
+     }
+    ],
+    "dominant_component": "Grover-based search in the Dinic phases, O(k√(nm) log n) ≥ m log n, compared with the classical Õ(m + n^{1.5}) / m^{1+o(1)} cost. The certified ceiling is set by the shared Ω(m) explicit-output component.",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Classical competition (controlling): near-linear classical max-flow algorithms (2021–2023) remove the polynomial gap measured against Goldberg–Rao/Even–Tarjan/Dinic",
+     "Shared-interface bottleneck: the Ω(m) explicit-output requirement makes the ceiling task-wide for n ≤ m = O(n^{1.5})",
+     "Route-specific interface cost (unquantified): list-oracle implementation over explicit memory"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Ambainis, R. Špalek, Quantum algorithms for matching and network flows, STACS 2006, LNCS 3884, pp. 172–183 (Zoo lists STACS 2007)",
+     "identifier": "arXiv:quant-ph/0508205v2; DOI 10.1007/11672142_13",
+     "locator": "Section 2 (model, success probability 1 − 1/n, list model); Section 6, Theorem 6 (list-model bound, U ≤ n^{1/4}), Lemma 5 (Even–Tarjan), Remark after Theorem 6; Theorem 7 (Ω(n²) queries for U = n); Section 1 (claim of polynomial speedup for m = Ω(n^{1+ε}))",
+     "result": "Quantum route, its cost structure, the nominal claim and the classical comparators it cites",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML)"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Network flows'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Network flows'",
+     "result": "Nominal claim (label Polynomial) and cited references [168], [702], [703]",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "C. Y.-Y. Lin, H.-H. Lin, Upper bounds on quantum query complexity inspired by the Elitzur–Vaidman bomb tester, Theory of Computing 12(18), 2016",
+     "identifier": "arXiv:1410.0932",
+     "locator": null,
+     "result": "O(n^{7/4}) quantum queries for bipartite matching, adjacency matrix (as stated in the Zoo); different task/input model",
+     "status": "Provided, not consulted (cited only)"
+    },
+    {
+     "id": "S4",
+     "reference": "J. Blikstad, J. van den Brand, Y. Efron, S. Mukhopadhyay, D. Nanongkai, Nearly optimal communication and query complexity of bipartite matching, FOCS 2022, pp. 1174–1185",
+     "identifier": "arXiv:2208.02526",
+     "locator": null,
+     "result": "O(n^{3/2} log² n) quantum queries for bipartite matching, adjacency matrix (as stated in the Zoo); different task/input model",
+     "status": "Provided, not consulted (cited only)"
+    },
+    {
+     "id": "S5",
+     "reference": "L. Chen, R. Kyng, Y. P. Liu, R. Peng, M. Probst Gutenberg, S. Sachdeva, Maximum flow and minimum-cost flow in almost-linear time (FOCS 2022)",
+     "identifier": "arXiv:2203.00671",
+     "locator": "Abstract",
+     "result": "Exact max flow on directed graphs with polynomially bounded integer capacities in m^{1+o(1)} time (classical upper bound)",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S6",
+     "reference": "J. van den Brand, L. Chen, R. Kyng, Y. P. Liu, R. Peng, M. Probst Gutenberg, S. Sachdeva, A. Sidford, A deterministic almost-linear time algorithm for minimum-cost flow (FOCS 2023)",
+     "identifier": "arXiv:2309.16629",
+     "locator": "Abstract",
+     "result": "Deterministic m^{1+o(1)} exact max flow / min-cost flow",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S7",
+     "reference": "J. van den Brand, Y. T. Lee, Y. P. Liu, T. Saranurak, A. Sidford, Z. Song, D. Wang, Minimum cost flows, MDPs, and ℓ1-regression in nearly linear time for dense instances (STOC 2021)",
+     "identifier": "arXiv:2101.05719",
+     "locator": "Abstract; Theorem 1.4; Section 1.1; Table 1",
+     "result": "W.h.p. min-cost maximum flow in Õ(m log(UW) + n^{1.5} log²(UW)); nearly linear for m ≥ n^{1.5}",
+     "status": "Consulted (abstract and ar5iv text, partially)"
+    },
+    {
+     "id": "S8",
+     "reference": "A. V. Goldberg, S. Rao, Beyond the flow decomposition barrier, J. ACM 45(5), 1998",
+     "identifier": null,
+     "locator": "As cited in S1 Section 1",
+     "result": "Source-era classical comparator O(min(n^{2/3}, m^{1/2}) m log(n²/m) log U)",
+     "status": "Seen cited in S1, not consulted"
+    },
+    {
+     "id": "D1",
+     "reference": "Own derivation (this assessment)",
+     "identifier": null,
+     "locator": "Construction: s → w² fan-in vertices (cap 1) → each of w vertices of layer V_1 receives w of them; V_ℓ → V_{ℓ+1} complete bipartite for ℓ < L; V_L → w² fan-out vertices → t; all capacities 1. Every internal vertex has in-degree = out-degree and the cut {s} has capacity w², so the all-ones flow is maximum. Any other maximum flow f' gives c − f' ≥ 0, a conservative zero-value flow on a DAG, hence 0, so the maximum flow is unique. n = 2 + 2w² + Lw, m = (L + 3)w²; choosing w = Θ(√n) and 1 ≤ L = O(√n) covers n ≤ m = O(n^{1.5}).",
+     "result": "Ω(m) explicit-output lower bound for every procedure in the regime n ≤ m = O(n^{1.5}), any U ≥ 1",
+     "status": "Own derivation, checkable"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum oracle implementation (end-to-end)",
+     "reason": "S1 charges list-oracle queries at unit cost and does not specify QRAM or another implementation over explicitly stored adjacency lists",
+     "evidence_needed": "Declared per-query implementation cost on the reference machine (QRAM architecture assumption or active lookup cost)"
+    },
+    {
+     "field": "Lower bound for the dense regime m = ω(n^{1.5})",
+     "reason": "Only upper bounds exist for the route; the task-wide output floor there is Ω(n^{1.5}); S1 Theorem 7 holds for U = n only",
+     "evidence_needed": "A route-specific lower bound for Ambainis–Špalek, or a quantum query/work lower bound for max flow with U ≤ n^{1/4} in the list model"
+    },
+    {
+     "field": "Classical polylog-overhead algorithm for m = o(n^{1.5})",
+     "reason": "The m^{1+o(1)} bound hides a superpolylogarithmic factor, so the ceiling there is subpolynomial rather than polylogarithmic",
+     "evidence_needed": "A classical Õ(m) exact max-flow bound for sparse graphs, or a matching lower bound"
+    },
+    {
+     "field": "Initialization of O(n²) classical memory in the quantum route",
+     "reason": "S1 Section 6 states O(n²) memory without specifying initialization",
+     "evidence_needed": "Confirmation of lazy initialization or an O(m) data structure"
+    },
+    {
+     "field": "Contents of S3 and S4",
+     "reason": "Not consulted; their results concern bipartite matching in the adjacency-matrix query model, not the headline contract",
+     "evidence_needed": "Consultation of theorem statements for candidate-variant assessment"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z55-1",
+   "field": "Output",
+   "change": "Return only the maximum-flow value (or a minimum s–t cut) instead of an explicit per-edge flow",
+   "expected_effect": "Removes the Ω(m) explicit-output floor (D1), so the task-wide polylog/subpolynomial ceiling no longer applies. Quantum costs could then fall below m, and the comparison would need quantum lower bounds for the value/cut task under the list oracle."
+  },
+  {
+   "based_on": "Z55-1",
+   "field": "Instances",
+   "change": "Restrict to the dense regime m = Θ(n²) (or m = ω(n^{1.5})), where the source locates its largest speedup",
+   "expected_effect": "Classical U_C = Õ(m) (S7) against a route upper bound of Õ(n^{13/6}U^{1/3}). Only the task-wide ceiling Õ(m/n^{1.5}) is certified; a route lower bound is needed for a route-specific negative verdict."
+  },
+  {
+   "based_on": "Z55-1",
+   "field": "Comparator",
+   "change": "Use the source-era comparator Goldberg–Rao O(min(n^{2/3}, m^{1/2}) m log(n²/m) log U) instead of the best documented classical algorithms",
+   "expected_effect": "Recovers the nominal polynomial gap in upper bounds (e.g. n^{8/3} vs n^{13/6}U^{1/3} at m = n²). A procedure-relative certificate would still require a tight cost or lower bound for Goldberg–Rao on the relevant instances."
+  },
+  {
+   "based_on": "Z55-1",
+   "field": "Input",
+   "change": "Adjacency-matrix access (S1 Theorem 6: O(n^{13/6}U^{1/3} log n)) instead of adjacency lists",
+   "expected_effect": "Changes the query model and the classical reading cost to Θ(n²). The classical comparator remains Õ(n²) (S7) for explicit data; the route bound exceeds it."
+  },
+  {
+   "based_on": "Z55-1",
+   "field": "Input",
+   "change": "Explicit classical memory with the quantum list oracle implemented by charged lookups (classical-access transfer, Proposition 3)",
+   "expected_effect": "Per-query cost becomes the implementation cost (O(m) for active lookup), making the quantum route polynomially slower than classical. Proposition 3 would transfer classical randomized query lower bounds for max flow, if established."
+  },
+  {
+   "based_on": "Z55-1",
+   "field": "Instances",
+   "change": "Capacities U > n^{1/4} (S1 remark: O(min(n^{7/6}√m, n√m) U log n))",
+   "expected_effect": "Polynomial dependence on U against log U classically widens the classical advantage; the Ω(n²) query lower bound of S1 Theorem 7 (U = n) becomes applicable."
+  },
+  {
+   "based_on": "Z55-1",
+   "field": "Output",
+   "change": "Maximum bipartite matching in the adjacency-matrix query model (Lin–Lin S3: O(n^{7/4}); Blikstad et al. S4: O(n^{3/2} log² n) queries vs classical randomized Θ(n²) queries)",
+   "expected_effect": "Different task and resource (query complexity), with a quantum query upper bound and a classical query lower bound. It may support a polynomial query-model separation; the end-to-end time of S4 needs separate assessment."
+  }
+ ]
+}

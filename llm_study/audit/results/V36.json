@@ -1,0 +1,286 @@
+{
+ "written_assessment": "V36-1 (Quantum Alternating Operator Ansatz, Hadfield et al., source contract). Verdict: Outside comparison scope. The task is approximate or exact optimization of a classical objective over a feasible set defined by hard constraints. The paper gives mappings for MaxIndependentSet, Max-κ-ColorableSubgraph, Max-κ-ColorableInducedSubgraph, MinGraphColoring, the traveling salesperson problem and three single-machine scheduling problems, with more than twenty further problems in Appendix A. The method prepares the state U_M(β_p)U_P(γ_p)···U_M(β_1)U_P(γ_1)|s⟩, measures it in the computational basis and adjusts the angles in a classical outer loop. The quantum route is the paper's alternating-operator circuit with feasibility-preserving mixers. The comparator would be the best documented classical method for the same contract. No end-to-end comparison is possible, either in gates or in operations on the reference machine, because the source does not fix a matched task contract. It sets no approximation-ratio, optimality-gap or time-to-solution target. It fixes no depth p or schedule for p, no method or cost for setting the parameters, no number of shots or outer-loop iterations, and no instance family on which performance is claimed. The paper also makes no comparative claim. It calls the method a quantum heuristic and says that \"whether QAOA can give advantages in approximate optimization remains a fundamental yet tantalizing open problem\". It adds that performance must be judged empirically: \"we will have to try it out and see\" (S1, Sec. 2, Sec. 3.1, Conclusions). Its only positive claims are about expressiveness and implementability. Unitary mixers that preserve the feasible subspace can be implemented more efficiently than in the original QAOA framework and can represent a potentially more useful set of states (S1, abstract, Sec. 3). Neither claim is a statement about cost relative to classical computation.\n\nPer-run costs are well specified at the gate level. For MaxIndependentSet, the phase separator is one depth-1 layer of n Z rotations. The mixer is n partial mixers, each a multi-controlled X on at most D_G+1 qubits, and two applications connect any two feasible states. Graph colouring uses mκ two-qubit gates in the phase separator and a parity mixer of depth 2 or 3 with nκ gates. For TSP, the phase separator uses n²(n−1) two-qubit gates in depth at most 2n, and the mixer uses n(n−1)/2 four-qubit gates (S1, Secs. 4.1–5.4). The appendix describes these resource counts as unoptimized upper bounds. One run therefore costs poly(n)·p logical gates, plus a constant-depth initial state and n single-qubit measurements. Instance-dependent compilation, including SWAP routing for limited connectivity, is polynomial and falls under case (ii). Three factors are left unspecified: the number of repetitions R_Q, the classical parameter-optimization work, and how p must grow with n to reach any stated quality. The paper notes that parameter optimization becomes inefficient as p grows because of the curse of dimensionality. Its only repetition bound concerns original QAOA: by Chebyshev's inequality, O(m²) samples give, with probability at least 1−1/m, a solution within 1 of ⟨f⟩. That bound does not tie ⟨f⟩ to a target. The end-to-end quantum account therefore has no upper bound U_Q at any defined accuracy. On the classical side no comparator can be chosen without a target. Exact solution of the NP-hard problems listed, constant-factor approximation, and matching a sample-quality distribution are different contracts with very different classical costs. No query-model or end-to-end speedup type is attained or excluded, and no ceiling is established.\n\nThe diagnosis records no limiting mechanism, because no comparison is decided. The missing items are contract-level: an accuracy or quality target, a parameter-setting route with its cost, the number of shots, and a regime for p. No catalogue nominal claim was supplied. The source's own claim, which concerns implementability and expressiveness rather than a speedup, agrees with this verdict. Several narrower contracts linked to the source are listed as candidate variants without verdicts. One is unstructured search with a QAOA-type transverse-field circuit (S2, reference [19] of S1). Its abstract (S2, consulted) reports about (π/(2√2))√N oracle queries, a near-optimal query count with the same √N scaling as Grover's algorithm. This suggests a quadratic advantage in the query model, with the end-to-end result depending on how the oracle is implemented. Another is exact or approximate sampling from QAOA_1 output distributions, argued in S3 (only seen cited) to be classically hard under complexity-theoretic hypotheses. It would be assessed under a named hypothesis. Further candidates are fixed-p approximation-ratio contracts on bounded-degree instances. For these, the E3Lin2 history recalled in S1 is relevant: QAOA_1 beat the then-known classical bound, and S4 (only seen cited) then gave a classical algorithm that does as well. These contracts point to classical competition. The last group is time-to-solution scaling studies on specific instance families. Each would need its own matched target and comparator.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V36-1",
+    "Algorithm": "Quantum Alternating Operator Ansatz (generalized QAOA with feasibility-preserving unitary mixers), Hadfield, Wang, O'Gorman, Rieffel, Venturelli, Biswas, Algorithms 12(2):34 (2019), arXiv:1709.03489",
+    "Family": "Variational / alternating-operator optimization heuristics (QAOA)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Approximate or exact optimization (or sampling of good solutions) of a classical objective f over a feasible subspace defined by hard constraints, with mappings for MaxIndependentSet, Max-κ-ColorableSubgraph, Max-κ-ColorableInducedSubgraph, MinGraphColoring, TSP and single-machine scheduling; no quality, accuracy or time-to-solution target is specified.",
+    "Input access": "An explicit classical problem instance (graph or job data with n variables and m constraints) compiled by the classical controller into an instance-dependent circuit: a diagonal phase separator U_P(γ) and feasibility-preserving partial mixers U_M(β). There is no oracle or quantum-data input. The classical side has the same explicit instance.",
+    "Output and accuracy": "Computational-basis samples (candidate solutions) from the parametrized state, together with the best sample or an estimate of ⟨f⟩. No approximation ratio, optimality gap, success probability or sample-quality target is stated.",
+    "Quantum primitive / cost": "p alternating layers. Example per-layer costs from S1: MIS uses n Z rotations (depth 1) plus n multi-controlled X gates on ≤D_G+1 qubits; colouring uses mκ two-qubit gates plus a parity mixer of nκ gates in depth 2 or 3; TSP uses n²(n−1) two-qubit gates plus n(n−1)/2 four-qubit gates in depth ≤2n. Per run: poly(n)·p gates plus n measurements. The numbers of shots and outer-loop iterations and the scaling of p are not specified.",
+    "Classical comparator / cost": "Not determinable. Without an accuracy or quality target no applicable best-known classical method can be selected; exact solution, approximation to a ratio and sampling are different contracts.",
+    "Verdict": "Outside comparison scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Source contract: heuristic optimization framework. The source states that advantage is an open problem and gives no quality target, depth regime, parameter-setting cost or repetition count, so no matched classical–quantum task contract exists. Scope: the specific route of S1 (logical gates per run are known, the end-to-end account is not).",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "No catalogue nominal claim was supplied. The source claims only more efficiently implementable mixers and a potentially more useful state family, and explicitly leaves quantum advantage open. There is no discrepancy: no speedup is claimed and none is assessed.",
+    "Scientific cautions": "Per-layer gate counts are unoptimized upper bounds (S1, Appendix A). The Chebyshev O(m²) repetition bound (S1, Sec. 2) concerns original QAOA and relates samples only to ⟨f⟩, not to a quality target. Parameter optimization cost grows with p (the curse of dimensionality noted in S1) and is uncharged. For constant p on bounded-degree graphs, local expectation values can be computed classically from light cones (general knowledge, not consulted here), which matters for any ⟨f⟩-estimation contract. E3Lin2 shows classical competition can catch up with QAOA_1 approximation results (S1 citing S4).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.3390/a12020034; arXiv:1709.03489",
+    "Speedup ceiling": "None established",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Logical gates and measurements on the reference machine (end-to-end work); no oracle model is defined by the source contract",
+    "Type evidence": "No speedup type can be defined because the contract lacks an accuracy or quality target and the quantum end-to-end account lacks repetition, parameter-setting and depth-scaling costs.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Combinatorial optimization",
+    "subfamily": "Constrained approximate optimization / heuristic sampling of feasible solutions"
+   },
+   "nominal_claim": {
+    "statement": "Source claim: alternating unitary mixers that preserve the feasible subspace are more efficiently implementable than in the original QAOA framework and can represent a larger, potentially more useful set of states. Whether QAOA gives an advantage in approximate optimization is stated to be an open problem.",
+    "source": "S1 (abstract, Sec. 2, Sec. 3, Conclusions)",
+    "claimed_type": null,
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Optimize f over a constrained feasible set (approximately or exactly) for the mapped problem families",
+    "claim_under_test": "Whether the source supports any advantage of the alternating-operator-ansatz route over classical computation; the source itself states none",
+    "input": {
+     "classical": "Explicit instance (graph G with n vertices and m edges, or job/city data) in classical memory",
+     "quantum": "The same explicit instance, compiled by the controller into phase-separator and mixer circuits; a constant-depth initial feasible state"
+    },
+    "output": "Candidate solutions from computational-basis samples (best sample) and/or an estimate of ⟨f⟩",
+    "accuracy": "not specified",
+    "reliability": "not specified (the Chebyshev bound for original QAOA gives probability ≥1−1/m of a sample within 1 of ⟨f⟩ after O(m²) repetitions)",
+    "instances": {
+     "N": "n, the number of problem variables (vertices or jobs); the qubit count is n, nκ or n² depending on the encoding",
+     "family": "Instances of the mapped NP-hard problems; no restricted family on which performance is claimed",
+     "parameters_and_scaling": "p (depth) is unspecified and its growth with n is not given; κ (colours) and D_G (max degree) are free parameters; m is the number of constraints or edges; the shot count and the number of outer-loop iterations are unspecified"
+    },
+    "workload": "M = 1: one instance, including all shots and parameter-optimization iterations",
+    "resource": {
+     "measure": "End-to-end logical work (gates, measurements and classical instructions); per-run gate count reported",
+     "statistic": "not specified (heuristic; no worst-case or expected-cost statement)"
+    },
+    "comparator": "Best documented classical method for the contract; not identifiable without a target",
+    "route": "Alternating-operator circuits of S1 with the problem-specific mixers and phase separators, measured in the computational basis, with a classical outer-loop angle optimizer"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Not determined (no comparator); reading the explicit instance costs O(n+m), case (iii)",
+     "number_of_runs": "Not determined",
+     "cost_per_run": "Not determined",
+     "postprocessing": "Not determined",
+     "total": "Not determined: depends on the unspecified accuracy or quality target (exact optimization vs approximation ratio vs sampling)"
+    },
+    "quantum": {
+     "construction": "Case (ii): instance-dependent compilation of the per-layer circuits is polynomial in the gate count. Examples: MIS phase separator n gates and mixer n multi-controlled X on ≤D_G+1 qubits; TSP n²(n−1)+n(n−1)/2 gates per layer. Routing to limited connectivity uses SWAP networks, whose overhead is polynomial and must be declared. Case (iii): reading the explicit instance costs O(n+m) classical work. Evidence: S1, Secs. 3, 4, 5 and Appendix A.",
+     "number_of_runs": "R_Q = (shots per angle setting) × (outer-loop iterations): not specified. The only stated bound is O(m²) shots for a sample within 1 of ⟨f⟩ with probability ≥1−1/m (S1, Sec. 2, original QAOA).",
+     "cost_per_run": {
+      "preparation": "Constant-depth feasible initial state (S1 design criterion, Sec. 3.1); e.g., a basis state for MIS; O(n) gates or fewer",
+      "primitive": "p × (G_phase + G_mixer); e.g., MIS G_phase = n single-qubit Z rotations and G_mixer = n multi-controlled X on ≤D_G+1 qubits (O(n·D_G) elementary gates with ancillas, own derivation); colouring G_phase = mκ and G_mixer = nκ; TSP G_phase = n²(n−1) and G_mixer = n(n−1)/2 four-qubit gates. These are unoptimized upper bounds. No oracle calls: all gates are charged at their implementation.",
+      "measurement": "One computational-basis measurement per qubit (n, nκ or n² measurements depending on the encoding)"
+     },
+     "postprocessing": "Classical evaluation of f on each sample (poly(n, m) per shot), aggregation into an estimate of ⟨f⟩, and outer-loop optimizer updates per iteration; frequency and optimizer cost not specified",
+     "total": "C_Q^E2E = construction + R_Q·[O(n) + p·poly(n) + O(#qubits)] + postprocessing, with R_Q and the scaling of p unspecified. No upper bound at any defined accuracy.",
+     "shared_dependencies": "Reading the explicit instance is shared by both sides and is charged once per side. Compilation is charged to construction, not per run, unless the circuit structure changes. Angle updates reuse the compiled structure and change only the parameters."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Any advantage of the alternating-operator-ansatz route for constrained optimization (end-to-end logical work)",
+     "comparator": "Not identifiable (no target)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "Per run only: p·poly(n) logical gates (S1); no end-to-end U_Q",
+     "inequality_for_S": "None applicable",
+     "propositions_used": [],
+     "scope": "Specific route of S1; no admissible class",
+     "assumptions": "None beyond the source contract",
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "S1 specifies no accuracy, approximation or time-to-solution target, no depth regime and no parameter-setting or repetition cost, and explicitly leaves advantage open. So no matched classical task contract or comparator exists and neither a speedup lower bound nor a ceiling can be stated. The end-to-end comparison status is outside comparison scope. Only per-run gate counts are documented."
+    },
+    {
+     "claim": "Query-model comparison",
+     "comparator": "Not applicable (no oracle defines the source task)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "None",
+     "propositions_used": [],
+     "scope": "None",
+     "assumptions": "None",
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source task is given by an explicit instance, not by an oracle. A query-model contract exists only for the Grover variant (S2), which is listed as a candidate variant."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction/compilation (case ii) and instance read (case iii)",
+      "cost": "poly(n) gates compiled; O(n+m) classical reads",
+      "S_j": null
+     },
+     {
+      "name": "State preparation",
+      "cost": "constant depth, ≤O(n) gates per run × R_Q",
+      "S_j": null
+     },
+     {
+      "name": "Quantum processing (p layers)",
+      "cost": "p·poly(n) gates per run × R_Q",
+      "S_j": null
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(#qubits) per run × R_Q",
+      "S_j": null
+     },
+     {
+      "name": "Classical outer loop and sample evaluation",
+      "cost": "unspecified (optimizer iterations × shots × poly(n, m))",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "Not determined; R_Q and the outer-loop cost are unspecified and no classical cost is defined",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No comparison decided. The relevant open costs are parameter setting and repetitions (quantum overhead and readout repetitions) and the growth of p with n (possible unfavorable scaling). The E3Lin2 history points to possible classical competition."
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. Hadfield, Z. Wang, B. O'Gorman, E. G. Rieffel, D. Venturelli, R. Biswas, From the Quantum Approximate Optimization Algorithm to a Quantum Alternating Operator Ansatz, Algorithms 12(2):34 (2019)",
+     "identifier": "doi:10.3390/a12020034; arXiv:1709.03489",
+     "locator": "Abstract; Sec. 2 (QAOA definition, Chebyshev O(m²) repetitions, advantage open); Sec. 3/3.1 (design criteria); Secs. 4.1–4.4, 5.1–5.4 (gate counts); Conclusions and Appendix A (open questions, unoptimized resource bounds)",
+     "result": "Defines the route and per-layer costs; states no advantage claim and no quality target",
+     "status": "Provided and consulted (arXiv abstract page and MDPI full text, partially read through WebFetch)"
+    },
+    {
+     "id": "S2",
+     "reference": "Z. Jiang, E. G. Rieffel, Z. Wang, Near-optimal quantum circuit for Grover's unstructured search using a transverse field, Phys. Rev. A 95, 062317 (2017)",
+     "identifier": "doi:10.1103/PhysRevA.95.062317; arXiv:1702.02577",
+     "locator": "Abstract",
+     "result": "QAOA-type circuit uses about (π/(2√2))√N oracle queries, near-optimal (supports a candidate variant only)",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S3",
+     "reference": "E. Farhi, A. W. Harrow, Quantum supremacy through the quantum approximate optimization algorithm, arXiv:1602.07674 (2016)",
+     "identifier": "arXiv:1602.07674",
+     "locator": "cited as [17] in S1",
+     "result": "Classical hardness of sampling QAOA_1 outputs under complexity assumptions (candidate variant)",
+     "status": "Seen cited in S1, not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "B. Barak et al., Beating the random assignment on constraint satisfaction problems of bounded degree, arXiv:1505.03424 (2015)",
+     "identifier": "arXiv:1505.03424",
+     "locator": "cited as [23] in S1",
+     "result": "Classical algorithm matching or overtaking the QAOA_1 E3Lin2 guarantee (classical competition, candidate variant)",
+     "status": "Seen cited in S1, not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "Z. Wang, S. Hadfield, Z. Jiang, E. G. Rieffel, Quantum approximate optimization algorithm for MaxCut: A fermionic view, Phys. Rev. A 97, 022304 (2018)",
+     "identifier": "doi:10.1103/PhysRevA.97.022304",
+     "locator": "cited as [21] in S1",
+     "result": "Analytic angles for tractable cases",
+     "status": "Seen cited in S1, not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "R. Shaydulin et al., Evidence of scaling advantage for the quantum approximate optimization algorithm on a classically intractable problem (LABS)",
+     "identifier": "arXiv:2308.02342",
+     "locator": "not verified",
+     "result": "Empirical time-to-solution scaling study (candidate variant only; figures not verified)",
+     "status": "Not provided, not consulted; recalled from general knowledge"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Accuracy / output target",
+     "reason": "The source specifies no approximation ratio, optimality gap, success probability or sample-quality target",
+     "evidence_needed": "A stated quality target for a specific problem family (e.g., ratio α on bounded-degree MaxCut or MIS, or exact optimum with probability ≥2/3)"
+    },
+    {
+     "field": "Quantum repetitions and parameter setting",
+     "reason": "The number of shots, outer-loop iterations and optimizer cost are unspecified; parameter setting is called mostly open",
+     "evidence_needed": "A parameter-setting procedure with a cost bound, or fixed transferable angles, and the shot count needed for the target"
+    },
+    {
+     "field": "Depth regime p(n)",
+     "reason": "The growth of p needed for any quality is unspecified",
+     "evidence_needed": "An analytic or empirical relation between p and the achieved quality as n grows"
+    },
+    {
+     "field": "Classical comparator",
+     "reason": "Undefined without a target",
+     "evidence_needed": "The best documented classical method (exact, approximation or heuristic) for the fixed target, with a cost analysis at that accuracy"
+    },
+    {
+     "field": "Compiled resource counts",
+     "reason": "The source's counts are unoptimized upper bounds; routing overhead for limited connectivity is not quantified",
+     "evidence_needed": "A gate-level compilation with declared topology"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V36-1",
+   "field": "Instances, Input, Output, Accuracy",
+   "change": "Unstructured search over N items with a coherent oracle, using the QAOA-type alternation of oracle phase and transverse-field mixer (S2, reference [19] of S1); output the marked item with constant success probability",
+   "expected_effect": "The quantum query count is about (π/(2√2))√N against the classical randomized query bound Θ(N). This suggests a quadratic advantage in the query model; the end-to-end type depends on the oracle implementation cost (explicit-table lookup would make the oracle term dominate)."
+  },
+  {
+   "based_on": "V36-1",
+   "field": "Output, Accuracy",
+   "change": "Sample from the QAOA_1 output distribution exactly or to multiplicative error, as in Farhi–Harrow (S3)",
+   "expected_effect": "Classical hardness would rest on a standard complexity hypothesis (non-collapse of the polynomial hierarchy), so the likely assessment category is advantage under a named hypothesis; additive-error sampling would need further premises."
+  },
+  {
+   "based_on": "V36-1",
+   "field": "Accuracy, Instances",
+   "change": "Fixed p (e.g., p = 1) with a stated approximation-ratio target on bounded-degree CSPs such as E3Lin2 or MaxCut",
+   "expected_effect": "Classical algorithms that match or beat the QAOA_1 guarantees (S4 for E3Lin2), and polynomial-time light-cone evaluation of ⟨f⟩ at constant p, point to classical competition with a bounded or no speedup."
+  },
+  {
+   "based_on": "V36-1",
+   "field": "Route",
+   "change": "Specify a parameter-setting procedure (fixed or transferred angles) and a shot count with its cost",
+   "expected_effect": "Makes U_Q computable as R_Q·p·poly(n) and allows a ceiling or comparison once a target is also fixed."
+  },
+  {
+   "based_on": "V36-1",
+   "field": "Instances, Accuracy, Comparator",
+   "change": "Exact optimization with time-to-solution scaling on a specific hard family (e.g., LABS, S6) against the best documented classical exact or heuristic solver",
+   "expected_effect": "Empirical exponential-base comparisons can at most support a polynomial-type claim relative to the best-known solver, conditional on extrapolating finite-size data; a rigorous certificate would need a classical lower bound for the specific solver."
+  },
+  {
+   "based_on": "V36-1",
+   "field": "Resource",
+   "change": "Physical elapsed time on noisy hardware instead of logical work",
+   "expected_effect": "Adds gate durations, shot rates and error-mitigation overhead; the source gives no data for this."
+  }
+ ]
+}

@@ -1,0 +1,335 @@
+{
+ "written_assessment": "Z23-1: Nearly quartic randomized-versus-quantum query separation for the total Boolean functions F_{k,m} (OpenAI preprint, 5 October 2026, cited as [554] by the Quantum Algorithm Zoo entry \"Total Functions\"). LLM assessment, pending human review.\n\nVerdict: Established advantage, in the bounded-error query model only. The task is to evaluate the total Boolean function F_{k,m} on an input bit string accessed through bit queries, with worst-case error at most 1/3. The comparator is the whole class of bounded-error randomized query algorithms, and the resource is the worst-case number of queries. The quantum route was consulted in the preprint's LaTeX source (sections 01-introduction, 03-quantum, 04-classical and 05-exponent, read through a web summarizer). It is a tournament-and-verification algorithm. A Grover-style amplification lemma samples pivot columns with weights given by pairwise comparisons, which produces a short candidate list. Black-box k-fold Forrelation solvers decode each column's cheat-sheet address. Grover search then checks the certificate of each listed candidate. The algorithm has Q(F_{k,m}) ≤ C_k √m (log m)^{b_k}, with b_k = 6 according to the third-party reader (Theorem 1.1; Proposition prop:quantum). The classical side has R(F_{k,m}) > ⌊mL/100⌋ with L = ⌊m^{1−1/k}/(log₂ m)²⌋, so R ≥ c_k m^{2−1/k}/(log m)² (Proposition prop:classical). This lower bound covers every randomized algorithm with worst-case error 1/3. Its proof fixes the coins, applies a capped direct-product argument in the style of Drucker to each deterministic tree, and uses Yao's minimax. It relies on the randomized hardness of k-fold Forrelation, which the third-party Lean development imports from Bansal–Sinha. The ratio L_C/U_Q = Ω(m^{3/2−1/k}/polylog m) therefore diverges for each fixed k ≥ 2, and the certificate covers the whole classical class in the source's oracle model.\n\nThe speedup type is Polynomial in the query model. Combining the two bounds above gives C_Q ≤ C_C^{k/(4k−2)+o(1)}, so g ≥ (3k−2)/(4k−2). For example, g ≥ 2/3 (cubic) for k = 2, and the bound approaches 3/4 as k grows. The universal relation D(f) = O(Q(f)^4) of Aaronson, Ben-David, Kothari, Rao and Tal (consulted abstract of arXiv:2010.12629, via Huang's sensitivity theorem) gives R ≤ D = O(Q^4) for every total function. It caps g at 3/4, which is a speedup ceiling of quartic degree for every total function. Applied to this family, the same relation gives the derived bounds D(F_{k,m}) = O(m² polylog m) and Q(F_{k,m}) = Ω̃(m^{(2−1/k)/4}). Hence g ∈ [(3k−2)/(4k−2), 3/4] and the polynomial degree lies in [4−2/k, 4]. The catalogue's nominal claim (polynomial query speedups, with a maximum separation that is quartic) survives as a query-model type. One precision is needed: the exponent 4 is the optimal exponent, which the constructions approach (4−2/k for each fixed k) but do not attain. The Zoo also names the earlier, refereed constructions: the BBCMW polynomial method and the cheat-sheet construction of Aaronson, Ben-David and Kothari with R = Ω̃(Q^{2.5}). These are alternative routes with smaller exponents and are listed as candidate variants.\n\nEnd to end, the speedup type is Not determined. The source defines the task through a bit oracle and does not implement it. The quantum route's gate complexity is not analysed either: the k-fold Forrelation circuit, the coherent workspaces of the tournament and the transcript local tests are given no gate counts. The comparison therefore stays in the query model. The interface also matters. By my own estimate from the construction (r = ⌈20 log₂ m⌉ address bits, so about m^{20} cheat-sheet cells per column), the input has n ≈ m^{22}·polylog m bits. If the instance were stored explicitly in classical memory, Proposition 3 (classical-access transfer) would force every hybrid procedure to make at least R_δ(F) = Ω(m^{2−1/k}/polylog m) reads. That would cap the speedup by U_C/R_δ and remove the query separation unless a preloaded coherent memory is assumed. This is recorded as a candidate variant and not assessed here. The limiting-mechanism label is None because an advantage is supported. The restriction to the query model comes from the missing oracle-implementation cost. The main scientific caution concerns the evidence. [554] is an unrefereed, AI-generated preprint. Its third-party Lean formalisation reports a sorry-free check of the main theorem, but human review of statement fidelity is still pending. The verdict should be revisited if peer review changes the theorem.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z23-1",
+    "Algorithm": "Quantum tournament-and-verification query algorithm for the cheat-sheet/pointer total functions F_{k,m} built on k-fold Forrelation (OpenAI, 'A Nearly Quartic Separation Between Randomized and Quantum Query Complexity', preprint, 5 Oct 2026; Zoo ref. [554])",
+    "Family": "Total Functions (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Evaluate the total Boolean function F_{k,m} (output 1 iff a winning column exists) on an input bit string, for fixed k ≥ 2 and m a sufficiently large power of four",
+    "Input access": "Bit-query oracle to the input string: classical randomized queries for the comparator and a coherent bit oracle for the quantum algorithm. The oracle implementation is unspecified.",
+    "Output and accuracy": "A single decision bit; worst-case error at most 1/3 on every input (bounded error)",
+    "Quantum primitive / cost": "Grover-style amplified tournament sampling of pivots, k-fold Forrelation solvers to decode cheat-sheet addresses, and Grover search over local certificate tests. Q(F_{k,m}) ≤ C_k √m (log m)^{b_k} queries. No gate count is given.",
+    "Classical comparator / cost": "All bounded-error randomized query algorithms: R(F_{k,m}) ≥ c_k m^{2−1/k}/(log m)^2 (task-wide lower bound). Upper bound by own derivation: R ≤ D = O(Q^4) = O(m^2 polylog m).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Bounded-error worst-case query complexity in the bit-oracle model, against every randomized query algorithm, for each fixed k ≥ 2. The end-to-end, gate and physical-time comparisons are not determined.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo claim of polynomial query speedups with an optimal (maximum) exponent of 4 survives as a query-model type. The construction attains degree 4−2/k for each fixed k; 4 is the infimum of admissible universal exponents and is approached, not attained. No end-to-end claim is made by the catalogue, and none is supported.",
+    "Scientific cautions": "[554] is an unrefereed, AI-generated preprint. Its third-party Lean formalisation reports a check of the main theorem, but human review of statement fidelity is pending. The preprint statements were read through a summarizer of its LaTeX source, so exact constants should be rechecked. The randomized lower bound depends on k-fold Forrelation hardness (Bansal–Sinha / Sherstov–Storozhenko–Wu). The input length n ≈ m^{22} polylog m is an own derivation. The function is contrived and has no known application. With explicit classical data, Proposition 3 would remove the separation.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "OpenAI preprint: github.com/openai/math/preprints/A-Nearly-Quartic-Separation-Between-Randomized-and-Quantum-Query-Complexity-October-5-2026; arXiv:2010.12629; arXiv:1511.01937; arXiv:quant-ph/9802049",
+    "Speedup ceiling": "For every total Boolean function, R ≤ D = O((1+Q)^4) [ABKRT21], hence S_queries = O(C_C^{3/4}) and g ≤ 3/4",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Worst-case bounded-error (1/3) query complexity; bit-oracle model",
+    "Type evidence": "g ∈ [(3k−2)/(4k−2), 3/4] (the lower end is 2/3 for k = 2); degree k_deg = 1/(1−g) ∈ [4−2/k, 4]. Lower end from L_C = Ω(m^{2−1/k}/log^2 m) and U_Q = O(√m polylog m). Upper end from D(f) = O(Q^4).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Query-complexity separations (decision problems on oracle strings)",
+    "subfamily": "Total Boolean functions: randomized versus bounded-error quantum query complexity"
+   },
+   "nominal_claim": {
+    "statement": "Upper and lower bounds matching in the exponent show that the maximum separation between quantum and randomized query complexity for any total function is quartic. The constructions establishing these separations provide quantum algorithms with polynomial query-complexity speedups.",
+    "source": "Quantum Algorithm Zoo, entry 'Total Functions', citing [552, 270, 553, 554]",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Queries (bounded-error query complexity)"
+   },
+   "contract": {
+    "task": "Compute F_{k,m}(x) ∈ {0,1} for the total Boolean function of [554] Section 2. The input has m columns, each with an m-bit string X_i, r = ⌈20 log₂ m⌉ k-fold Forrelation instances A_{i,h} ∈ {0,1}^{km}, and 2^r cheat-sheet cells holding pointers and circuit transcripts. F = 1 iff some column wins.",
+    "claim_under_test": "Q(F_{k,m}) = O(√m polylog m) while R(F_{k,m}) = Ω(m^{2−1/k}/log^2 m), i.e. a polynomial query separation of degree 4−2/k against every randomized algorithm",
+    "input": {
+     "classical": "Randomized bit queries to the input string x",
+     "quantum": "Coherent bit oracle O_x|i,b> = |i, b ⊕ x_i>; implementation and construction not specified"
+    },
+    "output": "A single classical decision bit",
+    "accuracy": "Exact value of F (decision)",
+    "reliability": "Error at most 1/3 on every input (worst case), for both sides",
+    "instances": {
+     "N": "m (number of columns; size parameter of the family, m a power of four)",
+     "family": "F_{k,m}, k ≥ 2 fixed, m → ∞",
+     "parameters_and_scaling": "k fixed; Forrelation gap δ = 2^{−5k} fixed; r = ⌈20 log₂ m⌉; ℓ = log₂ m; transcript length S = O_k(m log^2 m). Total input length n = m[m + rkm + 2^r((m−1)ℓ + rS)] ≈ m^{22} polylog m (own derivation, unverified); ε not applicable; δ_fail = 1/3 fixed; output length 1 bit; M = 1."
+    },
+    "workload": "M = 1: one evaluation on one input",
+    "resource": {
+     "measure": "Number of oracle (bit) queries",
+     "statistic": "Worst case over inputs, bounded error"
+    },
+    "comparator": "All bounded-error randomized query algorithms (task-wide lower bound of [554] Prop. prop:classical)",
+    "route": "Quantum algorithm of [554] Section 3 (Lemma lem:amplification, Proposition prop:tournament, Proposition prop:quantum)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 in the query model; the input is supplied through the oracle",
+      "case": "Not applicable (no construction charged; the oracle is part of the task)",
+      "evidence": "S1"
+     },
+     "number_of_runs": {
+      "expression": "1 (a bounded-error randomized algorithm counted by R)",
+      "evidence": "S1"
+     },
+     "cost_per_run": {
+      "expression": "R(F_{k,m}) ≥ ⌊mL/100⌋ with L = ⌊m^{1−1/k}/(log₂ m)^2⌋, i.e. ≥ c_k m^{2−1/k}/(log m)^2 queries (lower bound valid for all randomized algorithms, worst case, error 1/3). Upper bound: R ≤ D(F) = O(Q(F)^4) = O(m^2 (log m)^{4b_k}).",
+      "unit": "bit queries",
+      "conditions": "k ≥ 2 fixed, m a sufficiently large power of four",
+      "evidence": "S1 Prop. prop:classical (source result); upper bound is own derivation from S1 Theorem 1.1 and S3"
+     },
+     "postprocessing": {
+      "expression": "0 in the query model"
+     },
+     "total": {
+      "expression": "Θ̃ bounds: Ω(m^{2−1/k}/log^2 m) ≤ C_C ≤ O(m^2 polylog m) queries",
+      "unit": "queries"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Not charged: oracle implementation unspecified; no gate-level circuit or compilation cost given",
+      "case": "Not applicable in the query model; (iii) would apply to an implemented oracle and is unknown (not zero)",
+      "evidence": "S1"
+     },
+     "number_of_runs": {
+      "expression": "1 (internal amplification gives total error < 1/3 via 2m/2^T + Tε + ε < 1/3)",
+      "evidence": "S1 Section 3"
+     },
+     "cost_per_run": {
+      "preparation": "Register initialisation; width O(log n) = O(log m) index qubits plus workspace (not specified). Oracle calls are charged as queries.",
+      "primitive": "Tournament pivot sampling with Grover-style amplification (O(γ^{-1/2} log(1/η)) calls per stage), black-box k-fold Forrelation solvers amplified to error ε/r, and Grover search over local certificate tests. Total Q(F_{k,m}) ≤ C_k √m (log m)^{b_k} queries (b_k = 6 per S6). Gates not analysed.",
+      "measurement": "Measurement of the decision bit and of the candidate indices; O(polylog m) measurements (not separately specified)",
+      "oracle_charging": "Charged as queries (source-level query model); implementation cost unknown",
+      "evidence": "S1 Theorem 1.1, Proposition prop:quantum"
+     },
+     "postprocessing": {
+      "expression": "O(1) classical decision (output 1 iff any listed candidate passes verification); not charged in the query model"
+     },
+     "total": {
+      "expression": "U_Q = O(√m polylog m) queries; derived lower bound L_Q = Ω(R^{1/4}) = Ω̃(m^{(2−1/k)/4}) from S3",
+      "unit": "queries",
+      "shared_dependencies": "Oracle access is the common interface; the classical and quantum query counts refer to the same bit oracle and the same input string, so nothing is double counted."
+     }
+    }
+   },
+   "comparisons": [
+    {
+     "resource": "Worst-case bounded-error query complexity",
+     "claim": "Polynomial quantum query speedup for F_{k,m}",
+     "comparator": "All randomized query algorithms",
+     "L_C": "c_k m^{2−1/k}/(log m)^2 (S1, task-wide, source result)",
+     "U_C": "O(m^2 polylog m) (own derivation: R ≤ D = O(Q^4) from S3 with Q ≤ C_k√m polylog m from S1)",
+     "L_Q": "Ω̃(m^{(2−1/k)/4}) (own derivation from S3: Q ≥ Ω(D^{1/4}) ≥ Ω(R^{1/4}))",
+     "U_Q": "C_k √m (log m)^{b_k} (S1, source result)",
+     "inequality_for_S": "Ω(m^{3/2−1/k}/polylog m) ≤ S_queries ≤ O(m^{3/2+1/(4k)} polylog m)",
+     "propositions_used": "Evidence-to-claim matrix: L_C/U_Q for a certificate; U_C/L_Q for the range",
+     "scope": "Task-wide over randomized query algorithms in the bit-oracle model; fixed k ≥ 2",
+     "assumptions": "Correctness of the unrefereed preprint S1 (including the Forrelation hardness it imports); ABKRT D = O(Q^4) (S3, peer-reviewed STOC 2021)",
+     "verdict": "Established advantage",
+     "ceiling": "g ≤ 3/4 for every total function (S3)",
+     "type": "Polynomial",
+     "g": "[(3k−2)/(4k−2), 3/4]; for k = 2, [2/3, 3/4]",
+     "k": "[4−2/k, 4]",
+     "justification": "The randomized lower bound of S1 holds for every algorithm with worst-case error 1/3, and the quantum algorithm meets that error with O(√m polylog m) queries. The lower ratio m^{3/2−1/k} therefore diverges and certifies a task-wide polynomial query separation. Writing C_Q in terms of C_C gives 1−g ≤ k/(4k−2), and D = O(Q^4) bounds g ≤ 3/4, so 0 < g < 1."
+    },
+    {
+     "resource": "End-to-end logical work on the reference machine",
+     "claim": "Same separation in gates or end-to-end operations",
+     "comparator": "Best documented classical method for an implemented input interface",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not available",
+     "propositions_used": "Step 0: queries are not converted to gates without oracle implementation costs",
+     "scope": "Not determined",
+     "assumptions": "The oracle implementation and the gate cost of the Forrelation solvers and tournament workspaces are unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": "Under an explicit-classical-data interface, Proposition 3 would give L_in = R_δ(F) for every hybrid procedure (candidate variant, not assessed)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source counts only bit queries and gives no gate count or oracle construction, so the comparison stays in the query model."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Tournament pivot sampling with amplification (quantum processing incl. oracle queries)",
+      "cost": "Õ_k(√m) queries",
+      "S_j": "Ω(m^{3/2−1/k}/polylog m)"
+     },
+     {
+      "name": "Forrelation address decoding (subroutine queries, amplified to error ε/r)",
+      "cost": "Included in the Õ_k(√m) total; separate count not stated",
+      "S_j": null
+     },
+     {
+      "name": "Certificate verification by Grover search over local tests",
+      "cost": "Õ_k(√m) queries",
+      "S_j": "Ω(m^{3/2−1/k}/polylog m)"
+     },
+     {
+      "name": "Oracle implementation / data loading (end-to-end only)",
+      "cost": "Unknown (not specified by the source)",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "In the query model the tournament and verification stages are both Õ_k(√m) and jointly dominant, compared with C_C ≥ c_k m^{2−1/k}/log^2 m. End to end, the unknown oracle-implementation cost is the undetermined component.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None for the query-model verdict",
+     "End-to-end extension blocked by an unspecified interface (oracle implementation). Under explicit data, a shared-interface bottleneck via Proposition 3 is expected (candidate variant)."
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "OpenAI, 'A Nearly Quartic Separation Between Randomized and Quantum Query Complexity', preprint, 5 Oct 2026 (Zoo [554])",
+     "identifier": "https://github.com/openai/math/tree/main/preprints/A-Nearly-Quartic-Separation-Between-Randomized-and-Quantum-Query-Complexity-October-5-2026",
+     "locator": "Theorem 1.1 (sections/01-introduction.tex); Section 2 construction (02-construction.tex); Lemma lem:amplification, Prop. prop:tournament, Prop. prop:quantum (03-quantum.tex); Prop. prop:classical (04-classical.tex); exponent argument (05-exponent.tex)",
+     "result": "Q(F_{k,m}) ≤ C_k√m(log m)^{b_k}; R(F_{k,m}) ≥ c_k m^{2−1/k}/(log m)^2; optimal exponent α_tot = 4",
+     "status": "Consulted (LaTeX source through a web summarizer; the PDF itself could not be parsed)"
+    },
+    {
+     "id": "S2",
+     "reference": "W. Cook, quartic-query-lean (Lean formalisation) and Quartic Reader",
+     "identifier": "https://github.com/wcook04/quartic-query-lean; https://wcook04.github.io/library/quartic/",
+     "locator": "README; theorem_1_1_unconditional; reader Theorem 1, Sections 1–8",
+     "result": "Machine-checked statement of Theorem 1.1 (no sorry); b_k = 6, c_k = 1/400; Forrelation lower bound imported from Bansal–Sinha; human statement-fidelity review pending",
+     "status": "Consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Aaronson, S. Ben-David, R. Kothari, S. Rao, A. Tal, 'Degree vs. Approximate Degree and Quantum Implications of Huang's Sensitivity Theorem', STOC 2021 (Zoo [553])",
+     "identifier": "arXiv:2010.12629",
+     "locator": "Abstract",
+     "result": "D(f) = O(Q(f)^4) for every total Boolean function (hence R = O(Q^4))",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "S. Aaronson, S. Ben-David, R. Kothari, 'Separations in query complexity using cheat sheets', STOC 2016 (Zoo [270])",
+     "identifier": "arXiv:1511.01937",
+     "locator": "Abstract (via search snippet)",
+     "result": "Total function with R = Ω̃(Q^{2.5}); cheat-sheet technique used by S1",
+     "status": "Seen through search results; not fetched in full"
+    },
+    {
+     "id": "S5",
+     "reference": "R. Beals, H. Buhrman, R. Cleve, M. Mosca, R. de Wolf, 'Quantum Lower Bounds by Polynomials', J. ACM 48(4):778–797, 2001 (Zoo [552])",
+     "identifier": "arXiv:quant-ph/9802049",
+     "locator": null,
+     "result": "Polynomial relation between deterministic and quantum query complexity for total functions (earlier result the entry builds on)",
+     "status": "Cited only (not consulted)"
+    },
+    {
+     "id": "S6",
+     "reference": "Quantum Algorithm Zoo, entry 'Total Functions'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Total Functions'",
+     "result": "Nominal claim (Polynomial label; quartic maximum separation)",
+     "status": "Consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "D. Turturean, 'A proof of the Aaronson-Ambainis conjecture' (Zoo [556]); T. Huffstutler, D. Miloschewsky, S. Podder (Zoo [557]); S. Aaronson, A. Ambainis, ToC 2014 (Zoo [555]); T. Yamakawa, M. Zhandry, J. ACM 71(3) (Zoo [455])",
+     "identifier": "arXiv:2611.09773; arXiv:2611.12795; arXiv:0911.0996; arXiv:2204.02063",
+     "locator": null,
+     "result": "Average-case and total-relation contexts (candidate variants only)",
+     "status": "Existence of arXiv:2611.09773 and 2611.12795 seen through search; others cited only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end quantum cost",
+     "reason": "The oracle implementation and the gate complexity of the Forrelation solvers, tournament workspaces and local tests are not given in S1",
+     "evidence_needed": "Gate-level construction of the route under a declared input interface (e.g. explicit data with QRAM or an active lookup) and its cost"
+    },
+    {
+     "field": "Classical end-to-end cost",
+     "reason": "Only query bounds are available",
+     "evidence_needed": "Time-efficient classical algorithm for F_{k,m} under the matched interface, with a lower bound"
+    },
+    {
+     "field": "Peer-reviewed confirmation of S1",
+     "reason": "S1 is an unrefereed, AI-generated preprint; the Lean statement-fidelity review is pending",
+     "evidence_needed": "Refereed publication or independent human verification of Theorem 1.1"
+    },
+    {
+     "field": "Input length n as a function of m",
+     "reason": "Not stated in S1; n ≈ m^{22} polylog m is an own derivation from the summarized construction",
+     "evidence_needed": "Explicit statement in S1 or a direct reading of Section 2"
+    },
+    {
+     "field": "Exact constants C_k, b_k",
+     "reason": "Read through secondary summaries (S2 reports b_k = 6, c_k = 1/400)",
+     "evidence_needed": "Direct reading of S1 Sections 1 and 6"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z23-1",
+   "field": "Route",
+   "change": "Use the earlier refereed cheat-sheet construction of Aaronson–Ben-David–Kothari [270], with R = Ω̃(Q^{2.5}), as the headline route (the alternative reading of the 'first described' algorithm)",
+   "expected_effect": "Same query-model verdict class with g ≈ 3/5 (degree 2.5), on refereed evidence"
+  },
+  {
+   "based_on": "Z23-1",
+   "field": "Route",
+   "change": "Grover/OR total-function separation from Beals et al. [552] (Q = Θ(√N), R = Θ(N))",
+   "expected_effect": "Quadratic query separation (g = 1/2); end-to-end depends on the oracle implementation"
+  },
+  {
+   "based_on": "Z23-1",
+   "field": "Input",
+   "change": "Explicit input string of n ≈ m^{22} polylog m bits stored in classical memory instead of a coherent bit oracle",
+   "expected_effect": "Proposition 3 transfers R_δ(F) = Ω(m^{2−1/k}/polylog m) reads to every hybrid procedure, capping S_E2E by U_C/R_δ. This is a bounded or polylogarithmic ceiling if classical time is R·polylog, so the polynomial separation is removed."
+  },
+  {
+   "based_on": "Z23-1",
+   "field": "Resource",
+   "change": "Gate complexity or end-to-end logical work with a specified oracle (circuit or QRAM)",
+   "expected_effect": "Adds the per-query oracle cost and gate costs of the Forrelation and verification subroutines. A polylogarithmic per-query cost would preserve the polynomial type; an active lookup over n bits would dominate."
+  },
+  {
+   "based_on": "Z23-1",
+   "field": "Instances",
+   "change": "Average-case over uniformly random inputs (Aaronson–Ambainis setting [555], with proofs claimed in [556, 557])",
+   "expected_effect": "Classical poly(T, 1/ε, 1/δ) query simulation on most inputs, which gives a polynomial ceiling for average-case query speedups of decision functions"
+  },
+  {
+   "based_on": "Z23-1",
+   "field": "Output",
+   "change": "Total search relations instead of single-valued functions (Yamakawa–Zhandry [455])",
+   "expected_effect": "Superpolynomial query speedup on uniformly random inputs in the random-oracle query model"
+  },
+  {
+   "based_on": "Z23-1",
+   "field": "Instances",
+   "change": "Promise problem: period finding with s ≤ ⌊√N⌋ (Abelian HSP)",
+   "expected_effect": "Superpolynomial query separation (polylog N quantum queries against exponential-in-log N randomized queries); total-function restrictions do not apply"
+  },
+  {
+   "based_on": "Z23-1",
+   "field": "Reliability",
+   "change": "Exact (zero-error) quantum query complexity against bounded-error randomized query complexity",
+   "expected_effect": "Different separation exponents; requires separate evidence (e.g. arXiv:2611.21189, seen in search but not consulted)"
+  }
+ ]
+}

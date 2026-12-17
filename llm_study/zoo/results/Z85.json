@@ -1,0 +1,401 @@
+{
+ "written_assessment": "Z85-1: Bouland–Getachew–Jin–Sidford–Tian dynamic-Gibbs-sampling solver for zero-sum games (arXiv:2301.03763, ICML 2023). Source contract. LLM assessment pending human review.\n\nVerdict: Conditional advantage, in the oracle (query) model. The task is to output a classical pair of mixed strategies (u, v) ∈ Δ^m × Δ^n whose duality gap is at most ε, with probability at least 1 − α. The payoff matrix has ‖A‖_max ≤ 1. The quantum side reaches A through the coherent entry oracle O_A|i⟩|j⟩|s⟩ = |i⟩|j⟩|s ⊕ A_ij⟩, and the classical side reads one entry per query. The source is consulted [S1] (Sec. 1.1, Table 1; Sec. 2; Thm 1/Thm 4; Cor. 3; Lemma 7; App. B, D). It gives a runtime of Õ(√(m+n)·ε^-2.5 + ε^-3), with the oracle charged O(1) per call. The source measures that runtime as circuit depth in arithmetic gates on w-bit words. The algorithm makes T = Θ(log(mn/α)/ε²) Grigoriadis–Khachiyan iterations, each drawing one Gibbs sample. Rejection sampling with a dynamically maintained hint and amplitude amplification brings the amortized cost to Õ(√(m+n)·ε^-0.5) per iteration. The output is the empirical average of the samples, so it is sparse and has size Õ(ε^-2). No Ω(m+n) output-writing cost arises on either side. The most competitive documented classical method in the sublinear regime is Grigoriadis–Khachiyan (GK95). Its upper bound is Õ((m+n)/ε²), established through the vAG19 analysis [S2] (Lemma 1, Lemma 3). GK95 itself was not consulted directly.\n\nTwo lower bounds settle the comparison for ε = Θ(1). On the classical side, a single marked row can be embedded: entries are 0 on the marked row and 1 elsewhere. Any output with duality gap ε < 1/2 must then put more than half its mass on that row. This reduces unstructured search to the task, so every randomized classical procedure needs Ω(m+n) entry queries. This is an own derivation from the standard Ω(N) randomized search bound; no source states it for this task. The bound holds for every ε < 1/2, because smaller ε can only make the task harder. On the quantum side, Li–Chakrabarti–Wu prove an Ω(√(m+n)) lower bound for constant ε [S4] (Thm 10, as stated in its introduction). For fixed ε this gives L_C/U_Q ≤ S ≤ U_C/L_Q with both ratios Θ̃(√(m+n)). The query speedup is therefore polynomial, specifically quadratic (g = 1/2, k = 2), and the quantum route is optimal in m+n.\n\nWhen ε falls with size as ε = (m+n)^{-a}, the ratio L_C/U_Q is at least Ω̃((m+n)^{(1−5a)/2}). The speedup is therefore certified against every classical algorithm only for ε^-1 = o((m+n)^{1/5}), where it stays polynomial with g in [(1−5a)/(2(1+2a)), 1 − 1/(2(1+2a))]. The source's broader regime ε^-1 = O(m+n) rests only on comparing upper bounds with GK95. Other documented classical methods cited in [S1] Table 1 (variance-reduced CJST19 at Õ(mn + √(mn(m+n))/ε), and interior-point methods) were not consulted directly. For m ≍ n they beat the quantum upper bound once ε^-1 grows faster than about (m+n)^{2/3}. Between (m+n)^{1/5} and that threshold, the comparison remains Indeterminate. Resolving it needs a classical lower bound with explicit ε-dependence, or tight costs of the best-known classical methods.\n\nThe end-to-end comparison on the reference machine, which counts total operations, is not determined. Three costs are missing. First, the implementation of O_A is not specified; the oracle defines the task, so the result is kept in the query model. Second, the source counts depth, not total gate count. Third, the coherent access to the classically updated SamplerTree is charged at O(log m), with its gates rewritten after each update (Lemma 7, App. B). The predecessor algorithm [S2] assumes unit-cost quantum-read classical-write RAM and notes that only Õ(ε^-2) bits are needed, so removing that assumption costs at most a poly(1/ε) factor there. The analogous account for [S1] was not verified. The dominant quantum component is the amortized Gibbs sampling, Õ(√(m+n)·ε^-2.5). Its rival is the classical Θ̃(m+n) dependence on m+n, which comes from the search-type sensitivity. The ε^-3 numerical-stability term (App. D) does not depend on m+n and dominates only when ε^-1 exceeds m+n. The limiting mechanism is \"None\", since the advantage is supported. The regime is limited by unfavorable scaling when ε decreases with size and by classical competition at small ε.\n\nAgainst the Zoo label \"Polynomial\", the speedup survives as a quadratic query-model speedup for fixed ε. For polynomially decreasing ε it survives only under the regime condition ε^-1 = o((m+n)^{1/5}). It is not certified end to end. The Zoo's classical baseline Õ((m+n)ε^-2) is the best documented classical bound only when ε^-1 ≲ √(mn/(m+n)).",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z85-1",
+    "Algorithm": "Bouland–Getachew–Jin–Sidford–Tian quantum zero-sum-game solver via improved dynamic Gibbs sampling (arXiv:2301.03763, ICML 2023), improving van Apeldoorn–Gilyén (arXiv:1904.03180)",
+    "Family": "Optimization and Numerics (Quantum Algorithm Zoo section; entry 'Approximating Nash Equilibria')",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Compute an ε-approximate Nash equilibrium of an m×n zero-sum matrix game with ‖A‖_max ≤ 1. The output is a classical pair (u,v) ∈ Δ^m×Δ^n with duality gap max_v' uᵀAv' − min_u' u'ᵀAv ≤ ε.",
+    "Input access": "Quantum: a coherent entry oracle O_A|i⟩|j⟩|s⟩ = |i⟩|j⟩|s⊕A_ij⟩, charged O(1) per call in the source, plus a classically maintained SamplerTree accessed coherently in O(log m) time. Classical: entry queries returning A_ij in O(1). N = m+n.",
+    "Output and accuracy": "Classical sparse strategies (empirical averages of T = Õ(ε^-2) samples) with duality gap ≤ ε and success probability ≥ 1−α. Cost depends polylogarithmically on 1/α.",
+    "Quantum primitive / cost": "T = O(log(mn/α)/ε²) GK-type iterations. Each draws one Gibbs sample by rejection sampling with a dynamic hint and amplitude amplification, at amortized cost Õ(√(m+n)·ε^-0.5). Total Õ(√(m+n)ε^-2.5 + ε^-3), with O_A at unit cost; the source counts this as circuit depth in w-bit arithmetic gates.",
+    "Classical comparator / cost": "Grigoriadis–Khachiyan 1995 randomized sublinear method: Õ((m+n)/ε²) entry queries and time (upper bound for a specific method). Own derivation: an Ω(m+n) lower bound on queries for every randomized classical procedure with ε < 1/2, by reduction from unstructured search. At small ε, CJST19 Õ(mn+√(mn(m+n))/ε) and interior-point methods are more competitive (upper bounds, cited via the source).",
+    "Verdict": "Conditional advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Holds in the oracle/query model against every classical randomized entry-query algorithm, within the regime ε^-1 = o((m+n)^{1/5}). For ε = Θ(1), S = Θ̃(√(m+n)) (quadratic, tight on both sides). For ε^-1 between (m+n)^{1/5} and about (m+n)^{2/3} (m ≍ n), only upper bounds are compared and the result is Indeterminate. Beyond that, documented classical upper bounds (CJST19, interior-point methods) are below the quantum upper bound. End to end: Not determined.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's 'Polynomial' label survives as a certified quadratic query-model speedup for fixed ε, and as a polynomial speedup only for ε^-1 = o((m+n)^{1/5}). It is not certified end to end (oracle implementation unspecified; source counts depth). The Zoo's classical baseline Õ((m+n)ε^-2) is the best documented classical bound only for moderate ε. For m ≍ n the quantum upper bound is below all documented classical upper bounds only for ε^-1 = o((m+n)^{2/3}), not throughout ε^-1 = O(m+n) as the source states.",
+    "Scientific cautions": "(1) The classical Ω(m+n) lower bound is an own derivation (search embedding: row i* all zeros, other rows all ones; gap < 1/2 forces u_i* > 1/2). No ε-dependent classical lower bound was found. (2) The quantum Ω(√(m+n)) bound [S4] is stated for ε = Θ(1); it was seen through the introduction and abstract, and the full statement of Thm 10 was not read. (3) The source's runtime is circuit depth with O(1)-time O_A and an O(log m)-time SamplerTree oracle whose gates change on updates; total gate count on the reference machine was not verified. The quantum query count is taken as bounded by the runtime bound, as secondary sources [S6] report. (4) The predecessor [S2] assumes unit-cost QCRAM but needs only Õ(ε^-2) bits. (5) GK95, CJST19 and the IPM papers were not consulted directly. (6) Success amplification adds only log(1/α) factors.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:2301.03763; arXiv:1904.03180 (source identifiers only; no record identifiers assigned)",
+    "Speedup ceiling": "Queries, ε = Θ(1): S ≤ U_C/L_Q = Õ(m+n)/Ω(√(m+n)) = Õ(√(m+n)), i.e. quadratic. No ceiling established for decreasing ε or end to end.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle queries to the payoff-matrix entry oracle (coherent on the quantum side, classical entry queries on the classical side). The source's time bound uses unit-cost oracle and depth in w-bit arithmetic gates.",
+    "Type evidence": "ε = Θ(1): L_C = Ω(m+n) (own derivation) and U_Q = Õ(√(m+n)) [S1], with U_C = Õ(m+n) [S2/GK95] and L_Q = Ω(√(m+n)) [S4 Thm 10]. This gives S = Θ̃(√(m+n)), g = 1/2, k = 2. For ε = (m+n)^{-a}, 0 < a < 1/5: S ≥ Ω̃((m+n)^{(1−5a)/2}) and g ∈ [(1−5a)/(2(1+2a)), 1 − 1/(2(1+2a))], so the speedup is polynomial.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Optimization and equilibrium computation",
+    "subfamily": "Zero-sum matrix games: ε-approximate Nash equilibrium with classical (sparse) strategy output under entry-oracle access"
+   },
+   "nominal_claim": {
+    "statement": "Given oracle access to an m×n payoff matrix of a zero-sum game, compute an ε-approximate Nash equilibrium. The best classical algorithm has runtime Õ((m+n)ε^-2). The quantum algorithm of [485], improving [486], achieves Õ(√(m+n)ε^-2.5 + ε^-3) by connecting Nash equilibria to Gibbs sampling. Label: Polynomial.",
+    "source": "Quantum Algorithm Zoo, entry 'Approximating Nash Equilibria' (section Optimization and Numerics), citing [485] Bouland et al. arXiv:2301.03763 and [486] van Apeldoorn–Gilyén arXiv:1904.03180. The source itself claims improvement over classical in the regime ε = Ω((m+n)^-1).",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Runtime (source: depth in w-bit arithmetic gates, with O(1)-time payoff oracle)"
+   },
+   "contract": {
+    "task": "Output (u,v) ∈ Δ^m×Δ^n with duality gap ≤ ε for a zero-sum game with payoff matrix A ∈ [−1,1]^{m×n}",
+    "claim_under_test": "Polynomial reduction in cost relative to the best classical method (Zoo label), for runtime in the oracle model",
+    "input": {
+     "classical": "Entry queries to A, O(1) each. No explicit preprocessing of the full matrix.",
+     "quantum": "Coherent entry oracle O_A (and its amplitude-encoded variant built from it), unit cost in the source. Coherent access to a classically maintained SamplerTree (Lemma 7), charged O(log m) per application."
+    },
+    "output": "Classical sparse mixed strategies (u,v) (averages of sampled pure strategies)",
+    "accuracy": "Additive duality gap ≤ ε; ε is a free parameter (fixed or decreasing with m+n)",
+    "reliability": "Success probability ≥ 1−α (Cor. 3); cost grows with log(1/α)",
+    "instances": {
+     "N": "m+n (number of pure strategies of both players)",
+     "family": "All m×n matrices with ‖A‖_max ≤ 1",
+     "parameters_and_scaling": "m, n grow; ε free (fixed, or ε = (m+n)^-a); α fixed constant; entry bit-width w = O(log(mn)); output length Õ(ε^-2) words; M = 1"
+    },
+    "workload": "One game instance, M = 1",
+    "resource": {
+     "measure": "Oracle queries (main certificate); end-to-end operations on the reference machine (status recorded)",
+     "statistic": "Worst-case cost over admissible instances, success probability ≥ 1−α (2/3 for lower bounds)"
+    },
+    "comparator": "Best documented classical method: Grigoriadis–Khachiyan 1995 for moderate ε; CJST19 / interior-point methods for small ε. Plus a lower bound for all classical randomized entry-query algorithms (own derivation).",
+    "route": "Bouland et al. 2023: GK-type multiplicative-weights iterations with a quantum dynamic Gibbs sampler (rejection sampling with a hint, amplitude amplification, SamplerTree)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "none (oracle access supplied; no instance-dependent build)",
+      "evidence": "S2 Lemma 3 description of GK95"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 run of T = ⌈16 ln(nm/δ)/ε²⌉ iterations",
+      "evidence": "S2 Lemma 1"
+     },
+     "cost_per_run": {
+      "expression": "O(m+n) entry reads and word operations per iteration × T = Õ((m+n)/ε²)",
+      "unit": "word-RAM operations / entry queries",
+      "conditions": "randomized, success ≥ 1−δ",
+      "evidence": "S2 Lemma 3; S1 Table 1; S5 Table 1 (GK95 not consulted directly)"
+     },
+     "postprocessing": {
+      "expression": "O(T) or O(m+n) to average the sampled strategies",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "upper": "U_C = Õ((m+n)/ε²) (upper bound, specific method GK95)",
+      "lower": "L_C = Ω(m+n) entry queries for every randomized classical algorithm with ε < 1/2 and success ≥ 2/3 (own derivation from the Ω(N) randomized search bound)",
+      "note": "For small ε, CJST19 Õ(mn+√(mn(m+n))/ε) and IPM Õ(max(m,n)^ω) or Õ(mn+min(m,n)^2.5) give smaller upper bounds (S1 Table 1, not consulted directly)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "SamplerTree build/updates O(T log m) = Õ(ε^-2) in total; gate rewrites along leaf-to-root paths per update",
+      "case": "(iii) data-dependent construction (small, independent of m+n up to log)",
+      "evidence": "S1 Lemma 7, App. B"
+     },
+     "number_of_runs": {
+      "expression": "One run of T = O(log(mn)/ε² + log(1/α)/ε²) iterations (no outer shot repetition beyond per-iteration rejection sampling)",
+      "evidence": "S1 Cor. 3, Lemma 6"
+     },
+     "cost_per_run": {
+      "preparation": "Superposition over strategies from the SamplerTree via Grover–Rudolph: O(log m) depth per application (S1 Lemma 7). Gate count on the reference machine not stated.",
+      "primitive": "Rejection sampling with hint plus amplitude amplification. Amortized Õ(√(m+n)·ε^-0.5) per iteration, with O_A calls charged as unit-cost queries (implementation unspecified). Polynomial-approximation and numerical-stability work contributes Õ(ε^-3) in total (S1 App. D).",
+      "measurement": "One computational-basis sample per iteration (plus rejection-sampling success flags): Õ(1) per iteration",
+      "evidence": "S1 Thm 3, Thm 4, Prop. 2"
+     },
+     "postprocessing": {
+      "expression": "Classical averaging of T samples: Õ(ε^-2)",
+      "evidence": "S1 Sec. 3.1"
+     },
+     "total": {
+      "upper": "U_Q = Õ(√(m+n)·ε^-2.5 + ε^-3) in the source's unit-cost-oracle, depth-in-word-gates model; taken also as the oracle-query upper bound",
+      "lower": "L_Q = Ω(√(m+n)) queries for ε = Θ(1) for every quantum algorithm (S4 Thm 10); remains valid for smaller ε by monotonicity",
+      "oracle_charging": "Charged as queries (implementation of O_A not specified); end-to-end gate count not determined"
+     },
+     "shared_dependencies": "Both procedures run the same GK iteration count T = Θ̃(ε^-2). The quantum route replaces the classical Θ(m+n) per-iteration sampling and update with an amortized Õ(√(m+n)ε^-0.5) quantum sampler. SamplerTree updates are counted once, in construction, and not in per-iteration preparation."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic query speedup for fixed ε",
+     "comparator": "All classical randomized entry-query algorithms (L_C); GK95 (U_C)",
+     "L_C": "Ω(m+n) (own derivation, every classical procedure, ε < 1/2)",
+     "U_C": "Õ(m+n) for ε = Θ(1) (GK95 via S2)",
+     "L_Q": "Ω(√(m+n)) (S4 Thm 10, ε = Θ(1))",
+     "U_Q": "Õ(√(m+n)) for ε = Θ(1) (S1 Thm 1/4)",
+     "inequality_for_S": "Ω̃(√(m+n)) ≤ S_queries ≤ Õ(√(m+n))",
+     "propositions_used": "Evidence-to-claim matrix: L_C/U_Q and U_C/L_Q",
+     "scope": "Oracle/query model, all classical and all quantum procedures with this access, ε = Θ(1)",
+     "assumptions": "Entry oracle at unit cost on both sides; success ≥ 2/3",
+     "verdict": "Conditional advantage",
+     "ceiling": "Õ(√(m+n))",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "The search embedding forces any classical algorithm to read Ω(m+n) entries. The quantum route uses Õ(√(m+n)) queries at fixed ε and is optimal by S4, so the speedup is tight and quadratic."
+    },
+    {
+     "claim": "Polynomial query speedup with decreasing ε = (m+n)^-a",
+     "comparator": "All classical randomized entry-query algorithms",
+     "L_C": "Ω(m+n)",
+     "U_C": "Õ((m+n)^{1+2a}) (GK95)",
+     "L_Q": "Ω(√(m+n))",
+     "U_Q": "Õ((m+n)^{1/2+5a/2} + (m+n)^{3a})",
+     "inequality_for_S": "S_queries ≥ Ω̃((m+n)^{(1−5a)/2}), diverging iff a < 1/5",
+     "propositions_used": "Evidence-to-claim matrix: L_C/U_Q",
+     "scope": "Oracle/query model, regime ε^-1 = o((m+n)^{1/5})",
+     "assumptions": "As above; a < 1/5",
+     "verdict": "Conditional advantage",
+     "ceiling": "S ≤ Õ((m+n)^{1/2+2a})",
+     "type": "Polynomial",
+     "g": "between (1−5a)/(2(1+2a)) and 1 − 1/(2(1+2a))",
+     "k": "1/(1−g), within the corresponding interval",
+     "justification": "The classical lower bound does not weaken as ε decreases, while the quantum upper bound grows as ε^-2.5. The certified ratio stays polynomially large only while √(m+n)ε^-2.5 = o(m+n)."
+    },
+    {
+     "claim": "Advantage for (m+n)^{1/5} ≲ ε^-1 = O(m+n) (source's stated regime)",
+     "comparator": "Best documented classical methods: GK95, CJST19, interior-point methods",
+     "L_C": "Ω(m+n) only (no ε-dependent classical lower bound found)",
+     "U_C": "min{Õ((m+n)/ε²), Õ(mn+√(mn(m+n))/ε), Õ(max(m,n)^ω), Õ(mn+min(m,n)^2.5)} (S1 Table 1)",
+     "L_Q": "Ω(√(m+n))",
+     "U_Q": "Õ(√(m+n)ε^-2.5 + ε^-3)",
+     "inequality_for_S": "Upper bounds only; no certified ratio",
+     "propositions_used": "Evidence-to-claim matrix: upper guarantees alone give Indeterminate",
+     "scope": "Oracle model",
+     "assumptions": "m ≍ n for the stated thresholds",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Without a classical lower bound depending on ε, or tight costs of GK95/CJST19, the comparison is between upper bounds. For m ≍ n the quantum upper bound is below the minimum documented classical upper bound only for ε^-1 = o((m+n)^{2/3}), not for all ε^-1 = O(m+n)."
+    },
+    {
+     "claim": "End-to-end operation count on the reference machine",
+     "comparator": "GK95 / all classical",
+     "L_C": "Ω(m+n)",
+     "U_C": "Õ((m+n)/ε²)",
+     "L_Q": null,
+     "U_Q": "Not established: O_A implementation unspecified, source counts depth not gates, SamplerTree coherent-access gate count unverified",
+     "inequality_for_S": "Not available",
+     "propositions_used": "Step 0 rule: oracle implementation unspecified, so the result stays in the query model",
+     "scope": "Reference machine",
+     "assumptions": null,
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "An end-to-end certificate needs the gate cost of O_A and the total gate count, not the depth, of the quantum route including SamplerTree access. None of these is given at the reference-machine level."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Quantum Gibbs sampling (rejection sampling + amplitude amplification, oracle queries)",
+      "cost": "Õ(√(m+n)·ε^-2.5)",
+      "S_j": "Ω(m+n)/Õ(√(m+n)ε^-2.5) = Ω̃(√(m+n)·ε^2.5) relative to L_C"
+     },
+     {
+      "name": "Polynomial approximation / numerical-stability processing",
+      "cost": "Õ(ε^-3)",
+      "S_j": "Ω̃((m+n)ε^3)"
+     },
+     {
+      "name": "Construction: SamplerTree updates",
+      "cost": "Õ(ε^-2)",
+      "S_j": "Ω̃((m+n)ε^2)"
+     },
+     {
+      "name": "Measurement and classical averaging of output",
+      "cost": "Õ(ε^-2)",
+      "S_j": "Ω̃((m+n)ε^2)"
+     }
+    ],
+    "dominant_component": "Quantum Gibbs sampling, Õ(√(m+n)ε^-2.5), compared with the classical Θ̃(m+n) dependence on m+n (Õ((m+n)/ε²) for GK95). It dominates whenever ε^-1 < m+n.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None (supported advantage)",
+     "Unfavorable scaling: ε decreasing with m+n erodes the certified separation beyond ε^-1 ≈ (m+n)^{1/5}",
+     "Classical competition: CJST19 and interior-point methods dominate GK95 at small ε, capping the best-known comparison near ε^-1 ≈ (m+n)^{2/3} (m ≍ n)",
+     "Unverified interface/overhead: unit-cost O_A and O(log m) coherent SamplerTree access (depth, not gate count) block an end-to-end certificate"
+    ],
+    "nominal_discrepancy_source": "Varying parameter"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Bouland, Y. Getachew, Y. Jin, A. Sidford, K. Tian, Quantum speedups for zero-sum games via improved dynamic Gibbs sampling, ICML 2023",
+     "identifier": "arXiv:2301.03763",
+     "locator": "Abstract; Sec. 1.1 and Table 1; Sec. 2 (computation model: word RAM, depth in w-bit arithmetic gates, O_A definition); Thm 1/Thm 4; Thm 3; Cor. 3; Lemma 6; Lemma 7; App. B; App. D",
+     "supports": "Quantum upper bound Õ(√(m+n)ε^-2.5 + ε^-3); access model; output format; success probability; classical comparators GK95, CJST19, IPMs, extragradient; regime claim ε^-1 = O(m+n)",
+     "status": "provided and consulted (arXiv abstract page and HTML full text, read in parts)"
+    },
+    {
+     "id": "S2",
+     "reference": "J. van Apeldoorn, A. Gilyén, Quantum algorithms for zero-sum games, 2019",
+     "identifier": "arXiv:1904.03180",
+     "locator": "Abstract; Lemma 1 (T = ⌈16 ln(nm/δ)/ε²⌉); Lemma 3 (classical O(n+m) per iteration); Thm 9 (Õ(√(n+m)/ε³) time and queries); memory-model paragraph (unit-cost QCRAM, only Õ(1/ε²) bits needed)",
+     "supports": "Prior quantum bound; GK95 classical structure and cost; QCRAM assumption and its removal overhead",
+     "status": "provided and consulted (abstract page and ar5iv rendering)"
+    },
+    {
+     "id": "S3",
+     "reference": "M. D. Grigoriadis, L. G. Khachiyan, A sublinear-time randomized approximation algorithm for matrix games, Operations Research Letters, 1995",
+     "identifier": null,
+     "locator": null,
+     "supports": "Classical Õ((m+n)/ε²) upper bound",
+     "status": "cited in S1, S2, S5; not consulted directly"
+    },
+    {
+     "id": "S4",
+     "reference": "T. Li, S. Chakrabarti, X. Wu, Sublinear quantum algorithms for training linear and kernel-based classifiers, ICML 2019",
+     "identifier": "arXiv:1904.02276",
+     "locator": "Abstract (zero-sum games with optimal complexity Θ̃(√n)); introduction citing Thm 7 (Õ(√(n1+n2)/ε^4)) and Thm 10 (Ω(√(n1+n2)) for ε = Θ(1))",
+     "supports": "Quantum lower bound L_Q = Ω(√(m+n)) at constant ε",
+     "status": "consulted (abstract and partial ar5iv text; full statement of Thm 10 not read)"
+    },
+    {
+     "id": "S5",
+     "reference": "M. Gao, Z. Ji, T. Li, Q. Wang, Logarithmic-regret quantum learning algorithms for zero-sum games, NeurIPS 2023",
+     "identifier": "arXiv:2304.14197",
+     "locator": "Table 1; Sec. 1.1 (quantum lower bounds); Thm 1.1; Cor. 1.2; QRAM assumption [GLM08]",
+     "supports": "Independent summary of classical and quantum bounds; alternative quantum route Õ(√(m+n)/ε^2.5); attribution of the Ω(√(m+n)) lower bound to LCW19",
+     "status": "consulted (HTML, read in parts)"
+    },
+    {
+     "id": "S6",
+     "reference": "Near-Optimal Quantum Algorithms for Computing (Coarse) Correlated Equilibria of General-Sum Games, 2025",
+     "identifier": "arXiv:2510.16782",
+     "locator": "Introduction / related work",
+     "supports": "Describes the LCW19, vAG19 and BGJ+23 bounds as quantum query counts; GK95 O(n/ε²) classical queries; optimality in n proven in LCW19",
+     "status": "consulted (HTML, read in parts; not a primary source for this record)"
+    },
+    {
+     "id": "S7",
+     "reference": "Y. Carmon, Y. Jin, A. Sidford, K. Tian, Variance reduction for matrix games, NeurIPS 2019 (CJST19); interior-point methods CLS21 and vdBLL+21 as cited in S1 Table 1",
+     "identifier": null,
+     "locator": "S1 Table 1",
+     "supports": "Classical upper bounds Õ(mn+√(mn(m+n))/ε), Õ(max(m,n)^ω), Õ(mn+min(m,n)^2.5)",
+     "status": "cited via S1; not consulted directly"
+    },
+    {
+     "id": "S8",
+     "reference": "Quantum Algorithm Zoo, entry 'Approximating Nash Equilibria'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Section 'Optimization and Numerics'",
+     "supports": "Nominal claim and Polynomial label",
+     "status": "provided and consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "Standard Ω(N) randomized query lower bound for finding the unique marked item among N",
+     "identifier": null,
+     "locator": null,
+     "supports": "Own derivation of L_C = Ω(m+n)",
+     "status": "standard result; no specific source consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound with ε-dependence",
+     "reason": "Only an ε-independent Ω(m+n) bound (own derivation) is available",
+     "evidence_needed": "A randomized query lower bound such as Ω((m+n)/ε^c) for ε-approximate equilibria with entry access, or tight costs of GK95/CJST19 from published analyses"
+    },
+    {
+     "field": "Quantum lower bound with ε-dependence",
+     "reason": "S4 covers only ε = Θ(1)",
+     "evidence_needed": "An Ω(√(m+n)·ε^-c) quantum query lower bound, to bound the ceiling for decreasing ε"
+    },
+    {
+     "field": "Implementation cost of O_A",
+     "reason": "The oracle is charged O(1); its implementation is unspecified",
+     "evidence_needed": "A gate-level construction of O_A for a declared instance family (e.g. a polylog-size circuit, or QRAM over explicit data with its cost)"
+    },
+    {
+     "field": "Total gate count of the quantum route",
+     "reason": "The source measures depth in w-bit arithmetic gates; total operation count, including coherent SamplerTree access (Lemma 7) and its per-update gate rewrites, is not stated",
+     "evidence_needed": "An operation count of the Bouland et al. route on the reference machine, without unit-cost quantum-read RAM"
+    },
+    {
+     "field": "Explicit quantum query count",
+     "reason": "The source reports runtime; queries are inferred to be bounded by it, corroborated only by secondary descriptions (S6)",
+     "evidence_needed": "A statement of the number of O_A calls in S1"
+    },
+    {
+     "field": "Primary classical comparator texts",
+     "reason": "GK95, CJST19 and the IPM papers were not consulted directly",
+     "evidence_needed": "Locators for their cost theorems and access and precision assumptions"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z85-1",
+   "field": "Input",
+   "change": "Payoff matrix stored explicitly in classical memory (mn words); the coprocessor receives information only through controller-issued operations after memory reads, with no preloaded QRAM",
+   "expected_effect": "Proposition 3 transfers the classical randomized lower bound Ω(m+n) (and any ε-dependent bound) to every hybrid procedure. Against GK95's Õ((m+n)/ε²) this gives a ceiling of Õ(ε^-2), i.e. bounded up to polylog for fixed ε. The quadratic query advantage is expected to vanish."
+  },
+  {
+   "based_on": "Z85-1",
+   "field": "Input",
+   "change": "Explicit matrix loaded into a QRAM or quantum-accessible structure whose O(mn) construction is charged per instance (M = 1)",
+   "expected_effect": "Construction Θ(mn) dominates both Õ(√(m+n)) quantum and Õ(m+n) classical query costs, and exceeds the classical sublinear cost. The ratio is expected to fall below 1 unless construction is amortized over many instances (a different workload)."
+  },
+  {
+   "based_on": "Z85-1",
+   "field": "Instances",
+   "change": "Payoff matrix given by a polylog(mn)-size classical circuit, so that O_A has an explicit gate-level implementation",
+   "expected_effect": "Would allow an end-to-end gate-count comparison. If SamplerTree access has polylog or poly(1/ε) gate cost, the quadratic dependence on m+n is expected to carry over end to end, but the classical comparator could also exploit the structure."
+  },
+  {
+   "based_on": "Z85-1",
+   "field": "Accuracy",
+   "change": "ε = (m+n)^-a with 1/5 ≤ a < 2/3 (m ≍ n)",
+   "expected_effect": "Only upper bounds are compared. The quantum upper bound is below the documented classical upper bounds, but certification needs an ε-dependent classical lower bound. For a ≥ 2/3, CJST19 and interior-point upper bounds fall below the quantum upper bound."
+  },
+  {
+   "based_on": "Z85-1",
+   "field": "Comparator",
+   "change": "Variance-reduced CJST19 (Õ(mn+√(mn(m+n))/ε)) or interior-point methods (Õ(max(m,n)^ω), Õ(mn+min(m,n)^2.5)) as comparator in the high-accuracy regime",
+   "expected_effect": "Classical competition removes the quantum upper-bound advantage once ε^-1 grows faster than about (m+n)^{2/3} for balanced games."
+  },
+  {
+   "based_on": "Z85-1",
+   "field": "Route",
+   "change": "Gao–Ji–Li–Wang 2023 optimistic-FTRL quantum route, Õ(√(m+n)/ε^2.5) with QRAM (arXiv:2304.14197)",
+   "expected_effect": "Removes the additive ε^-3 term; the change matters only when ε^-1 exceeds m+n. Adds an explicit QRAM interface assumption to be charged."
+  },
+  {
+   "based_on": "Z85-1",
+   "field": "Route",
+   "change": "van Apeldoorn–Gilyén 2019 route Õ(√(m+n)/ε³), with QCRAM removed at an Õ(ε^-2) gate overhead",
+   "expected_effect": "Same quadratic dependence on m+n for fixed ε, with a worse ε-dependence. Its explicit QCRAM-removal accounting could support an end-to-end account in the unit-cost-oracle model."
+  },
+  {
+   "based_on": "Z85-1",
+   "field": "Instances",
+   "change": "s-sparse payoff matrices with sparse-access oracle (vAG19 Thm 11, Õ(√s/ε^3.5))",
+   "expected_effect": "The comparison would be against the classical sparse GK variant, Õ(s/ε²)-type. A different size parameter (s) controls the separation."
+  },
+  {
+   "based_on": "Z85-1",
+   "field": "Output",
+   "change": "Output only the game value (a scalar estimate to ±ε) instead of equilibrium strategies",
+   "expected_effect": "Different contract. Lower bounds from the search embedding still apply (the value distinguishes marked from unmarked instances), but cost accounts and comparators would need to be re-derived."
+  }
+ ]
+}

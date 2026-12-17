@@ -1,0 +1,361 @@
+{
+ "written_assessment": "Z27-1 — van Dam–Hallgren–Ip quantum algorithm for the shifted multiplicative character problem over finite fields (Algorithm 1 / Theorem 1 of arXiv:quant-ph/0211140, SODA 2003; SIAM J. Comput. 36(3), 2006). This is an LLM assessment pending human review.\n\nVerdict: Advantage under a named hypothesis. The task is to recover the unknown shift s ∈ F_q, as a classical value with bounded error, from oracle access to f(x) = χ(x+s), where χ is a known nontrivial multiplicative character of F_q. The shifted Legendre symbol over F_p is the special case that carries the documented classical evidence. The comparator is the best documented classical key-recovery method for the Legendre/power-residue PRF. The resource is logical work in the oracle model: each oracle call counts as one unit query, and all other operations are charged on the reference machine. The quantum route makes two coherent queries in the source's Lemma 1 construction (O(1) in the Zoo wording). It prepares the shifted-character state, applies a quantum Fourier transform over F_q, corrects the phase χ(y), which needs a discrete logarithm in general and quadratic reciprocity for the Legendre symbol, and measures s. Its success probability is (1−1/q)² for every s (S1, Def. 1, Alg. 1, Thm. 1), and the source states the cost only as polynomial in log q. On the classical side, no documented algorithm runs in poly(log q) time. The deterministic O(log q)-query protocol of van Dam (S3, Lemma 4) has to maintain a candidate set of size up to q. Russell–Shparlinski give O(p^{1+ε}) bit operations (S4, Thm. 5). The Legendre-PRF attacks run in O(p log² p / M²) Legendre evaluations for M ≤ (p log² p)^{1/4} queries (S5, abstract), about p^{1/2} with about p^{1/4} queries (S6, seen only in search snippets), or about p^{1/3} online after p^{2/3} key-independent precomputation (S7, abstract). Under the reference-machine rules, that precomputation is an up-front cost outside the per-instance account. The only unconditional classical lower bound is the information-theoretic Ω(log q) queries (S3, Lemma 3). The proven range is therefore Ω(log q / polylog q) ≤ S ≤ Õ(q^{1/2}). The lower end does not diverge in any certified way, and none of the classical attacks has a published tight-cost analysis; they are heuristic upper estimates, so they cannot support an \"advantage over best-known classical methods\" certificate. The favorable superpolynomial comparison rests on a premise of kind (a), a complexity/cryptographic hypothesis about the assessed task itself: no classical algorithm recovers s in poly(log q) time from classical queries. This is the conjectured pseudorandomness of the shifted Legendre symbol (Damgård 1988; the Legendre PRF), cited as a conjecture in S1, while S2 states that the classical time complexity is unknown. Under that premise, the hypothesis-qualified type is Superpolynomial in the limsup sense.\n\nThe query model and the end-to-end account have to be kept apart. In queries alone, the separation is unconditional. Every randomized classical procedure needs more than log q + log((1−ε)/2) queries, by a decision-tree count over the 3-valued answers, and O(log q) deterministic queries suffice (S3, Lemmas 3–4; S4 restates Θ(d log p)). The quantum route uses two queries, and van Dam reports a one-query protocol attributed to Høyer, without proof. This gives S_query = Θ(log q) = Θ(C_C), so g_queries = 1 under the classical-cost-relative convention. That is Superpolynomial in label only: the absolute gap is a logarithmic factor in N. It is reported as a separate comparison entry. Because the record's verdict concerns the time claim and rests on a named hypothesis, the record's query-model and end-to-end type fields stay \"Not determined\". End-to-end on the reference machine is undetermined because the oracle's implementation is not specified. If the classical controller issues an implemented oracle (χ(x+s) has a poly(log q)-gate circuit with s hardwired), the controller knows s and the classical task becomes trivial. A meaningful separation therefore needs an external black box that the quantum side can query in superposition, such as a keyed Legendre PRF. That is an unproven interface assumption of kind (b), and the Zoo itself flags it (\"given the ability to make quantum queries\").\n\nNo interface ceiling applies. The input is an oracle, so Propositions 2 and 3 do not apply, and the output is log q bits. Under the premise no limiting cost controls the comparison. The dominant quantum component is the poly(log q)-gate Fourier and character-evaluation primitive, compared against a classical cost that is exponential in log q in every documented method. The main discrepancy with the nominal Zoo claim is one of model. The Zoo's \"Superpolynomial\" label survives only (1) under the unproven hardness hypothesis for time, and (2) as an unconditional query-model separation of 2 against Θ(log N). It is not established end to end. The Zoo's general √N Grover-based lower bound does not apply to this structured contract. Three findings would sharpen the result: a classical time lower bound, even a conditional reduction from a standard assumption; a tight-cost analysis of the best Legendre-PRF attack; or a specification of the oracle as an external quantum-accessible black box with its per-call cost. Documented classical evidence covers prime fields (Legendre and power-residue symbols). The extension-field and Z/nZ cases (S1, Thm. 2: success Ω((log log n)^-3), known n) are listed as candidate variants.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z27-1",
+    "Algorithm": "van Dam–Hallgren–Ip quantum algorithm for the shifted multiplicative character (hidden shift) problem over finite fields (Algorithm 1 / Theorem 1, arXiv:quant-ph/0211140; SODA 2003; SIAM J. Comput. 36(3):763–778, 2006); subsumes the shifted Legendre symbol algorithm of van Dam–Hallgren (quant-ph/0011067)",
+    "Family": "Algebraic and number theoretic algorithms — Hidden Shift (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": "not documented",
+    "Task": "Given a known nontrivial multiplicative character χ of F_q (χ(0)=0) and oracle access to f(x)=χ(x+s), output the unknown shift s ∈ F_q.",
+    "Input access": "Black-box oracle for f: the quantum side gets a coherent (superposition) oracle and the classical side gets classical queries; q and χ are known. The oracle implementation is unspecified (audit promise: the classical side may not read the oracle's description, which would reveal s).",
+    "Output and accuracy": "Classical value s (log2 q bits), exact; bounded error. The quantum route succeeds with probability (1−1/q)² for every s.",
+    "Quantum primitive / cost": "2 coherent oracle queries (Lemma 1 construction; O(1) in the Zoo wording), uniform superposition over F_q, QFT over F_q, phase correction by χ(y) (discrete log in general, quadratic reciprocity for the Legendre symbol), inverse QFT, measurement; poly(log q) gates per the source's polynomial-time statement (exponent not stated); one run suffices for success ≥ 2/3.",
+    "Classical comparator / cost": "Queries: Θ(log q) (van Dam 2002, Lemmas 3–4). Time: no poly(log q) algorithm known. Documented upper bounds: O(q log q)-type candidate elimination (own derivation from Lemma 4); O(p^{1+ε}) (Russell–Shparlinski, Thm 5); Legendre PRF key recovery O(p log² p/M²) Legendre evaluations for M ≤ (p log² p)^{1/4} (Beullens et al. 2020), ≈ p^{1/2} with ≈ p^{1/4} queries (Kaluđerović–Kleinjung–Kostić 2020); ≈ p^{1/3} online after p^{2/3} key-independent precomputation (May–Zweydinger 2022). Analyses are heuristic upper estimates; the only unconditional lower bound is Ω(log q).",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle-model logical work (each oracle call counted as one unit query, other operations on the reference machine), worst case over s, bounded error, exact output s, family of finite fields F_q with known nontrivial χ, N = q. Premise (a), a complexity/cryptographic hypothesis on the assessed task: no classical algorithm recovers s in poly(log q) time from classical queries (Damgård's Legendre-sequence pseudorandomness / Legendre PRF conjecture; documented evidence concerns prime fields). The unconditional query-model separation (2 vs Θ(log q)) is reported as a separate comparison. End-to-end with an implemented oracle is undetermined.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo labels the entry Superpolynomial on the grounds that O(1) quantum queries suffice and no classical O(polylog N)-time algorithm is known. In time, the label survives only under the unproven classical-hardness hypothesis. In queries, the separation is unconditional but the absolute gap is only 2 vs Θ(log N) (g_queries = 1 by convention). It is not established end to end because the oracle implementation is unspecified, and coherent access to a keyed black box is an interface assumption. Source of discrepancy: contract/model.",
+    "Scientific cautions": "(1) The best documented classical attacks (Õ(p^{1/2}), or p^{1/3} online after p^{2/3} precomputation) have heuristic cost analyses, so they give no tight-cost certificate. (2) The classical query complexity is only Θ(log q), so query-model 'superpolynomial' means a logarithmic absolute gap. (3) An oracle that the controller implements with s hardwired makes the task classically trivial; the separation needs an external quantum-queryable black box (a kind-(b) interface assumption, e.g. superposition queries to a keyed PRF). (4) Classical hardness evidence covers prime-field Legendre/power-residue symbols; extension fields and Z/nZ (Thm 2, success Ω((log log n)^-3)) are not covered. (5) The Zoo's √N lower bound refers to the unstructured hidden shift problem and does not apply here. (6) A one-query protocol (Høyer, private communication cited in van Dam 2002) is unproven in the consulted sources.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Oracle-model time: S ≤ Õ(q^{1/2}) from the best documented per-instance classical upper estimate (heuristic, prime-field Legendre case) over L_Q = Ω(1); Õ(q^{1/3}) online if key-independent p^{2/3} precomputation is treated as up-front. Query model: S_query = Θ(log q) (tight). No interface ceiling (oracle input, log q-bit output).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Hypothesis-qualified type (Advantage type) in oracle-model logical work; query-model comparison in the source's oracle (query) model; end-to-end on the reference machine not determined",
+    "Type evidence": "Under the named hypothesis (no poly(log q) classical algorithm) against U_Q = poly(log q), the limsup classical-relative exponent is g = 1, so the type is Superpolynomial. Unconditional query model: L_C = log q − O(1) (randomized, S3 Lemma 3), U_C = O(log q) (S3 Lemma 4), U_Q = 2 (S1 Lemma 1/Alg. 1; S2 Thm 3), so S_query = Θ(log q) = Θ(C_C) and g_queries = 1 (Superpolynomial by the classical-cost-relative convention, though the absolute gap is logarithmic in N). The type fields are held at Not determined under the named-hypothesis rule because the record verdict concerns the time claim; see the comparisons.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None (audit promises: classical comparator gets classical queries to the same black-box oracle without access to its description; output is the classical value s with success ≥ 2/3)."
+   },
+   "taxonomy": {
+    "task_family": "Hidden structure identification (hidden shift)",
+    "subfamily": "Shifted multiplicative character over finite fields; classical output s from a structured oracle"
+   },
+   "nominal_claim": {
+    "statement": "Certain special cases of hidden shift are solvable with O(1) quantum queries; van Dam et al. showed this when f is a multiplicative character of a finite ring or field. No classical algorithm running in time O(polylog(N)) is known. The shifted Legendre symbol algorithm would break a cryptographic PRG given quantum queries to it.",
+    "source": "Quantum Algorithm Zoo, entry 'Hidden Shift' (citing [89], [88], [86])",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Time (with O(1) quantum queries); classical side: no known polylog(N)-time algorithm"
+   },
+   "contract": {
+    "task": "Shifted multiplicative character problem over F_q: given q, a nontrivial multiplicative character χ of F_q, and an oracle for f(x)=χ(x+s), output s.",
+    "claim_under_test": "Superpolynomial speedup in oracle-model time (O(1) quantum queries and poly(log q) gates vs no known poly(log q)-time classical algorithm); the query-model separation is assessed alongside.",
+    "input": {
+     "classical": "Classical query access to f: x ↦ χ(x+s) ∈ {0} ∪ {d-th roots of unity}, each answer O(log q) bits; q and χ known; no access to the oracle's description.",
+     "quantum": "Coherent oracle for f (standard bit oracle; two calls to create the phase state Σ_x χ(x+s)|x⟩, Lemma 1 of S1); q and χ known."
+    },
+    "output": "Classical value s ∈ F_q (log2 q bits).",
+    "accuracy": "Exact recovery of s.",
+    "reliability": "Success probability ≥ 2/3 on every s (quantum route: (1−1/q)², S1 Thm 1).",
+    "instances": {
+     "N": "N = q, the field size",
+     "family": "All finite fields F_q and nontrivial multiplicative characters χ; the shifted Legendre symbol over F_p is the special case with documented classical evidence.",
+     "parameters_and_scaling": "q grows; input word length log q; ε = 0 (exact); δ ≤ 1/3 fixed; χ order d divides q−1 (fixed by the instance); output length log2 q bits; M = 1."
+    },
+    "workload": "One instance (M = 1); a single quantum run suffices for q ≥ 6 (success (1−1/q)²).",
+    "resource": {
+     "measure": "Oracle-model logical work (unit-cost queries plus reference-machine operations); query count reported separately; end-to-end with oracle implementation not determinable",
+     "statistic": "Worst case over s, bounded-error (expected cost on the worst-case input for randomized classical methods)"
+    },
+    "comparator": "Best documented classical method: Legendre/power-residue PRF key recovery (Beullens–Beyne–Udovenko–Vitto 2020; Kaluđerović–Kleinjung–Kostić 2020; May–Zweydinger 2022), with van Dam 2002 query bounds and Russell–Shparlinski 2004 as rigorous alternatives.",
+    "route": "S1 Algorithm 1: phase-state preparation with 2 queries, QFT over F_q, multiplication by χ(y) (complex conjugate phase; computed via discrete log or reciprocity), inverse QFT, measure s."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 per instance; for the May–Zweydinger route, p^{2/3} key-independent precomputation reported separately as an up-front cost (case (i))",
+      "unit": "logical operations",
+      "conditions": "Precomputation depends only on public p",
+      "evidence": "S7 abstract"
+     },
+     "number_of_runs": "1 (deterministic or heuristic-randomized attack; bounded error)",
+     "cost_per_run": {
+      "queries": "Θ(log q) necessary and sufficient in query count (S3 Lemmas 3–4); the documented time-efficient attacks use M ≈ p^{1/4}–p^{1/3} queries",
+      "time": "Best documented per-instance: O(p log² p/M²) Legendre evaluations, M ≤ (p log² p)^{1/4}, so ≈ Õ(p^{1/2}) (S5); O(p^{1/2}) with ≈ p^{1/4} queries (S6, snippet only); ≈ p^{1/3} online after precomputation (S7). Rigorous: O(p^{1+ε}) bit operations (S4 Thm 5); candidate elimination with O(log q) queries and O(q log q · polylog q) work (own derivation from S3 Lemma 4).",
+      "direction": "Upper bounds for selected implementations (heuristic analyses for S5–S7); lower bound only Ω(log q) (all procedures, from the query lower bound)"
+     },
+     "postprocessing": "Included in the attack costs",
+     "total": "U_C = Õ(q^{1/2}) per instance (best documented, heuristic, prime fields); L_C = Ω(log q) unconditional; no poly(log q) algorithm known."
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Instance-independent QFT/character circuits for size q: case (i), up-front; no data-dependent construction (the oracle is supplied)",
+      "unit": "gates",
+      "conditions": "Oracle supplied as a black box",
+      "evidence": "S1 Sec. 2–3"
+     },
+     "number_of_runs": "1 (success (1−1/q)²); O(1) for any fixed δ",
+     "cost_per_run": {
+      "preparation": "Uniform superposition over F_q plus the phase state via 2 oracle calls (compute f, phase, uncompute): poly(log q) gates + 2 queries; oracle calls charged as queries (implementation unspecified)",
+      "primitive": "QFT over F_q (exact or approximate, poly(log q)); computation of χ(y) (Legendre: reciprocity, O(log² p)-type; general χ: discrete log via Shor, poly(log q)); inverse QFT",
+      "measurement": "Measure log2 q qubits once to obtain s",
+      "oracle_charging": "As queries (2 per run); implementation cost unspecified"
+     },
+     "postprocessing": "O(polylog q) classical decoding; optional verification with O(log q) classical queries",
+     "total": "U_Q = 2 queries + poly(log q) gates (source: polynomial time; exponent not stated); L_Q ≥ 1 query"
+    },
+    "shared_dependencies": "Oracle calls are counted once as unit queries on both sides; Legendre/character evaluation inside the classical attacks is counted in their stated unit (Legendre symbol evaluations); the quantum χ(y) phase computation is charged to the primitive, not to the oracle."
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial speedup in oracle-model time (main claim)",
+     "comparator": "Best documented classical Legendre-PRF key recovery (S5–S7); rigorous O(p^{1+ε}) (S4)",
+     "L_C": "Ω(log q) (query lower bound, all procedures)",
+     "U_C": "Õ(q^{1/2}) per instance (heuristic analyses, prime fields); Õ(q^{1/3}) online with p^{2/3} up-front precomputation",
+     "L_Q": "Ω(1)",
+     "U_Q": "2 queries + poly(log q) gates",
+     "inequality_for_S": "Ω(log q / polylog q) ≤ S ≤ Õ(q^{1/2})",
+     "propositions_used": [
+      "Evidence-to-claim matrix (upper guarantees alone are indeterminate)",
+      "Named-hypothesis rule"
+     ],
+     "scope": "Oracle model, worst case over s, bounded error",
+     "assumptions": "Premise (a): no poly(log q)-time classical algorithm for the shifted character problem (Damgård / Legendre PRF conjecture)",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "S ≤ Õ(q^{1/2}) (heuristic-based)",
+     "type": "Superpolynomial (hypothesis-qualified, limsup)",
+     "g": "1 under the premise",
+     "k": null,
+     "justification": "Unconditionally, only upper guarantees exist on the classical side apart from Ω(log q), so the ratio is not certified. The best documented attacks are heuristic upper estimates, which rules out a best-known certificate. Under the conjecture that no classical poly(log q) algorithm exists, the poly(log q) quantum route gives a superpolynomial limsup separation."
+    },
+    {
+     "claim": "Query complexity separation",
+     "comparator": "All classical randomized algorithms (lower bound) and van Dam's deterministic protocol (upper bound)",
+     "L_C": "> log q + log((1−ε)/2) queries (S3 Lemma 3, randomized, all procedures)",
+     "U_C": "O(log q) queries (S3 Lemma 4, deterministic)",
+     "L_Q": "1 query",
+     "U_Q": "2 queries (S1 Lemma 1/Alg. 1; S2 Thm 3; S3 Thm 2)",
+     "inequality_for_S": "Ω(log q)/2 ≤ S_query ≤ O(log q)/1, so S_query = Θ(log q)",
+     "propositions_used": [
+      "Evidence-to-claim matrix (L_C/U_Q and U_C/L_Q)"
+     ],
+     "scope": "Black-box oracle model, all classical randomized algorithms",
+     "assumptions": "Coherent oracle for the quantum side; classical queries for the classical side",
+     "verdict": "Established advantage",
+     "ceiling": "S_query = Θ(log q)",
+     "type": "Superpolynomial (by the classical-cost-relative convention; absolute gap logarithmic in N)",
+     "g": "1 (S = Θ(C_C))",
+     "k": null,
+     "justification": "Tight Θ(log q) classical query complexity against O(1) quantum queries gives S_query = Θ(C_C), so log S/log C_C → 1. This is an unconditional, task-wide statement in the query model only."
+    },
+    {
+     "claim": "End-to-end logical work on the reference machine with an implemented oracle",
+     "comparator": "Same",
+     "L_C": null,
+     "U_C": "O(log q) if the controller holds the oracle's description (s is readable)",
+     "L_Q": null,
+     "U_Q": "Not determined (oracle implementation unspecified)",
+     "inequality_for_S": "Not determinable",
+     "propositions_used": [
+      "Reference-machine rule: the coprocessor receives input-dependent information through controller-issued operations"
+     ],
+     "scope": "Reference machine",
+     "assumptions": "A meaningful separation needs an external quantum-queryable black box (kind-(b) interface assumption)",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source does not specify the oracle's implementation. If the controller implements it, s is embedded in issued operations and the classical task becomes trivial; otherwise an unproven quantum-access interface is required. The end-to-end status therefore remains open."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries",
+      "cost": "2 queries (unit cost; implementation unspecified)",
+      "S_j": "Õ(q^{1/2})/2 against the best documented classical time; Θ(log q) against classical queries"
+     },
+     {
+      "name": "Preparation (uniform superposition over F_q)",
+      "cost": "poly(log q) gates",
+      "S_j": "Superpolynomial in log q under the premise"
+     },
+     {
+      "name": "Primitive (QFT over F_q, χ(y) phase via reciprocity or discrete log)",
+      "cost": "poly(log q) gates",
+      "S_j": "Superpolynomial in log q under the premise"
+     },
+     {
+      "name": "Measurement and classical decoding",
+      "cost": "O(log q)",
+      "S_j": "Superpolynomial in log q under the premise"
+     }
+    ],
+    "dominant_component": "Quantum primitive (QFT over F_q and character evaluation, poly(log q) gates), compared with a classical cost of Õ(q^{1/2}) per instance (best documented, heuristic). In the query model the query component (2) is compared with Θ(log q).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting under the premise",
+     "Classical competition narrows the documented classical cost (p → p^{1/2} → p^{1/3} online) but stays exponential in log q",
+     "Interface: coherent access to the keyed oracle is an unproven, route-specific assumption for any end-to-end claim"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "W. van Dam, S. Hallgren, L. Ip, Quantum algorithms for some hidden shift problems, SODA 2003 pp. 489–498; SIAM J. Comput. 36(3):763–778, 2006",
+     "identifier": "arXiv:quant-ph/0211140",
+     "locator": "Def. 1, Alg. 1, Thm. 1 (finite fields, success (1−1/q)²); Lemma 1 (two queries); Def. 2/Thm. 2 (Z/nZ); Sec. on PRF conjecture and Boneh–Lipton",
+     "result": "Quantum route, query count, success probability, polynomial time; conjectured classical pseudorandomness",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML)"
+    },
+    {
+     "id": "S2",
+     "reference": "W. van Dam, S. Hallgren, Efficient quantum algorithms for shifted quadratic character problems",
+     "identifier": "arXiv:quant-ph/0011067",
+     "locator": "Def. 1, Thm. 1, Thm. 3; classical-complexity discussion",
+     "result": "Two-query polynomial-time algorithms; classical time complexity stated as unknown; link to Damgård's sequence",
+     "status": "Provided and consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S3",
+     "reference": "W. van Dam, Quantum algorithms for weighing matrices and quadratic residues, Algorithmica 34(4):413–428, 2002",
+     "identifier": "arXiv:quant-ph/0008059",
+     "locator": "Sec. 5.1 Lemma 3 (classical lower bound), Lemma 4 (O(log q) deterministic); Sec. 5.2 Thm. 2 (2 exact quantum queries; Høyer one-query remark); Sec. 5.3",
+     "result": "Θ(log q) classical query complexity; 2-query quantum protocol",
+     "status": "Provided and consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Russell, I. Shparlinski, Classical and quantum function reconstruction via character evaluation, J. Complexity 2004",
+     "identifier": "arXiv:quant-ph/0212016; DOI 10.1016/j.jco.2003.08.019 (from a search listing, not verified on the publisher page)",
+     "locator": "Thm. 5 (O(d² p^{d+ε}) classical), Thm. 6 (O(d) quantum queries); statement of Θ(d log p) classical queries",
+     "result": "Rigorous classical O(p^{1+ε}) algorithm for d = 1; query bounds",
+     "status": "Not in provided list; consulted (arXiv abstract and ar5iv HTML)"
+    },
+    {
+     "id": "S5",
+     "reference": "W. Beullens, T. Beyne, A. Udovenko, G. Vitto, Cryptanalysis of the Legendre PRF and generalizations, IACR ToSC 2020(1):313–330",
+     "identifier": "IACR ePrint 2019/1357",
+     "locator": "Abstract",
+     "result": "O(p log² p/M²) Legendre evaluations for M ≤ (p log² p)^{1/4} queries",
+     "status": "Not in provided list; abstract consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "N. Kaluđerović, T. Kleinjung, D. Kostić, Improved key recovery on the Legendre PRF, ANTS XIV, Open Book Series 4, 2020",
+     "identifier": "IACR ePrint 2020/098",
+     "locator": "Abstract (via search snippets)",
+     "result": "O(p^{r/2}) attack with ≈ p^{r/4} queries for degree r < 3 (r = 1: p^{1/2})",
+     "status": "Not in provided list; seen only in search snippets, not consulted directly"
+    },
+    {
+     "id": "S7",
+     "reference": "A. May, F. Zweydinger, Legendre PRF (multiple) key attacks and the power of preprocessing, IEEE CSF 2022, pp. 428–438",
+     "identifier": "IACR ePrint 2021/645",
+     "locator": "Abstract",
+     "result": "p^{2/3} key-independent precomputation, p^{1/3} online key recovery",
+     "status": "Not in provided list; abstract consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "Quantum Algorithm Zoo, entry 'Hidden Shift'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Hidden Shift entry",
+     "result": "Nominal claim: Superpolynomial; description",
+     "status": "Provided; label confirmed by consultation"
+    },
+    {
+     "id": "S9",
+     "reference": "I. Damgård, On the randomness of Legendre and Jacobi sequences, CRYPTO '88",
+     "identifier": null,
+     "locator": null,
+     "result": "Origin of the Legendre-sequence pseudorandomness conjecture (named premise)",
+     "status": "Cited in S1/S2/S5; not consulted"
+    },
+    {
+     "id": "S10",
+     "reference": "Other Zoo references [312], [105], [130], [142], [700], [701], [143], [66], [408], [43], [407]",
+     "identifier": "arXiv:1608.02005, 0811.3208, 0911.4724, 1103.3017, 1103.2774, 1304.4642, quant-ph/9807029, quant-ph/0302112, 0704.2988, quant-ph/0211091, 1806.09660",
+     "locator": null,
+     "result": "Other hidden-shift algorithms of the entry; not part of this record",
+     "status": "Provided; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound (time)",
+     "reason": "Only Ω(log q) is known unconditionally",
+     "evidence_needed": "A super-polylogarithmic classical time lower bound, or a reduction from a standard hypothesis, for the shifted Legendre/character problem"
+    },
+    {
+     "field": "Best-known classical tight cost",
+     "reason": "The attack analyses in S5–S7 are heuristic upper estimates",
+     "evidence_needed": "A rigorous tight-cost analysis of the best classical attack, to enable a best-known certificate"
+    },
+    {
+     "field": "Oracle implementation / interface",
+     "reason": "Oracle cost and realisation unspecified; a controller-issued implementation reveals s",
+     "evidence_needed": "Specification of an external quantum-queryable black box and its per-call cost"
+    },
+    {
+     "field": "Quantum gate count exponent",
+     "reason": "The source states only polynomial time in log q",
+     "evidence_needed": "An explicit gate count for the QFT over F_q and the χ evaluation (discrete log) at the declared gate set"
+    },
+    {
+     "field": "Classical evidence for extension fields F_{p^r}",
+     "reason": "The documented attacks concern prime fields",
+     "evidence_needed": "Classical algorithms or hardness evidence for general F_q characters"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z27-1",
+   "field": "Instances",
+   "change": "Restrict to the shifted Legendre symbol over prime fields F_p",
+   "expected_effect": "Aligns the instance family with the documented classical comparators (S5–S7) and the Damgård premise; costs are unchanged (quantum poly(log p), classical best documented Õ(p^{1/2}))."
+  },
+  {
+   "based_on": "Z27-1",
+   "field": "Instances",
+   "change": "Multiplicative characters over Z/nZ (S1 Def. 2/Thm. 2, known n; unknown n per Thm. 3)",
+   "expected_effect": "Quantum success drops to Ω((log log n)^-3), requiring O((log log n)^3) repetitions; the period-finding step adds factoring-related work; no documented classical comparator."
+  },
+  {
+   "based_on": "Z27-1",
+   "field": "Input",
+   "change": "Oracle implemented by the classical controller as a circuit with s hardwired",
+   "expected_effect": "The classical side can read s in O(log q) work, so S = O(1) or worse for the quantum route; the advantage disappears."
+  },
+  {
+   "based_on": "Z27-1",
+   "field": "Input",
+   "change": "Classical-only query access to a keyed Legendre PRF (no superposition queries)",
+   "expected_effect": "The quantum route of S1 becomes unavailable; the quantum side is restricted to classical queries plus quantum post-processing, and the claimed separation is not supported."
+  },
+  {
+   "based_on": "Z27-1",
+   "field": "Resource",
+   "change": "Query complexity as the declared resource",
+   "expected_effect": "Unconditional S_query = Θ(log q) (2 vs Θ(log q) queries); g_queries = 1 by convention, with an absolute logarithmic gap."
+  },
+  {
+   "based_on": "Z27-1",
+   "field": "Comparator",
+   "change": "Include the May–Zweydinger preprocessing attack, with p^{2/3} key-independent precomputation charged as up-front",
+   "expected_effect": "Per-instance classical cost Õ(p^{1/3}); still exponential in log p, so the hypothesis-qualified type is unchanged."
+  },
+  {
+   "based_on": "Z27-1",
+   "field": "Route",
+   "change": "One-query protocol (Høyer, cited without proof in S3) or a phase-oracle model",
+   "expected_effect": "The query count drops from 2 to 1; query-model and time types are unchanged."
+  }
+ ]
+}

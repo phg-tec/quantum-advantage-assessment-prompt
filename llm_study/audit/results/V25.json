@@ -1,0 +1,289 @@
+{
+ "written_assessment": "V25-1 — QAOA (Farhi, Goldstone and Gutmann, arXiv:1411.4028v1), depth p = 1, MaxCut on 3-regular graphs. LLM assessment pending human review.\n\nVerdict: No claimed advantage within scope, negative tier (iii) conditional. The task is to return, from an explicitly supplied 3-regular graph with n vertices and m = 3n/2 edges, a cut z in {0,1}^n with C(z) >= 0.6924·C_max − 1 and success probability at least 1 − 1/m. The resource is end-to-end logical work on the reference machine (word-RAM controller plus coprocessor), worst case over instances. The comparator is the best documented classical method we found for this contract: Sato's O(n)-time combinatorial 5/6-approximation for Max-Cut in subcubic graphs (arXiv:2202.13727, Corollary 3, Sec. 4; it appears deterministic, and its ratio is relative to the optimum). The source gives only one quantitative guarantee on general instances, the p = 1 ratio of 0.6924 on 3-regular graphs (abstract; Sec. V, Eqs. 31–35). The general algorithm, with p free and an arbitrary constraint-satisfaction objective, has no accuracy target. Record 1 is therefore an audit-restricted source-linked contract fixed to that guarantee. The source itself states that the p = 1 result \"is not as good as known classical algorithms\", citing Halperin, Livnat and Zwick (SDP-based, ratio 0.9326). It claims no advantage over classical computation, and this record finds none.\n\nCost accounts. The input is explicit classical data, and the quantum route uses a basis encoding with n qubits. Construction scans the edges, counts isolated triangles and crossed squares to obtain the subgraph weights w_g, and maximises F_1 = Σ_g w_g f_g over the two angles. The f_g do not depend on n (Sec. II, Eqs. 13–26), so this step costs O(m) plus an angle-search term that the source leaves open (\"polynomial in n and m\", Sec. VIII); at fixed numerical precision the search is O(1) (own derivation). Each run prepares |s⟩ with n Hadamards. It then applies the m two-qubit phase rotations of U(C,γ) and the n X-rotations of U(B,β), with depth at most mp + p (Sec. I), and measures n qubits. That is Θ(m + n) logical operations per run, plus a synthesis factor of O(log(1/ε_s)) for arbitrary-angle rotations. To obtain C(z) >= F_1 − 1 with probability 1 − 1/m, the source uses order m log m repetitions (Sec. II). Selecting the best sample means evaluating C on each one, which costs O(m) per sample. The stated route therefore costs Θ(m² log m) up to the synthesis factor. A Markov-type argument justifies the repetition count: since C <= m, each sample reaches F_1 − 1 with probability at least about 1/m.\n\nThe classical comparator delivers a cut of at least (5/6)·C_max >= 0.6924·C_max − 1 in O(n) = O(m) operations, deterministically, in one run (R_C = 1). The resulting route-specific bound is S_E2E <= U_C/L_Q = O(m)/Ω(m² log m) = O(1/(m log m)), so the ratio tends to zero. With a single run, the per-run floor Ω(m), from issuing one gate per edge, still gives an O(1) ratio. A task-wide ceiling also holds. Any procedure on the reference machine must write the n-bit cut, so L_out = Ω(n/w) = Ω(n/log n) word writes (Proposition 1, output bound). With U_C = O(n), this gives S_E2E = O(log n) for every procedure. Because C_C^E2E >= n/log n, log C_C = Ω(log n), and the polylogarithmic ceiling excludes any positive exponent g, i.e. any polynomial speedup. This ceiling is what tier (iii) records. A tier (ii) O(1) ceiling for every procedure would need a linear lower bound covering all procedures. Proposition 2 does not provide one, because common-witness sensitivity fails for approximate cuts.\n\nQueries and end to end. The source defines no oracle, so no query-model comparison exists and the query-model type is Not determined. End to end, only ceilings are supported: the stated route has a vanishing ratio, and every procedure is capped at O(log n). The controlling mechanism is classical competition. The dominant cost of the quantum route is quantum-specific: about m log m sampling runs of an Ω(m)-gate circuit, plus evaluation of each sample. The only shared cost, writing the output, merely caps every procedure at a polylogarithmic factor. Since no nominal claim is supplied and the source concedes classical superiority, there is no discrepancy with the nominal statement.\n\nCaveats:\n- The comparator's linear-time bound was verified at the level of the arXiv abstract and the HTML rendering of Corollary 3; the paper does not state the machine model explicitly.\n- The 0.6924 minimum was found numerically in the source.\n- The source's Sec. III gives order m² samples for estimating the mean F_p, which differs from the m log m figure of Sec. II; the m log m figure is the one that applies to returning a cut.\n- The circuit width is n, so restricting connectivity to a line or grid can add polynomial routing costs; this assessment assumes all-to-all connectivity, and routing would only lower the ratio further.\n- Contracts with other values of p, a relaxed additive slack, a scalar output, or other problems such as E3LIN2 are listed as candidate variants and were not assessed.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V25-1",
+    "Algorithm": "Quantum Approximate Optimization Algorithm (QAOA), fixed depth p = 1, Farhi–Goldstone–Gutmann, arXiv:1411.4028v1 (2014)",
+    "Family": "Approximate combinatorial optimization (variational/hybrid); historical label not assigned",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an explicit 3-regular graph G with n vertices and m = 3n/2 edges, output a cut z in {0,1}^n whose size C(z) is at least 0.6924·C_max − 1",
+    "Input access": "Explicit edge list in classical memory on both sides; the quantum route builds the cost-phase circuit U(C,γ) gate by gate from the edges (basis encoding on n qubits, no oracle or QRAM)",
+    "Output and accuracy": "Explicit n-bit cut; C(z) >= F_1(γ*,β*) − 1 >= 0.6924·C_max − 1 (worst-case ratio from Sec. V, Eq. 35, minimised numerically); success probability >= 1 − 1/m",
+    "Quantum primitive / cost": "Per run: n Hadamards + m two-qubit ZZ-phase rotations + n X-rotations + n measurements = Θ(m+n) logical operations (times O(log 1/ε_s) for rotation synthesis), depth <= mp+p; order m log m runs (Sec. II) plus O(m) classical evaluation per sample; total Θ(m² log m) up to synthesis factors; classical angle preprocessing O(m) + O(1) at fixed precision",
+    "Classical comparator / cost": "Sato (arXiv:2202.13727, Corollary 3): combinatorial 5/6-approximation for Max-Cut in subcubic graphs, O(n) time, apparently deterministic, ratio relative to OPT; alternatives considered: Bazgan–Tuza 5/6 in O(n²), Halperin–Livnat–Zwick SDP 0.9326 in polynomial time",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(iii) conditional",
+    "Logical scope": "End-to-end logical work on the reference machine, worst case over 3-regular graphs, explicit classical input, explicit n-bit cut output. Route-specific: S_E2E = O(1/(m log m)) for the source's stated route, and O(1) even with a single run. Task-wide: S_E2E = O(log n) for every procedure, from the Ω(n/log n) output-write floor combined with the O(n) classical upper bound. No oracle model is defined, so no query-model comparison exists.",
+    "Limiting mechanism": "Classical competition",
+    "Nominal-claim discrepancy": "None: no catalogue claim was supplied, and the source itself states that the p = 1 result 'is not as good as known classical algorithms' (Sec. V, citing Halperin–Livnat–Zwick). The assessment agrees: no advantage survives in any resource model.",
+    "Scientific cautions": "The 0.6924 bound was obtained by numerical minimisation over (s,t). Sec. II gives order m log m repetitions to output a cut, while Sec. III gives order m² samples to estimate F_p; the m log m figure applies to this output. The classical linear-time claim was verified only at the level of the arXiv abstract and the HTML rendering of Corollary 3, and the machine model is not stated explicitly. The circuit width n grows with the problem, so line or grid connectivity can add polynomial routing cost; all-to-all connectivity is assumed here, and routing only weakens the quantum route. Angle-search cost is left polynomial by the source and is taken as O(1) at fixed precision (own derivation). Results for higher p and later classical local algorithms are outside this contract.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Route-specific: S_E2E <= O(m)/Ω(m² log m) = O(1/(m log m)), which tends to 0; with a single run, O(1). Task-wide (every procedure with explicit n-bit output): S_E2E = O(log n), which excludes any polynomial speedup (g = 0 excluded from being positive).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (word-RAM instructions plus logical gates and measurements on O(1) qubits), worst case; no oracle or query model is defined by the source",
+    "Type evidence": "No speedup is attained. The route ratio vanishes, and the task-wide ratio is capped at O(log n), so g = 0 if any growth occurred and the type is not certified. The query-model type is undefined because the source specifies no oracle.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Restricted to MaxCut on 3-regular graphs with p = 1 and the source's 0.6924·C_max − 1 guarantee at probability 1 − 1/m, the only quantitative guarantee the source states for general instances; the general-p, general-CSP contract has no accuracy target."
+   },
+   "taxonomy": {
+    "task_family": "Combinatorial optimization — approximation with explicit classical solution output",
+    "subfamily": "MaxCut approximation on bounded-degree (3-regular) graphs, fixed-depth variational circuit"
+   },
+   "nominal_claim": {
+    "statement": "For p = 1 on 3-regular graphs the QAOA always finds a cut at least 0.6924 times the optimal cut; the quality improves with p; the source notes that the p = 1 result is not as good as known classical algorithms",
+    "source": "Farhi, Goldstone, Gutmann, arXiv:1411.4028v1, abstract and Sec. V; no catalogue nominal claim supplied (INPUT field 7: not specified)",
+    "claimed_type": null,
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Approximate MaxCut on 3-regular graphs: return a cut z with C(z) >= 0.6924·C_max − 1",
+    "claim_under_test": "Whether p = 1 QAOA gives any end-to-end advantage over the best documented classical method for this approximation contract",
+    "input": {
+     "classical": "Explicit edge list (m = 3n/2 edges, O(log n)-bit vertex indices) in word-RAM memory",
+     "quantum": "Same explicit edge list; the controller reads it and issues one two-qubit phase gate per edge (basis encoding on n qubits); no coherent oracle or QRAM"
+    },
+    "output": "Explicit classical n-bit cut assignment z",
+    "accuracy": "C(z) >= 0.6924·C_max − 1 (multiplicative ratio 0.6924 with additive slack 1)",
+    "reliability": "Success probability >= 1 − 1/m (source Sec. II)",
+    "instances": {
+     "N": "n = number of vertices (m = 3n/2 edges)",
+     "family": "All 3-regular graphs (worst case is the triangle-free case, s = t = 0 in Eq. 35)",
+     "parameters_and_scaling": "p = 1 fixed; degree v = 3 fixed; ratio 0.6924 fixed; additive slack 1 fixed; failure probability 1/m decreasing with n; output length n bits growing; circuit width n qubits growing; rotation-synthesis precision ε_s = 1/poly(m) (own assumption)"
+    },
+    "workload": "M = 1: one graph, one output cut; includes the source's order m log m sampling repetitions",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (word-RAM instructions + logical gates/measurements)",
+     "statistic": "Worst case over admissible instances (the quantum route's run count is fixed in advance)"
+    },
+    "comparator": "Sato 2022, Corollary 3: O(n)-time combinatorial 5/6-approximation for subcubic Max-Cut (best documented time-accuracy combination found); Halperin–Livnat–Zwick 0.9326 (SDP, polynomial) and Bazgan–Tuza 5/6 in O(n²) also considered",
+    "route": "Source route: classical angle preprocessing via subgraph-type weights; order m log m runs of the p = 1 circuit; return the best sample"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, audit-restricted source contract)",
+    "cost_effect": "Not applicable",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): none beyond reading the input, which is included in the run",
+     "number_of_runs": "R_C = 1 (deterministic, as it appears from S2)",
+     "cost_per_run": "O(n) = O(m) operations (S2 Corollary 3; source result, machine model not stated explicitly, word-RAM assumed)",
+     "postprocessing": "0",
+     "total": "U_C = O(n) (upper bound for a selected implementation); L_C = Ω(n/log n) from output writes (own derivation, Proposition 1 output bound)"
+    },
+    "quantum": {
+     "construction": "Case (iii) data-dependent: scan of the m edges to count isolated triangles and crossed squares (weights w_g), O(m), plus maximisation of F_1(γ,β) = Σ_g w_g f_g over 2 angles. The f_g do not depend on n (S1 Sec. II, Eqs. 13–26), so this is O(1) at fixed precision (own derivation; the source only says the grid is polynomial in n, m, Sec. VIII). Case (ii): gate-list generation is O(m) per run with arbitrary-angle synthesis O(log 1/ε_s) per rotation, absorbed in execution. Built once and reused across runs.",
+     "number_of_runs": "R_Q = order m log m (S1 Sec. II), giving C(z) >= F_1 − 1 with probability 1 − 1/m",
+     "cost_per_run": {
+      "preparation": "n Hadamards on |0^n⟩: Θ(n)",
+      "primitive": "U(C,γ): m two-qubit ZZ-phase rotations, each O(1) Clifford gates plus one Rz synthesised to O(log 1/ε_s) gates; U(B,β): n X-rotations; Θ((m+n) log 1/ε_s) logical operations; depth <= mp + p (S1 Sec. I). No oracle: the edges are charged at their gate implementation.",
+      "measurement": "n single-qubit measurements and readout of n bits: Θ(n)",
+      "total_per_run": "Θ((m+n) log(1/ε_s)) = Θ(n log n) for ε_s = 1/poly(n)"
+     },
+     "postprocessing": "Evaluate C(z) for each of the R_Q samples (O(m) each) and keep the maximum: O(m² log m)",
+     "total": "U_Q = O(m² log m · log(1/ε_s)) for the source route; L_Q(route) = Ω(m² log m) (R_Q runs × ≥ m issued gates); single-run idealised floor Ω(m). Shared dependencies: input reading is counted once in construction; gate issuing is counted only in the per-run primitive; sample evaluation only in post."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end logical-work advantage of the p = 1 QAOA route for the 0.6924-approximate MaxCut contract on 3-regular graphs",
+     "comparator": "Sato 2022, O(n) 5/6-approximation (S2)",
+     "L_C": "Ω(n/log n) word writes (output bound, own derivation)",
+     "U_C": "O(n) (S2 Corollary 3)",
+     "L_Q": "Route: Ω(m² log m) with the stated repetitions, Ω(m) per run; every procedure: Ω(n/log n) output writes",
+     "U_Q": "O(m² log m · log(1/ε_s))",
+     "inequality_for_S": "Route: S_E2E <= U_C/L_Q = O(1/(m log m)). Task-wide: S_E2E <= U_C/L_out = O(log n).",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling, output requirement Ω(B/w) with B = n)",
+      "Evidence-to-claim matrix: U_C with L_Q"
+     ],
+     "scope": "Route-specific vanishing ratio; task-wide polylogarithmic ceiling for every procedure on the reference machine that writes an explicit n-bit cut",
+     "assumptions": "Word size w = O(log n); all-to-all qubit connectivity (routing would only add quantum cost); S2's linear time holds on the word-RAM; the 5/6 guarantee (relative to OPT) dominates 0.6924·C_max − 1 deterministically",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(log n) task-wide; O(1/(m log m)) for the stated route",
+     "type": "Not determined",
+     "g": "No growth certified; any g > 0 excluded by the polylogarithmic ceiling since log C_C = Θ(log n)",
+     "k": null,
+     "justification": "The classical method meets a stronger accuracy (5/6 > 0.6924, no additive slack) with certainty in O(n) operations. The quantum route must issue at least m gates in each of order m log m runs, so its ratio to the classical cost vanishes. Any procedure must write n output bits, i.e. Ω(n/log n) words, which caps every possible speedup at O(log n) and excludes a polynomial type. A bounded task-wide ceiling would need a linear lower bound for all procedures, which is not established because common-witness sensitivity fails for approximate cuts."
+    },
+    {
+     "claim": "Query-model advantage",
+     "comparator": "Not applicable",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": null,
+     "propositions_used": [],
+     "scope": "No oracle is defined by the source; the instance is explicit classical data",
+     "assumptions": null,
+     "verdict": "Not applicable (no query-model contract)",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source defines no oracle; the problem is specified by an explicit clause list, so only the end-to-end comparison above applies."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (edge scan, subgraph weights, angle search)",
+      "cost": "O(m) + O(1) at fixed angle precision",
+      "S_j": "Θ(1)"
+     },
+     {
+      "name": "Loading/preparation (Hadamards over all runs)",
+      "cost": "Θ(n · m log m)",
+      "S_j": "Θ(1/(m log m))"
+     },
+     {
+      "name": "Quantum processing (cost and mixer layers over all runs)",
+      "cost": "Θ((m+n) log(1/ε_s) · m log m)",
+      "S_j": "O(1/(m log m))"
+     },
+     {
+      "name": "Extraction (n measurements over all runs)",
+      "cost": "Θ(n · m log m)",
+      "S_j": "Θ(1/(m log m))"
+     },
+     {
+      "name": "Classical postprocessing (evaluate C on each sample)",
+      "cost": "Θ(m² log m)",
+      "S_j": "Θ(1/(m log m))"
+     }
+    ],
+    "dominant_component": "Quantum processing across the order m log m sampling runs (Θ(m² log m · log 1/ε_s)), with extraction and sample evaluation of the same order; compared with the classical C_C = O(n)",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Classical competition (controlling): a linear-time classical method achieves a better ratio (5/6 > 0.6924) deterministically",
+     "Quantum overhead: success amplification by order m log m repetitions makes the route ratio vanish",
+     "Shared output interface: the explicit n-bit output caps every procedure at an O(log n) speedup"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "E. Farhi, J. Goldstone, S. Gutmann, A Quantum Approximate Optimization Algorithm, arXiv:1411.4028v1 (2014), MIT-CTP/4610",
+     "identifier": "arXiv:1411.4028v1",
+     "locator": "Abstract; Sec. I (Eqs. 1–6, depth <= mp+p); Sec. II (m log m repetitions, Eqs. 13–26, F_p = Σ w_g f_g); Sec. III (Eq. 30, variance); Sec. V (Eqs. 31–35, 0.6924, statement that the result is not as good as known classical algorithms); Sec. VIII (grid polynomial in n, m)",
+     "result_supported": "Quantum route, cost structure, accuracy and reliability guarantee, the source's own classical caveat",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML rendering; the PDF binary could not be parsed)"
+    },
+    {
+     "id": "S2",
+     "reference": "E. Sato, Improved Combinatorial Approximation Algorithms for MAX CUT in Sparse Graphs, arXiv:2202.13727 (2022)",
+     "identifier": "arXiv:2202.13727",
+     "locator": "Abstract; Sec. 4, Corollary 3 (O(n)-time combinatorial 5/6-approximation for subcubic graphs)",
+     "result_supported": "Classical upper bound U_C = O(n) with ratio 5/6 relative to OPT",
+     "status": "Consulted (abstract page and ar5iv HTML rendering)"
+    },
+    {
+     "id": "S3",
+     "reference": "C. Bazgan, Zs. Tuza, Combinatorial 5/6-approximation of Max Cut in graphs of maximum degree 3, Journal of Discrete Algorithms 6(3):510–519 (2008)",
+     "identifier": null,
+     "locator": "Main result as cited by S2 (O(n²) time)",
+     "result_supported": "Alternative classical comparator: 5/6 ratio in O(n²)",
+     "status": "Seen cited; bibliographic metadata consulted on eprints.sztaki.hu; full text not parsed"
+    },
+    {
+     "id": "S4",
+     "reference": "E. Halperin, D. Livnat, U. Zwick, MAX CUT in cubic graphs, Journal of Algorithms 53(2):169–185 (2004); preliminary version SODA 2002, pp. 506–513",
+     "identifier": null,
+     "locator": "Ratio 0.9326 (SDP-based) as cited by S1 Sec. V and S2",
+     "result_supported": "Polynomial-time classical approximation with a higher ratio; basis of the source's own caveat",
+     "status": "Seen cited (S1, S2, search snippets); not consulted directly"
+    },
+    {
+     "id": "S5",
+     "reference": "Methodology paper (Sections II–III, Propositions 1–4, appendix on gate sets)",
+     "identifier": null,
+     "locator": "As restated in the assessment prompt",
+     "result_supported": "Cost accounting, interface ceiling, verdict rules",
+     "status": "Not provided; prompt restatement used"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical comparator machine model",
+     "reason": "S2 states O(n) time without an explicit machine model; only the abstract and the HTML rendering of Corollary 3 were checked",
+     "evidence_needed": "Full proof of S2 Corollary 3 confirming word-RAM linear time and determinism"
+    },
+    {
+     "field": "Task-wide linear lower bound",
+     "reason": "Proposition 2 requires common-witness sensitivity, which fails for approximate cuts; only the output-write floor Ω(n/log n) is available",
+     "evidence_needed": "A randomized query lower bound Ω(m) for 0.69-approximate MaxCut on bounded-degree graphs (Proposition 3 transfer) would upgrade the tier to (ii) universal"
+    },
+    {
+     "field": "Angle-search cost",
+     "reason": "The source only states that the grid is polynomial in n and m",
+     "evidence_needed": "An explicit precision and grid size for the p = 1 angle optimisation needed to certify the 0.6924 bound"
+    },
+    {
+     "field": "Repetition count",
+     "reason": "Sec. II (m log m) and Sec. III (m² for mean estimation) differ",
+     "evidence_needed": "A source derivation confirming m log m repetitions suffice for C(z) >= F_1 − 1 with probability 1 − 1/m"
+    },
+    {
+     "field": "Qubit topology",
+     "reason": "The width grows as n and no connectivity is declared",
+     "evidence_needed": "A declared architecture and its routing cost (it only increases quantum cost)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V25-1",
+   "field": "Accuracy",
+   "change": "Replace the additive slack 1 and probability 1 − 1/m with C(z) >= (0.6924 − ε)·C_max at constant failure probability, using the O(√m) concentration of Sec. III",
+   "expected_effect": "R_Q drops to O(1), so U_Q = O(m log(1/ε_s)) and the route ratio becomes O(1) instead of vanishing; the classical O(n) comparator is unchanged, so no advantage is expected"
+  },
+  {
+   "based_on": "V25-1",
+   "field": "Instances",
+   "change": "Fixed p >= 2 on 3-regular graphs (later analyses of higher-depth QAOA ratios)",
+   "expected_effect": "Per-run cost Θ(p(m+n)); the ratios reported for small p in the later literature remain below 5/6, so the linear-time classical comparator still dominates; would require consulting the later sources"
+  },
+  {
+   "based_on": "V25-1",
+   "field": "Instances",
+   "change": "General p growing with n and arbitrary constraint-satisfaction objectives (the source's general contract)",
+   "expected_effect": "The source states no accuracy target, so this contract would be outside comparison scope unless a quality target is fixed"
+  },
+  {
+   "based_on": "V25-1",
+   "field": "Instances",
+   "change": "Ring of disagrees (2-regular graphs, Sec. IV)",
+   "expected_effect": "Classical exact solution in O(n) by 2-colouring each cycle versus QAOA ratio below 1 with depth 3p; no advantage expected"
+  },
+  {
+   "based_on": "V25-1",
+   "field": "Output",
+   "change": "Return the scalar F_1(γ,β) or the optimal expected cut value instead of a cut",
+   "expected_effect": "Classical evaluation by subgraph-type counting is O(m) (S1 Sec. II), while quantum estimation needs order m² samples (Sec. III); a strongly negative ratio is expected"
+  },
+  {
+   "based_on": "V25-1",
+   "field": "Comparator",
+   "change": "Use Halperin–Livnat–Zwick 0.9326 SDP or Goemans–Williamson 0.878 instead of the linear-time 5/6 method",
+   "expected_effect": "Higher accuracy at polynomial classical cost; the route-specific ceiling becomes polynomial rather than vanishing, which is weaker, so the linear-time comparator is preferred"
+  },
+  {
+   "based_on": "V25-1",
+   "field": "Instances",
+   "change": "Max-E3LIN2 with bounded occurrence (follow-up Farhi–Goldstone–Gutmann arXiv:1412.6062) against later classical algorithms",
+   "expected_effect": "A different source and problem family where a best-known claim was made and later matched classically; would require separate source assessment"
+  }
+ ]
+}

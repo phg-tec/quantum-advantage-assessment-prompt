@@ -1,0 +1,302 @@
+{
+ "written_assessment": "Z89-1: Quantum divisive clustering (Aïmeur, Brassard and Gambs, ICML 2007 [358]; extended in Machine Learning 2013 [340]). This is an LLM assessment pending human review.\n\nVerdict: Established advantage, Polynomial (quadratic) type, in the distance-oracle query model. The task is hierarchical divisive clustering of n points that can be accessed only through a black-box distance oracle Dist(i,j). Each split finds a farthest pair of the current cluster, uses that pair as the two seeds, assigns every other point of the cluster to the closer seed, and recurses until the clusters are singletons. The output is the full binary hierarchy together with the seed pair of every split. It must be correct with probability at least 2/3, and any farthest pair is accepted when there is a tie. The comparison holds against every classical randomized algorithm with the same oracle. The resource is the number of oracle queries, worst case over the admissible family. Following the source's complexity statement, record 1 restricts the family to balanced hierarchies (each split leaves at least a quarter of the cluster on each side). It also makes the seeds part of the output as an audit promise. That is why the contract is labelled audit-restricted.\n\nHow the bounds were obtained. The quantum route replaces the exhaustive farthest-pair search, which is the source's costliest step, with Dürr–Høyer maximum finding over the m(m-1)/2 pairs of a cluster [S4]. This costs O(m) queries per split, plus 2m classical queries to assign the points. The source reports O(n log n) for the balanced case against Theta(n^2) classically [S2, S3]. I could check these figures only through secondary summaries, because the full texts of [358] and [340] could not be retrieved or decoded. Two own derivations add to the source:\n- **Quantum upper bound.** Driving the failure probability of each of the roughly n maximum-finding calls down to 1/(3n) adds an O(log n) factor, so U_Q = O(n log^2 n).\n- **Classical lower bound for the whole class.** Take a balanced ultrametric with all distances in [1, 1.4] and plant one pair, across the two halves of the root split, at distance 1.8. All distances stay in [1, 2], so the instance is still a metric. The planted pair is the unique farthest pair, and the first split stays balanced wherever the pair is placed. Identifying that pair is unstructured search over n^2/4 candidates, so every bounded-error classical algorithm needs L_C = Omega(n^2) queries [S5]. The standard classical procedure costs O(n^2) queries on balanced instances, because the sum of m^2 over the levels of the hierarchy is a geometric series. Classical query complexity is therefore Theta(n^2).\n- **Quantum lower bound.** The same planted instance, together with the BBBV search bound [S6], gives L_Q = Omega(n).\n\nThe quantum query complexity therefore lies between Omega(n) and O(n log^2 n). The query speedup S satisfies Omega(n/log^2 n) <= S <= O(n), so g = 1/2 and k = 2. That is a quadratic advantage, with a query-model ceiling of O(n).\n\nWhat this does not establish end to end. All of the above is proven only in queries. The source treats the distance oracle as a black box of unknown cost, so no end-to-end type can be assigned.\n- **Data-access cost.** Each coherent query costs whatever its implementation costs, G_D: for example O(d) arithmetic plus QRAM access when the data are d-dimensional vectors, or O(n d) per call with an active lookup. The classical side pays the same G_D per call; the quantum side additionally pays for coherent access.\n- **Cluster-membership cost.** Below the root split, the search over pairs inside a cluster needs coherent access to the cluster's member list. With an active lookup this costs O(m) gates per Grover iteration, which brings the gate count of the lower levels back to O(n^2). Only QRAM-type access with polylogarithmic cost per call would preserve the gate-level quadratic advantage.\n- **Explicit data.** If the distances are supplied as an explicit matrix in classical memory, every procedure must read Omega(n^2) entries (Proposition 2, own check of common-witness sensitivity). That would make the limiting cost shared and the ceiling bounded.\n\nThe controlling component in the query model is the maximum-finding search, which is specific to the quantum route. The limiting mechanism is None, because the advantage is supported. The catalogue's nominal claim, \"Polynomial query speedups; runtime depends on data access\", agrees with this record. The source's O(n log n) omits a polylogarithmic amplification factor, which does not change the type. Determining the end-to-end type requires the oracle and cluster-membership implementation costs and an explicit data-input contract; these appear among the candidate variants.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z89-1",
+    "Algorithm": "Quantum divisive clustering (Aimeur-Brassard-Gambs, ICML 2007, doi:10.1145/1273496.1273497): Durr-Hoyer maximum finding over pairs (quant_find_max) to find the two farthest points at each split; extended version in Machine Learning 90(2):261-287, 2013",
+    "Family": "Clustering and Nearest-Neighbor Classification (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Divisive (hierarchical) clustering of n points: at each split find a farthest pair of the current cluster, use it as the two seeds, assign each point to the closer seed, and recurse down to singletons",
+    "Input access": "Black-box distance oracle Dist(i,j) on point indices. Quantum side: coherent reversible oracle. Classical side: classical oracle calls. The oracle implementation is not specified by the source.",
+    "Output and accuracy": "Classical description of the full binary hierarchy, including each split's seed pair (any farthest pair is accepted when there is a tie). Exact, no approximation. Overall success probability at least 2/3.",
+    "Quantum primitive / cost": "Durr-Hoyer maximum finding: O(m) queries per split of size m, amplified to failure probability at most 1/(3n). Total U_Q = O(n log^2 n) queries on balanced instances (the source states O(n log n) without amplification). Quantum lower bound L_Q = Omega(n).",
+    "Classical comparator / cost": "All classical randomized algorithms in the oracle model: L_C = Omega(n^2) queries (own derivation, planted-pair reduction from search). Standard exhaustive farthest-pair procedure: U_C = O(n^2) queries on balanced instances. Classical query complexity is Theta(n^2).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Task-wide, in the distance-oracle query model; worst case over balanced instances; bounded error. The end-to-end comparison is indeterminate because the oracle implementation and the coherent cluster-membership access are unspecified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The catalogue's 'polynomial query speedup' survives as a quadratic query-model type (g = 1/2). The source's O(n log n) omits an O(log n) amplification factor, which does not change the type. The end-to-end type is not determined; this is consistent with the catalogue's caveat 'runtime depends on data access'.",
+    "Scientific cautions": "Primary full texts could not be retrieved; source bounds were checked through secondary summaries. The classical and quantum lower bounds are own derivations from standard search lower bounds. The balanced-hierarchy promise is taken from the source; unbalanced instances change the costs (classical up to Theta(n^3), quantum O(n^2 log n)). Gate-level cost: coherent access to cluster membership costs O(m) per Grover iteration with an active lookup, which can erase the gate-level advantage below the root split unless QRAM is assumed. With an explicit distance matrix, Proposition 2 forces Omega(n^2) reads for every procedure. Clustering quality is identical to the classical heuristic; only speed changes.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Query model: S <= U_C/L_Q = O(n^2)/Omega(n) = O(n). End to end: no ceiling derived (oracle implementation unspecified).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Distance-oracle queries, worst case over balanced instances, bounded error",
+    "Type evidence": "Omega(n/log^2 n) <= S <= O(n), from L_C = Omega(n^2), U_C = O(n^2), L_Q = Omega(n) and U_Q = O(n log^2 n). g = 1/2, k = 2 (quadratic).",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Instances are restricted to balanced hierarchies (each split leaves at least a quarter of the cluster on each side, as in the source's complexity statement); the output must include every split's seed pair; overall success probability is fixed at 2/3."
+   },
+   "taxonomy": {
+    "task_family": "Unsupervised learning: clustering",
+    "subfamily": "Hierarchical divisive clustering in a distance-oracle query model, classical hierarchy output"
+   },
+   "nominal_claim": {
+    "statement": "Polynomial query speedups; runtime depends on data access. Quantum algorithms combine distance estimation with Grover search, minimum finding and amplitude amplification to reduce queries to distance or data oracles [358,340,214,336].",
+    "source": "Quantum Algorithm Zoo, entry 'Clustering and Nearest-Neighbor Classification'",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Queries to distance or data oracles"
+   },
+   "contract": {
+    "task": "Divisive clustering in which each split uses a farthest pair as the seeds and assigns points to the closer seed, recursing to singletons",
+    "claim_under_test": "A polynomial reduction in distance-oracle queries: quantum O(n log n) versus classical Theta(n^2) in the balanced case",
+    "input": {
+     "classical": "Classical oracle Dist(i,j) for i, j in [n]",
+     "quantum": "Coherent oracle |i,j,b> -> |i,j,b XOR Dist(i,j)> plus classical calls; implementation unspecified"
+    },
+    "output": "Classical hierarchy with the seed pair of each split",
+    "accuracy": "Exact farthest pair at each split (any farthest pair when tied); exact assignment to the closer seed",
+    "reliability": "Success probability at least 2/3 overall",
+    "instances": {
+     "N": "n = number of points",
+     "family": "Arbitrary distance functions (including metrics) whose divisive hierarchy is balanced",
+     "parameters_and_scaling": "Distances are O(log n)-bit words. Hierarchy depth is O(log n) under the balance promise. The number of splits is n-1. No dimension parameter, because access is through the oracle only."
+    },
+    "workload": "M = 1: one clustering of one instance",
+    "resource": {
+     "measure": "Distance-oracle queries (end to end recorded as not determined)",
+     "statistic": "Worst case over admissible instances, bounded error"
+    },
+    "comparator": "All classical randomized algorithms in the same oracle model (lower bound); the standard exhaustive farthest-pair divisive clustering procedure (upper bound)",
+    "route": "Durr-Hoyer maximum finding per split (quant_find_max), followed by classical assignment queries"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract, audit-restricted)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None: the oracle is supplied (case (i), no per-instance construction).",
+     "number_of_runs": "1 (deterministic)",
+     "cost_per_run": "Sum over splits of [m(m-1)/2 + 2m] queries plus O(m^2) word operations. On balanced instances this totals Theta(n^2) queries [S2 (secondary), own derivation].",
+     "postprocessing": "O(n) word writes for the hierarchy",
+     "total": "Theta(n^2) oracle queries, and O(n^2) word operations plus n^2 times G_D if each query is charged at an implementation cost G_D (unspecified)."
+    },
+    "quantum": {
+     "construction": "Oracle supplied; coherent implementation cost unspecified (case (iii) if built from data). Unknown, not zero.",
+     "number_of_runs": "n-1 maximum-finding calls, each repeated O(log n) times so that the failure probability is at most 1/(3n)",
+     "cost_per_run": {
+      "preparation": "Uniform superposition over the pairs of the current cluster: O(log n) gates at the root. Lower levels need coherent access to the cluster member list: O(log n) with QRAM or O(m) gates per iteration with an active lookup. Unspecified by the source.",
+      "primitive": "O(m) Grover iterations per split, each with O(1) oracle calls charged as queries (the implementation cost G_D is unspecified)",
+      "measurement": "O(log n) qubits per run, giving a candidate pair; O(1) classical verification queries"
+     },
+     "postprocessing": "2m classical queries per split to assign points to the closer seed: O(n log n) queries in total, plus O(n) writes",
+     "total": "O(n log^2 n) oracle queries (own derivation; the source states O(n log n)). Gate cost is O(n log^2 n) times (G_D + G_membership) plus O(n log n) classical work, with G_D and G_membership unspecified.",
+     "oracle_charging": "Charged as queries; no implementation cost is available",
+     "shared_dependencies": "Assignment queries (O(n log n)) and hierarchy writes (O(n)) are common to both accounts and are charged once in each. The distance oracle's G_D is shared per call."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial query speedup for divisive clustering",
+     "comparator": "All classical randomized algorithms (oracle model)",
+     "L_C": "Omega(n^2) queries: own derivation, a planted farthest pair in a balanced ultrametric with distances in [1,2], reduced from search over n^2/4 candidates [S5]",
+     "U_C": "O(n^2) queries: standard procedure [S2 secondary], own summation",
+     "L_Q": "Omega(n) queries: BBBV search lower bound applied to the same planted family [S6]",
+     "U_Q": "O(n log^2 n) queries: Durr-Hoyer [S4] with amplification (the source gives O(n log n))",
+     "inequality_for_S": "Omega(n/log^2 n) <= S <= O(n)",
+     "propositions_used": "Evidence-to-claim matrix (L_C/U_Q and U_C/L_Q)",
+     "scope": "Task-wide in the query model, over balanced instances",
+     "assumptions": "Black-box oracle defines the task; bounded error; balanced promise",
+     "verdict": "Established advantage",
+     "ceiling": "O(n)",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "The classical lower bound holds for every bounded-error algorithm, and the quantum upper bound is O(n log^2 n). The ratio therefore diverges with log S / log C_C -> 1/2, and the quantum lower bound Omega(n) gives the ceiling."
+    },
+    {
+     "claim": "End-to-end speedup on the reference machine",
+     "comparator": "Same",
+     "L_C": null,
+     "U_C": "O(n^2 G_D)",
+     "L_Q": null,
+     "U_Q": "O(n log^2 n (G_D + G_membership)) plus classical control; G_D and G_membership unknown",
+     "inequality_for_S": "Not derivable",
+     "propositions_used": "None applicable without an implementation",
+     "scope": "Not determined",
+     "assumptions": "Oracle and membership-access implementation missing",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Oracle calls cannot be converted into gates without an implementation. Active-lookup membership access could make the gate cost of the lower levels Theta(n^2)."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Maximum-finding queries",
+      "cost": "O(n log^2 n) queries",
+      "S_j": "Omega(n/log^2 n)"
+     },
+     {
+      "name": "Assignment queries",
+      "cost": "O(n log n) queries",
+      "S_j": "Omega(n/log n)"
+     },
+     {
+      "name": "Classical control and output",
+      "cost": "O(n log n) word operations",
+      "S_j": "Not comparable in queries"
+     },
+     {
+      "name": "Oracle implementation and membership access",
+      "cost": "Unknown",
+      "S_j": "Unclassified"
+     }
+    ],
+    "dominant_component": "Maximum-finding queries: O(n log^2 n) against classical Theta(n^2)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None in the query model",
+     "End to end, open: per-query data access (interface) and coherent cluster-membership lookup (quantum overhead)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Aimeur, Brassard, Gambs, Quantum clustering algorithms, ICML 2007, pp. 1-8",
+     "identifier": "doi:10.1145/1273496.1273497",
+     "locator": "Abstract (full text not accessible: 404/403)",
+     "result": "Defines quantized divisive clustering, k-medians and neighbourhood-graph construction using Grover variants",
+     "status": "provided; abstract consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "Aimeur, Brassard, Gambs, Quantum speed-up for unsupervised learning, Machine Learning 90(2):261-287, 2013",
+     "identifier": "doi:10.1007/s10994-012-5316-5",
+     "locator": "Complexity table, as reported by a third-party summary; the PDF was fetched but could not be decoded",
+     "result": "Divisive clustering: classical Theta(n^2), quantum O(n log n) (balanced); oracle model with query counting",
+     "status": "provided; consulted only through a secondary summary"
+    },
+    {
+     "id": "S3",
+     "reference": "arXiv:2302.00566v3 (survey or research paper citing Aimeur et al.)",
+     "identifier": "arXiv:2302.00566",
+     "locator": "Sec. 2.2, Sec. 3.1, Table 1",
+     "result": "States that quantum divisive clustering runs in O(N log N), with farthest pair found in O(N) versus O(N^2) classically",
+     "status": "consulted (secondary)"
+    },
+    {
+     "id": "S4",
+     "reference": "Durr, Hoyer, A quantum algorithm for finding the minimum",
+     "identifier": "arXiv:quant-ph/9607014",
+     "locator": "Abstract",
+     "result": "Minimum (or maximum) found in O(c sqrt(N)) with success probability at least 1 - 2^-c",
+     "status": "consulted (abstract)"
+    },
+    {
+     "id": "S5",
+     "reference": "Standard randomized query lower bound for OR or unstructured search, Theta(N) (e.g. Buhrman and de Wolf, TCS 288, 2002)",
+     "identifier": null,
+     "locator": null,
+     "result": "Basis of the classical Omega(n^2) derivation",
+     "status": "not consulted; standard result"
+    },
+    {
+     "id": "S6",
+     "reference": "Bennett, Bernstein, Brassard, Vazirani, Strengths and weaknesses of quantum computing, SIAM J. Comput. 26(5), 1997",
+     "identifier": "arXiv:quant-ph/9701001",
+     "locator": null,
+     "result": "Quantum search lower bound Omega(sqrt(N))",
+     "status": "not consulted; standard result"
+    },
+    {
+     "id": "S7",
+     "reference": "Quantum Algorithm Zoo",
+     "identifier": "quantumalgorithmzoo.org",
+     "locator": "Entry 'Clustering and Nearest-Neighbor Classification' (text taken from the INPUT; page partially fetched)",
+     "result": "Nominal claim",
+     "status": "consulted partially"
+    },
+    {
+     "id": "S8",
+     "reference": "Sousa, Magano, Quantum algorithms for four problems in density peak clustering",
+     "identifier": "arXiv:2610.08498",
+     "locator": "Introduction",
+     "result": "Confirms that the Aimeur et al. black-box model counts distance-oracle queries",
+     "status": "consulted (secondary)"
+    },
+    {
+     "id": "S9",
+     "reference": "[214] Lloyd-Mohseni-Rebentrost; [336] Wiebe-Kapoor-Svore; [645] q-means; [646] Do you know what q-means?; [647] quantum coresets; [401] Tang 2021",
+     "identifier": "arXiv:1307.0411, 1401.2142, 1812.03584, 2308.09701, 2306.02826, 1811.00414",
+     "locator": null,
+     "result": "Other algorithms in the entry (candidate variants)",
+     "status": "provided; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Primary locators",
+     "reason": "Full texts of [358] and [340] were not accessible",
+     "evidence_needed": "Section and theorem numbers for the O(n log n) and Theta(n^2) statements"
+    },
+    {
+     "field": "Oracle implementation",
+     "reason": "The black box has unspecified cost",
+     "evidence_needed": "Gate cost G_D of a coherent distance oracle from an explicit data representation"
+    },
+    {
+     "field": "Cluster-membership access",
+     "reason": "Coherent indexing of cluster pairs at the lower levels is unspecified",
+     "evidence_needed": "QRAM or active-lookup cost per Grover iteration"
+    },
+    {
+     "field": "End-to-end type",
+     "reason": "Missing implementation costs",
+     "evidence_needed": "Matched gate-level accounts for both sides"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z89-1",
+   "field": "Input",
+   "change": "Distances supplied as an explicit n x n matrix in classical memory instead of a coherent oracle",
+   "expected_effect": "Proposition 2 (common-witness sensitivity of the farthest pair) forces Omega(n^2) reads for every procedure, against classical O(n^2): a bounded ceiling and a shared-interface bottleneck."
+  },
+  {
+   "based_on": "Z89-1",
+   "field": "Input",
+   "change": "Explicit Euclidean vectors in R^d with QRAM or active-lookup oracle construction",
+   "expected_effect": "Adds the cost of reading n*d input words and a per-query G_D; geometric classical methods (exact or approximate diameter) become admissible comparators and may narrow the speedup."
+  },
+  {
+   "based_on": "Z89-1",
+   "field": "Output",
+   "change": "Partition only, without seed pairs",
+   "expected_effect": "The planted-pair classical lower bound no longer applies directly; a new lower-bound argument is needed."
+  },
+  {
+   "based_on": "Z89-1",
+   "field": "Instances",
+   "change": "Unbalanced hierarchies allowed",
+   "expected_effect": "Classical cost up to Theta(n^3), quantum O(n^2 log n); g is about 1/3 instead of 1/2."
+  },
+  {
+   "based_on": "Z89-1",
+   "field": "Route",
+   "change": "Quantum k-medians or c-neighbourhood graph of [358]/[340], q-means [645]/[646], or quantum coresets [647]",
+   "expected_effect": "Different tasks, with polynomial query improvements under their own access models (QRAM)."
+  },
+  {
+   "based_on": "Z89-1",
+   "field": "Comparator",
+   "change": "Dequantized or sampling-access classical algorithms [401] for amplitude-encoding methods [214]",
+   "expected_effect": "Can remove proposed exponential advantages."
+  }
+ ]
+}

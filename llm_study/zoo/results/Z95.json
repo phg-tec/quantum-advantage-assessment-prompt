@@ -1,0 +1,369 @@
+{
+ "written_assessment": "Z95-1 — Amplified Impatient Learning for BATTLESHIP/SMALLSHIP(d) (Hunziker, Meyer, Park, Pommersheim and Rothstein, \"The geometry of quantum learning\", arXiv:quant-ph/0309059, Quantum Inf. Process. 9:321–341, 2010). Verdict: Established advantage in the oracle-query model. The advantage is quadratic (Polynomial, g = 1/2, k = 2) and holds against every classical procedure that accesses the hidden concept only through the same oracles. The headline algorithm is the first one the Zoo entry describes: the quadratic query improvement for learning cyclic intervals of fixed length [224]. The task is exact identification of a hidden concept b_a, the cyclic interval of d = 2r+1 consecutive elements of Z_N centred at a. The length d is fixed and N grows (the source's SMALLSHIP(d) regime, §6). The output is the classical label a (ε = 0, i.e. exact identification) with bounded failure probability. The quantum learner queries the membership oracle |x,b⟩ ↦ |x, b⊕b_a(x)⟩ coherently; the Amplified Impatient Learning routine (§4, Theorem 4.1) also uses a quantum equivalence oracle. The classical comparator receives the same oracles classically. Theorem 6.1 states that the routine uses O(√N) queries and succeeds with probability at least max{1−s², s²}, where s = O(1/√N). Theorem 6.1 also gives a matching quantum lower bound Ω(√(N/d)), derived from Servedio–Gortler (survey Theorem 4.3, Ω(1/√γ) with γ = min{d/N, 1/3}). For this class an equivalence query can be simulated by two membership queries. On the classical side, the source and the survey's Theorem 4.2 (Ω(1/γ)) give Ω(N/d) membership queries. An own adversary/Yao derivation extends this to randomized learners with success probability 2/3 that may also use equivalence queries: an all-negative transcript rules out at most d+1 targets per query, so success ≤ (Td+1)/N. A simple deterministic classical learner matches this bound. It queries 0, d, 2d, … (at most ⌈N/d⌉ queries; every cyclic interval of length d contains one of these points) and then binary-searches the boundary in ⌈log₂ d⌉ queries. Together the bounds give L_C/U_Q ≤ S ≤ U_C/L_Q with both sides Θ(√(N/d)), so the query separation is Θ(√N) for fixed d.\n\nThe certificate is a query-model result. The end-to-end type stays Not determined, for three reasons. First, the source gives no implementation of the membership or equivalence oracle, so oracle calls cannot be charged on the reference machine. Second, the source does not cost the Fourier transform over Z_N for general N or the impatient-learning transforms S_C and W_C. Third, an end-to-end classical lower bound needs the oracle to stay a black box: if the predicate circuit were supplied in readable form, the classical controller could read a directly in O(log N) work. An own derivation suggests the separation would survive at polylogarithmic overhead under one premise: each oracle call costs polylog(N) operations on both sides, and the non-oracle work per iteration is also polylogarithmic. For example, the alternative route of Grover search for a point inside the interval (O(√(N/d)) membership queries, the route the source itself proposes for BIGSHIP) followed by an O(log d) binary search needs no equivalence oracle and has polylogarithmic diffusion cost per iteration. This remains a candidate variant and is not certified. The oracle-call term dominates the query account, with S_j = Θ(√N). No limiting mechanism applies within the contract, so the label is None.\n\nThe Zoo's label for the entry is \"polynomial to superpolynomial, depending on the access model\". For this record it survives as a quadratic query-model speedup, which matches the entry's sentence on cyclic intervals of fixed length. The superpolynomial part of the label belongs to other contracts in the entry and is not supported by this record. These are the Servedio–Gortler efficient-learnability separation, which assumes one-way functions or hard factoring; the Harrow–Rosenbaum oracle with internal randomness; and the Yamasaki et al. and Molteni et al. constructions, which rest on hardness hypotheses. They are listed as candidate variants. Three minor discrepancies remain. (i) The entry says \"from membership queries\", but the analysed routine also uses equivalence queries. For this concept class this does not change the scaling, because two membership queries simulate an equivalence query. (ii) The speedup is quadratic only for fixed or slowly growing d: S = Θ(√(N/d)), and Amplified Impatient Learning is far from optimal in the BIGSHIP regime d = αN (Ω(√N/log N) queries against O(log N) for Grover plus binary search, and classically about O(log N)). (iii) No gate-level or end-to-end claim is supported by the source. Sources consulted: the arXiv abstract and the ar5iv full text of Hunziker et al.; the ar5iv text of the Arunachalam–de Wolf survey (§4.1, §5.1); and the arXiv abstract of the Servedio–Gortler preprint. The other references in the entry were seen only as citations.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z95-1",
+    "Algorithm": "Amplified Impatient Learning (Hunziker, Meyer, Park, Pommersheim, Rothstein, 'The geometry of quantum learning', arXiv:quant-ph/0309059; QIP 9:321-341, 2010) applied to BATTLESHIP / SMALLSHIP(d): learning a cyclic interval of fixed length d in Z_N",
+    "Family": "Learning Classical Functions from Queries and Examples (Quantum Algorithm Zoo entry)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Exact learning of a hidden concept b_a(x)=1 iff a-x ∈ {-r,...,r} mod N (cyclic interval of d=2r+1 elements of Z_N, d fixed); output the label a.",
+    "Input access": "Quantum: coherent membership oracle U|x,b>=|x,b⊕b_a(x)> plus quantum equivalence oracle (phase on the target concept); classical: the same membership and equivalence oracles queried classically. Oracle implementation not specified (black box).",
+    "Output and accuracy": "Classical label a (exact identification, ε=0), success probability ≥ 2/3 (AIL: ≥ max{1-s²,s²} with s=O(1/√N)).",
+    "Quantum primitive / cost": "Fourier preparation F†|0>, one membership query, impatient-learning transform S_C, m≈π/(4θ) amplitude-amplification rounds W_C U_δ0 W_C† U_δc̄; total O(1/s)=O(√N) oracle queries (S1 Thm 4.1, Thm 6.1); matching lower bound Ω(√(N/d)) (S1 Thm 6.1 via S3 Thm 4.3). Gate cost of F, S_C, W_C and of oracles not given.",
+    "Classical comparator / cost": "Deterministic stride-d probing (⌈N/d⌉ queries) + binary search of boundary (⌈log2 d⌉ queries): O(N/d + log d) queries (own derivation); lower bound Ω(N/d) for every classical learner (S1 Thm 6.1 proof; S3 Thm 4.2; randomized/equivalence-query extension by own adversary+Yao derivation). Tight Θ(N/d).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle/query model, every classical procedure with the same membership (and equivalence) oracle access; worst-case target, bounded error; d fixed (SMALLSHIP). S_queries = Θ(√(N/d)) = Θ(√N); g=1/2, k=2 (quadratic). End-to-end not determined.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "Zoo label 'Polynomial to superpolynomial, depending on the access model'; for this algorithm the quadratic query improvement survives as a certified query-model type (Θ(√N) separation for fixed d). The superpolynomial part of the label belongs to other contracts of the entry (Servedio–Gortler under one-way functions/factoring, Harrow–Rosenbaum randomized oracle, Yamasaki et al., Molteni et al.) and is not supported here. The entry says 'from membership queries' while AIL also uses equivalence queries (harmless for this class: 2 membership queries simulate an equivalence query; a Grover+binary-search route uses membership queries only). No end-to-end claim is supported because oracle and transform implementations are unspecified.",
+    "Scientific cautions": "Separation is Θ(√(N/d)), so it shrinks as d grows; in BIGSHIP (d=αN) AIL needs Ω(√N/log N) queries and is beaten by Grover+binary search, with classical cost O(log N), so there is no growing advantage there. The end-to-end classical lower bound needs the oracle to stay a black box (a readable predicate circuit reveals a in O(log N) work). Gate costs of the QFT over Z_N (general N) and of S_C/W_C are not given in the source. The randomized classical lower bound with equivalence queries is an own derivation. Amplified Impatient Learning is not the unique optimal route; Kothari's general learner (S4, via S3 Thm 4.8) is slightly worse here (O(√(N/log N)·log N)).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Query model: S = O(√(N/d)) from U_C=O(N/d+log d) and L_Q=Ω(√(N/d)) (valid for all quantum procedures with the oracle interface); together with the lower ratio, S = Θ(√N) for fixed d. End-to-end: no ceiling derived (oracle implementation unspecified).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle queries (membership + equivalence), worst-case target, bounded error, d fixed.",
+    "Type evidence": "C_C^queries = Θ(N/d) (S1 Thm 6.1 lower bound Ω(N/d); S3 Thm 4.2; own matching upper bound and randomized extension); C_Q^queries = Θ(√(N/d)) for fixed d (S1 Thm 6.1 upper O(√N) and lower Ω(√(N/d))). g = lim log S/log C_C = 1/2, k = 2.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None (the fixed-d SMALLSHIP regime is the source's own regime; the audit promise adds bounded error 2/3 and matched oracle access for the classical comparator)."
+   },
+   "taxonomy": {
+    "task_family": "Learning and inference",
+    "subfamily": "Exact concept learning from membership (and equivalence) queries — classical output (identified concept)"
+   },
+   "nominal_claim": {
+    "statement": "Polynomial to superpolynomial, depending on the access model; Fourier transforms and amplitude amplification give quadratic query improvements for learning cyclic intervals of fixed length from membership queries [224].",
+    "source": "Quantum Algorithm Zoo, entry 'Learning Classical Functions from Queries and Examples' (text provided in the input), citing Hunziker et al. [224]",
+    "claimed_type": "Polynomial (quadratic) for this algorithm; entry label 'Polynomial to superpolynomial'",
+    "claimed_resource": "Queries"
+   },
+   "contract": {
+    "task": "Exact identification of the hidden cyclic interval b_a ⊂ Z_N of fixed length d=2r+1 (SMALLSHIP(d)).",
+    "claim_under_test": "Quantum query complexity O(√N) versus classical Ω(N) (fixed d): quadratic query improvement.",
+    "input": {
+     "classical": "Classical membership oracle x ↦ b_a(x) and equivalence oracle c ↦ [c = b_a]; black box, implementation not specified.",
+     "quantum": "Coherent membership oracle |x,b> ↦ |x,b⊕b_a(x)> (phase-kickback form used) and coherent equivalence oracle U_δc̄; black box, implementation not specified."
+    },
+    "output": "Classical label a ∈ Z_N (the target concept).",
+    "accuracy": "Exact (ε = 0).",
+    "reliability": "Success probability ≥ 2/3 on every target (AIL achieves ≥ max{1-s²,s²}).",
+    "instances": {
+     "N": "Domain size |Z_N| = number of concepts.",
+     "family": "All cyclic intervals of length d in Z_N, d fixed odd, 1 ≤ d < N/2.",
+     "parameters_and_scaling": "N grows; d fixed (SMALLSHIP); ε=0; δ fixed constant; register width ⌈log2 N⌉ for x and for the concept label, plus ancillas; output length ⌈log2 N⌉ bits; M=1."
+    },
+    "workload": "One learning task (M=1), single run.",
+    "resource": {
+     "measure": "Oracle queries (membership + equivalence); end-to-end logical work assessed separately",
+     "statistic": "Worst case over targets, bounded error (classical: worst-case randomized)"
+    },
+    "comparator": "Best documented classical learner: stride-d probing plus binary search (O(N/d+log d)), matched by the Ω(N/d) lower bound for all classical learners with the same oracle access.",
+    "route": "Amplified Impatient Learning (S1 §4, Thm 4.1; §6 Thm 6.1)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable (no instance-dependent construction; oracle supplied)",
+      "evidence": "Contract"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic)",
+      "evidence": "Own derivation"
+     },
+     "cost_per_run": {
+      "expression": "≤ ⌈N/d⌉ + ⌈log2 d⌉ + O(1) oracle queries, plus O(1) word operations per query",
+      "unit": "oracle queries (word-RAM operations for control)",
+      "conditions": "Classical black-box oracle; each oracle call charged as one query (implementation unspecified)",
+      "evidence": "Own derivation: every cyclic interval of d consecutive elements contains one point of {0,d,2d,...,(⌈N/d⌉-1)d} (all gaps ≤ d); after a hit at x, a ∈ [x-r,x+r] and the boundary is found by binary search."
+     },
+     "postprocessing": {
+      "expression": "O(1)",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "Θ(N/d) queries (upper O(N/d+log d); lower Ω(N/d) for every randomized classical learner at success 2/3)",
+      "unit": "oracle queries",
+      "evidence": "S1 Thm 6.1 (proof, membership-only Ω(N/d)); S3 Thm 4.2 (Ω(1/γ), γ=min{d/N,1/3}); own adversary/Yao extension: along the all-negative transcript each membership query rules out ≤ d targets and each equivalence query ≤ 1, so success ≤ (Td+1)/N."
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Not specified; instance-independent circuit for F, S_C, W_C (case (i)); oracles supplied as black boxes",
+      "case": "(i)",
+      "evidence": "S1 §4 (no gate-level description of costs)"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = 1 (success ≥ max{1-s²,s²} ≥ 2/3 for small s); constant repetitions if amplification is needed",
+      "evidence": "S1 Thm 4.1"
+     },
+     "cost_per_run": {
+      "preparation": {
+       "expression": "F†|0> on ⌈log2 N⌉ qubits (Fourier transform over Z_N); gate cost not stated in the source",
+       "unit": "gates",
+       "evidence": "S1 §4"
+      },
+      "primitive": {
+       "expression": "1 + 2m membership queries and m equivalence queries, m = ⌊π/(4θ) - 1/2⌉, sin θ = s, total O(1/s) = O(√N) queries; plus S_C and m applications of W_C, W_C† (gate cost not stated)",
+       "unit": "oracle queries (charged as queries; implementation unspecified)",
+       "evidence": "S1 Thm 4.1, Thm 6.1"
+      },
+      "measurement": {
+       "expression": "Computational-basis measurement of the ⌈log2 N⌉-qubit concept register; outcome is the label a",
+       "unit": "measurements",
+       "evidence": "S1 §4"
+      }
+     },
+     "postprocessing": {
+      "expression": "O(1) (read the label)",
+      "evidence": "S1 §4"
+     },
+     "total": {
+      "expression": "Θ(√N) oracle queries for fixed d (upper O(√N), lower Ω(√(N/d))); non-oracle gate count unknown (never zero)",
+      "unit": "oracle queries",
+      "evidence": "S1 Thm 6.1; S3 Thm 4.3"
+     },
+     "shared_dependencies": "Both accounts charge oracle calls as unit queries to the same black-box concept; no oracle implementation is charged on either side, so the comparison stays in the query model and nothing is double counted."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic query improvement for exact learning of fixed-length cyclic intervals",
+     "comparator": "All classical learners with the same membership/equivalence oracle access (tight Θ(N/d))",
+     "L_C": "Ω(N/d) queries (S1 Thm 6.1; S3 Thm 4.2; own randomized extension)",
+     "U_C": "O(N/d + log d) queries (own derivation)",
+     "L_Q": "Ω(√(N/d)) queries for every quantum learner (S1 Thm 6.1 via S3 Thm 4.3; equivalence query = 2 membership queries)",
+     "U_Q": "O(√N) queries (S1 Thm 6.1, AIL); also O(√(N/d)+log d) by Grover + binary search",
+     "inequality_for_S": "Ω(N/d)/O(√N) ≤ S ≤ O(N/d)/Ω(√(N/d)); for fixed d, S = Θ(√N)",
+     "propositions_used": [
+      "Evidence-to-claim matrix: L_C/U_Q and U_C/L_Q"
+     ],
+     "scope": "Oracle/query model; all classical procedures; worst-case target; bounded error; d fixed",
+     "assumptions": "Black-box oracles; each call counted as one query on both sides",
+     "verdict": "Established advantage",
+     "ceiling": "S = O(√(N/d))",
+     "type": "Polynomial",
+     "g": 0.5,
+     "k": 2,
+     "justification": "The classical lower bound Ω(N/d) holds for every classical learner, and the quantum route uses O(√N) queries, so S grows like √N for fixed d. The matching quantum lower bound Ω(√(N/d)) and the classical upper bound O(N/d) make the ratio tight, so g = 1/2 (quadratic)."
+    },
+    {
+     "claim": "End-to-end logical-work advantage",
+     "comparator": "Same classical learner on the reference machine",
+     "L_C": null,
+     "U_C": "O(N/d · c_or) word operations, where c_or is the unspecified oracle cost",
+     "L_Q": null,
+     "U_Q": "O(√N · (c_or,Q + g_iter)), where g_iter (gate cost of F, S_C, W_C) is unspecified",
+     "inequality_for_S": "Not derivable without oracle and transform implementation costs",
+     "propositions_used": [],
+     "scope": "Reference machine, end-to-end work",
+     "assumptions": "Oracle implementation unspecified; the classical lower bound transfers to work only if the oracle remains a black box with at least unit cost per call",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source counts only queries. It gives no gate cost for the oracles, the QFT over Z_N or the impatient-learning transforms. Under a white-box oracle the classical side could read a directly. The end-to-end type therefore stays Not determined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle calls (membership + equivalence)",
+      "cost": "Θ(√N) queries",
+      "S_j": "Θ(√N) against classical Θ(N) queries"
+     },
+     {
+      "name": "Non-oracle quantum gates (F, S_C, W_C per iteration)",
+      "cost": "O(√N) iterations × unspecified per-iteration gate cost",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Measurement / readout",
+      "cost": "⌈log2 N⌉ single-qubit measurements, one run",
+      "S_j": "Θ(N/log N) (not limiting)"
+     }
+    ],
+    "dominant_component": "Oracle calls in the query model (Θ(√N) against classical Θ(N)); end-to-end dominance undetermined because the gate cost per iteration is unknown",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting within the query contract",
+     "Caution (not the label): the end-to-end extension depends on oracle implementation and transform cost (interface/overhead); the advantage erodes as d grows (Θ(√(N/d)), unfavorable scaling in the d-dependence)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "M. Hunziker, D. A. Meyer, J. Park, J. Pommersheim, M. Rothstein, 'The geometry of quantum learning', Quantum Information Processing 9:321-341 (2010)",
+     "identifier": "arXiv:quant-ph/0309059; doi:10.1007/s11128-009-0129-6",
+     "locator": "§1 (oracle definitions); §4 Thm 4.1 (AIL success ≥ max{1-s²,s²}, sample complexity 2m+1, m equivalence queries); §6 eq. 6.3 and Thm 6.1 (SMALLSHIP O(√N), classical Ω(N/d), quantum Ω(√(N/d)); BIGSHIP Ω(√N/log N) and Grover+binary search O(log N)); §8 Conjectures 1–2 (γ = min{d/N,1/3})",
+     "result": "Defines the algorithm and the query bounds on both sides",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "R. A. Servedio, S. J. Gortler, 'Equivalences and separations between quantum and classical learnability', SIAM J. Comput. 33(5):1067-1092 (2004)",
+     "identifier": "doi:10.1137/S0097539704412910; preprint arXiv:quant-ph/0007036",
+     "locator": "Abstract of the preprint; results used through S3 Thm 4.2, Thm 4.3, Cor 4.4, Thm 5.1, Thm 5.2",
+     "result": "Quantum lower bound Ω(1/√γ) used by S1 for SMALLSHIP; polynomial relation D = O(n Q³); computational separations under factoring or one-way-function assumptions",
+     "status": "Provided; only the arXiv preprint abstract was consulted (journal version not consulted)"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Arunachalam, R. de Wolf, 'Guest Column: A Survey of Quantum Learning Theory', ACM SIGACT News 48(2):41-67 (2017)",
+     "identifier": "arXiv:1701.06806",
+     "locator": "§4.1 Thm 4.2 (classical Ω(max{1/γ, log|C|}), O(log|C|/γ)), Thm 4.3 (quantum Ω(max{1/√γ, log|C|/n})), Cor 4.4, Thm 4.6, Thm 4.8 (Kothari); §5.1 Thm 5.1, 5.2",
+     "result": "General query bounds for exact learning, used for L_C and L_Q",
+     "status": "Provided and consulted (ar5iv text, first 100k characters)"
+    },
+    {
+     "id": "S4",
+     "reference": "R. Kothari, 'An optimal quantum algorithm for the oracle identification problem' (STACS 2014), as cited in S3 [Kot14]",
+     "identifier": null,
+     "locator": "S3 Thm 4.6, Thm 4.8",
+     "result": "General quantum exact learner O(√((1/γ)/log(1/γ))·log|C|)",
+     "status": "Cited in S3; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "L. K. Grover, fast quantum search (cited as [32] in S1)",
+     "identifier": null,
+     "locator": "S1 §6 (used for BIGSHIP route)",
+     "result": "O(√(N/d)) membership queries to find a point inside the interval",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "Quantum Algorithm Zoo, entry 'Learning Classical Functions from Queries and Examples'",
+     "identifier": null,
+     "locator": "Entry text supplied in the input",
+     "result": "Nominal claim",
+     "status": "Provided as text in the input; website not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "A. W. Harrow, D. J. Rosenbaum, 'Uselessness for an oracle model with internal randomness', QIC 14(7/8):608-624 (2014)",
+     "identifier": "arXiv:1111.1462",
+     "locator": null,
+     "result": "Query separation for a randomized-oracle Simon variant (other contract in the entry)",
+     "status": "Provided; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "H. Yamasaki, N. Isogai, M. Murao, 'Advantage of quantum machine learning from general computational advantages', npj Quantum Information 12, 125 (2026)",
+     "identifier": "arXiv:2312.03057",
+     "locator": null,
+     "result": "Learning separation under average-case hardness assumptions (other contract)",
+     "status": "Provided; not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "R. Molteni, C. Gyurik, V. Dunjko, 'Exponential quantum advantages in learning quantum observables from classical data', npj Quantum Information 12, 19 (2026)",
+     "identifier": "arXiv:2405.02027",
+     "locator": null,
+     "result": "Separation unless BQP ⊆ P/poly (other contract)",
+     "status": "Provided; not consulted"
+    },
+    {
+     "id": "S10",
+     "reference": "S. Arunachalam, R. de Wolf, 'Optimal Quantum Sample Complexity of Learning Algorithms', JMLR 19(71):1-36 (2018)",
+     "identifier": "arXiv:1607.00932",
+     "locator": null,
+     "result": "Quantum examples give at most constant-factor improvements in PAC/agnostic sample complexity (other contract)",
+     "status": "Provided; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation (membership and equivalence)",
+     "reason": "S1 treats the oracles as black boxes; no gate cost is given",
+     "evidence_needed": "A declared reversible circuit or access architecture for b_a with its cost on both sides, plus the premise that the classical side cannot inspect it"
+    },
+    {
+     "field": "Gate cost of F (QFT over Z_N for general N), S_C and W_C",
+     "reason": "S1 counts only queries",
+     "evidence_needed": "Gate-level construction of the impatient-learning transforms and the QFT over Z_N, with error budget"
+    },
+    {
+     "field": "Explicit constant in O(√N) / value of s for SMALLSHIP",
+     "reason": "S1 gives eigenvalues (eq. 6.3) but no closed-form query count",
+     "evidence_needed": "Closed-form s(N,d) or numerical constants, needed for any finite-size crossover"
+    },
+    {
+     "field": "Randomized classical lower bound including equivalence queries",
+     "reason": "S1 states Ω(N/d) for the membership oracle only; the extension is an own derivation",
+     "evidence_needed": "A published statement, or a check of the own adversary/Yao argument"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z95-1",
+   "field": "Route",
+   "change": "Replace Amplified Impatient Learning with Grover search for a point inside the interval (O(√(N/d)) membership queries) followed by an O(log d) classical binary search; no equivalence oracle.",
+   "expected_effect": "Same Θ(√(N/d)) query scaling, using membership queries only, which matches the Zoo wording; non-oracle cost per iteration is polylog(N) (uniform superposition over Z_N plus diffusion), which eases an end-to-end account."
+  },
+  {
+   "based_on": "Z95-1",
+   "field": "Input",
+   "change": "Membership oracle implemented by a declared polylog(N)-size reversible comparator circuit with hidden a, kept as a black box on both sides and charged in gates/word operations.",
+   "expected_effect": "End-to-end costs Θ̃(N/d) classical against Õ(√(N/d)) quantum, so a quadratic type would plausibly survive up to polylog factors; with a white-box circuit the classical side reads a in O(log N) and the advantage disappears."
+  },
+  {
+   "based_on": "Z95-1",
+   "field": "Input",
+   "change": "Concept supplied as an explicit N-bit truth table in classical memory, loaded into the quantum route by active lookup or QRAM.",
+   "expected_effect": "Classical learner still reads O(N/d) entries; an active-lookup oracle costs O(N) per quantum call, giving a Θ(N^{3/2}) quantum route, so the quadratic advantage is lost for that route unless a passive-QRAM assumption is made."
+  },
+  {
+   "based_on": "Z95-1",
+   "field": "Instances",
+   "change": "BIGSHIP regime d = αN, or d = N^β growing with N.",
+   "expected_effect": "S = Θ(√(N/d)): bounded or polylog for d = Θ(N) (classical about O(log N), and AIL is worse at Ω(√N/log N)); polynomial with g depending on β for d = N^β."
+  },
+  {
+   "based_on": "Z95-1",
+   "field": "Route",
+   "change": "MAJORITY concept class on Z_2^n (S1 Thm 7.1): AIL with O(√n) queries against a classical lower bound of n.",
+   "expected_effect": "Another quadratic query separation in a different instance family; a separate contract (task differs)."
+  },
+  {
+   "based_on": "Zoo entry (other algorithm)",
+   "field": "Resource",
+   "change": "Servedio–Gortler efficient (polynomial-time) exact learning from membership queries via Simon's algorithm with pseudorandom functions (S2; S3 Thm 5.2).",
+   "expected_effect": "Superpolynomial time separation under the named complexity hypothesis that one-way functions exist (or that factoring Blum integers is hard, Thm 5.1); query complexities stay polynomially related (S3 Cor 4.4)."
+  },
+  {
+   "based_on": "Zoo entry (other algorithm)",
+   "field": "Input",
+   "change": "Harrow–Rosenbaum oracle with internal (fresh hidden) randomness, a Simon variant (S7).",
+   "expected_effect": "Polynomial quantum queries against classical queries that reveal no information, so an unbounded query separation within that non-standard oracle model."
+  },
+  {
+   "based_on": "Zoo entry (other algorithm)",
+   "field": "Input",
+   "change": "Learning from classical examples: Yamasaki et al. parity of quantumly computed features (S8); Molteni et al. learning observables from classical data (S9).",
+   "expected_effect": "Superpolynomial separations under average-case hardness or BQP ⊄ P/poly hypotheses (named-hypothesis verdicts expected)."
+  },
+  {
+   "based_on": "Zoo entry (limitation)",
+   "field": "Input",
+   "change": "Quantum examples in distribution-free PAC/agnostic learning (S10).",
+   "expected_effect": "Sample complexity improves by at most a constant factor (bounded ceiling in samples)."
+  }
+ ]
+}

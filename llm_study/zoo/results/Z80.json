@@ -1,0 +1,330 @@
+{
+ "written_assessment": "Z80-1. Luongo–Shao relative-error log-determinant estimator (arXiv:2011.06475, AAAI 2026, Theorem 7), the headline algorithm of the Quantum Algorithm Zoo entry \"Estimating Determinants and Other Spectral Sums\". The sources support only an Indeterminate verdict. The task is to estimate ln det A to relative error ε with success probability at least 1−δ. A is an N×N positive semidefinite, s-sparse matrix with N = 2^n and ‖A‖ < 1/e, accessed through a sparse-entry oracle. The contract is restricted by the audit to s, κ and 1/ε at most polylog N (poly(n)) with δ fixed. This is the regime in which the Zoo's \"Superpolynomial\" label could hold. The verdict applies in the oracle (query) model, against the best documented classical methods. These are Chebyshev–Hutchinson stochastic trace estimation (Han et al., cited in [S2] as [62]) and a sublinear local estimator that this audit assembled from Montanaro–Shao's exact sparse matrix-function evaluation [S5, Prop. 5.3]. The end-to-end comparison is also Indeterminate, because no source specifies how the oracle is implemented.\n\nThe quantum side is fully specified. Theorem 7 of [S2] applies a singular-value-transformation polynomial approximation of ln to an (α, q, ε₁) block-encoding, then estimates the trace by amplitude estimation on a Hadamard test. It needs O(ακ/ε·log(log(ακ)/ε)·log(1/δ)) calls to U_A and U_A†. With sparse access, α = s ([S2] App. A.1, citing GSLW Lemma 48 [S7]). Each block-encoding call costs O(1) oracle queries plus polylog(N, s, 1/ε₁) gates. So U_Q = Õ(sκ/ε) queries, and the gate count carries an extra polylog N factor. Under the restriction, both are polylog N, i.e. poly(n). The relative-error contract matters: ‖A‖ < 1/e implies |ln det A| ≥ N, so the relative tolerance equals an additive tolerance of ε times the mean of −ln λ on the normalized trace. That is what makes the cost independent of N. An additive-error target on ln det itself would force ε' = ε/N and remove the N-independence. The output is a classical scalar, so readout is only the amplitude-estimation measurement with O(log 1/δ) median repetitions. The phase-estimation spectral-sampling route described by the Zoo is not the route of Theorem 7 in the current version of [S2]. That route is analysed in [S3] (Giovannetti–Lloyd–Maccone). Its headline O(log n/ε³) hides an O(κ log²κ·s²/ε³·log N·log²(s²/ε)) cost and a root-mean-square-error (Chebyshev) guarantee with no confidence amplification. It is listed as a candidate Route variant.\n\nThe classical side has only upper bounds. Han et al.'s method costs O(√κ·nnz·ε⁻²·log(κ/(εδ))) with nnz ≤ Ns, which is linear in N. The figure is taken from [S2]; the primary source was not consulted. The assembled local estimator works as follows. The diagonal entries of −ln A lie in [−ln λ_max, −ln λ_max + ln κ], so Hoeffding sampling of O((1+ln κ)²ε⁻²log(1/δ)) uniform diagonal indices suffices. Each entry ⟨i|p(A)|i⟩ for a degree-d polynomial approximation of ln is computed exactly with O(s^{d−1}) queries [S5]. This gives U_C = O((1+ln κ)²ε⁻²log(1/δ)·s^{d}) queries with d = O(√κ log(κ/ε)), which is independent of N. The Zoo's statement that classical cost is \"exponential in n\" is therefore not a lower bound. For fixed s, κ and ε a classical estimator uses O(1) queries in N. For κ = n^c with c < 2 it is subexponential in n, though still superpolynomial in n. No classical lower bound for normalized-trace or log-determinant estimation in the sparse-query model was found. Montanaro–Shao's Ω((s/2)^{(deg−1)/6}) bound [S5, Thm 1.8] covers single entries ⟨i|f(A)|j⟩, not traces. [S2] states that no lower bounds for trace estimation are known. No published DQC1- or BQP-hardness reduction for relative-error log-determinant estimation was found (Cade–Montanaro's DQC1 results concern Schatten norms [S8]). The evidence therefore consists of classical and quantum upper guarantees alone. They give an upper-bound ratio of N/(√κ ε) against Han et al. and exp(Θ(√κ log s·log(κ/ε)))/(sκ/ε) against the local method. Neither certifies a speedup type. Han et al. cannot supply a best-known certificate either: in part of the restricted regime the local estimator outperforms it, and that estimator has no published trace-level analysis.\n\nDiagnosis and missing evidence. The quantum account is dominated by the primitive (Õ(sκ/ε) oracle calls with polylog-gate block-encodings). Preparation of the maximally entangled register, O(log N) gates per run, and readout are lower order. No limiting cost can be assigned because no comparison is decided. Two of the source's choices erode the separation: the classical local method for slowly growing κ (classical competition), and any growth of κ or 1/ε with N (unfavourable scaling). The nominal Superpolynomial claim survives neither as a query-model type nor as an end-to-end type. Its discrepancy comes from the classical baseline: a worst-case dense-style cost is quoted, with no lower bound and no consideration of sublinear sparse-access classical estimators. A secondary discrepancy is that the Zoo attributes the phase-estimation method to the Luongo–Shao paper, whose stated log-determinant theorem uses singular value transformation instead. Three items would sharpen the result. The first is a classical query lower bound for relative-error normalized-trace or log-det estimation of s-sparse matrices with κ = poly(n), which would give an Established verdict in the query model. The second is a published DQC1- or BQP-hardness reduction to this task, which would give an advantage under a named complexity hypothesis. The third is an implementation cost for the sparse oracle, needed for any end-to-end statement. Several contracts were not assessed and are listed as candidate variants: constant s, κ and ε (expected bounded ceiling in N), explicit-data or QRAM input (loading cost of order nnz), additive-error output, the GLM route, and polynomially large κ (expected polynomial upper-bound ratio). This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z80-1",
+    "Algorithm": "Luongo–Shao quantum spectral-sum estimator, log-determinant version (Theorem 7: polynomial approximation of ln via singular value transformation on a block-encoding, plus trace estimation by amplitude estimation on a Hadamard test). Defining paper: A. Luongo and C. Shao, 'Quantum algorithms for spectral sums', AAAI 2026, arXiv:2011.06475 (consulted v2). The Zoo entry attributes the phase-estimation-on-maximally-mixed-state method to this paper.",
+    "Family": "Not assigned (Quantum Algorithm Zoo entry 'Estimating Determinants and Other Spectral Sums'; Zoo section label not verified)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Estimate ln det A = Σ_i ln λ_i for an N×N (N = 2^n) Hermitian positive semidefinite s-sparse matrix A with ‖A‖ < 1/e and condition number κ.",
+    "Input access": "Sparse-entry oracle (position and value of the j-th nonzero in row i). The quantum side queries it coherently and builds an (s, polylog, ε1) block-encoding (GSLW Lemma 48). The classical side has classical query access to the same oracle. The oracle implementation is not specified.",
+    "Output and accuracy": "Classical scalar estimate of ln det A with relative error ε (|est − ln det A| ≤ ε|ln det A|) and success probability ≥ 1−δ. Because ‖A‖ < 1/e, this equals additive error ε·mean(−ln λ) on the normalized trace.",
+    "Quantum primitive / cost": "O(ακ/ε·log(log(ακ)/ε)·log(1/δ)) calls to U_A and U_A† [S2, Thm 7]. With α = s this is Õ(sκ/ε) oracle queries, and the gate count adds a polylog(N, s, 1/ε) factor per call. Upper bound only; no quantum lower bound is known.",
+    "Classical comparator / cost": "(a) Han et al. stochastic Chebyshev trace estimation: O(√κ·nnz·ε⁻²·log(κ/(εδ))) with nnz ≤ Ns (cost quoted in [S2] as [62]). (b) Local sparse-access estimator assembled by this audit: Hoeffding sampling of diagonal entries of −ln A, each computed exactly with O(s^{d−1}) queries [S5, Prop 5.3], for O((1+ln κ)²ε⁻²log(1/δ)·s^{d}) queries with d = O(√κ log(κ/ε)), independent of N. Both are upper bounds; no classical lower bound is available.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle/query model with sparse-entry access. Audit restriction: s, κ, 1/ε ≤ polylog N and δ fixed. Comparator scope is the best documented classical methods (Han et al.) plus an admissible assembled upper bound (local estimator). Only upper bounds exist on both sides, so no ratio is certified. End-to-end status: Indeterminate, because the oracle implementation is unspecified and the result stays in the query model.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The Zoo claims a Superpolynomial speedup because classical cost is 'exponential in n'. That classical figure is a worst-case upper bound for full-matrix methods, not a lower bound, and it ignores sublinear sparse-access classical estimators. These have O(1) query cost in N for fixed s, κ, ε, and cost s^{O(√κ log(κ/ε))} in general. The nominal speedup survives neither as a certified query-model type nor as an end-to-end type; it remains an upper-bound gap only. Luongo–Shao themselves claim only sublinearity in N and competitiveness with classical methods. Secondary discrepancy: the Zoo attributes the phase-estimation spectral-sampling route to [S2], but Theorem 7 of [S2] uses singular value transformation and amplitude estimation; the phase-estimation route is analysed in [S3].",
+    "Scientific cautions": "(1) The relative-error contract with ‖A‖ < 1/e is a normalized-trace (DQC1-type) precision. An additive error on ln det would need ε/N precision and quantum cost linear in N. (2) The local classical estimator is the audit's own derivation from [S5, Prop 5.3] plus Hoeffding's inequality, and the degree bound d = O(√κ log(κ/ε)) for ln on a κ-ratio interval is a standard Chebyshev estimate assumed here. It gives an admissible U_C, not L_bk. (3) Montanaro–Shao's exponential classical lower bound covers single matrix entries, not traces, and does not transfer. (4) No DQC1- or BQP-hardness reduction for relative-error log-det was found; a reduction constructed here would not transfer a complexity premise. (5) [S3]'s O(log n/ε³) hides s², κ log²κ and log² factors, and its guarantee is a mean-square-error/Chebyshev bound without stated confidence amplification. (6) The AAAI 2026 version and v1 of [S2] were not read; the analysis uses arXiv v2. (7) Cost (a) is taken from [S2]'s citation; the Han et al. primary source was not consulted.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:2011.06475; arXiv:2504.11049",
+    "Speedup ceiling": "None established for the restricted regime. No quantum lower bound valid for all procedures is available. Note: for fixed s, κ, ε the classical local estimator uses O(1) queries in N (own derivation), which would give a bounded query-model ceiling in N; that regime is listed as a candidate variant.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query model (sparse-entry oracle calls); end-to-end logical work not determined because the oracle implementation is unspecified.",
+    "Type evidence": "Upper bounds only. U_Q = Õ(sκ/ε) queries; U_C = min{O(N s√κ ε⁻² log(κ/(εδ))), O((1+ln κ)² ε⁻² log(1/δ) s^{O(√κ log(κ/ε))})}. No L_C, no L_bk from a published analysis, and no hardness premise, so g is undetermined.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Sparsity s, condition number κ and inverse accuracy 1/ε are restricted to at most polylog N (poly(n)) with δ fixed, which is the regime in which the Zoo's superpolynomial claim is stated; the input is the sparse-entry oracle model."
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra and matrix functions: spectral-sum (trace-of-matrix-function) estimation",
+    "subfamily": "Log-determinant estimation with a classical scalar output at relative error"
+   },
+   "nominal_claim": {
+    "statement": "Phase estimation on the maximally mixed state samples eigenvalues of a 2^n×2^n poly(n)-sparse Hermitian A given an entry oracle; Monte Carlo then estimates spectral sums such as log det A. Classical computation has worst-case cost exponential in n, so the method constitutes a superpolynomial quantum speedup.",
+    "source": "Quantum Algorithm Zoo, entry 'Estimating Determinants and Other Spectral Sums', citing [527] Luongo & Shao (arXiv:2011.06475) and [528] Giovannetti, Lloyd & Maccone (arXiv:2504.11049)",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Gate count / computational cost (poly(n,t) gates for Hamiltonian simulation versus classical worst case exponential in n); resource not stated precisely"
+   },
+   "contract": {
+    "task": "Estimate ln det A for a Hermitian PSD s-sparse A of dimension N = 2^n with ‖A‖ < 1/e and condition number κ.",
+    "claim_under_test": "Superpolynomial quantum speedup over classical computation for log-determinant estimation (Zoo label), evaluated in the query model and end to end.",
+    "input": {
+     "classical": "Classical query access to the sparse-entry oracle (row index, nonzero index → column index and value), with entries in O(log N)-bit words; the matrix is not stored explicitly.",
+     "quantum": "Coherent sparse-entry oracle, converted to an (s, polylog(N/ε1), ε1) block-encoding U_A ([S2] App. A.1, [S7] Lemma 48). The QRAM block-encoding alternative in [S2] is not part of this record."
+    },
+    "output": "Classical scalar estimate of ln det A",
+    "accuracy": "Relative error ε: |est − ln det A| ≤ ε|ln det A|, ε ∈ (0, 1/6) [S2, Thm 7]",
+    "reliability": "Success probability ≥ 1−δ, δ fixed constant",
+    "instances": {
+     "N": "Matrix dimension N = 2^n",
+     "family": "Hermitian PSD, s-sparse, ‖A‖ < 1/e, condition number κ, entries given by the oracle",
+     "parameters_and_scaling": "N grows. s, κ, 1/ε ≤ polylog N (audit restriction; their exact growth is otherwise left explicit). δ is fixed. Output length is O(1) words. M = 1."
+    },
+    "workload": "Single estimate for one matrix (M = 1); repetitions are internal to amplitude estimation and median amplification.",
+    "resource": {
+     "measure": "Oracle queries (primary); end-to-end logical work (status recorded)",
+     "statistic": "Worst case over admissible instances, with success probability ≥ 1−δ"
+    },
+    "comparator": "Best documented classical methods: Han et al. stochastic Chebyshev trace estimation (via [S2] [62]); stochastic Lanczos quadrature (cited in [S2]) considered with a similar cost. Admissible assembled upper bound: local sparse-access diagonal-sampling estimator based on [S5, Prop 5.3].",
+    "route": "[S2] Theorem 7 / Algorithm 1: SVT polynomial for ln, Hadamard-test trace estimation with amplitude estimation, median of O(log 1/δ) runs; block-encoding from the sparse oracle with α = s."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract, audit-restricted to the regime s, κ, 1/ε ≤ polylog N).",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None beyond the oracle interface; case (iii) does not apply because no access structure is built. Han et al. reads all nnz ≤ Ns nonzeros through the oracle (counted in the run cost). [S2, S4]",
+     "number_of_runs": "Han et al.: m = O(ε⁻² log(1/δ)) Rademacher probes. Local estimator: O((1+ln κ)² ε⁻² log(1/δ)) sampled diagonal indices (Hoeffding, own derivation).",
+     "cost_per_run": "Han et al.: O(√κ log(κ/ε)) sparse matrix–vector products of O(nnz) = O(Ns) operations each. Local estimator: O(s^{d−1}) oracle queries and O(d·s^{d}) arithmetic per diagonal entry, with d = O(√κ log(κ/ε)) [S5, Prop 5.3; degree bound assumed].",
+     "postprocessing": "Averaging the probe or sample values: O(R) word operations.",
+     "total": "U_C = min{O(√κ·Ns·ε⁻²·log(κ/(εδ))) [S2 quoting Han et al., upper bound, selected implementation], O((1+ln κ)²ε⁻²log(1/δ)·d·s^{d}) [own derivation, upper bound]}. In the restricted regime the first is N·polylog N and the second is (polylog N)^{O(√κ log(κ/ε))}, which is independent of N in queries. No lower bound is known."
+    },
+    "quantum": {
+     "construction": "Case (i): SVT phase factors for the degree-O(κ' log(1/ε)) polynomial approximating ln depend only on (κ, ε) and are instance-independent, reported as up-front classical precomputation (poly(degree)). The block-encoding circuit from the oracle is instance-independent apart from the oracle itself. Case (iii): no data loading, because data enter only through the oracle.",
+     "number_of_runs": "O(log(1/δ)) independent amplitude-estimation runs (median trick) [S2, Thm 7]",
+     "cost_per_run": "Preparation: maximally entangled or maximally mixed register plus Hadamard-test ancilla, O(log N) gates. Primitive: amplitude estimation with O(ακ/ε·log(log(ακ)/ε)) calls to U_A and U_A†, with α = s; each call is O(1) oracle queries plus polylog(N, s, 1/ε1) gates [S2, S7]; oracle calls are charged as queries because their implementation is unspecified. Measurement: readout of the amplitude-estimation phase register, O(log(sκ/ε)) qubits.",
+     "postprocessing": "Median of O(log 1/δ) estimates and rescaling by N: O(log 1/δ) word operations.",
+     "total": "U_Q = O(sκ/ε·log(log(sκ)/ε)·log(1/δ)) oracle queries plus O(sκ/ε·polylog(N, s, κ, 1/ε)·log(1/δ)) gates, excluding the oracle implementation cost. In the restricted regime this is polylog N queries. Upper bound only."
+    },
+    "shared_dependencies": "Both procedures access A only through the same sparse-entry oracle. Oracle evaluations are counted once per call on each side and are not added to gate counts, so nothing is double-counted. The cost of each oracle call (unknown, nonzero) is common to both sides when the oracle is a classical reversible circuit."
+   },
+   "comparisons": [
+    {
+     "resource": "Oracle queries (query model)",
+     "claim": "Superpolynomial speedup in N for relative-error log-det estimation with s, κ, 1/ε ≤ polylog N",
+     "comparator": "Han et al. (best documented, linear in nnz) and the local sparse-access estimator (assembled U_C)",
+     "L_C": null,
+     "U_C": "min{O(√κ Ns ε⁻² log(κ/(εδ))), O((1+ln κ)² ε⁻² log(1/δ) s^{O(√κ log(κ/ε))})} queries",
+     "L_Q": null,
+     "U_Q": "O(sκ/ε·log(log(sκ)/ε)·log(1/δ)) queries [S2, Thm 7 with α = s]",
+     "inequality_for_S": "Only upper bounds are available, so no inequality on S is certified. The upper-bound ratio U_C/U_Q = min{Θ̃(N/(√κ ε)), Θ̃(s^{O(√κ log(κ/ε))}/(sκ ε))} is not a bound on S.",
+     "propositions_used": [
+      "Evidence-to-claim matrix: classical and quantum upper guarantees alone give Indeterminate"
+     ],
+     "scope": "Sparse-entry oracle model; restricted regime s, κ, 1/ε ≤ polylog N; δ fixed; worst case",
+     "assumptions": [
+      "Block-encoding normalization α = s for sparse access [S7, Lemma 48 via S2]",
+      "Chebyshev degree d = O(√κ log(κ/ε)) for ln on the spectral interval (assumed standard estimate; used only for U_C)"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "[S2] gives a quantum upper bound polylogarithmic in N under the restriction. No source gives a classical query lower bound for normalized-trace or log-det estimation in the sparse model ([S2] states that none is known; [S5]'s lower bound concerns single entries). No published hardness reduction for this task was found. The best documented classical method (Han et al.) is outperformed in part of the regime by a local estimator that has no published trace-level analysis, so Han et al. cannot supply a best-known certificate."
+    },
+    {
+     "resource": "End-to-end logical work on the reference machine",
+     "claim": "Superpolynomial end-to-end speedup",
+     "comparator": "Same as above, with oracle calls charged at their implementation cost",
+     "L_C": null,
+     "U_C": "Query bounds above multiplied by the (unspecified) classical oracle-evaluation cost plus O(1) word operations per arithmetic step",
+     "L_Q": null,
+     "U_Q": "Query bound above multiplied by the (unspecified) coherent oracle implementation cost, plus O(sκ/ε·polylog(N, s, κ, 1/ε)·log(1/δ)) gates",
+     "inequality_for_S": "Not available",
+     "propositions_used": [
+      "Oracle calls charged at implementation cost (step 0); unknown cost is never zero"
+     ],
+     "scope": "Not determined",
+     "assumptions": [
+      "The oracle implementation is not specified by any source"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "No source specifies the oracle implementation, so the comparison stays in the query model. Even with a poly(n)-size oracle circuit, no end-to-end lower bound exists on either side."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Up-front SVT phase computation (instance-independent, case (i))",
+      "cost": "poly(κ log(1/ε)) classical, reported separately",
+      "S_j": "Excluded from the per-instance account"
+     },
+     {
+      "name": "Preparation (maximally entangled register and Hadamard ancilla)",
+      "cost": "O(log N) gates per coherent repetition, inside amplitude estimation: O(sκ/ε·log N·log(1/δ)) total",
+      "S_j": "Not determined (C_C^E2E has upper bounds only)"
+     },
+     {
+      "name": "Primitive (block-encoding calls in SVT and amplitude estimation)",
+      "cost": "O(sκ/ε·log(log(sκ)/ε)·log(1/δ)) oracle queries plus a polylog gate factor",
+      "S_j": "Not determined; the upper-bound ratio against Han et al. is Θ̃(N/(√κ ε))"
+     },
+     {
+      "name": "Measurement (amplitude-estimation readout)",
+      "cost": "O(log(sκ/ε)·log(1/δ)) measurements",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Classical postprocessing (median)",
+      "cost": "O(log 1/δ)",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "Primitive: Õ(sκ/ε) oracle queries (times polylog gates per call), set against classical upper bounds N·s·√κ/ε² (Han et al.) and s^{O(√κ log(κ/ε))}·(ln κ/ε)² (local estimator). No certified classical cost exists.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism assigned because no comparison is decided",
+     "Classical competition (potential): the local sparse-access estimator removes the N-dependence of the classical cost for bounded κ, s, ε",
+     "Unfavourable scaling (potential): growth of κ or 1/ε with N erodes the separation (quantum linear in κ/ε, Han et al. only √κ/ε²)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Estimating Determinants and Other Spectral Sums'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text (speedup label 'Superpolynomial', refs [527], [528])",
+     "supports": "Nominal claim and attribution of the phase-estimation method to [527]",
+     "status": "Provided and consulted (web page summary)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Luongo, C. Shao, 'Quantum algorithms for spectral sums', Proc. AAAI 40(29), 24178–24188 (2026)",
+     "identifier": "arXiv:2011.06475 (v2 consulted via HTML; the AAAI version and v1 full text were not read)",
+     "locator": "Theorem 7 / Algorithm 1 (log-det, relative error, O(ακ/ε·log(log(ακ)/ε)·log(1/δ)) calls); Lemma 5 (trace estimation); Section 1 (classical bound O(√κ‖A‖₀ε⁻² log(κ/(εδ))) from [62]); App. A.1 (sparse block-encoding, α = s); Conclusion ('not aware of any lower bounds for the trace estimation problem')",
+     "supports": "Quantum route U_Q, input model, accuracy notion, classical comparator cost, absence of lower bounds",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "V. Giovannetti, S. Lloyd, L. Maccone, 'A quantum algorithm for estimating the determinant' (2025)",
+     "identifier": "arXiv:2504.11049 (v2 consulted via HTML)",
+     "locator": "Eq. (1): O(κ(log κ)² s²/ε³·log n·log²(s²/ε)); parameter choices N_mc = (2Δ/(|μ|ε))², 2^m ≈ 4κ/(|μ|ε); Chebyshev error statement",
+     "supports": "The phase-estimation spectral-sampling route described by the Zoo (candidate Route variant); hidden dependencies of the O(log n/ε³) headline",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "Han et al., stochastic Chebyshev expansion for log-determinants / spectral sums (cited as [62] in S2)",
+     "identifier": null,
+     "locator": "Cost quoted in S2, Section 1",
+     "supports": "Classical upper bound O(√κ·nnz·ε⁻²·log(κ/(εδ)))",
+     "status": "Cited in S2; primary source not consulted, exact bibliographic identity not verified"
+    },
+    {
+     "id": "S5",
+     "reference": "A. Montanaro, C. Shao, 'Quantum and classical query complexities of functions of matrices' (STOC 2024)",
+     "identifier": "arXiv:2311.06999 (v3 consulted via HTML)",
+     "locator": "Proposition 5.3 (exact classical evaluation of ⟨i|p(A)|j⟩ with O(s^{deg−1}) queries); Theorem 1.8 (classical lower bound for entries); Theorems 1.5–1.7 (quantum bounds for entries)",
+     "supports": "Per-entry cost of the assembled local classical estimator; non-transfer of entry lower bounds to traces",
+     "status": "Consulted (found by search)"
+    },
+    {
+     "id": "S6",
+     "reference": "S. Gharibian, F. Le Gall, 'Dequantizing the quantum singular value transformation: hardness and applications to quantum chemistry and the quantum PCP conjecture', STOC 2022",
+     "identifier": "arXiv:2111.09079",
+     "locator": "Theorem 1.3 (informal; formal Theorem 4.1 not read): classical poly(s^d, 1/ε, log N) estimation of v†P(A)u for sparse A",
+     "supports": "Corroborates that constant-degree sparse matrix functions admit N-sublinear classical estimation",
+     "status": "Consulted partially (found by search)"
+    },
+    {
+     "id": "S7",
+     "reference": "A. Gilyén, Y. Su, G. H. Low, N. Wiebe, 'Quantum singular value transformation and beyond', STOC 2019",
+     "identifier": "arXiv:1806.01838",
+     "locator": "Lemma 48 (block-encoding of sparse matrices), as cited in S2",
+     "supports": "α = s for sparse access; gate cost per block-encoding call",
+     "status": "Cited in S2; not consulted directly"
+    },
+    {
+     "id": "S8",
+     "reference": "C. Cade, A. Montanaro, 'The quantum complexity of computing Schatten p-norms' (TQC 2018)",
+     "identifier": "arXiv:1706.09279",
+     "locator": "Abstract (DQC1 membership and hardness for Schatten p-norms of log-local Hamiltonians)",
+     "supports": "Evidence that DQC1-hardness is documented for Schatten norms, not for log-det",
+     "status": "Seen in search results; not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "S. Cifuentes, S. Wang, T. L. Silva, M. Berta, L. Aolita, 'Quantum computational complexity of matrix functions'",
+     "identifier": "arXiv:2410.13937",
+     "locator": "Abstract",
+     "supports": "BQP-completeness of matrix-element and local-measurement problems for f(A); no trace or log-det result",
+     "status": "Consulted (abstract only)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C (classical lower bound)",
+     "reason": "No query lower bound is documented for relative-error normalized-trace or log-det estimation of s-sparse matrices; [S5]'s bounds concern single entries.",
+     "evidence_needed": "A randomized classical query lower bound, superpolylogarithmic in N, for the restricted regime (κ, s, 1/ε ≤ polylog N)."
+    },
+    {
+     "field": "Hardness premise",
+     "reason": "No published DQC1- or BQP-hardness reduction to relative-error log-det estimation in the sparse model was found.",
+     "evidence_needed": "A published reduction (for example from DQC1-complete normalized trace estimation) to this task, which would allow 'Advantage under a named hypothesis'."
+    },
+    {
+     "field": "L_bk (best-known certificate)",
+     "reason": "Han et al. is outperformed in part of the regime by the local estimator, which has no published trace-level cost analysis; published classical costs are upper bounds.",
+     "evidence_needed": "A published tight cost analysis of the most competitive sparse-access classical method for this contract."
+    },
+    {
+     "field": "Oracle implementation cost",
+     "reason": "No source specifies how the sparse-entry oracle is implemented, so the end-to-end account is incomplete.",
+     "evidence_needed": "Gate cost of the coherent oracle and classical evaluation cost of the same oracle (for example, for a poly(n)-size circuit description)."
+    },
+    {
+     "field": "Quantum lower bound L_Q",
+     "reason": "[S2] reports no lower bound for quantum trace estimation.",
+     "evidence_needed": "Lower bound valid for all quantum procedures with sparse-oracle access, needed for any ceiling."
+    },
+    {
+     "field": "Degree of polynomial approximation of ln on the spectral interval",
+     "reason": "Used in the assembled classical upper bound; taken as a standard Chebyshev estimate and not verified in a consulted source.",
+     "evidence_needed": "Explicit approximation lemma (for example Lemma 35 of [S2] or a Chebyshev bound) with constants."
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z80-1",
+   "field": "Instances",
+   "change": "Fix s, κ and ε as constants independent of N.",
+   "expected_effect": "The classical local estimator ([S5] Prop 5.3 plus diagonal sampling) costs O(1) queries in N, and the quantum cost is also O(1) queries. With the trivial L_Q = Ω(1), the query-model ceiling in N is bounded. Expected outcome: a parameter-restricted bounded ceiling (classical competition)."
+  },
+  {
+   "based_on": "Z80-1",
+   "field": "Instances",
+   "change": "Allow κ to grow polynomially in N (for example κ = N^c) with s and ε fixed.",
+   "expected_effect": "Quantum Õ(sN^c/ε) versus Han et al. Õ(N^{1+c/2}s/ε²): the upper-bound ratio becomes polynomial, Θ̃(N^{1−c/2}), and vanishes for c ≥ 2 (unfavourable scaling)."
+  },
+  {
+   "based_on": "Z80-1",
+   "field": "Route",
+   "change": "Replace the SVT/amplitude-estimation route by the phase-estimation spectral-sampling route on the maximally mixed state described by the Zoo and analysed in [S3].",
+   "expected_effect": "Quantum cost becomes O(κ log²κ·s²/ε³·log N·log²(s²/ε)). This is worse in s and ε than [S2], and the guarantee is a mean-square-error/Chebyshev bound that needs median-of-means amplification to meet δ. The comparison stays Indeterminate absent classical lower bounds."
+  },
+  {
+   "based_on": "Z80-1",
+   "field": "Input",
+   "change": "Explicit classical storage of the nnz ≤ Ns entries, with QRAM-type block-encoding built from the data (α = ‖A‖_F, as allowed in [S2]).",
+   "expected_effect": "Construction of the access structure costs Ω(nnz) on the quantum side (case (iii)). Han et al. costs O(nnz·√κ/ε²), so the ratio is at most Õ(√κ/ε)-type and bounded in N for fixed κ and ε. Whether reading is a shared bottleneck depends on a sensitivity or transfer bound for relative-error log-det."
+  },
+  {
+   "based_on": "Z80-1",
+   "field": "Accuracy",
+   "change": "Additive error ε on ln det A (not relative), or matrices with ‖A‖ > 1 requiring rescaling (additive Nε only, per [S2]).",
+   "expected_effect": "Additive ε on ln det requires normalized precision ε/N, which makes the quantum cost Õ(sκN/ε) linear in N and removes the N-independence; the separation would then be at most polynomial."
+  },
+  {
+   "based_on": "Z80-1",
+   "field": "Comparator",
+   "change": "Use a published DQC1- or BQP-hardness result for normalized-trace estimation of sparse matrix functions, if one covering ln (or a reduction to it) becomes available; Cade–Montanaro cover Schatten norms only.",
+   "expected_effect": "Could turn the record into an advantage under a named complexity hypothesis (DQC1 ⊄ BPP or BQP ⊄ BPP type)."
+  },
+  {
+   "based_on": "Z80-1",
+   "field": "Output",
+   "change": "Other spectral sums from the same entry (Schatten p-norms, von Neumann entropy, trace of inverse) with their [S2] theorems.",
+   "expected_effect": "Different polynomial degrees and classical comparators. For Schatten p-norms, Cade–Montanaro DQC1-hardness results may supply a named premise."
+  }
+ ]
+}

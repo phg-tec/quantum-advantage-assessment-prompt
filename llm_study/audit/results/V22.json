@@ -1,0 +1,237 @@
+{
+ "written_assessment": "Record V22-1: Quantum circuit Born machine (QCBM) trained by data-driven quantum circuit learning (DDQCL), source contract (Benedetti et al., npj Quantum Information 5, 45 (2019); arXiv:1801.07686). This is an LLM assessment pending human review.\n\nVerdict: Outside comparison scope. The source contract is generative modelling. A dataset of D samples from a target distribution over N-bit strings is given: Bars-and-Stripes BAS(2,2) on 4 qubits, GHZ distributions on 3 to 6 qubits, and coherent thermal-state distributions of a 5- or 6-spin Ising model. The task is to train a shallow parametrized circuit |ψ(θ)⟩ so that the Born distribution P_θ(x) = |⟨x|ψ(θ)⟩|² approximates the target and can be sampled. This was checked on the arXiv abstract page and the ar5iv HTML version (Sec. II, \"The learning pipeline\"; Eq. (1); Methods). Training minimizes a clipped negative log-likelihood. The paper defines this as C_nll(θ) = −(1/D) Σ_d ln max(ε, P_θ(x^(d))), with ε = 10⁻⁸ as a numerical floor, not an accuracy target. Each P_θ is estimated from 1000 computational-basis measurements, and the parameters are updated by gradient-free global-best particle swarm optimization (PSO). The paper reports the KL divergence and its qBAS score (an F1 score of precision and recall over BAS patterns, using N_reads = N_BAS·H_{N_BAS} reads) as figures of merit. It sets no tolerance in KL, total-variation distance or qBAS score that an output must meet. It also gives no bound on the number of PSO iterations and no success probability. With no accuracy notion and tolerance, the classical and quantum outputs cannot be matched (step 1(d), step 6), so a cost comparison cannot be posed for this contract.\n\nThis verdict is not driven by the output format. The output is classical samples, a valid classical readout, and the input is classical samples on both sides, so no quantum-data interface needs to be imposed. The source does make one comparison with classical computation for the thermal-state task: the closed-form inverse Bethe approximation. It is better at high temperature, comparable to the L = 3 circuit at intermediate temperature and worse at low temperature. The authors state explicitly that this \"is not a form of quantum supremacy as the two methods are fundamentally different\". The comparison is a quality comparison at fixed N = 5 or 6, with no cost account and no growing instance family. The paper also does not claim that sampling from its circuits is classically hard; it does not cite IQP or random-circuit hardness results. All experiments were simulated classically in QuTiP alongside the ion-trap runs, so exact classical computation of P_θ and of the KL divergence was feasible at the sizes studied. The paper itself warns that the number of measurements needed to estimate the relevant probabilities \"may not scale favorably with the number of qubits N\", and that DDQCL performance with this cost function should \"degrade quickly as the size of the problem increases\". The catalogue-style nominal claim was not specified in the input, and the source makes none.\n\nThe quantum cost per cost-function evaluation can be written down: 1000 shots of an L-layer circuit with O(N) single-qubit rotations and up to N(N−1)/2 Mølmer–Sørensen entanglers per layer, followed by O(1000·N + D) classical postprocessing. The total training cost is unbounded in the sources because the iteration count and convergence are unspecified. No query or end-to-end speedup type can therefore be assigned, and no ceiling is established. Several data would turn this into a comparable contract. One is an accuracy target, such as TV or KL error ε at failure probability δ, over a declared family growing in N. Another is a bound on training iterations or a convergence guarantee. The third is a classical comparator analysed at that target: for example classical Boltzmann machines, tensor-network Born machines (Han et al., PRX 8, 031012 (2018)), or, for structured targets like BAS and GHZ, a direct classical sampler. These options are listed as candidate variants and receive no verdict here. One of them is the PAC-style generative-learning contract of Sweke et al. (Quantum 5, 417 (2021)), which is conditional on the decisional Diffie–Hellman assumption and does not use the DDQCL route. A related caution: for the qBAS sampling task, an explicit classical sampler costs O(N) per sample, and any quantum sampler must measure N qubits per sample, which suggests a bounded per-sample ceiling. That reasoning belongs to a constructed output/accuracy variant, not to the source contract.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V22-1",
+    "Algorithm": "Quantum circuit Born machine (QCBM) trained by data-driven quantum circuit learning (DDQCL) with clipped negative log-likelihood and particle swarm optimization (Benedetti et al. 2019)",
+    "Family": "Quantum machine learning / generative modelling (variational, NISQ)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Generative modelling: from D samples of a target distribution over N-bit strings (BAS(2,2), GHZ, coherent thermal-state distributions), train a shallow parametrized circuit whose Born distribution P_θ(x)=|<x|ψ(θ)>|² approximates the target, and sample from it.",
+    "Input access": "Classical dataset of D samples (1000 per dataset in the experiments) held by the classical controller on both sides; the quantum side accesses the data only through the classical cost evaluation; circuit parameters are loaded by the classical controller.",
+    "Output and accuracy": "A trained parameter vector θ, or classical samples from P_θ. Figures of merit are the KL divergence and the qBAS score (F1 of precision and recall); no accuracy tolerance, no success probability and no convergence guarantee are stated.",
+    "Quantum primitive / cost": "Per cost evaluation: 1000 computational-basis shots of an L-layer circuit (single-qubit rotation layers alternating with Mølmer–Sørensen XX layers, up to N(N−1)/2 entanglers per layer). PSO uses 2×(number of parameters) particles; the iteration count is not specified. Total training cost is unbounded in the source.",
+    "Classical comparator / cost": "Not determinable without an accuracy target. Documented alternatives: the closed-form inverse Bethe approximation (thermal states only, compared on quality and not cost); exact classical simulation (QuTiP, 2^N state vector, used by the authors); Boltzmann machines and tensor-network Born machines (cited, not costed).",
+    "Verdict": "Outside comparison scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Source contract at fixed small sizes (N=3–6 qubits). No growing instance family, accuracy tolerance or reliability target is defined, so no matched classical–quantum task contract exists. The source explicitly disclaims supremacy.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "No nominal claim was specified in the input, and the source makes no advantage claim: it states that its comparison with the inverse Bethe approximation 'is not a form of quantum supremacy'. No discrepancy arises.",
+    "Scientific cautions": "The paper warns that shot counts for estimating relevant probabilities may not scale favorably with N, and that clipped-NLL DDQCL should degrade quickly with problem size. PSO is gradient-free, with no convergence bound. All instances were classically simulated exactly. For the BAS benchmark, an explicit classical sampler is trivial (O(N) per sample), while any quantum sampler needs N measurements per sample; this suggests a bounded per-sample ceiling under a constructed variant. Hardness-of-sampling results for other circuit families (IQP, random circuits) are not invoked by the source and do not transfer to trained shallow QCBMs. The qBAS score is a hardware benchmark, not an advantage metric. LLM assessment pending human review.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1038/s41534-019-0157-8; arXiv:1801.07686",
+    "Speedup ceiling": "None established for the source contract (no accuracy target).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Not applicable: no matched contract; would be end-to-end logical work on the reference machine for a sample-output generative-learning contract with a stated TV/KL tolerance.",
+    "Type evidence": "None: the source gives no growing family, no accuracy target and no bound on training iterations; it provides only fixed-size quality comparisons.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Learning and generative modelling",
+    "subfamily": "Generative modelling from samples (Born machine, sample output)"
+   },
+   "nominal_claim": {
+    "statement": null,
+    "source": "Not specified in the input; the source (arXiv:1801.07686, Sec. II) explicitly disclaims supremacy for its classical comparison.",
+    "claimed_type": null,
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Learn a generative model of a target distribution over {0,1}^N from D samples and produce samples from the learned distribution.",
+    "claim_under_test": "Whether the QCBM/DDQCL route gives any cost advantage over classical generative modelling for this task (the source claims none).",
+    "input": {
+     "classical": "D explicit classical samples x^(d) in memory (D=1000 in the experiments).",
+     "quantum": "The same classical samples, read by the controller to evaluate C_nll; circuit parameters issued as gate angles. No coherent data access."
+    },
+    "output": "Parameter vector θ and/or classical samples from P_θ.",
+    "accuracy": "Not specified. KL divergence and qBAS score are reported but no tolerance is set; ε=10^-8 in C_nll is a clipping floor, not a tolerance.",
+    "reliability": "Not specified.",
+    "instances": {
+     "N": "Number of bits/qubits per sample (N=4 for BAS(2,2); 3–6 for GHZ; 5–6 for thermal states).",
+     "family": "BAS(n,m) with N=nm, GHZ distributions, and Boltzmann distributions of a coherent thermal Ising-type state at T∈{2Tc, Tc, Tc/1.5}.",
+     "parameters_and_scaling": "Layers L∈{1,…,4}; parameter count O(N) for chain/star entangling layers and O(N²) for all-to-all; shots fixed at 1000; D fixed at 1000; ε fixed. No accuracy scaling with N is declared, and only fixed small sizes are studied."
+    },
+    "workload": "One training run plus sampling (M=1); the number of PSO iterations is not specified.",
+    "resource": {
+     "measure": "End-to-end logical work (intended); none comparable",
+     "statistic": "Not specified"
+    },
+    "comparator": "Best documented classical method at a matched accuracy: not determinable. Considered: inverse Bethe approximation, exact simulation, Boltzmann machines, tensor-network Born machines.",
+    "route": "QCBM on trapped-ion hardware (all-to-all connectivity) or simulated, trained by gradient-free PSO on the clipped NLL estimated from 1000 shots."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Not determinable (no comparator fixed by an accuracy target). Case (iii) would apply to reading the D samples: Ω(D·N/w) words.",
+     "number_of_runs": null,
+     "cost_per_run": "Not specified. For reference only: the inverse Bethe approximation is closed form (cost not given in the source); exact state-vector simulation is O(2^N·poly(N)) per circuit.",
+     "postprocessing": null,
+     "total": "Unknown; no admissible comparator analysed at a matched accuracy.",
+     "evidence": "S1 Sec. II (inverse Bethe comparison, quality only); S1 Methods (QuTiP simulation)."
+    },
+    "quantum": {
+     "construction": "Case (ii): per-iteration compilation of a fixed-structure circuit with new angles; the structure is reusable and only the parameters change. Classical work of order the gate count per iteration.",
+     "number_of_runs": "I_PSO × P × 1000 shots, where P = 2×(number of parameters) particles and I_PSO (iterations) is not specified.",
+     "cost_per_run": {
+      "preparation": "Initialize N qubits in |0…0>: O(N).",
+      "primitive": "L layers: O(N) single-qubit rotations per rotation layer plus N−1 to N(N−1)/2 XX gates per entangling layer, i.e. O(L·N²) gates worst case. No oracle calls; gates are charged at implementation level.",
+      "measurement": "N single-qubit computational-basis measurements per shot."
+     },
+     "postprocessing": "Per cost evaluation: histogram of 1000 N-bit outcomes plus clipped NLL over D samples, O(1000·N/w + D·N/w) word operations; PSO update O(P·#params) per iteration.",
+     "total": "I_PSO × P × [1000·O(L·N² + N) + O((1000 + D)·N/w)] plus the final sampling cost. Unbounded in the source because I_PSO and convergence are unspecified.",
+     "evidence": "S1 Sec. II, Eq. (1), Methods ('Gradient-free optimization', 'Simulation of quantum circuits in silico'), consulted via ar5iv."
+    },
+    "shared_dependencies": "Reading the D samples is shared by both procedures and must be charged once per side; shots and PSO iterations are quantum-route-specific."
+   },
+   "comparisons": [
+    {
+     "claim": "Advantage of QCBM/DDQCL in end-to-end work for generative modelling (not claimed by the source).",
+     "comparator": "Not determinable without an accuracy target.",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "None applicable.",
+     "propositions_used": [],
+     "scope": "Source contract; fixed small N.",
+     "assumptions": "None beyond the source.",
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source defines no accuracy tolerance, no reliability target, no growing instance family and no bound on training iterations. Its only classical comparison (inverse Bethe approximation) is a fixed-size quality comparison that the authors explicitly state is not a supremacy claim. Without a matched accuracy notion and tolerance, neither cost account can be completed against a common target. End-to-end status: not comparable; the quantum training cost is unbounded and no classical cost is defined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Data reading (classical, D samples)",
+      "cost": "O(D·N/w) per cost evaluation",
+      "S_j": null
+     },
+     {
+      "name": "Circuit execution (shots × gates)",
+      "cost": "I_PSO·P·1000·O(L·N²)",
+      "S_j": null
+     },
+     {
+      "name": "Readout (measurements)",
+      "cost": "I_PSO·P·1000·N",
+      "S_j": null
+     },
+     {
+      "name": "Classical postprocessing and optimizer",
+      "cost": "I_PSO·[P·O((1000+D)N/w) + O(P·#params)]",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "Not determinable; the shot-based estimation × unspecified PSO iterations is the likely controller, as the source itself notes, but no comparison is defined.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No matched contract (missing accuracy target).",
+     "Source-flagged readout/estimation scaling: shots needed to estimate relevant probabilities may grow unfavorably with N (route-specific interface).",
+     "Source-flagged training difficulty (PSO, deeper circuits harder to optimize)."
+    ],
+    "nominal_discrepancy_source": "Not applicable"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "M. Benedetti, D. Garcia-Pintos, O. Perdomo, V. Leyton-Ortega, Y. Nam, A. Perdomo-Ortiz, 'A generative modeling approach for benchmarking and training shallow quantum circuits', npj Quantum Information 5, 45 (2019)",
+     "identifier": "doi:10.1038/s41534-019-0157-8; arXiv:1801.07686",
+     "locator": "Sec. I (Born machine definition, sampling as near-term advantage candidate); Sec. II 'The learning pipeline', Eq. (1) clipped NLL; Sec. II qBAS score (F1, N_reads=N_BAS·H_{N_BAS}); Sec. II coherent thermal states (inverse Bethe comparison, 'not a form of quantum supremacy'); Methods (PSO, 1000 shots, QuTiP, Eq. (2) N_BAS=2^n+2^m−2)",
+     "result": "Defines the task, route, cost function, figures of merit and the absence of an accuracy target or advantage claim.",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML full text; the publisher page redirected to authentication and the PDF was not readable as text)."
+    },
+    {
+     "id": "S2",
+     "reference": "R. Sweke, J.-P. Seifert, D. Hangleiter, J. Eisert, 'On the quantum versus classical learnability of discrete distributions', Quantum 5, 417 (2021)",
+     "identifier": "doi:10.22331/q-2021-03-23-417; arXiv:2007.14451",
+     "locator": "Abstract (via search snippet)",
+     "result": "Shows a distribution class not efficiently PAC-learnable by classical generative algorithms under the decisional Diffie–Hellman assumption, with an efficient quantum learner. Basis for a candidate variant only; not the QCBM/DDQCL route.",
+     "status": "Not provided; seen via web search abstract snippets only."
+    },
+    {
+     "id": "S3",
+     "reference": "Z.-Y. Han, J. Wang, H. Fan, L. Wang, P. Zhang, 'Unsupervised generative modeling using matrix product states', Phys. Rev. X 8, 031012 (2018)",
+     "identifier": "doi:10.1103/PhysRevX.8.031012",
+     "locator": null,
+     "result": "Classical tensor-network Born machine; a candidate classical comparator (cited by S1 as a Born-machine precursor).",
+     "status": "Not provided; cited from knowledge and by S1, not consulted."
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Accuracy",
+     "reason": "No tolerance in KL, TV or qBAS score is specified.",
+     "evidence_needed": "A declared error notion and tolerance ε (and its dependence on N) for the learned distribution."
+    },
+    {
+     "field": "Reliability",
+     "reason": "No success probability or convergence guarantee for PSO training.",
+     "evidence_needed": "A failure-probability target and a bound on training iterations or a convergence theorem."
+    },
+    {
+     "field": "Instances",
+     "reason": "Only fixed small sizes (N≤6) are studied; no asymptotic family.",
+     "evidence_needed": "A declared family of target distributions indexed by N, with parameter scaling."
+    },
+    {
+     "field": "Quantum cost (training iterations, shots vs. N)",
+     "reason": "I_PSO is unspecified, and the source warns that shot scaling may be unfavorable.",
+     "evidence_needed": "An upper bound on total shots and iterations to reach the accuracy target."
+    },
+    {
+     "field": "Classical comparator",
+     "reason": "No classical method is analysed at a matched accuracy and cost.",
+     "evidence_needed": "Cost analysis of the best classical generative model (e.g., Boltzmann machine, MPS Born machine, direct sampler for structured targets) at the declared tolerance."
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V22-1",
+   "field": "Output, Accuracy",
+   "change": "Fix the qBAS/BAS(n,m) sampling task with an explicit TV-distance tolerance ε to the uniform BAS distribution and an output of K classical samples.",
+   "expected_effect": "An explicit classical sampler costs O(N) per sample (N=nm), and every quantum sampler needs ≥N measurements per sample (output bound), giving a bounded per-sample ceiling, before counting quantum training cost."
+  },
+  {
+   "based_on": "V22-1",
+   "field": "Accuracy, Instances, Comparator",
+   "change": "PAC generative-learning contract (generator model, TV error) over the distribution class of Sweke et al. (Quantum 5, 417 (2021)), against all efficient classical learners.",
+   "expected_effect": "Superpolynomial separation conditional on the decisional Diffie–Hellman assumption, but for a dedicated quantum learner rather than the QCBM/DDQCL route."
+  },
+  {
+   "based_on": "V22-1",
+   "field": "Comparator",
+   "change": "Use classical tensor-network Born machines (MPS; Han et al., PRX 8, 031012 (2018)) or Boltzmann machines analysed at a declared KL/TV tolerance.",
+   "expected_effect": "Supplies an admissible classical upper bound U_C; for shallow low-entanglement targets (GHZ, BAS), likely polynomial classical cost removing any growing speedup."
+  },
+  {
+   "based_on": "V22-1",
+   "field": "Route",
+   "change": "Replace gradient-free PSO with parameter-shift gradient training of an MMD or KL loss.",
+   "expected_effect": "Changes the iteration and shot account; trainability results (barren plateaus, exponential concentration of KL-type losses) may increase the quantum cost with N."
+  },
+  {
+   "based_on": "V22-1",
+   "field": "Instances",
+   "change": "Restrict to target distributions generated by circuit families whose sampling is classically hard under complexity hypotheses (e.g., IQP), with a fixed TV tolerance.",
+   "expected_effect": "Could support an advantage under a named complexity hypothesis for the sampling stage only; the learning stage still needs an accuracy and trainability analysis."
+  }
+ ]
+}

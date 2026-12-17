@@ -1,0 +1,357 @@
+{
+ "written_assessment": "Record Z73-1. Quantum Hamiltonian Descent (QHD) on the rotated asymmetric double-well family of Leng, Zheng and Wu (arXiv:2311.00811). This is an LLM assessment pending human review.\n\nThe Quantum Algorithm Zoo label \"A plausible example of superpolynomial speedup appears in [530]\" belongs to the QHD algorithm of Leng, Zheng and Wu (arXiv:2311.00811), applied to their rotated asymmetric double-well family. That is the algorithm assessed here.\n\n**Verdict: No claimed advantage within scope, tier (i) route-specific.** The task is to find the global minimiser of a rotated separable quartic. The resource is query complexity, with the zeroth-order value oracle as the declared model. The comparator is the deterministic finite-difference/rescaling algorithm of Bharadwaj, Luo and Zhou (arXiv:2610.06815, Proposition 5.2). The instances are F_U(x) = Σ_k w((Ux)_k), where w(x) = x⁴ − (x − 1/32)² − c is fixed and U is an unknown d×d orthogonal matrix. The problem size is N = d.\n\nThe required output is a classical point x̂ with ‖x̂ − x*‖₂ ≤ δ, with success probability at least 2/3. This restricted contract fixes δ as a constant and allows O(log(d/δ))-bit oracle answers. Theorem 1/Theorem 7 of the source shows that QHD meets this target with Õ(d³/δ²) queries plus Õ(d⁴/δ²) additional one- and two-qubit gates. The source supports its claim of classical hardness only with empirical time-to-solution scaling for general-purpose solvers (dual annealing, basin-hopping, SGD, Ipopt, SQP, Gurobi; d ≤ 15). It proves no classical lower bound. It also concedes (Sec. 1.4) that the polynomial can be learned with O(d⁴) classical queries, and that efficient specialised classical algorithms are not excluded.\n\n**Why the comparison fails.** The instance family has a structure that a later classical algorithm exploits. The gradient at the origin is ∇F_U(0) = w′(0)·Uᵀ1, with w′(0) = 1/16 ≠ 0. The global minimiser is x* = Uᵀ(x₀1) = (x₀/w′(0))·∇F_U(0).\n\nProposition 5.2 of arXiv:2610.06815 uses this structure. It estimates the gradient exactly along fewer than 2d orthogonal ±1 directions, using quartic finite differences that also cancel Leng's constant offset. It then rescales the estimate. This is deterministic, uses fewer than 8d value queries, and has error ≤ 3|x₀/w′(0)|·η ≈ 35η, so a constant oracle tolerance η ≈ δ/35 suffices. Proposition 5.1 of the same paper proves a matching classical lower bound of Ω(d/b) queries for b-bit answers.\n\nThe classical query cost is therefore Θ̃(d). The QHD route issues Θ̃(d³/δ²) queries. That figure is my own reading of Theorem 7: the non-adaptive simulation schedule fixes the count, and no separate route lower bound is published. On that reading, S_query ≤ 8d / Θ̃(d³/δ²) → 0, so the evaluated route is slower than the best documented classical method.\n\nA weaker statement holds independently of that reading. Every quantum procedure needs at least one query, because x* depends on U. This gives a task-wide query ceiling of S ≤ 8d, which rules out the nominal superpolynomial speedup for every quantum algorithm with the same oracle interface. That ceiling grows linearly, so no tier (ii) or (iii) applies.\n\nHerman et al. (arXiv:2510.03385, Sec. 1.3.3) independently report polynomial-time structure-aware classical algorithms for this construction (Hessian-learning and convexity-honing). They also report that suitably tuned off-the-shelf basin-hopping optimises the Leng–Zheng–Wu functions efficiently.\n\n**Query model versus end-to-end.** The query-model statement is the one supported here. End to end, the source does not specify how the oracle is implemented. The quantum account is Õ(d³/δ²)·G_f^Q + Õ(d⁴/δ²) gates. The classical account is fewer than 8d evaluations × G_f^C, plus O(d log d) to O(d²) post-processing. This post-processing figure is my own estimate.\n\nThe quantum route stays slower end to end under one premise: a coherent oracle call costs no less than a classical evaluation, up to polylogarithmic factors. That premise is not established, so the end-to-end type is not determined.\n\n**Diagnosis.**\n- **Controlling cost:** the Hamiltonian-simulation primitive, Θ̃(d³/δ²) oracle queries. This cost is specific to the quantum route.\n- **Limiting mechanism:** classical competition. A structure-aware classical method costs Θ̃(d) queries.\n- **Source of the discrepancy:** the classical baseline. The nominal superpolynomial claim compared QHD against general-purpose solvers only.\n\n**Missing data:**\n- A published lower bound on the QHD route's own query count.\n- An implementation cost for the coherent value oracle.\n\n**Better quantum routes (candidate variants, not assessed).**\n- One-step CV-QAOA (arXiv:2610.06815) reports 2 quantum queries for this family. Against the Ω(d/log d) classical lower bound, that would be a polynomial query separation.\n- The Rotated Square Well family of the same paper, and the block-separable families of Herman et al., are the other relevant variants.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z73-1",
+    "Algorithm": "Quantum Hamiltonian Descent (QHD) applied to the rotated asymmetric double-well family C(w,d) of Leng, Zheng and Wu, 'A quantum-classical performance separation in nonconvex optimization', arXiv:2311.00811 (2023), Algorithm 1 and Theorem 1/7",
+    "Family": "Adiabatic Algorithms",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Global minimisation of F_U(x)=sum_k w((Ux)_k), w(x)=x^4-(x-1/32)^2-c fixed, U unknown d x d orthogonal: output a point within Euclidean distance delta of the unique global minimiser x*=U^T(x0*1)",
+    "Input access": "Zeroth-order value oracle for F_U: quantum side has coherent access O_f|x>|0>=|x>|f(x)> (eqs. 1.3-1.4); classical side has value queries returning F_U(x) with b=O(log(d/delta)) bits (absolute error eta). w is known; U is hidden. Oracle implementation not specified by the source",
+    "Output and accuracy": "Classical d-dimensional vector x_hat with ||x_hat - x*||_2 <= delta, delta fixed constant; success probability >= 2/3",
+    "Quantum primitive / cost": "Real-space Hamiltonian simulation of H(t) = -(1/2)Laplacian + lambda(t) F_U on a discretised box, then position-basis measurement: O((d^3/delta^2) log^2(d^2/delta^2)/loglog(d^2/delta^2)) = O~(d^3/delta^2) oracle queries plus O~(d^4/delta^2) additional 1- and 2-qubit gates (Theorem 7); oracle calls charged as queries",
+    "Classical comparator / cost": "Deterministic finite-difference/rescaling algorithm of Bharadwaj, Luo and Zhou (arXiv:2610.06815, Proposition 5.2): fewer than 8d value queries in [-1,1]^d, error <= 3|x0/w'(0)| eta (~35 eta for Leng's w); matching classical query lower bound Omega(d/b) (Proposition 5.1), so the classical query cost is Theta~(d)",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "Query model (value-oracle queries), worst case over U in O(d), fixed delta, success >= 2/3. The QHD route is compared with the best documented classical method (Prop. 5.2 of arXiv:2610.06815). S_query <= 8d / Theta~(d^3/delta^2) -> 0 for the QHD route, taking the stated query count of Theorem 7 as the route's actual count (own reading). Task-wide, any quantum procedure needs >= 1 query, so S_query <= 8d for every quantum algorithm with this interface: a superpolynomial query speedup is excluded task-wide, but no O(1)/polylog tier applies. The end-to-end comparison is not certified because the oracle implementation is unspecified",
+    "Limiting mechanism": "Classical competition",
+    "Nominal-claim discrepancy": "The Zoo's 'plausible superpolynomial speedup' rests on the source's empirical observation that general-purpose classical solvers (dual annealing, basin-hopping, SGD, Ipopt, SQP, Gurobi; d<=15) show superpolynomial time-to-solution. It does not survive as a query-model type or as an end-to-end type. A structure-aware classical algorithm solves the same contract with <8d queries (Theta~(d), with a matching lower bound), whereas QHD uses O~(d^3/delta^2) queries. The source itself notes an O(d^4) classical query upper bound (learning the polynomial) and that specialised efficient classical algorithms are not excluded. Herman et al. report that tuned basin-hopping and structure-aware methods solve these instances in polynomial time. Discrepancy source: classical baseline",
+    "Scientific cautions": "(1) The route lower bound L_Q = Theta~(d^3/delta^2) is an own reading of Theorem 7 (non-adaptive simulation schedule with fixed lambda_f, epsilon, eta); no published route lower bound was found. The weaker universal ceiling S <= 8d does not depend on it. (2) The source's empirical success criterion F_U(y) <= C/2 differs from the distance criterion of its theorem. (3) The source's Theorem 7 statement and proof write the logarithms inconsistently (log(d^2/delta^2) vs log(d^3/delta^2)); this affects only polylogarithmic factors. (4) Applicability of Prop. 5.2 to Leng's w is own verification: w'(0)=1/16 != 0, w is a quartic with a=0, b=-1, linear coefficient 1/16, and the odd-part finite-difference formula cancels the additive constant. (5) The consulted classical sources are arXiv preprints (2025-2026), not yet peer-reviewed as far as verified. (6) One-step CV-QAOA (arXiv:2610.06815) reports 2 quantum queries on this family, so better quantum routes exist; that is a separate Route variant. (7) The source does not specify the oracle implementation, so end-to-end costs remain open.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:2311.00811; arXiv:2610.06815; arXiv:2510.03385",
+    "Speedup ceiling": "Query model: S_query <= 8d / L_Q. For the QHD route with L_Q = Theta~(d^3/delta^2): S_query = O~(delta^2/d^2) -> 0. For every quantum procedure (L_Q >= 1): S_query <= 8d, excluding superpolynomial query speedup task-wide. End-to-end: not certified",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Value-oracle query complexity (zeroth-order oracle, b=O(log(d/delta))-bit answers); worst case over U; fixed delta; success >= 2/3",
+    "Type evidence": "No speedup type is attained by the QHD route: S_query -> 0, since classical Theta~(d) queries (Props. 5.1-5.2, arXiv:2610.06815) against the route's O~(d^3/delta^2) queries (Theorem 7, arXiv:2311.00811). The end-to-end type cannot be determined without oracle implementation costs",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The source leaves delta and the oracle output precision free; the record fixes delta as a constant and gives both sides value-oracle answers of b=O(log(d/delta)) bits (absolute error eta <= delta/35), with w fixed as in eq. (3.2) of the source"
+   },
+   "taxonomy": {
+    "task_family": "Optimization",
+    "subfamily": "Continuous nonconvex global optimization with zeroth-order (value) oracle; hidden-rotation separable instances"
+   },
+   "nominal_claim": {
+    "statement": "A plausible example of superpolynomial speedup appears in [530]: a problem solved by quantum Hamiltonian descent in polynomial time but for which no polynomial-time classical algorithm seems to be known (Quantum Algorithm Zoo, 'Adiabatic Algorithms'). Source abstract: QHD solves any instance with O~(d^3) quantum queries and O~(d^4) gates, while state-of-the-art classical solvers including Gurobi empirically require superpolynomial time",
+    "source": "Quantum Algorithm Zoo entry 'Adiabatic Algorithms' citing [530] Leng, Zheng, Wu, arXiv:2311.00811",
+    "claimed_type": "Superpolynomial (plausible; empirical classical evidence)",
+    "claimed_resource": "Quantum queries and gates vs classical wall-clock time-to-solution of general-purpose solvers"
+   },
+   "contract": {
+    "task": "Given the fixed 1D double well w(x)=x^4-(x-1/32)^2-c (min w=0 at x0~-0.722) and oracle access to F_U(x)=F(Ux) for unknown orthogonal U, output x_hat with ||x_hat - x*||_2 <= delta, where x*=U^T(x0 1) is the unique global minimiser",
+    "claim_under_test": "QHD solves the family with polynomially many queries while classical methods need superpolynomial cost (superpolynomial query/time separation)",
+    "input": {
+     "classical": "Value queries to F_U at chosen points, returning b=O(log(d/delta))-bit values (absolute error eta); w known; implementation of the oracle not specified",
+     "quantum": "Coherent value oracle O_f|x>|0>=|x>|f(x)> on a discretised grid of [-M,M]^d (eqs. 1.3-1.4 of arXiv:2311.00811); implementation not specified"
+    },
+    "output": "Classical d-dimensional vector (position-basis measurement outcome for QHD; computed vector for the classical method)",
+    "accuracy": "Euclidean distance ||x_hat - x*||_2 <= delta, delta fixed constant",
+    "reliability": "Success probability >= 2/3 (QHD, Theorem 7); classical comparator deterministic (probability 1)",
+    "instances": {
+     "N": "d (dimension)",
+     "family": "C(w,d) = {F_U : U in O(d)}, worst case over U (source's empirical study uses Haar-random U)",
+     "parameters_and_scaling": "d = N grows; delta fixed; w fixed (constants beta, theta of Theorem 7 depend only on w); oracle precision b = O(log(d/delta)) bits grows logarithmically; function values on queried points are O(d^2); number of local minima 2^d"
+    },
+    "workload": "M = 1: one instance, one output; QHD single run meets 2/3; no repetitions required",
+    "resource": {
+     "measure": "Value-oracle query complexity (primary); end-to-end logical work reported with missing oracle implementation",
+     "statistic": "Worst case over U in O(d)"
+    },
+    "comparator": "Bharadwaj-Luo-Zhou finite-difference gradient/rescaling algorithm (arXiv:2610.06815, Prop. 5.2), <8d deterministic value queries; classical lower bound Omega(d/b) (Prop. 5.1). The source's general-purpose solvers and Herman et al.'s Hessian/convexity-honing algorithms were considered and are less competitive in queries",
+    "route": "QHD as specified in Algorithm 1 and Theorem 7 of arXiv:2311.00811 (lambda_f = beta(2d+6 log 3)/delta^2, epsilon = 1/(18 d theta log lambda_f), eta = 1/18), with the Hamiltonian simulation of its Theorem 4"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, source contract with audit restriction on delta and oracle precision)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (oracle supplied; no instance-dependent construction)",
+      "case": "Not applicable (oracle contract)",
+      "unit": "operations",
+      "evidence": "Contract"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic)",
+      "evidence": "S2 Prop. 5.2"
+     },
+     "cost_per_run": {
+      "expression": "< 8d value queries (4N points with N = 2^ceil(log2 d) < 2d, at t in {+-1/2, +-1} along orthogonal +-1 vectors v_k), plus O(1) arithmetic per query to form the exact quartic-derivative estimate y_k",
+      "unit": "oracle queries + word operations",
+      "conditions": "w known, w'(0) != 0, absolute query error eta; for Leng's w, w'(0)=1/16, |x0|~0.722",
+      "evidence": "S2 Prop. 5.2 (source result); applicability to Leng's w is own verification"
+     },
+     "postprocessing": {
+      "expression": "x_hat = (x0/w'(0)) V^T y / N: O(dN) = O(d^2) word operations naively, O(d log d) with a fast Walsh-Hadamard transform if V is a Sylvester-Hadamard submatrix",
+      "unit": "word operations",
+      "evidence": "Own derivation from S2 Prop. 5.2 proof sketch"
+     },
+     "total": {
+      "expression": "Query model: < 8d queries, with lower bound Omega(d/b) = Omega(d/log(d/delta)) (S2 Prop. 5.1): Theta~(d). End-to-end: < 8d * G_f^C + O(d^2) word operations, G_f^C = classical evaluation cost (unspecified; O(d^2) if U is explicit)",
+      "unit": "queries / word operations",
+      "conditions": "Fixed delta, eta <= delta/35",
+      "evidence": "S2 Props. 5.1-5.2; end-to-end own derivation"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Generation of the Hamiltonian-simulation circuit for the fixed schedule: case (ii), nearly linear in circuit size and absorbed by execution; oracle synthesis case (iii) not specified",
+      "unit": "gates/classical operations",
+      "evidence": "S1 Sec. 4; reference-machine rules"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = 1 (success >= 2/3 per run meets the contract)",
+      "evidence": "S1 Theorem 7"
+     },
+     "cost_per_run": {
+      "preparation": {
+       "expression": "Initial Gaussian-type state: O(d) gates and fewer queries than the main simulation (source states ~O(1/d) queries)",
+       "evidence": "S1 Sec. 4.2"
+      },
+      "primitive": {
+       "expression": "O((d^3/delta^2) log^2(d^2/delta^2)/loglog(d^2/delta^2)) oracle queries + O((d^3/delta^2)(d + log^2.5(d/delta^2)) log^2(d^2/delta^2)/loglog(d^2/delta^2)) additional 1-/2-qubit gates",
+       "oracle_charging": "Charged as queries in the source's oracle model; implementation cost G_f^Q per call unspecified",
+       "evidence": "S1 Theorem 7 (upper bound); taken as the route's actual count (own reading of a non-adaptive schedule)"
+      },
+      "measurement": {
+       "expression": "Position-basis measurement of d registers of O(log(d/delta)) qubits each: O~(d) single-qubit measurements",
+       "evidence": "S1 Algorithm 1 step 3; qubit width own estimate"
+      }
+     },
+     "postprocessing": {
+      "expression": "Map measured grid point to x_hat: O~(d) word operations",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "Query model: O~(d^3/delta^2) queries. End-to-end: O~(d^3/delta^2) * G_f^Q + O~(d^4/delta^2) gates + O~(d)",
+      "unit": "queries / logical operations",
+      "conditions": "Fixed delta; G_f^Q unspecified",
+      "evidence": "S1 Theorem 7"
+     },
+     "shared_dependencies": "Both sides query the same value oracle; oracle implementation costs (G_f^C, G_f^Q) are excluded from the query-model comparison and charged once per call in the end-to-end account. The quantum preparation queries are counted inside the Theorem 7 total, not twice"
+    }
+   },
+   "comparisons": [
+    {
+     "resource": "Value-oracle queries (QHD route)",
+     "claim": "QHD outperforms classical methods on C(w,d) (nominal: superpolynomially)",
+     "comparator": "S2 Prop. 5.2 classical algorithm",
+     "L_C": "Omega(d/b) = Omega(d/log(d/delta)) queries, every classical algorithm with b-bit answers and constant success (S2 Prop. 5.1; lower, task-wide)",
+     "U_C": "< 8d queries (S2 Prop. 5.2; upper, selected implementation, deterministic)",
+     "L_Q": "Theta~(d^3/delta^2) queries for the specified QHD route (own reading of S1 Theorem 7; route-specific)",
+     "U_Q": "O~(d^3/delta^2) queries (S1 Theorem 7)",
+     "inequality_for_S": "S_query <= U_C / L_Q = 8d / Theta~(d^3/delta^2) = O~(delta^2/d^2) -> 0",
+     "propositions_used": "Evidence-to-claim matrix: classical U_C with quantum L_Q (route-specific)",
+     "scope": "Evaluated QHD route only",
+     "assumptions": "Theorem 7's count is the route's actual query count (non-adaptive schedule); fixed delta; b = O(log(d/delta))",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "S_query -> 0 for the QHD route",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The classical algorithm of S2 Prop. 5.2 locates x* to error ~35 eta with fewer than 8d queries, using x* = (x0/w'(0)) grad F_U(0), which holds for Leng's w since w'(0) = 1/16. The QHD route uses O~(d^3/delta^2) queries, so the quantum route is polynomially slower in queries and no speedup exists for this route."
+    },
+    {
+     "resource": "Value-oracle queries (all quantum procedures with the same interface)",
+     "claim": "Superpolynomial query speedup (nominal)",
+     "comparator": "S2 Prop. 5.2 classical algorithm",
+     "L_C": "Omega(d/log(d/delta))",
+     "U_C": "< 8d",
+     "L_Q": ">= 1 query for every quantum procedure (own derivation: without a query the output is independent of U, while x* ranges over a sphere of radius ~0.72 sqrt(d) > delta)",
+     "U_Q": "2 queries for one-step CV-QAOA (reported in S2 abstract; different route); O~(d^3/delta^2) for QHD",
+     "inequality_for_S": "S_query <= U_C / 1 = 8d for every quantum algorithm",
+     "propositions_used": "Interface ceiling (Proposition 1 logic with a trivial L_Q)",
+     "scope": "Task-wide in the value-oracle query model",
+     "assumptions": "Same oracle interface and precision on both sides",
+     "verdict": "Ceiling only: excludes superpolynomial query speedup task-wide; linear ceiling, so no tier (ii)/(iii) applies",
+     "ceiling": "S_query = O(d) (polynomial, degree <= 1 in d)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Any quantum procedure must make at least one query, and a classical procedure uses fewer than 8d. No quantum algorithm with this interface can therefore exceed a linear query speedup, which rules out the nominal superpolynomial claim for every route."
+    },
+    {
+     "resource": "End-to-end logical work (reference machine)",
+     "claim": "End-to-end advantage of QHD",
+     "comparator": "S2 Prop. 5.2 algorithm with an implemented evaluation oracle",
+     "L_C": null,
+     "U_C": "< 8d * G_f^C + O(d^2) word operations (own derivation)",
+     "L_Q": "Theta~(d^3/delta^2) * G_f^Q + [additional gates, only upper bound O~(d^4/delta^2) available] (route-specific, own reading)",
+     "U_Q": "O~(d^3/delta^2) * G_f^Q + O~(d^4/delta^2) gates",
+     "inequality_for_S": "S_E2E <= U_C / L_Q = O~(d * G_f^C / (d^3 * G_f^Q)) -> 0 if G_f^Q = Omega(G_f^C / polylog d)",
+     "propositions_used": "Evidence-to-claim matrix (U_C with route L_Q), conditional on an oracle-cost premise",
+     "scope": "QHD route",
+     "assumptions": "Unspecified oracle implementation; premise that a coherent oracle call is not cheaper than a classical evaluation up to polylog factors",
+     "verdict": "Indeterminate",
+     "ceiling": "S_E2E -> 0 under the stated oracle-cost premise; otherwise not certified",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Neither source specifies how the value oracle is implemented, so the end-to-end ratio cannot be certified. Under the stated premise, the route's query disadvantage carries over to end-to-end work."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation for fixed schedule)",
+      "cost": "Nearly linear in circuit size, absorbed (case ii)",
+      "S_j": "Not separately limiting"
+     },
+     {
+      "name": "Preparation (initial state)",
+      "cost": "O(d) gates, sub-leading queries",
+      "S_j": "Theta~(d)/O(d) = O~(1) in query terms; not limiting"
+     },
+     {
+      "name": "Quantum processing (Hamiltonian simulation)",
+      "cost": "Theta~(d^3/delta^2) oracle queries + O~(d^4/delta^2) gates",
+      "S_j": "8d / Theta~(d^3/delta^2) -> 0"
+     },
+     {
+      "name": "Extraction (position measurement)",
+      "cost": "O~(d) single-qubit measurements, 1 run",
+      "S_j": "Not limiting (no oracle queries)"
+     },
+     {
+      "name": "Classical post-processing",
+      "cost": "O~(d)",
+      "S_j": "Not limiting"
+     }
+    ],
+    "dominant_component": "Quantum processing: Hamiltonian simulation with Theta~(d^3/delta^2) value-oracle queries, compared with the classical Theta~(d) queries of S2 Prop. 5.2",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Classical competition (controlling): a structure-aware classical algorithm needs Theta~(d) queries",
+     "Route cost: QHD's simulation query count O~(d^3/delta^2) exceeds the classical cost; a better quantum route (one-step CV-QAOA, 2 queries) exists",
+     "Contract/model: the nominal claim rests on empirical wall-clock scaling of general-purpose solvers, not on a classical lower bound"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "J. Leng, Y. Zheng, X. Wu, A quantum-classical performance separation in nonconvex optimization (2023)",
+     "identifier": "arXiv:2311.00811 (v1)",
+     "locator": "Sec. 1.1 and Definition 1 (eq. 1.2); eq. 3.2; eqs. 1.3-1.4; Theorem 1, Theorem 4, Theorem 7, Sec. 4.2; Sec. 1.4 (O(d^4) queries determine the polynomial; specialised classical algorithms not excluded); Sec. 5, Figs. 4-7 (empirical TTS, d<=15)",
+     "supports": "Defines the instance family, the QHD route and its query/gate upper bounds; empirical classical scaling",
+     "status": "Provided (cited in Zoo) and consulted (arXiv abstract and HTML full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "S. Bharadwaj, D. Luo, L. Zhou, CV-QAOA: Efficient low-depth quantum optimization of continuous variables (2026)",
+     "identifier": "arXiv:2610.06815 (v1)",
+     "locator": "Sec. 1.2 Problem 1; Sec. 3.2 eq. 3.9; Sec. 5.2 Proposition 5.1 (classical Omega(d/b) lower bound) and Proposition 5.2 (deterministic <8d-query classical algorithm); abstract (one-step CV-QAOA uses 2 quantum queries; RSW family)",
+     "supports": "Classical comparator U_C and L_C; alternative quantum route",
+     "status": "Not provided; found by search and consulted (abstract and HTML)"
+    },
+    {
+     "id": "S3",
+     "reference": "D. Herman, G. Ozgul, A. Apte, J. L. Kim, A. Prakash, J. Shen, S. Chakrabarti, Mechanisms for quantum advantage in global optimization of nonconvex functions (2025)",
+     "identifier": "arXiv:2510.03385 (v1)",
+     "locator": "Sec. 1.3.3 (Hessian algorithm, convexity-honing algorithm; tuned basin-hopping efficient on [LZW23] functions)",
+     "supports": "Independent structure-aware polynomial-time classical algorithms; challenge to the empirical baseline",
+     "status": "Not provided; found by search and consulted (abstract and partial HTML; theorem-level complexity not read)"
+    },
+    {
+     "id": "S4",
+     "reference": "Quantum Algorithm Zoo, entry 'Adiabatic Algorithms'",
+     "identifier": "quantumalgorithmzoo.org",
+     "locator": "Entry text as supplied in the input",
+     "supports": "Nominal claim",
+     "status": "Provided in input text; website not consulted directly"
+    },
+    {
+     "id": "S5",
+     "reference": "J. Leng, E. Hickman, J. Li, X. Wu, Quantum Hamiltonian descent (2023)",
+     "identifier": "arXiv:2303.01471",
+     "locator": null,
+     "supports": "Definition of QHD (background)",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "Background adiabatic references [185] Jansen-Ruskai-Seiler (quant-ph/0603175), [247] Elgart-Hagedorn (1204.2318), [97] Aharonov et al. (quant-ph/0405098), [98] Roland-Cerf (quant-ph/0107015), [184] Somma-Boixo (1110.2494) and the others listed in the entry",
+     "identifier": "as listed in input",
+     "locator": null,
+     "supports": "Context for the Zoo entry; not used for the bounds of this record",
+     "status": "Cited only, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_Q (route-specific lower bound)",
+     "reason": "Theorem 7 states an O(.) upper bound; equality with the route's actual query count is an own reading",
+     "evidence_needed": "An explicit count or lower bound on the queries issued by the specified QHD simulation (from the simulation algorithm of S1 Theorem 4 with the Theorem 7 parameters)"
+    },
+    {
+     "field": "Oracle implementation cost (G_f^Q, G_f^C)",
+     "reason": "The source specifies only an abstract value oracle",
+     "evidence_needed": "A gate-level construction of the coherent evaluation oracle for F_U (e.g., from an explicit U) with precision O(log(d/delta)), and the corresponding classical evaluation cost"
+    },
+    {
+     "field": "Peer-review status of the classical comparator",
+     "reason": "S2 and S3 are arXiv preprints",
+     "evidence_needed": "Published versions or independent verification of S2 Props. 5.1-5.2"
+    },
+    {
+     "field": "Herman et al. classical complexities",
+     "reason": "Theorem-level bounds in S3 Secs. 3.2/7.2 were not read",
+     "evidence_needed": "Exact statements of the Hessian and convexity-honing algorithm costs and of the tuned basin-hopping claim"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z73-1",
+   "field": "Route",
+   "change": "Replace QHD with one-step CV-QAOA (arXiv:2610.06815), which reportedly solves the rotated double-well family with 2 quantum value queries",
+   "expected_effect": "U_Q = O(1) queries against the classical lower bound Omega(d/log(d/delta)) (Prop. 5.1) would give L_C/U_Q = Omega(d/log d), a polynomial query-model separation; end-to-end costs would still need the oracle implementation"
+  },
+  {
+   "based_on": "Z73-1",
+   "field": "Instances",
+   "change": "Rotated Square Well family (arXiv:2610.06815): adiabatic evolution via CV-QAOA with d^{o(1)} queries, against Omega(d^2/log d) for classical algorithms that learn the hidden rotation",
+   "expected_effect": "A possible polynomial query separation, but its classical lower bound covers only rotation-learning algorithms (procedure-relative), not all classical algorithms"
+  },
+  {
+   "based_on": "Z73-1",
+   "field": "Instances",
+   "change": "Rotated block-separable functions or perturbed strongly convex functions with the real-space adiabatic algorithm of Herman et al. (arXiv:2510.03385)",
+   "expected_effect": "The authors claim an arbitrarily large polynomial separation against the classical algorithms they consider; this would need a best-known or task-wide classical bound"
+  },
+  {
+   "based_on": "Z73-1",
+   "field": "Comparator",
+   "change": "Use the source's general-purpose solvers (dual annealing, basin-hopping, SGD, Ipopt, SQP, Gurobi) as the comparator",
+   "expected_effect": "Only empirical time-to-solution data exist (d<=15, no proven bounds), so at most a heuristic comparison is possible; Herman et al. report that tuned basin-hopping is efficient on these instances"
+  },
+  {
+   "based_on": "Z73-1",
+   "field": "Input",
+   "change": "Explicit classical input of U (d^2 words) or of the quartic polynomial's coefficients instead of a value oracle",
+   "expected_effect": "Classically, x* = U^T(x0 1) can be computed directly in O(d^2) word operations. The quantum side must load or compile Theta(d^2) data, so the comparison becomes bounded by a shared input-reading cost"
+  },
+  {
+   "based_on": "Z73-1",
+   "field": "Accuracy",
+   "change": "delta = 1/poly(d) instead of a fixed constant",
+   "expected_effect": "QHD's query cost grows as d^3/delta^2, whereas the classical algorithm only needs oracle precision eta ~ delta (b = O(log(d/delta)) bits) and still makes <8d queries, so the gap widens in the classical direction"
+  },
+  {
+   "based_on": "Z73-1",
+   "field": "Instances",
+   "change": "Shifted rotated double well (x -> U(x - s), s != 0), for which the gradient-alignment identity at the origin fails",
+   "expected_effect": "Prop. 5.2 no longer applies directly; the classical cost would rely on Hessian-learning or other structure-aware methods (polynomial, higher degree), so the comparison would need re-assessment"
+  }
+ ]
+}

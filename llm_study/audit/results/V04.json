@@ -1,0 +1,832 @@
+{
+ "written_assessment": "LLM assessment pending human review. Sources consulted: HHL, arXiv:0811.3171. The arXiv abstract page and the ar5iv HTML rendering of v3 were read; the arXiv PDF was fetched but could not be parsed. Gharibian & Le Gall, arXiv:2111.09079: only the introduction and informal theorems of the HTML v5 could be read. Every other reference is cited without being consulted. Field 7 of the input is 'not specified', so the nominal claim is taken from the HHL abstract.\n\nV04-1 — HHL, source contract (audit-restricted). Verdict: Advantage under a named hypothesis. The task is the matrix-inversion-estimation problem defined in Appendix A of HHL [S1]. A is s-sparse and Hermitian with κ^-1 I ≤ A ≤ I, and it is specified by a poly(log N)-time algorithm that returns the nonzero entries of a row. The right-hand vector is b = |0⟩, or more generally any |b⟩ preparable in time T_B. M is the first-qubit projector |0⟩⟨0|⊗I_{N/2}. The output is a number within additive ε of ⟨x|M|x⟩ with probability at least 2/3. The comparator is the best documented classical method: conjugate gradient (CG) or Chebyshev iteration on the matrix materialized from the rule. HHL give its cost as O(Nsκ log(1/ε)) for general Hermitian A and O(Ns√κ log(1/ε)) for positive-definite A (Sec. III). The resource is end-to-end logical work on the reference machine. The premise is a standard complexity hypothesis, kind (a): (Promise)BPP ≠ (Promise)BQP. HHL Theorem 4(3) [S1, App. A] is a published reduction from arbitrary polynomial-size quantum circuits: a classical algorithm running in poly(κ, log N) time would imply BPP = BQP. The reduction uses κ ≤ 2T, N = 6T·2^n and fixed ε = 1/100. The record is therefore restricted to s = O(polylog N), κ ≤ poly(log N) growing with the instance as in the reduction, 1/ε ≤ poly(log N), and T_B and the description of M of size poly(log N). This is the regime where HHL themselves place the advantage (\"when both κ and 1/ε are poly log(N)\").\n\nUnder this contract both sides receive the same compact classical description, so there is no Ω(N) input bound. The quantum route costs Õ(κT_B + κ²s² log(N)/ε) gates per copy of |x⟩, from phase estimation with t0 = O(κ/ε), sparse Hamiltonian simulation Õ(log(N) s² t) [S1 Sec. II; S3], and O(κ) rounds of amplitude amplification. Estimating ⟨x|M|x⟩ to ±ε takes O(1/ε²) repetitions [S1 App. A]. Each oracle call is charged at the cost of reversibly implementing the poly(log N)-time row rule, which is polylogarithmic. The end-to-end quantum upper bound U_Q = Õ((κT_B + κ²s² log N/ε)/ε²) is therefore poly(log N). The classical upper bound is U_C = Õ(Nsκ log(1/ε)), i.e. Õ(N) in this regime. No unconditional classical lower bound exists, so the ratio is not certified. CG is known only through upper bounds, so it does not give the L_bk needed for a best-known certificate. The source does not establish a query-model separation either. Theorem 4(2) gives only a relativizing quantum lower bound Ω(κ^{1-δ}), and no classical query lower bound for the oracle version is given. Both certified type fields therefore stay 'Not determined'. The hypothesis-qualified type is Superpolynomial, in the limsup sense: no classical algorithm is polynomial in the poly(log N) quantum cost.\n\nThe nominal claim is an \"exponential improvement over the best classical algorithm\", compared with Õ(N√κ). It survives only under BPP ≠ BQP, for a scalar readout, with compact descriptions of A, b and M, and with κ growing polylogarithmically. Comparing CG's Õ(N) upper bound with a quantum upper bound gives no certificate. The discrepancy comes from the contract or model and from the classical baseline. Gharibian–Le Gall [S2, informal Thm 1.3] show that the sparse quantum singular value transformation can be simulated classically in poly(log N, s) time for constant polynomial degree and constant precision. For κ = O(1) and fixed ε, the polynomial approximating 1/x has constant degree O(κ log(κ/ε)), so that regime does not support the superpolynomial claim. This is why the restriction is declared. Further cautions: the Õ in [S3] hides superpolylogarithmic-but-subpolynomial factors; finite-precision costs are not tracked; physical time and fault-tolerance overhead are not assessed.\n\nV04-2 — Variant of V04-1 (Input, Accuracy): explicit sparse A and explicit nonzero b stored in controller RAM, scalar observable ⟨x|M|x⟩ with fixed additive error ε. Verdict: No claimed advantage within scope, negative tier (iii) conditional. This holds against the classical CG/Chebyshev upper bound, for every quantum procedure with this interface, in end-to-end logical work. Proposition 2 applies because the coprocessor learns the items only through controller reads. Common-witness sensitivity holds through the following own construction. Take A = I (κ = 1), b = e_1 + e_{N/2+1} and M the first-qubit projector, so the answer is 1/2. Changing any single b_i to 10 moves the answer to about 0.99 or about 0.01, so no output is correct for both instances when ε < 0.24. Every procedure that succeeds with probability 1−δ therefore performs at least (1−2δ)N reads in expectation: L_in = (1−2δ)N. The classical upper bound reads A and b (O(sN)), runs Chebyshev iteration or CG to relative accuracy Θ(ε) in O(Nsκ log(κ/ε)) operations [S1 Sec. III], and evaluates x̃†Mx̃ in O(N).\n\nInterface ceiling (Proposition 1): S_E2E ≤ U_C/L_in = O(sκ log(κ/ε)/(1−2δ)). In the inherited regime s, κ ≤ poly(log N) this is O(polylog N). Since C_C ≥ L_in = Ω(N), the ceiling excludes every positive exponent g. When s and κ are fixed it becomes O(1), the parameter-restricted level (ii). The evaluated HHL route is far worse than this ceiling. Arbitrary state preparation from explicit b costs Θ(N) gates in each of the O(κ) amplification rounds. With active lookup, each sparse-access oracle call costs O(Ns) word-controlled operations, so the route costs about Õ(Nκ²s³/ε³). This makes the route slower than the classical method. That cost is route-specific and could be reduced by preloaded QRAM, but QRAM would be a different contract.\n\nThe controlling cost is reading N explicitly supplied items. It is shared by both procedures, which makes it a Shared-interface bottleneck. Query-model and end-to-end types are Not determined: only a ceiling is established, and O(polylog N) does not certify Θ(1). Sharpening the result requires a finite-precision bit-complexity analysis of the classical solver and, for the tier (ii) statement, the regime with s and κ fixed. The 'exponential' nominal claim does not survive under explicit-data input; the discrepancy comes from the interface cost.\n\nV04-3 — Variant of V04-1 (Input, Output, Accuracy): explicit sparse Hermitian A and nonzero b in RAM, output every component of x as an explicit N-vector within relative ℓ2 error ε. The tolerance is not stated in the variant; ε < 0.41 and 1/ε ≤ poly(log N) are assumed. Verdict: No claimed advantage within scope, tier (iii) conditional, in end-to-end logical work against the CG/Chebyshev upper bound, for every procedure with this interface. Two necessary costs apply to every admissible procedure:\n- Output: writing N explicitly reported words, L_out = N.\n- Input (Proposition 2, own witness): A = I, b = e_1. Setting b_1 to −1 or any other b_i to 1 produces a solution that no single output can approximate within relative error ε < 0.41 for both instances, so L_in = (1−2δ)N.\n\nThe classical upper bound is O(sN + Nsκ log(κ/ε) + N) [S1 Sec. III]. By Proposition 1 (maximum, not sum), S_E2E ≤ O(sκ log(κ/ε)) = O(polylog N); it is O(1) for fixed s, κ and ε.\n\nThe HHL route is worse than the ceiling on its own terms. HHL state that reading out all components of x \"would require one to perform the procedure at least N times\" [S1, Introduction]. Each repetition here also includes Ω(N) state loading, and the relative-ℓ2 target additionally needs an estimate of ‖x‖ and sign/phase information that |x⟩ does not carry. This route cost is route-specific. The task-wide ceiling comes from the shared input and output requirements, so the limiting mechanism is a Shared-interface bottleneck. The type fields stay Not determined because only a ceiling is established. The nominal exponential claim does not apply, because the output contract differs: HHL themselves restrict the advantage to features of x, not x itself. The discrepancy comes from the contract or model and from the interface cost.\n\nV04-4 — Variant of V04-1 (Input, Output, Accuracy): A generated by a compact poly(log N)-size reversible rule, |b⟩ prepared by a known circuit of size T_B = poly(log N) whose classical description is also given to the classical side, output the full classical N-vector. Relative ℓ2 error ε is assumed, as in V04-3, because the variant states no tolerance. Verdict: No claimed advantage within scope, tier (iii) conditional, in end-to-end logical work. The input is compact, so no linear input bound exists. The output alone forces L_out = N word writes for every procedure (Proposition 1).\n\nThe classical side can build an explicit instance in Õ(N) work:\n- evaluate the row rule for all N rows, O(Ns·polylog N);\n- compute b by state-vector simulation of the preparation circuit, O(N·T_B);\n- solve with CG or Chebyshev iteration, O(Nsκ log(κ/ε)) [S1 Sec. III].\n\nHence U_C = O(N(T_B + s polylog N + sκ log(κ/ε))) = Õ(N), and S_E2E ≤ U_C/L_out = O(polylog N). This excludes every positive exponent g, because log C_C = Θ(log N). It does not certify Θ(1).\n\nThe HHL route needs at least N repetitions for full readout [S1], each costing Õ(κT_B + κ²s² log N/ε). Tomography to ℓ2 error ε plus norm estimation makes its cost at least comparable to the classical bound, so no favourable constant is documented. The controlling cost is output extraction. It is shared, since both procedures must write N components, so the mechanism is a Shared-interface bottleneck. The exponential separation that V04-1 supports under BPP ≠ BQP disappears when the readout changes from a scalar to a full vector. The discrepancy comes from the contract or model.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V04-1",
+    "Algorithm": "HHL quantum linear-systems algorithm (Harrow, Hassidim, Lloyd 2009; arXiv v3 / PRL 103, 150502)",
+    "Family": "Linear systems / quantum linear algebra",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Matrix inversion estimation (HHL App. A): estimate <x|M|x> for x ∝ A^{-1}b, with A s-sparse Hermitian, kappa^{-1} I <= A <= I",
+    "Input access": "A given by a poly(log N)-time classical row-computation rule (classical input data usable by both sides; quantum side calls it as a reversibly implemented sparse-access oracle); b=|0> (or |b> preparable in time T_B with a known circuit); M = first-qubit projector (efficiently implementable)",
+    "Output and accuracy": "Classical number within additive eps of <x|M|x>, success probability >= 2/3; 1/eps <= poly(log N)",
+    "Quantum primitive / cost": "Phase estimation with sparse Hamiltonian simulation (t0=O(kappa/eps)), conditioned rotation, uncomputation, O(kappa) amplitude amplification; O~(kappa T_B + kappa^2 s^2 log(N)/eps) gates per copy of |x> [S1 App. A], times O(1/eps^2) repetitions; oracle calls charged at polylog implementation cost of the compact rule; total poly(log N) in regime",
+    "Classical comparator / cost": "Conjugate gradient / Chebyshev iteration on the materialized matrix: O(N s kappa log(1/eps)) (O(N s sqrt(kappa) log(1/eps)) if positive definite) [S1 Sec. III] plus O(N s polylog N) materialization; upper bound of a selected implementation. Gharibian–Le Gall sparse-QSVT dequantization [S2] considered: poly(log N, s) only for constant degree/precision, i.e. kappa=O(1), excluded by the restriction",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Hypothesis-qualified, task-wide (all classical algorithms) in end-to-end logical work, conditional on the standard complexity hypothesis (a) PromiseBPP != PromiseBQP via HHL Theorem 4(3) (published reduction from arbitrary poly-size quantum circuits, kappa<=2T, N=6T*2^n, eps=1/100); regime s=O(polylog N), kappa<=poly(log N) growing, 1/eps<=poly(log N), compact descriptions of A, b, M; no unconditional or query-model certificate",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "Nominal 'exponential improvement over the best classical algorithm' (vs O~(N sqrt(kappa))) survives only under BPP != BQP, for a scalar observable readout, with compact A/b/M descriptions and kappa growing polylogarithmically; CG upper bound alone gives no best-known certificate (no published L_bk); for kappa=O(1) and constant eps classical poly(log N, s) methods exist [S2], so the claim is regime-dependent",
+    "Scientific cautions": "O~ hides the subpolynomial overhead of the Berry et al. simulation [S3] and polylog oracle costs; finite-precision effects on both sides are not tracked; the hypothesis-qualified Superpolynomial label is limsup-relative; quantum state |x> is not the solution vector; later quantum routes (CKS 2017, VTAA, discrete adiabatic) improve kappa and eps dependence but are not assessed here; physical time and fault-tolerance overhead not assessed",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1103/PhysRevLett.103.150502; arXiv:0811.3171",
+    "Speedup ceiling": "No nontrivial ceiling established; U_C/L_Q with relativizing L_Q=Omega(kappa^{1-delta}) gives only S <= O~(N s log(1/eps))",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (classical word operations + logical gates/measurements) on reference machine; hypothesis-qualified",
+    "Type evidence": "Quantum upper bound poly(log N) [S1 App. A]; no classical poly(kappa, log N) algorithm unless BPP=BQP [S1 Thm 4(3)]; g=1 only in the hypothesis-qualified limsup sense; no certified g",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Restricted to s=O(polylog N), kappa<=poly(log N) and growing as in the Theorem 4 reduction (excluding kappa=O(1)), 1/eps<=poly(log N), b and M with poly(log N)-size descriptions, and a classical scalar readout as audit promise."
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra: linear systems",
+    "subfamily": "Observable (scalar) estimation of the normalized solution of a sparse well-conditioned system from compact descriptions"
+   },
+   "nominal_claim": {
+    "statement": "Quantum algorithm runs in poly(log N, kappa) time, 'an exponential improvement over the best classical algorithm', which takes O~(N sqrt(kappa)); advantage greatest when kappa and 1/eps are poly log(N)",
+    "source": "S1 abstract and introduction",
+    "claimed_type": "Exponential (superpolynomial)",
+    "claimed_resource": "Running time (gates/time)"
+   },
+   "contract": {
+    "task": "Matrix inversion estimation: output a number within eps of <x|M|x>, x = A^{-1}b/||A^{-1}b||",
+    "claim_under_test": "Superpolynomial end-to-end advantage over all classical algorithms",
+    "input": {
+     "classical": "Classical description of a poly(log N)-time row-computation rule for A; classical description of b (b=|0> or preparation circuit of size T_B) and M",
+     "quantum": "Reversible implementation of the same rule as a sparse-access oracle; |b> preparation circuit"
+    },
+    "output": "Classical real number (estimate of <x|M|x>)",
+    "accuracy": "Additive eps, 1/eps <= poly(log N) (eps=1/100 in Theorem 4 reduction)",
+    "reliability": "Success probability >= 2/3",
+    "instances": {
+     "N": "Dimension of A (N=6T*2^n in reduction)",
+     "family": "s-sparse Hermitian A, kappa^{-1}I<=A<=I, efficiently row-computable",
+     "parameters_and_scaling": "s=O(polylog N) (O(1) in reduction); kappa<=poly(log N), growing (kappa<=2T); eps fixed or 1/eps<=polylog N; T_B=poly(log N); delta=1/3 fixed; output length O(1) words; M=1 workload"
+    },
+    "workload": "Single instance, single observable (M=1)",
+    "resource": {
+     "measure": "End-to-end logical work",
+     "statistic": "Worst case over admissible instances"
+    },
+    "comparator": "Best documented classical method: CG/Chebyshev iteration on materialized A; Gharibian–Le Gall dequantization considered",
+    "route": "HHL with Berry et al. sparse simulation, phase estimation, amplitude amplification, sampling estimation of <M>"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "Source contract (audit-restricted)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Source contract; HHL Theorem 4(3) reduction"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "case": "(iii)",
+      "expression": "O(N s polylog N) to evaluate the row rule on all rows; O(N) to write b",
+      "unit": "word operations",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": "R_C = 1 (deterministic iteration)",
+     "cost_per_run": {
+      "expression": "O(N s kappa log(1/eps)) (O(N s sqrt(kappa) log(1/eps)) if positive definite)",
+      "unit": "arithmetic word operations",
+      "evidence": "S1 Sec. III (source result); finite-precision implementation assumed with polylog overhead"
+     },
+     "postprocessing": "O(N) to normalize and evaluate x†Mx",
+     "total": {
+      "expression": "O(N s (polylog N + kappa log(1/eps))) = O~(N) in regime",
+      "bound_type": "upper bound, selected implementation"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "case": "(ii)",
+      "expression": "Compilation of reversible row-rule circuit, poly(log N) gates; circuit generation O~(G) absorbed",
+      "evidence": "assumption (Bennett-style reversible compilation of a poly(log N)-time rule)"
+     },
+     "number_of_runs": "R_Q = O(1/eps^2) (S1 App. A: 'iterating this procedure O(1/eps^2) times')",
+     "cost_per_run": {
+      "preparation": "O(kappa T_B) (|b> prepared within O(kappa) amplitude-amplification rounds) [S1 App. A]",
+      "primitive": "O~(kappa^2 s^2 log(N)/eps): phase estimation with t0=O(kappa/eps), Hamiltonian simulation O~(log(N) s^2 t) [S1 Sec. II, S3], O(kappa) amplification rounds; oracle calls charged at implementation cost poly(log N) of the compact rule (absorbed in O~)",
+      "measurement": "O(1) single-qubit measurements per run"
+     },
+     "postprocessing": "O(R_Q) classical averaging",
+     "total": {
+      "expression": "O~((kappa T_B + kappa^2 s^2 log N/eps)/eps^2) = poly(log N) in regime",
+      "bound_type": "upper bound (own composition of S1 results)"
+     },
+     "shared_dependencies": "The row rule is evaluated by both sides; its cost is charged per evaluation on each side and not double-counted in the comparison"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end advantage over all classical algorithms",
+     "comparator": "All classical algorithms (via hypothesis); best documented: CG/Chebyshev",
+     "L_C": "None unconditional; under BPP!=BQP no poly(kappa, log N) classical algorithm [S1 Thm 4(3)]",
+     "U_C": "O(N s (polylog N + kappa log(1/eps)))",
+     "L_Q": "Omega(kappa^{1-delta}) for relativizing algorithms / unless BQP=PSPACE [S1 Thm 4(1),(2)]",
+     "U_Q": "O~((kappa T_B + kappa^2 s^2 log N/eps)/eps^2) = poly(log N)",
+     "inequality_for_S": "Unconditionally only U-vs-U (Indeterminate); under hypothesis, S is not polynomially bounded in C_Q along a subsequence",
+     "propositions_used": [
+      "Published reduction (HHL Theorem 4(3))"
+     ],
+     "scope": "Task-wide, hypothesis-qualified",
+     "assumptions": [
+      "(a) PromiseBPP != PromiseBQP",
+      "compact rule for A, b, M",
+      "kappa growing <= poly(log N)"
+     ],
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "None nontrivial",
+     "type": "Superpolynomial (hypothesis-qualified, limsup)",
+     "g": "1 (hypothesis-qualified only)",
+     "k": null,
+     "justification": "HHL prove that matrix inversion with kappa<=2T, N=6T2^n, eps=1/100 encodes any T-gate quantum circuit, so a classical poly(kappa, log N) algorithm collapses BQP to BPP; the quantum route is poly(log N) in this regime. No unconditional classical lower bound is available."
+    },
+    {
+     "claim": "Query-model separation in the sparse-oracle version",
+     "comparator": "Classical algorithms with query access to the row oracle",
+     "L_C": null,
+     "U_C": "O(N s kappa log(1/eps)) queries (CG)",
+     "L_Q": "Omega(kappa^{1-delta}) relativizing [S1 Thm 4(2)]",
+     "U_Q": "O~(kappa^2 s^2/eps^3) oracle calls (own composition)",
+     "inequality_for_S": "Upper bounds only",
+     "propositions_used": [],
+     "scope": "Oracle model",
+     "assumptions": [],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "No classical query lower bound for this oracle problem is given in the consulted sources."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Quantum processing (phase estimation + simulation + amplification) incl. oracle implementation",
+      "cost": "O~(kappa^2 s^2 log N/eps^3)",
+      "S_j": "Unconditionally undetermined (only U_C ~ O~(N))"
+     },
+     {
+      "name": "Preparation",
+      "cost": "O(kappa T_B/eps^2)",
+      "S_j": "Undetermined"
+     },
+     {
+      "name": "Measurement and averaging",
+      "cost": "O(1/eps^2)",
+      "S_j": "Undetermined"
+     }
+    ],
+    "dominant_component": "Quantum processing, O~(kappa^2 s^2 log N/eps^3) vs classical O~(N s kappa log(1/eps)) upper bound",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting within the restricted regime; Classical competition (Gharibian–Le Gall) outside it (kappa=O(1), constant eps); Unfavorable scaling if kappa or 1/eps grow polynomially in N"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. W. Harrow, A. Hassidim, S. Lloyd, Quantum algorithm for linear systems of equations, Phys. Rev. Lett. 103, 150502 (2009)",
+     "identifier": "doi:10.1103/PhysRevLett.103.150502; arXiv:0811.3171",
+     "locator": "Abstract; Sec. II (run time O~(log(N)s^2kappa^2/eps), t0=O(kappa/eps)); Sec. III (CG costs, BQP-completeness); App. A (Theorem 4, problem definitions, O~(kappa T_B + kappa^2 s^2 log N/eps), O(1/eps^2) repetitions)",
+     "supports": "Quantum route cost, classical CG cost, hardness reduction, nominal claim",
+     "status": "provided and consulted (arXiv abstract page and ar5iv HTML of v3)"
+    },
+    {
+     "id": "S2",
+     "reference": "S. Gharibian, F. Le Gall, Dequantizing the quantum singular value transformation: hardness and applications to quantum chemistry and the quantum PCP conjecture, STOC 2022",
+     "identifier": "arXiv:2111.09079",
+     "locator": "Theorem 1.3 (informal; formal Thm 4.1 not read); introduction remark on HHL BQP-completeness",
+     "supports": "Classical poly(log N, s) estimation for constant-degree polynomials of sparse matrices at constant precision",
+     "status": "consulted (partial HTML)"
+    },
+    {
+     "id": "S3",
+     "reference": "D. W. Berry, G. Ahokas, R. Cleve, B. C. Sanders, Efficient quantum algorithms for simulating sparse Hamiltonians, Commun. Math. Phys. 270, 359 (2007)",
+     "identifier": "arXiv:quant-ph/0508139",
+     "locator": "as cited in S1 Sec. II",
+     "supports": "Sparse Hamiltonian simulation cost",
+     "status": "cited in S1, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C (unconditional)",
+     "reason": "No unconditional classical lower bound",
+     "evidence_needed": "Unconditional classical lower bound or oracle-model classical query lower bound"
+    },
+    {
+     "field": "Finite-precision costs",
+     "reason": "Bit-complexity of CG and of quantum arithmetic not analysed",
+     "evidence_needed": "Finite-precision error analysis for both routes"
+    },
+    {
+     "field": "Hidden factors in O~",
+     "reason": "Berry et al. simulation overhead not verified",
+     "evidence_needed": "Explicit gate count of the simulation subroutine"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V04-2",
+    "Algorithm": "HHL quantum linear-systems algorithm (Harrow, Hassidim, Lloyd 2009)",
+    "Family": "Linear systems / quantum linear algebra",
+    "Record class": "Controlled variant",
+    "In 100-case sample": null,
+    "Task": "Estimate linear-system observable <x|M|x> from explicit input",
+    "Input access": "Explicit sparse A (O(sN) words) and explicit nonzero b (N words) in controller RAM; coprocessor learns them only through controller-issued operations after reads",
+    "Output and accuracy": "Scalar <x|M|x> with fixed additive error eps (eps < 0.24), success >= 2/3",
+    "Quantum primitive / cost": "HHL route with explicit loading: Theta(N) state preparation per amplification round, active-lookup sparse oracle O(Ns) per call; route ~O~(N kappa^2 s^3/eps^3) (own derivation); every procedure needs >= (1-2delta)N reads (Proposition 2)",
+    "Classical comparator / cost": "Read A,b + CG/Chebyshev: O(N s kappa log(kappa/eps)) word operations (upper bound) [S1 Sec. III]",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(iii) conditional",
+    "Logical scope": "Every quantum procedure with the explicit-RAM interface, end-to-end logical work, worst-case expected cost; regime inherited: s, kappa <= poly(log N); O(1) ceiling (tier (ii) parameter-restricted) when s, kappa fixed",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "Exponential claim does not survive: explicit-data input forces Omega(N) reads on every procedure, leaving at most an O(s kappa log(kappa/eps)) = polylog factor",
+    "Scientific cautions": "Witness for common-witness sensitivity is an own construction (A=I, b=e_1+e_{N/2+1}, single entry changed to 10); classical bound assumes numerically stable iteration with polylog bit overhead; QRAM-preloaded memory would be a different contract",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1103/PhysRevLett.103.150502; arXiv:0811.3171",
+    "Speedup ceiling": "S_E2E <= U_C/L_in = O(s kappa log(kappa/eps)/(1-2delta)) = O(polylog N); O(1) for fixed s, kappa, eps",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work, worst-case expected",
+    "Type evidence": "Only a polylog ceiling; excludes g>0 since log C_C = Theta(log N); no Theta(1) certificate",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Changes Input (explicit A and arbitrary nonzero b in controller RAM) and Accuracy (fixed additive eps); all other fields as V04-1."
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra: linear systems",
+    "subfamily": "Observable estimation from explicit classical data"
+   },
+   "nominal_claim": {
+    "statement": "Exponential improvement over the best classical algorithm (O~(N sqrt(kappa)))",
+    "source": "S1 abstract",
+    "claimed_type": "Exponential",
+    "claimed_resource": "Running time"
+   },
+   "contract": {
+    "task": "Estimate <x|M|x>, x = A^{-1}b normalized",
+    "claim_under_test": "Growing end-to-end advantage",
+    "input": {
+     "classical": "Explicit sparse A and b in RAM",
+     "quantum": "Same RAM; data reach coprocessor via controller operations"
+    },
+    "output": "Classical scalar",
+    "accuracy": "Fixed additive eps < 0.24",
+    "reliability": ">= 2/3",
+    "instances": {
+     "N": "Dimension / length of b",
+     "family": "s-sparse Hermitian A with kappa^{-1}I<=A<=I, arbitrary nonzero b with O(log N)-bit entries, M first-qubit projector",
+     "parameters_and_scaling": "s, kappa <= poly(log N) (inherited); eps fixed; delta fixed"
+    },
+    "workload": "M=1",
+    "resource": {
+     "measure": "End-to-end logical work",
+     "statistic": "Worst-case expected"
+    },
+    "comparator": "CG/Chebyshev on explicit data",
+    "route": "HHL with explicit loading (route); ceiling applies to all procedures"
+   },
+   "variant": {
+    "variant_of": "V04-1",
+    "changed_fields": [
+     "Input",
+     "Accuracy"
+    ],
+    "change": "Compact rule/prepared |b> replaced by explicit sparse A and b in controller RAM; accuracy fixed additive eps",
+    "cost_effect": "Every procedure must read Omega(N) items; classical CG pays O(N s kappa log(kappa/eps)), so ratio bounded by polylog",
+    "proposition_or_mechanism": "Proposition 2 (explicit data) with Proposition 1 interface ceiling"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "case": "(iii)",
+      "expression": "O(sN) reads",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": "1",
+     "cost_per_run": {
+      "expression": "O(N s kappa log(kappa/eps))",
+      "evidence": "S1 Sec. III (CG), finite precision assumed polylog overhead"
+     },
+     "postprocessing": "O(N) evaluation of x†Mx",
+     "total": {
+      "expression": "O(N s kappa log(kappa/eps))",
+      "bound_type": "upper bound"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "case": "(iii)",
+      "expression": "Omega(N) reads; O(N) to compute state-prep angles; O(sN) to build lookup structure",
+      "evidence": "Proposition 2; own derivation"
+     },
+     "number_of_runs": "O(1/eps^2) = O(1) for fixed eps",
+     "cost_per_run": {
+      "preparation": "Theta(N) gates per |b> preparation x O(kappa) rounds (arbitrary-state preparation, assumption from standard constructions, not consulted)",
+      "primitive": "O~(kappa^2 s^2 log N/eps) oracle calls, each O(Ns) word-controlled operations under active lookup (charged at implementation)",
+      "measurement": "O(1)"
+     },
+     "postprocessing": "O(1/eps^2)",
+     "total": {
+      "expression": "Route ~O~(N kappa^2 s^3/eps^3); task-wide L_Q >= (1-2delta)N",
+      "bound_type": "route upper bound; universal lower bound"
+     },
+     "shared_dependencies": "The N reads of b are counted once per side; construction reads are not recounted in per-run preparation beyond the gates they drive"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Growing end-to-end advantage",
+     "comparator": "CG/Chebyshev (admissible U_C)",
+     "L_C": "(1-2delta)N (Proposition 2 also binds classical)",
+     "U_C": "O(N s kappa log(kappa/eps))",
+     "L_Q": "(1-2delta)N reads, all procedures",
+     "U_Q": "~O~(N kappa^2 s^3/eps^3) (HHL route)",
+     "inequality_for_S": "S <= U_C/L_Q = O(s kappa log(kappa/eps)/(1-2delta))",
+     "propositions_used": [
+      "Proposition 1",
+      "Proposition 2"
+     ],
+     "scope": "All quantum procedures with explicit-RAM interface",
+     "assumptions": [
+      "common-witness sensitivity via own witness",
+      "s, kappa <= poly(log N)"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(polylog N); O(1) for fixed s, kappa",
+     "type": "Not determined",
+     "g": "0 upper bound (g>0 excluded)",
+     "k": null,
+     "justification": "Witness A=I, b=e_1+e_{N/2+1}, answer 1/2; raising any single b_i to 10 moves the answer to ~0.99 or ~0.01, so each item must be read with probability >= 1-2delta; classical CG upper bound exceeds the read floor by only s kappa log(kappa/eps)."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Loading/reading explicit data",
+      "cost": ">= (1-2delta)N",
+      "S_j": "O(s kappa log(kappa/eps))"
+     },
+     {
+      "name": "Quantum processing with active lookup oracle",
+      "cost": "~O~(N kappa^2 s^3/eps^3) (route)",
+      "S_j": "O(1/(kappa s^2 eps^-3)) route-specific"
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(1/eps^2)",
+      "S_j": "large"
+     }
+    ],
+    "dominant_component": "Task-wide: reading N explicit items, (1-2delta)N vs classical O(N s kappa log(kappa/eps)); for the HHL route, oracle access with active lookup dominates",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (input reads)",
+     "Route-specific interface bottleneck (per-query lookup, state loading) for HHL route"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Harrow, Hassidim, Lloyd, PRL 103, 150502 (2009)",
+     "identifier": "doi:10.1103/PhysRevLett.103.150502; arXiv:0811.3171",
+     "locator": "Sec. III (CG cost); App. A (route cost)",
+     "supports": "Classical upper bound; quantum route",
+     "status": "provided and consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "State-preparation and lookup gate counts",
+     "reason": "Standard constructions (Grover–Rudolph, Shende–Bullock–Markov) not consulted",
+     "evidence_needed": "Consulted gate counts for arbitrary state preparation"
+    },
+    {
+     "field": "Classical finite-precision cost",
+     "reason": "Not analysed",
+     "evidence_needed": "Bit complexity of stable Chebyshev/CG iteration"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V04-3",
+    "Algorithm": "HHL quantum linear-systems algorithm (Harrow, Hassidim, Lloyd 2009)",
+    "Family": "Linear systems / quantum linear algebra",
+    "Record class": "Controlled variant",
+    "In 100-case sample": null,
+    "Task": "Produce every classical component of a linear-system solution",
+    "Input access": "Explicit sparse Hermitian A and explicit nonzero b in controller RAM",
+    "Output and accuracy": "Full classical N-vector within relative l2 error eps (assumed eps < 0.41, 1/eps <= poly(log N)); success >= 2/3",
+    "Quantum primitive / cost": "HHL + readout: >= N repetitions for full readout [S1 Introduction], each with Omega(N) loading; plus norm and sign estimation; every procedure needs max{(1-2delta)N reads, N writes}",
+    "Classical comparator / cost": "CG/Chebyshev on explicit data O(N s kappa log(kappa/eps)) [S1 Sec. III], upper bound",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(iii) conditional",
+    "Logical scope": "Every quantum procedure with explicit-RAM input and explicit vector output, end-to-end logical work; s, kappa <= poly(log N) inherited; O(1) ceiling for fixed s, kappa, eps",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "Nominal exponential claim concerns features of x, not x; for the full-vector contract both input and output require Theta(N) and HHL itself states N repetitions are needed",
+    "Scientific cautions": "Accuracy tolerance not stated by the variant (assumed); sensitivity witness is own construction (A=I, b=e_1); |x> lacks norm and global phase information",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1103/PhysRevLett.103.150502; arXiv:0811.3171",
+    "Speedup ceiling": "S_E2E <= U_C/max{L_in, L_out} = O(s kappa log(kappa/eps)) = O(polylog N)",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work",
+    "Type evidence": "Polylog ceiling excludes g>0; HHL route itself likely slower than classical (Omega(N^2) with explicit loading)",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Changes Input (explicit A and b in RAM), Output (full classical N-vector) and Accuracy (relative l2 error eps); all other fields as V04-1."
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra: linear systems",
+    "subfamily": "Full classical solution vector from explicit data"
+   },
+   "nominal_claim": {
+    "statement": "Exponential improvement over the best classical algorithm (O~(N sqrt(kappa)))",
+    "source": "S1 abstract",
+    "claimed_type": "Exponential",
+    "claimed_resource": "Running time"
+   },
+   "contract": {
+    "task": "Output x~ with ||x~ - x|| <= eps ||x||, x = A^{-1}b",
+    "claim_under_test": "Growing end-to-end advantage",
+    "input": {
+     "classical": "Explicit A, b in RAM",
+     "quantum": "Same RAM via controller"
+    },
+    "output": "Explicit N-word vector",
+    "accuracy": "Relative l2 eps < 0.41",
+    "reliability": ">= 2/3",
+    "instances": {
+     "N": "Dimension",
+     "family": "s-sparse Hermitian, kappa^{-1}I<=A<=I (indefinite allowed), nonzero b",
+     "parameters_and_scaling": "s, kappa <= poly(log N); 1/eps <= poly(log N); output length N"
+    },
+    "workload": "M=1",
+    "resource": {
+     "measure": "End-to-end logical work",
+     "statistic": "Worst-case expected"
+    },
+    "comparator": "CG/Chebyshev",
+    "route": "HHL + tomography (route); ceiling universal"
+   },
+   "variant": {
+    "variant_of": "V04-1",
+    "changed_fields": [
+     "Input",
+     "Output",
+     "Accuracy"
+    ],
+    "change": "Explicit RAM input; full classical vector output; relative l2 accuracy",
+    "cost_effect": "Adds Omega(N) input reads and N output writes for every procedure; HHL route needs >= N repetitions",
+    "proposition_or_mechanism": "Propositions 1 and 2; output bound"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "case": "(iii)",
+      "expression": "O(sN) reads",
+      "evidence": "own"
+     },
+     "number_of_runs": "1",
+     "cost_per_run": {
+      "expression": "O(N s kappa log(kappa/eps))",
+      "evidence": "S1 Sec. III"
+     },
+     "postprocessing": "N writes",
+     "total": {
+      "expression": "O(N s kappa log(kappa/eps))",
+      "bound_type": "upper bound"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "case": "(iii)",
+      "expression": "Omega(N) reads",
+      "evidence": "Proposition 2"
+     },
+     "number_of_runs": ">= N (S1 Introduction), likely Omega(N/eps^2) for l2 tomography (not consulted)",
+     "cost_per_run": {
+      "preparation": "Theta(N) per |b> with explicit loading",
+      "primitive": "O~(kappa^2 s^2 log N/eps) oracle calls charged at lookup cost",
+      "measurement": "Computational/other-basis measurements"
+     },
+     "postprocessing": "Reconstruction O(N x runs) plus norm estimation",
+     "total": {
+      "expression": "Route Omega(N^2); task-wide L_Q >= max{(1-2delta)N, N}",
+      "bound_type": "route lower estimate; universal lower bound"
+     },
+     "shared_dependencies": "Input reads and output writes counted once"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Growing end-to-end advantage",
+     "comparator": "CG/Chebyshev",
+     "L_C": "max{(1-2delta)N, N}",
+     "U_C": "O(N s kappa log(kappa/eps))",
+     "L_Q": "max{(1-2delta)N, N}",
+     "U_Q": "HHL route >= Omega(N^2) (not favourable)",
+     "inequality_for_S": "S <= U_C/max{L_in, L_out} = O(s kappa log(kappa/eps))",
+     "propositions_used": [
+      "Proposition 1",
+      "Proposition 2",
+      "Output bound"
+     ],
+     "scope": "All procedures with this interface",
+     "assumptions": [
+      "eps < 0.41",
+      "s, kappa <= poly(log N)"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(polylog N)",
+     "type": "Not determined",
+     "g": "0 upper bound",
+     "k": null,
+     "justification": "Witness A=I, b=e_1: flipping b_1 or setting any b_i=1 yields solutions no single output approximates within relative error <0.41 for both; output needs N writes; classical upper bound exceeds max of these by polylog."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Input reads",
+      "cost": ">= (1-2delta)N",
+      "S_j": "O(s kappa log(kappa/eps))"
+     },
+     {
+      "name": "Output extraction (tomography + writes)",
+      "cost": ">= N writes; route >= N repetitions x Omega(N)",
+      "S_j": "O(s kappa log(kappa/eps)) task-wide; < 1 for route"
+     }
+    ],
+    "dominant_component": "Output extraction for the HHL route (>= N repetitions each with Omega(N) loading) vs classical O(N s kappa log(kappa/eps)); task-wide, shared input/output Theta(N)",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (input and output)",
+     "Route-specific interface bottleneck (readout repetitions)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Harrow, Hassidim, Lloyd, PRL 103, 150502 (2009)",
+     "identifier": "doi:10.1103/PhysRevLett.103.150502; arXiv:0811.3171",
+     "locator": "Introduction ('read out all the components of x would require ... at least N times'); Sec. III (CG)",
+     "supports": "Readout cost and classical bound",
+     "status": "provided and consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Accuracy tolerance",
+     "reason": "Variant gives no tolerance",
+     "evidence_needed": "Declared eps"
+    },
+    {
+     "field": "Tomography sample complexity",
+     "reason": "Not consulted",
+     "evidence_needed": "Pure-state/vector tomography bounds with sign and norm recovery"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V04-4",
+    "Algorithm": "HHL quantum linear-systems algorithm (Harrow, Hassidim, Lloyd 2009)",
+    "Family": "Linear systems / quantum linear algebra",
+    "Record class": "Controlled variant",
+    "In 100-case sample": null,
+    "Task": "Output complete solution for compact sparse system",
+    "Input access": "A generated by a compact poly(log N)-size reversible rule; |b> prepared by a known poly(log N)-size circuit whose classical description is available to the classical side",
+    "Output and accuracy": "Full classical N-vector, relative l2 error eps (assumed; 1/eps <= poly(log N)), success >= 2/3",
+    "Quantum primitive / cost": "HHL per copy O~(kappa T_B + kappa^2 s^2 log N/eps) [S1 App. A]; full readout needs >= N repetitions [S1]; every procedure needs >= N output writes",
+    "Classical comparator / cost": "Rule evaluation O(N s polylog N) + state-vector simulation of b O(N T_B) + CG/Chebyshev O(N s kappa log(kappa/eps)); upper bound",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(iii) conditional",
+    "Logical scope": "Every procedure required to write the N-vector, end-to-end logical work; s, kappa, T_B <= poly(log N)",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "Exponential claim (V04-1, hypothesis-qualified) disappears when the output becomes a full vector: L_out = N and classical O~(N)",
+    "Scientific cautions": "Accuracy tolerance assumed; classical side assumed to receive the b-preparation circuit description (with only state copies the contract would not be matched); state-vector simulation precision O(log(N/eps)) bits assumed",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1103/PhysRevLett.103.150502; arXiv:0811.3171",
+    "Speedup ceiling": "S_E2E <= U_C/L_out = O(T_B + s polylog N + s kappa log(kappa/eps)) = O(polylog N)",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work",
+    "Type evidence": "Polylog ceiling excludes g>0 (log C_C = Theta(log N)); no Theta(1) certificate",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Changes Input (compact reversible rule for A, prepared |b> with known circuit), Output (full classical N-vector) and Accuracy (relative l2 eps); all other fields as V04-1."
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra: linear systems",
+    "subfamily": "Full classical solution vector from compact descriptions"
+   },
+   "nominal_claim": {
+    "statement": "Exponential improvement over the best classical algorithm",
+    "source": "S1 abstract",
+    "claimed_type": "Exponential",
+    "claimed_resource": "Running time"
+   },
+   "contract": {
+    "task": "Output explicit x~ approximating x = A^{-1}b",
+    "claim_under_test": "Growing end-to-end advantage",
+    "input": {
+     "classical": "Classical descriptions of the reversible rule and of the b-preparation circuit",
+     "quantum": "Reversible oracle from the rule; |b> preparation circuit"
+    },
+    "output": "Explicit N-word vector",
+    "accuracy": "Relative l2 eps (assumed)",
+    "reliability": ">= 2/3",
+    "instances": {
+     "N": "Dimension",
+     "family": "s-sparse Hermitian A, kappa^{-1}I<=A<=I",
+     "parameters_and_scaling": "s, kappa, T_B, 1/eps <= poly(log N); output length N"
+    },
+    "workload": "M=1",
+    "resource": {
+     "measure": "End-to-end logical work",
+     "statistic": "Worst case"
+    },
+    "comparator": "Explicit materialization + CG/Chebyshev",
+    "route": "HHL + full readout"
+   },
+   "variant": {
+    "variant_of": "V04-1",
+    "changed_fields": [
+     "Input",
+     "Output",
+     "Accuracy"
+    ],
+    "change": "Reversible-rule A and prepared |b> (classical circuit description shared); full N-vector output with relative l2 error",
+    "cost_effect": "No input bound, but output forces N writes for every procedure; classical materializes and solves in O~(N)",
+    "proposition_or_mechanism": "Proposition 1 with output bound"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "case": "(iii)",
+      "expression": "O(N s polylog N) rule evaluations + O(N T_B) state-vector simulation of b",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": "1",
+     "cost_per_run": {
+      "expression": "O(N s kappa log(kappa/eps))",
+      "evidence": "S1 Sec. III"
+     },
+     "postprocessing": "N writes",
+     "total": {
+      "expression": "O(N(T_B + s polylog N + s kappa log(kappa/eps))) = O~(N)",
+      "bound_type": "upper bound"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "case": "(ii)",
+      "expression": "poly(log N) circuit compilation",
+      "evidence": "assumption"
+     },
+     "number_of_runs": ">= N [S1 Introduction]",
+     "cost_per_run": {
+      "preparation": "O(kappa T_B)",
+      "primitive": "O~(kappa^2 s^2 log N/eps), oracle at polylog implementation cost",
+      "measurement": "Per-copy measurements for tomography"
+     },
+     "postprocessing": "Reconstruction and norm estimation, >= O(N)",
+     "total": {
+      "expression": "Route >= N x O~(kappa^2 s^2 log N/eps); task-wide L_Q >= N writes",
+      "bound_type": "route lower estimate; universal output bound"
+     },
+     "shared_dependencies": "Output writes counted once on each side"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Growing end-to-end advantage",
+     "comparator": "Materialize + CG/Chebyshev",
+     "L_C": "N writes",
+     "U_C": "O(N(T_B + s polylog N + s kappa log(kappa/eps)))",
+     "L_Q": "N writes (all procedures)",
+     "U_Q": "Not established below O~(N polylog N /eps^c) for HHL route",
+     "inequality_for_S": "S <= U_C/L_out = O(polylog N)",
+     "propositions_used": [
+      "Proposition 1",
+      "Output bound"
+     ],
+     "scope": "All procedures writing the full vector",
+     "assumptions": [
+      "classical side has the b-preparation circuit",
+      "parameters <= poly(log N)"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(polylog N)",
+     "type": "Not determined",
+     "g": "0 upper bound",
+     "k": null,
+     "justification": "The output format requires N writes for every procedure, while a classical procedure assembled from rule evaluation, state-vector simulation and CG costs O~(N)."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Output extraction",
+      "cost": ">= N writes; route >= N repetitions",
+      "S_j": "O(polylog N)"
+     },
+     {
+      "name": "Quantum processing per copy",
+      "cost": "O~(kappa^2 s^2 log N/eps)",
+      "S_j": "O~(N) per copy, but multiplied by >= N repetitions"
+     }
+    ],
+    "dominant_component": "Output extraction (>= N writes / >= N repetitions) vs classical O~(N)",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (output)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Harrow, Hassidim, Lloyd, PRL 103, 150502 (2009)",
+     "identifier": "doi:10.1103/PhysRevLett.103.150502; arXiv:0811.3171",
+     "locator": "Introduction (N repetitions for readout); App. A (per-copy cost); Sec. III (CG)",
+     "supports": "Route and classical bounds",
+     "status": "provided and consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Accuracy tolerance",
+     "reason": "Variant states none",
+     "evidence_needed": "Declared error notion and eps"
+    },
+    {
+     "field": "Classical access to b",
+     "reason": "Variant says 'prepared right-hand state'",
+     "evidence_needed": "Confirmation that the preparation circuit description is classical input"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V04-1",
+   "field": "Instances",
+   "change": "kappa = O(1) and constant eps",
+   "expected_effect": "Gharibian–Le Gall sparse-QSVT dequantization gives classical poly(log N, s) cost; hypothesis no longer applies and advantage likely at most polynomial"
+  },
+  {
+   "based_on": "V04-1",
+   "field": "Instances",
+   "change": "kappa or 1/eps growing polynomially in N",
+   "expected_effect": "Quantum cost becomes poly(N); separation from O(N s kappa log(1/eps)) shrinks to polynomial or vanishes (unfavourable scaling)"
+  },
+  {
+   "based_on": "V04-1",
+   "field": "Route",
+   "change": "Childs–Kothari–Somma 2017, variable-time amplitude amplification, or discrete adiabatic solvers (O(kappa log(1/eps)))",
+   "expected_effect": "Improves kappa and eps dependence of U_Q by polynomial factors; hypothesis-qualified type unchanged"
+  },
+  {
+   "based_on": "V04-1",
+   "field": "Input",
+   "change": "Explicit data preloaded in QRAM (coherent memory contract)",
+   "expected_effect": "Proposition 3 does not apply; per-query cost depends on QRAM assumptions (hypothesis (b)); comparator becomes dequantized algorithms with l2-sampling access (Chia et al.), which require low stable rank"
+  },
+  {
+   "based_on": "V04-1",
+   "field": "Comparator",
+   "change": "Dequantized/quantum-inspired linear solvers with length-squared sampling access",
+   "expected_effect": "Cost poly(||A||_F kappa/eps); for sparse full-rank A, ||A||_F^2 ~ N, so not competitive except for low-rank instances"
+  },
+  {
+   "based_on": "V04-1",
+   "field": "Output",
+   "change": "Quantum state |x> as output with no classical readout",
+   "expected_effect": "Outside comparison scope unless a state-level task with a classical comparator is defined"
+  },
+  {
+   "based_on": "V04-1",
+   "field": "Resource",
+   "change": "Physical time with fault-tolerant overhead",
+   "expected_effect": "Adds error-correction constants and polylog factors; finite-size crossover would require hardware data"
+  },
+  {
+   "based_on": "V04-2",
+   "field": "Workload",
+   "change": "Many observables (M > 1) on the same explicit system with a reusable loaded structure",
+   "expected_effect": "Loading cost amortized; the per-observable comparison could change, but classical solve-once reuse also amortizes"
+  }
+ ]
+}

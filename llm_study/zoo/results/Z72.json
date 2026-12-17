@@ -1,0 +1,418 @@
+{
+ "written_assessment": "Z72-1 — Amplitude-amplified Schöning random walk for 3-SAT (Ambainis, SIGACT News 35(2), 2004, arXiv:quant-ph/0504012), source contract. Verdict: Advantage over best-known classical methods. The task is worst-case 3-SAT with one-sided error. The input is an explicit 3-CNF formula on n variables and m ≤ poly(n) clauses. If the formula is satisfiable, the output is a satisfying assignment with probability at least 2/3; otherwise the output is \"unsatisfiable\". The resource is end-to-end logical work on the reference machine, measured on the worst-case instance. The comparator is the PPSZ algorithm with the weak (w-clause implication) heuristic. This algorithm carries the best published worst-case upper bounds for 3-SAT: O(1.308^n) for general 3-SAT (Hertli, arXiv:1103.2165 abstract; refined to 2^{0.386…n} in SIAM J. Comput. 2014, as cited by Pudlák–Scheder–Talebanfard) and O(1.306973^n) for Unique-3-SAT (Scheder, TheoretiCS 2024, arXiv:2207.11071, abstract). The quantum route applies amplitude amplification to one Schöning trial: a uniformly random start plus 3n random local-flip steps, run as a reversible circuit of poly(n,m) gates with the clause list compiled in. Schöning's analysis gives a per-trial success probability of at least (3/4)^n/poly(n). Amplitude amplification therefore needs O((4/3)^{n/2}·poly(n)) iterations, so U_Q = O(1.1547^n·poly(n,m)) logical operations. This bound is my own derivation from Schöning (1999) and Brassard–Høyer–Mosca–Tapp (2002). Dunjko–Ge–Cirac (PRL 121, 250501) report the same O*(2^{γ0 n/2}) bound, γ0 = log2(4/3). The survey's own figure, which secondary sources report as O(1.153^n) ≈ √(1.329)^n, could not be read in the original because the PDF text was unreadable to the fetch tool. The certificate comes from a published lower bound on the comparator itself. Pudlák, Scheder and Talebanfard (ICALP 2017, LIPIcs 80, 85; arXiv:1611.01291, Theorem 1.5 with Lemmas 3.2 and 3.4) construct uniquely satisfiable 3-CNF formulas. On these formulas weak PPSZ succeeds with probability at most 2^{−n/3} for w ≤ ½log2 n − 1, and at most 2^{−(1−2(1+ε)/3)n} for w < n^{ε/16}. These ranges include the slowly growing w = ω(1) used in the analysis behind the 2^{0.386n} bound. Weak PPSZ therefore costs L_bk = Ω(n·2^{n/3}) to reach constant success probability. Its worst-case cost lies between 2^{0.333n} and 2^{0.386n}.\n\nExplicit input does not limit the comparison. Both procedures read the m clauses once, and the quantum route compiles them into a reversible circuit of size O(n·m·polylog). This is an instance-dependent construction of polynomial cost (cases ii/iii). Polynomial width and the resulting routing or gate-set overheads add only poly(n) factors. Since C_C^E2E = 2^{Θ(n)}, these factors do not affect g. The output is a single n-bit assignment, verified classically in O(m), and the accuracy and reliability are the same one-sided 2/3 guarantee on both sides. The supported range is therefore S_E2E ≥ L_bk/U_Q = 2^{(1/3−0.2075)n}/poly(n) ≈ 1.091^n/poly(n), which diverges. The resulting bound is g ≥ 1 − 0.2075/0.3333 ≈ 0.377, so the speedup is at least polynomial, with degree k ≥ 1.61. If the weak-PPSZ upper bound (2^{0.386n}) and the quantum route's upper bound were both tight, g ≈ 0.463 and k ≈ 1.86 (just under quadratic). The type fields stay \"Not determined\" because no lower bound on the quantum route exists. Without one, g = 1 cannot be formally excluded. No common oracle exists, so no separate query-model separation is claimed. The comparison is end-to-end in logical work. Physical time, error correction and hardware are outside the evidence. The dominant quantum cost is the quantum-processing component, about 1.1547^n iterations each costing O(n·m) gates. Loading, construction and readout are polynomial. No limiting mechanism removes the advantage.\n\nThe scope is narrow and procedure-relative. It does not cover every classical algorithm: no unconditional lower bound beyond trivial ones is known for 3-SAT, and ETH only gives 2^{δn} for an unspecified δ. Comparison against strong PPSZ (bounded-width resolution) or biased-PPSZ (Hansen–Kaplan–Zamir–Zwick, STOC 2019, DOI 10.1145/3313276.3316359) stays indeterminate. For strong PPSZ, the documented hard-instance savings bound of O(log k/k) has no explicit k = 3 constant. For biased-PPSZ, no worst-case lower bound was found. The Zoo's nominal \"Polynomial\" speedup over the fastest known classical 3-SAT algorithm survives in this qualified form. The classical baseline has moved since 2004, from the survey's ~1.329^n to ~1.307^n for PPSZ. As a result the separation is no longer quadratic relative to the best classical upper bound, and certifying it needs the published PPSZ lower bound rather than upper-bound comparisons. The candidate variants list other routes and comparators that could sharpen or change the result. Examples are amplitude-amplified PPSZ (O*(2^{0.193n})), biased or strong PPSZ, and physical-time resource estimates.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z72-1",
+    "Algorithm": "Amplitude amplification of Schöning's random-walk 3-SAT algorithm (quantum Schöning), as presented by Ambainis, 'Quantum search algorithms', SIGACT News 35(2):22-35, 2004, arXiv:quant-ph/0504012",
+    "Family": "Polynomial Quantum Speedups for Constraint Satisfaction Problems (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Worst-case 3-SAT: given an explicit 3-CNF formula with n variables and m clauses, output a satisfying assignment if one exists, otherwise report unsatisfiable (one-sided error).",
+    "Input access": "Explicit clause list in classical memory on both sides. The quantum route compiles the clause list into a reversible poly(n,m)-gate circuit for one Schöning trial (instance-dependent construction, polynomial cost). No QRAM or coherent oracle is assumed.",
+    "Output and accuracy": "An n-bit satisfying assignment, verified classically in O(m), or 'unsatisfiable'. Exact (zero error) on output; success probability ≥ 2/3 on satisfiable instances, no false positives.",
+    "Quantum primitive / cost": "Amplitude amplification (BBHT/BHMT) over the random seed of one Schöning trial (n start bits + 3n ternary step choices); per-trial success probability ≥ (3/4)^n/poly(n) (Schöning). U_Q = O((4/3)^{n/2}·poly(n,m)) = O(1.1547^n·poly(n)) logical operations (own derivation from Schöning 1999 + BHMT 2002; consistent with Dunjko–Ge–Cirac's O*(2^{γ0 n/2}); survey reportedly states O(1.153^n), which was not read in the original).",
+    "Classical comparator / cost": "PPSZ with the weak (w-clause implication) heuristic, best documented worst-case 3-SAT algorithm family: upper bounds O(1.308^n) general (Hertli; 2^{0.386n} in SICOMP 2014) and O(1.306973^n) for Unique-3-SAT (Scheder 2024). Published lower bound L_bk: on uniquely satisfiable 3-CNF instances, success probability ≤ 2^{-n/3} (Pudlák–Scheder–Talebanfard 2017, Thm 1.5), so worst-case cost Ω(n·2^{n/3}).",
+    "Verdict": "Advantage over best-known classical methods",
+    "Advantage type": "Not determined",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Procedure-relative certificate against weak PPSZ (w = ω(1), w ≤ ½log2 n − 1, or w < n^{ε/16} with ε < 0.18), worst-case over explicit 3-CNF formulas with m = poly(n), one-sided success ≥ 2/3, M = 1, end-to-end logical work on the reference machine. Not task-wide (no classical lower bound for 3-SAT); not established against strong PPSZ or biased-PPSZ (no k=3 lower bound found). Physical time not assessed.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo claims a polynomial speedup over the fastest known classical 3-SAT algorithm. That claim survives as a procedure-relative end-to-end (logical-work) certificate against weak PPSZ, with S ≥ 2^{0.126n}/poly(n) and g ≥ 0.377. The classical baseline has moved from the survey's ~1.329^n to ~1.307^n, so the separation is below quadratic (k ≈ 1.86 if the bounds are tight). Certification needs the published PPSZ lower bound, not upper-bound comparisons. It does not hold against all classical algorithms.",
+    "Scientific cautions": "(1) The survey's own text, which states the quantum bound as O(1.153^n), could not be read. U_Q is re-derived from Schöning + amplitude amplification (base 1.1547), which is slightly weaker and does not change the verdict. (2) L_bk covers weak PPSZ only. Whether the w-range of the hard-instance theorem matches the exact parametrization of Scheder's 1.306973^n analysis, and the modified general-case PPSZ of Hertli, was checked only through abstracts and the reported lemma cutoffs. (3) Biased-PPSZ (HKZZ 2019) and strong PPSZ have no documented k=3 worst-case lower bound, so the certificate does not extend to them. (4) No lower bound on the quantum route exists, so g = 1 is not formally excluded and the type stays Not determined. (5) Amplitude-amplified PPSZ (~2^{0.193n}) is a faster quantum route. (6) Fault-tolerance overheads and physical time are not costed. Polynomial factors do not affect g, but they decide any finite-size crossover.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:quant-ph/0504012",
+    "Speedup ceiling": "No ceiling established: no quantum lower bound L_Q on the route and no task-wide classical lower bound; only the lower ratio S_E2E ≥ 2^{(1/3−0.2075)n}/poly(n) ≈ 1.091^n/poly(n) against weak PPSZ.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (classical word operations + logical gates/measurements), worst-case instance, constant one-sided success probability.",
+    "Type evidence": "From L_bk = Ω(2^{n/3}) (weak PPSZ, Pudlák–Scheder–Talebanfard 2017) and U_Q = O(2^{0.2075n}·poly(n)): S_E2E diverges, g ≥ 1 − 0.2075/0.3333 ≈ 0.377 (k ≥ 1.61). If both bounds were tight against weak PPSZ's 2^{0.386n} upper bound, g ≈ 0.463 and k ≈ 1.86. The upper end of g is not bounded (no L_Q), so Polynomial vs Superpolynomial is not formally decided. No shared oracle gives a query-model type.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Combinatorial search / constraint satisfaction (decision with certificate output)",
+    "subfamily": "Exact worst-case 3-SAT via amplitude-amplified randomized local search"
+   },
+   "nominal_claim": {
+    "statement": "A polynomial quantum speedup over the fastest known classical algorithm for 3-SAT is given in [133] (Ambainis, Quantum Search Algorithms, SIGACT News 2004).",
+    "source": "Quantum Algorithm Zoo, entry 'Polynomial Quantum Speedups for Constraint Satisfaction Problems', speedup label 'Polynomial'",
+    "claimed_type": "Polynomial",
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "3-SAT search/decision: return a satisfying assignment of an explicit 3-CNF formula F if satisfiable, else 'unsatisfiable'.",
+    "claim_under_test": "The quantum route solves worst-case 3-SAT with asymptotically less end-to-end work than the best-known classical algorithm, a polynomial speedup.",
+    "input": {
+     "classical": "Explicit clause list (m clauses, each 3 literals of O(log n) bits) in word-RAM memory.",
+     "quantum": "Same explicit clause list read by the controller and compiled into a reversible Schöning-trial circuit and satisfiability-check circuit (poly(n,m) gates). No coherent memory oracle."
+    },
+    "output": "n-bit satisfying assignment (verified) or 'unsatisfiable'",
+    "accuracy": "Exact; any returned assignment is verified to satisfy F.",
+    "reliability": "One-sided: success probability ≥ 2/3 on satisfiable F; never wrong on unsatisfiable F.",
+    "instances": {
+     "N": "n = number of Boolean variables",
+     "family": "All 3-CNF formulas on n variables (worst case), including uniquely satisfiable ones",
+     "parameters_and_scaling": "m ≤ 8·C(n,3) = O(n^3) distinct clauses, so m = poly(n); clause width fixed at 3; ε = 0 (exact output); δ = 1/3 fixed; output length n bits; M = 1; PPSZ implication size w = ω(1) and ≤ ½log2 n − 1 (or < n^{ε/16})."
+    },
+    "workload": "Single formula (M = 1); repetitions internal to each procedure.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (classical word operations + logical gates/measurements)",
+     "statistic": "Worst-case instance; cost to reach success probability ≥ 2/3 (expected cost for Las Vegas-style restarts)"
+    },
+    "comparator": "PPSZ with weak (w-clause) implication heuristic (Paturi–Pudlák–Saks–Zane; analyses by Hertli 2011/2014 and Scheder 2024), with published hard-instance lower bound (Pudlák–Scheder–Talebanfard 2017).",
+    "route": "Amplitude amplification (exponential-search schedule) over the random seed of one Schöning trial, implemented as a reversible circuit; classical verification of the measured assignment."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(m) to read and index the clause list",
+      "case": "(iii) data read; negligible",
+      "unit": "word operations",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": {
+      "expression": "R_C = Θ(1/p_PPSZ(F)) independent PPSZ trials; on hard uniquely satisfiable instances p ≤ 2^{-n/3}, so R_C ≥ Ω(2^{n/3}); in general p ≥ 2^{-0.386n-o(n)}",
+      "evidence": "S8 Thm 1.5 (upper bound on p); S6/S8 citation of Hertli SICOMP 2014 (lower bound on p)"
+     },
+     "cost_per_run": {
+      "expression": "Ω(n), O(n·m^{O(w)}) = 2^{o(n)} for w = ω(1) slowly growing",
+      "evidence": "own derivation from the description of weak PPSZ in S8 (checks all w-clause subformulas)"
+     },
+     "postprocessing": {
+      "expression": "O(m) verification per candidate (included in the trial)",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "Ω(n·2^{n/3}) ≤ C_C^E2E(worst case) ≤ O(1.30704^n) (general, Hertli) / O(1.306973^n) (Unique-3-SAT, Scheder)",
+      "unit": "word operations",
+      "conditions": "weak PPSZ, w in the range above",
+      "evidence": "S6, S8, S9"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "O(n·m·polylog(n)) to generate the reversible Schöning-trial circuit with clauses compiled in",
+      "case": "(ii)/(iii): instance-dependent, polynomial in description length; absorbed",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = O(1) expected runs with the BBHT exponential-search schedule (or a fixed schedule using the known bound p ≥ (3/4)^n/poly(n)), plus O(1) repetitions for 2/3 reliability",
+      "evidence": "S4 (BHMT/BBHT amplitude amplification, cited only)"
+     },
+     "cost_per_run": {
+      "preparation": "O(n) gates: uniform superposition over the ≈ n + 3n·log2 3 seed bits; ancilla initialization O(n·m) qubits worst case",
+      "primitive": "O(√(1/p)) = O((4/3)^{n/2}·poly(n)) amplitude-amplification iterations; each iteration = trial circuit A, its inverse, a satisfiability-check phase oracle and a diffusion step, O(n·m·polylog) gates. Oracle charged at implementation cost, not as queries.",
+      "measurement": "O(n) single-qubit measurements of the assignment register",
+      "evidence": "own derivation from Schöning 1999 (S3) and BHMT 2002 (S4); consistent with S5"
+     },
+     "postprocessing": {
+      "expression": "O(m) classical verification of the measured assignment",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_Q = O(1.1547^n·poly(n,m)) = O(2^{0.2075n}·poly(n)); the survey reportedly states O(1.153^n)",
+      "unit": "logical gates/measurements + classical word operations",
+      "conditions": "Fixed universal gate set; width poly(n); routing on line/grid adds at most poly(n) factor (appendix proposition / polynomial-width caveat), not affecting g since C_C = 2^{Θ(n)}",
+      "evidence": "S2 (secondary report), S3, S4, S5"
+     },
+     "shared_dependencies": "Both sides read the same m clauses once; the clause-check cost appears inside each quantum iteration and inside each classical trial and is charged only there. Verification is charged once per candidate."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end polynomial speedup over the best-known classical 3-SAT algorithm (worst case)",
+     "comparator": "Weak PPSZ (best documented upper bounds ~1.307^n; published hard-instance lower bound)",
+     "L_C": null,
+     "U_C": "O(1.30704^n) general 3-SAT (Hertli, S6); O(1.306973^n) Unique-3-SAT (Scheder, S9); upper, selected implementation",
+     "L_Q": null,
+     "U_Q": "O(2^{0.2075n}·poly(n)) logical operations; upper, selected route (own derivation; S3, S4, S5)",
+     "L_bk": "Ω(n·2^{n/3}) worst-case cost of weak PPSZ (S8 Thm 1.5, Lemmas 3.2/3.4); lower, specified best-known algorithm",
+     "inequality_for_S": "S_E2E ≥ L_bk/U_Q = 2^{(1/3−0.2075)n}/poly(n) ≈ 1.091^n/poly(n) → ∞",
+     "propositions_used": [
+      "Evidence-to-claim matrix: best-known L_bk with quantum U_Q",
+      "Appendix proposition (gate set/topology: polynomial overheads leave g unchanged)"
+     ],
+     "scope": "Procedure-relative (weak PPSZ); worst-case explicit 3-CNF; logical work",
+     "assumptions": [
+      "m = poly(n)",
+      "weak PPSZ implication size w within the hard-instance theorem's range",
+      "Schöning per-trial success ≥ (3/4)^n/poly(n)"
+     ],
+     "verdict": "Advantage over best-known classical methods",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": "g ≥ 0.377 (lower bound only); ≈ 0.463 if both upper bounds tight",
+     "k": "k ≥ 1.61; ≈ 1.86 if tight",
+     "justification": "Pudlák–Scheder–Talebanfard give uniquely satisfiable 3-CNFs on which weak PPSZ succeeds with probability ≤ 2^{-n/3}, so the specified best-known algorithm needs Ω(2^{n/3}) trials. The quantum route costs O(2^{0.2075n}·poly(n)) including circuit construction, oracle implementation and verification. The ratio diverges exponentially in n, so it is a polynomial-or-better speedup relative to C_C. Without L_Q the type is not pinned."
+    },
+    {
+     "claim": "Task-wide separation against all classical algorithms",
+     "comparator": "All admissible classical algorithms",
+     "L_C": "None documented beyond trivial Ω(m) (ETH would give only 2^{δn} for unspecified δ)",
+     "U_C": "O(1.306973^n)–O(1.30704^n)",
+     "L_Q": null,
+     "U_Q": "O(2^{0.2075n}·poly(n))",
+     "inequality_for_S": "Not certifiable",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone"
+     ],
+     "scope": "Task-wide",
+     "assumptions": [],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "No classical lower bound for 3-SAT exceeding 2^{0.2075n} is known, even conditionally on a standard hypothesis with an explicit constant."
+    },
+    {
+     "claim": "Query-model comparison",
+     "comparator": "Not applicable (no common oracle: PPSZ and Schöning use different subroutines)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "O((4/3)^{n/2}·poly(n)) applications of the Schöning-trial unitary",
+     "inequality_for_S": "Not defined",
+     "propositions_used": [],
+     "scope": "Query model",
+     "assumptions": [],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source defines no shared oracle. The assessed comparison is end-to-end logical work, where oracle calls are charged at their poly(n,m) implementation cost."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation from clause list)",
+      "cost": "O(n·m·polylog n)",
+      "S_j": "2^{Ω(n)} (≥ 2^{n/3}/poly)"
+     },
+     {
+      "name": "Loading/preparation",
+      "cost": "O(n·m) per run, O(1) runs",
+      "S_j": "2^{Ω(n)}"
+     },
+     {
+      "name": "Quantum processing (amplitude amplification of Schöning trial)",
+      "cost": "O(2^{0.2075n}·poly(n))",
+      "S_j": "≥ 2^{0.126n}/poly(n)"
+     },
+     {
+      "name": "Measurement/extraction",
+      "cost": "O(n)",
+      "S_j": "2^{Ω(n)}"
+     },
+     {
+      "name": "Classical postprocessing (verification)",
+      "cost": "O(m)",
+      "S_j": "2^{Ω(n)}"
+     }
+    ],
+    "dominant_component": "Quantum processing: ~1.1547^n amplitude-amplification iterations × O(n·m) gates, against weak-PPSZ classical cost between 2^{0.333n} and 2^{0.386n}",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism removes the advantage",
+     "Classical competition: PPSZ (~1.307^n) narrows the nominal quadratic separation relative to the 2004 baseline (~1.329^n), to k ≈ 1.86 if bounds are tight",
+     "Quantum overhead: reversible implementation, fault tolerance and routing contribute only poly(n) factors (do not affect g, matter for crossover)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Polynomial Quantum Speedups for Constraint Satisfaction Problems'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text",
+     "result": "Nominal claim, speedup label 'Polynomial'",
+     "status": "provided and consulted (summary of entry text)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Ambainis, Quantum search algorithms, SIGACT News 35(2):22-35, 2004",
+     "identifier": "arXiv:quant-ph/0504012",
+     "locator": "Abstract; 3-SAT/Schöning section (not readable)",
+     "result": "Defines the amplitude-amplified Schöning-type 3-SAT algorithm. A search snippet reports the classical comparison O(1.329^n); secondary sources report the quantum bound O(1.153^n).",
+     "status": "provided; abstract consulted, full text not readable by fetch tool"
+    },
+    {
+     "id": "S3",
+     "reference": "U. Schöning, A probabilistic algorithm for k-SAT and constraint satisfaction problems, FOCS 1999",
+     "identifier": null,
+     "locator": null,
+     "result": "Per-trial success ≥ (3/4)^n/poly(n) for 3-SAT; γ0 = log2(4/3)",
+     "status": "cited only (value confirmed via S5 snippet)"
+    },
+    {
+     "id": "S4",
+     "reference": "G. Brassard, P. Høyer, M. Mosca, A. Tapp, Quantum amplitude amplification and estimation (2002)",
+     "identifier": null,
+     "locator": null,
+     "result": "O(1/√p) amplification with unknown p",
+     "status": "cited only, standard result"
+    },
+    {
+     "id": "S5",
+     "reference": "V. Dunjko, Y. Ge, J. I. Cirac, Computational speedups using small quantum devices, PRL 121, 250501 (2018)",
+     "identifier": "arXiv:1807.08970",
+     "locator": "Abstract; introduction (search snippet)",
+     "result": "Earlier hybrid quantum Schöning solves 3SAT in O*(2^{γ0 n/2}), γ0 = log2(4/3)",
+     "status": "consulted (abstract + search snippet)"
+    },
+    {
+     "id": "S6",
+     "reference": "T. Hertli, 3-SAT faster and simpler — Unique-SAT bounds for PPSZ hold in general (arXiv 2011; SIAM J. Comput. 2014)",
+     "identifier": "arXiv:1103.2165",
+     "locator": "Abstract",
+     "result": "PPSZ (slightly modified) solves general 3-SAT in O(1.308^n); SICOMP version 2^{0.386…n} (as cited in S8)",
+     "status": "consulted (abstract)"
+    },
+    {
+     "id": "S7",
+     "reference": "T. D. Hansen, H. Kaplan, O. Zamir, U. Zwick, Faster k-SAT algorithms using biased-PPSZ, STOC 2019, pp. 578-589",
+     "identifier": "doi:10.1145/3313276.3316359",
+     "locator": "Metadata; Unique-3-SAT bound O(1.306995^n) as cited in S9",
+     "result": "Biased-PPSZ upper bound; no lower bound found",
+     "status": "consulted (metadata only)"
+    },
+    {
+     "id": "S8",
+     "reference": "P. Pudlák, D. Scheder, N. Talebanfard, Tighter hard instances for PPSZ, ICALP 2017, LIPIcs 80, 85:1-85:13",
+     "identifier": "doi:10.4230/LIPIcs.ICALP.2017.85; arXiv:1611.01291",
+     "locator": "Abstract; Theorem 1.5; Lemmas 3.2 and 3.4 (via ar5iv rendering)",
+     "result": "Uniquely satisfiable k-CNFs where weak PPSZ succeeds with prob ≤ 2^{-(1-2/k)n} (w ≤ ½log_{k-1}n − 1) or ≤ 2^{-(1-2(1+ε)/k)n} (w < n^{ε/(8(k-1))}); for k=3, 2^{-n/3} vs Hertli's 2^{-0.386n}",
+     "status": "consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "D. Scheder, PPSZ is better than you think, TheoretiCS 3 (2024)",
+     "identifier": "arXiv:2207.11071; doi:10.46298/theoretics.24.5",
+     "locator": "Abstract",
+     "result": "Original PPSZ solves Unique-3-SAT in O(1.306973^n), better than HKZZ's O(1.306995^n)",
+     "status": "consulted (abstract)"
+    },
+    {
+     "id": "S10",
+     "reference": "S. Chen, D. Scheder, N. Talebanfard, B. Tang, Exponential lower bounds for the PPSZ k-SAT algorithm, SODA 2013",
+     "identifier": "doi:10.1137/1.9781611973105.91",
+     "locator": null,
+     "result": "Strong-PPSZ savings O(log^2 k/k), no explicit k=3 constant",
+     "status": "seen cited (via S8 and search results), not consulted"
+    },
+    {
+     "id": "S11",
+     "reference": "D. Scheder, N. Talebanfard, Super strong ETH is true for PPSZ with small resolution width, CCC 2020",
+     "identifier": "doi:10.4230/LIPIcs.CCC.2020.3",
+     "locator": "Abstract (search snippet)",
+     "result": "Strong PPSZ savings ≤ (1+ε)2/k for resolution width O(√(log log n))",
+     "status": "search snippet only"
+    },
+    {
+     "id": "S12",
+     "reference": "A. Montanaro, Quantum walk speedup of backtracking algorithms, Theory of Computing 14(15), 2018",
+     "identifier": "arXiv:1509.02374",
+     "locator": "Abstract",
+     "result": "√T·poly(n) quantum backtracking (candidate variant)",
+     "status": "consulted (abstract)"
+    },
+    {
+     "id": "S13",
+     "reference": "Parallel spatial quantum search algorithm applied to the 3-SAT problem (Universidad de la República, CECAL)",
+     "identifier": "https://www.fing.edu.uy/inco/grupos/cecal/hpc/publications/PSQS-3SAT.pdf",
+     "locator": null,
+     "result": "Secondary statement that Ambainis' quantum Schöning runs in O(1.153^n)",
+     "status": "search snippet only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum U_Q as stated in the defining source",
+     "reason": "The full text of arXiv:quant-ph/0504012 could not be read",
+     "evidence_needed": "Section and equation in Ambainis 2004 giving the quantum 3-SAT bound and the classical algorithm it amplifies (reported 1.329^n → 1.153^n)"
+    },
+    {
+     "field": "L_Q (lower bound on the quantum route)",
+     "reason": "No worst-case lower bound on the Schöning trial success probability or the amplification cost was found",
+     "evidence_needed": "Hard instances for Schöning's walk (success ≤ (3/4)^{n}·2^{o(n)}) to pin g and the type"
+    },
+    {
+     "field": "L_bk for strong PPSZ and biased-PPSZ at k=3",
+     "reason": "Only asymptotic-in-k savings bounds (strong) or none (biased) were found",
+     "evidence_needed": "Explicit k=3 hard-instance success-probability bounds below 2^{-0.2075n}"
+    },
+    {
+     "field": "Parameter match between the L_bk theorem and the best upper-bound analysis",
+     "reason": "Checked only through abstracts and reported lemma cutoffs",
+     "evidence_needed": "Confirmation that Hertli's/Scheder's PPSZ analyses use w within w ≤ ½log2 n − 1 or w < n^{ε/16}, and that the general-case modification behaves identically on uniquely satisfiable inputs"
+    },
+    {
+     "field": "Task-wide classical lower bound",
+     "reason": "None known for 3-SAT",
+     "evidence_needed": "An unconditional or hypothesis-based lower bound 2^{cn} with explicit c > 0.2075"
+    },
+    {
+     "field": "Physical-time / fault-tolerant cost",
+     "reason": "Not in sources consulted",
+     "evidence_needed": "Resource estimates for the reversible Schöning trial under error correction, with gate times and parallelism"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z72-1",
+   "field": "Route",
+   "change": "Apply amplitude amplification to PPSZ trials instead of Schöning trials (O*(√(1.307^n)) ≈ O*(2^{0.193n}))",
+   "expected_effect": "Lowers U_Q, raising the lower ratio against weak PPSZ to about 2^{0.14n}. The separation from PPSZ would be quadratic if the PPSZ upper bound is tight."
+  },
+  {
+   "based_on": "Z72-1",
+   "field": "Comparator",
+   "change": "Biased-PPSZ (Hansen–Kaplan–Zamir–Zwick 2019) or strong PPSZ (bounded-width resolution) as the best-known comparator",
+   "expected_effect": "Upper bounds are essentially unchanged (~1.307^n), but no documented k=3 lower bound exists, so the best-known certificate would likely become Indeterminate"
+  },
+  {
+   "based_on": "Z72-1",
+   "field": "Comparator",
+   "change": "All admissible classical algorithms (task-wide)",
+   "expected_effect": "No classical lower bound for 3-SAT is known; ETH gives no explicit constant. The comparison would be Indeterminate."
+  },
+  {
+   "based_on": "Z72-1",
+   "field": "Resource",
+   "change": "Physical elapsed time on a fault-tolerant architecture with declared gate times",
+   "expected_effect": "Polynomial and large constant overheads do not affect asymptotic g, but they determine crossover sizes and may push the crossover beyond practical n"
+  },
+  {
+   "based_on": "Z72-1",
+   "field": "Instances",
+   "change": "Random or structured 3-SAT distributions with expected-cost statistic (where DPLL/backtracking heuristics dominate)",
+   "expected_effect": "The classical comparator changes to backtracking or CDCL solvers. The relevant quantum route is quantum backtracking (Montanaro 2018; Ambainis–Kokainis 2017), with a √T-type cost relation."
+  },
+  {
+   "based_on": "Z72-1",
+   "field": "Route",
+   "change": "Other algorithms in the Zoo entry: Cerf–Grover–Williams nested search; Mandrà–Guerreschi–Aspuru-Guzik (dense exact-cover/occupation problems); Hastings short-path; Dalzell–Pancotti–Campbell–Brandão super-Grover; Brandão–Kueng–Stilck França SDP-based QUBO approximation; quantum backtracking",
+   "expected_effect": "These are separate algorithm–contract pairs with different tasks, accuracy notions or instance families. Each needs its own record and comparator."
+  },
+  {
+   "based_on": "Z72-1",
+   "field": "Comparator",
+   "change": "The 2004 baseline cited by the survey (~1.329^n random-walk-based algorithm) instead of PPSZ",
+   "expected_effect": "Restores the nominal quadratic ratio relative to that upper bound. A certificate would still require a published lower bound for that algorithm."
+  }
+ ]
+}

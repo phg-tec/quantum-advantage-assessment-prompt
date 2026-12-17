@@ -1,0 +1,312 @@
+{
+ "written_assessment": "Record Z43-1 — Magniez–Nayak quantum-walk algorithm for Group Commutativity (Quantum Algorithm Zoo entry \"Group Commutativity\"; LLM assessment pending human review).\n\nVerdict: Established advantage in the black-box group query model, with a polynomial speedup type (g = 1/3, degree k_deg = 3/2). The task is to decide, with bounded error, whether a group G = ⟨g_1,…,g_k⟩ is abelian. The generators are supplied as n-bit encodings, encodings are unique, and group operations are available only through a multiplication/inversion oracle (O_G, O_G^{-1}; quantum: |g⟩|h⟩ ↦ |g⟩|gh⟩). The comparison is against every bounded-error classical randomized query algorithm, not only the best-known one. The quantum route is the walk of Magniez and Nayak, built on Szegedy's quantization of a lazy random walk on pairs of l-tuples of generator indices. Each walk state stores balanced binary trees of partial products. Theorem 3 of [S1] gives O(k^{2/3} log k) oracle queries at constant error, with l = k^{2/3} log k. Classically, Pak's random-subproduct algorithm uses O(k) group operations [S2, abstract]. Theorem 4 of [S1] proves a randomized lower bound of Ω(k) for every classical procedure, so the classical query cost is Θ(k). The same theorem gives a quantum lower bound of Ω(k^{2/3}) for all quantum procedures. It is obtained by a reduction from Unique Split Collision, which inherits the collision/element-distinctness lower bounds of Aaronson–Shi, Ambainis and Kutin. Under the evidence-to-claim matrix, L_C/U_Q = Ω(k^{1/3}/log k) and U_C/L_Q = O(k^{1/3}), so S_query = Θ̃(k^{1/3}). Since log S / log C_C → 1/3, the type is polynomial with g = 1/3. Both sides use the same contract: the same oracle, the same bounded constant error and the worst-case query count. The oracle model defines the task, so this verdict is not a regime restriction. Because the classical bound is a lower bound for all randomized algorithms, the Zoo's description of Pak's method as only the 'best known' understates the classical certificate. The nominal label 'Polynomial' survives unchanged as a query-model type. The only discrepancy is that the Θ̃ hides a log k factor that appears in the upper bound only.\n\nWhat is proven concerns queries, not end-to-end work. [S1] states time complexity O(k^{2/3} log² k) under a coarse convention: accessing or updating registers that hold group encodings takes unit time. On the reference machine this hides several costs. First, each oracle call costs an unspecified T_G, the implementation cost of a group operation, which depends on n and the group representation. Second, each register holds n bits. Third, the walk keeps Θ(l) = Θ(k^{2/3} log k) group encodings coherently, so the width is Θ(k^{2/3} n log k) qubits and grows polynomially. Topology and routing therefore have to be declared, and the appendix proposition's polylogarithmic-overhead regime does not apply automatically. Fourth, the walk needs coherent access |j⟩ ↦ |g_j⟩ to classically supplied generator encodings. [S1] does not cost this. A direct active lookup costs O(k⌈n/w⌉) per access and would make the quantum route slower than Pak's algorithm. A QRAM-type structure is an unproven architecture assumption. In addition, under an explicit-storage reading, Proposition 2 applies (own derivation). Fix a black box with non-commuting elements a and b. Take the instance (a,…,a); replacing any single generator by b makes the group non-abelian, so the instance has common-witness sensitivity. Every procedure must therefore perform at least (1−2δ)k memory reads. Pak's algorithm also gives U_C = O(k(T_G^C + ⌈n/w⌉)). Together these yield the own-derived ceiling S_E2E ≤ O(T_G^C + ⌈n/w⌉). When T_G^C and n grow at most polylogarithmically in k, that ceiling is polylogarithmic. The k^{1/3} query separation can then carry over end to end only when the cost of a group operation dominates the Θ(k) input-reading cost: roughly, T_G ≳ k^{1/3} polylog k, together with cheap coherent generator access.\n\nThe end-to-end speedup type is therefore Not determined. The controlling cost of the query account is the balanced walk: setup of 2(l−1) group operations, plus about (k/l)·√(l log l) walk steps, each with O(log l) group-operation updates. Both terms are Θ(k^{2/3} log k) queries. No limiting mechanism removes the query-model advantage. For any end-to-end extension, the limiting costs would be the shared Θ(k) reading of the explicit generators and the route-specific coherent access to the generators. Four data would settle the end-to-end status: (a) a concrete group representation with classical and reversible-circuit costs for multiplication and inversion (T_G^C, T_G^Q); (b) how n scales with k; (c) the implementation and cost of coherent generator access (QRAM or active lookup), with a declared topology for the Θ(k^{2/3} n log k)-qubit memory; (d) a gate-level account of the tree updates on n-bit encodings. Sources consulted: the arXiv abstract page and the ar5iv HTML rendering of [S1] (the PDF could not be parsed), and the abstract of Pak's LMS JCM paper [S2]. The full text of Pak's paper, Szegedy's paper and the collision lower-bound papers were seen only as citations.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z43-1",
+    "Algorithm": "Magniez–Nayak quantum-walk algorithm for testing group commutativity (Szegedy quantization of a random walk on pairs of l-tuples of generator indices with balanced product trees), arXiv:quant-ph/0506265 (ICALP 2005, LNCS 3580, pp. 1312–1324; Algorithmica version)",
+    "Family": "Group Commutativity (Quantum Algorithm Zoo, algebraic and number-theoretic / black-box group problems)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Decide whether the black-box group G generated by k given generators is abelian (equivalently, whether all pairs of generators commute).",
+    "Input access": "n and n-bit unique encodings of generators g_1..g_k supplied as input; group multiplication and inversion only through a black-box oracle (classical: oracle calls; quantum: unitary O_G |g>|h> -> |g>|gh>, O_G^{-1} |g>|h> -> |g>|g^{-1}h>). Oracle implementation unspecified.",
+    "Output and accuracy": "Decision bit (abelian / non-abelian); exact decision with bounded error.",
+    "Quantum primitive / cost": "Szegedy quantum walk on S_l x S_l with l = k^{2/3} log k; setup 2(l-1) group operations, update O(log l) operations, spectral gap >= c/(l log l), marked fraction Omega((l/k)^2); total O(k^{2/3} log k) oracle queries and O(k^{2/3} log^2 k) time under unit-cost encoding operations (S1, Theorem 3). Quantum lower bound Omega(k^{2/3}) queries for all quantum algorithms (S1, Theorem 4).",
+    "Classical comparator / cost": "Pak's randomized random-subproduct algorithm, O(k) group operations, bounded error (S2); Omega(k) randomized query lower bound for every classical algorithm (S1, Theorem 4), so classical randomized query complexity is Theta(k). Deterministic algorithms need Omega(k^2) (S2), not the competitive comparator.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Black-box group oracle/query model with unique encodings (or with an identity-test oracle), bounded constant error, worst-case query count; the classical side is all bounded-error randomized query algorithms (task-wide lower bound), and the quantum side is the Magniez–Nayak walk, which is optimal up to a log k factor. Not an end-to-end statement.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The nominal 'Polynomial' speedup survives as a query-model type: S_query = Theta~(k^{1/3}), g = 1/3. Θ~ hides a log k factor that appears in the upper bound only. The Zoo calls Pak's algorithm the best known classical method, but S1 proves it optimal among randomized algorithms (Omega(k)), so the classical baseline is a task-wide lower bound. Neither source makes an end-to-end claim, and the end-to-end type is not determined.",
+    "Scientific cautions": "(1) The upper bound counts oracle queries; the stated time O(k^{2/3} log^2 k) assumes unit-cost access to and updates of n-bit group encodings, so it is not a reference-machine gate count. (2) Oracle (group-operation) implementation cost T_G is unspecified; end-to-end comparison requires it. (3) The walk stores Theta(k^{2/3} log k) group encodings coherently (width Theta(k^{2/3} n log k) qubits, polynomial), so routing/topology can add polynomial overhead and must be declared. (4) Coherent access j -> g_j to classically supplied generators is not costed in S1; active lookup costs O(k ceil(n/w)) per access and would erase the advantage, while QRAM is an unproven architecture assumption. (5) Own derivation via Proposition 2: if the generators are stored explicitly, the instance (a,...,a) has common-witness sensitivity, so every procedure needs at least (1-2δ)k reads; with Pak, U_C = O(k(T_G^C + ceil(n/w))), giving S_E2E <= O(T_G^C + ceil(n/w)), which is polylogarithmic if T_G^C and n are polylog(k). (6) Unique encoding is assumed; non-unique encodings require an identity-test oracle (S1, Section 2.1). (7) The full text of Pak's paper was not consulted; only its abstract was.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:quant-ph/0506265; DOI 10.1007/11523468_106 (ICALP 2005 version); Pak comparator DOI 10.1112/S1461157012000046",
+    "Speedup ceiling": "Query model: S_query = O(k^{1/3}) (U_C/L_Q = O(k)/Omega(k^{2/3})). End-to-end (own derivation, explicit generator storage): S_E2E <= O(T_G^C + ceil(n/w)), polylogarithmic in k when T_G^C and n are polylog(k); otherwise not determined.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Queries to the black-box group multiplication/inversion oracle (worst-case number of calls, bounded constant error) on both sides",
+    "Type evidence": "L_C = Omega(k) (S1 Thm 4), U_C = O(k) (S2), L_Q = Omega(k^{2/3}) (S1 Thm 4), U_Q = O(k^{2/3} log k) (S1 Thm 3). Omega(k^{1/3}/log k) <= S_query <= O(k^{1/3}); g = lim log S/log C_C = 1/3; degree k_deg = 1/(1-g) = 3/2.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Decision problems on black-box algebraic structures (property testing of groups)",
+    "subfamily": "Group commutativity testing with a black-box group oracle; quantum-walk search (Szegedy) / collision-type structure"
+   },
+   "nominal_claim": {
+    "statement": "Given k generators of a group G and a black box for group multiplication, decide whether G is commutative. The best known classical algorithm (Pak) requires O(k) queries; Magniez and Nayak showed that the quantum query complexity is Theta~(k^{2/3}).",
+    "source": "Quantum Algorithm Zoo, entry 'Group Commutativity', citing [139] Magniez and Nayak, ICALP 2005, arXiv:quant-ph/0506265",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Query complexity (black-box group operations)"
+   },
+   "contract": {
+    "task": "Group Commutativity: given encodings of generators g_1..g_k of a black-box group G, decide whether G is abelian.",
+    "claim_under_test": "Quantum query complexity Theta~(k^{2/3}) versus classical randomized O(k) (and Omega(k)) group-operation queries: a polynomial query-model separation.",
+    "input": {
+     "classical": "n and k n-bit generator encodings; a classical black-box oracle for multiplication and inversion (Pak's model also includes comparison with identity, which is free under unique encoding).",
+     "quantum": "The same generator encodings; unitary oracles O_G and O_G^{-1} on 2n qubits. Coherent access to the generator list is implicitly free in S1's model."
+    },
+    "output": "One decision bit (abelian / non-abelian).",
+    "accuracy": "Exact decision (no approximation parameter).",
+    "reliability": "Bounded error: failure probability at most a constant gamma < 1/2 on every input (S1, Section 2.2); the classical side is also bounded-error randomized.",
+    "instances": {
+     "N": "k = number of generators (declared size).",
+     "family": "All black-box groups with unique n-bit encodings and k generators (non-unique encodings are covered given an identity-test oracle).",
+     "parameters_and_scaling": "k grows; n is free and does not enter the query bounds (n >= log2 of the number of distinct generators); error gamma fixed; M = 1; output length 1 bit."
+    },
+    "workload": "Single instance (M = 1); constant number of repetitions for constant error.",
+    "resource": {
+     "measure": "Queries to the group oracle (primary); end-to-end work on the reference machine assessed only as status.",
+     "statistic": "Worst-case number of queries, bounded-error"
+    },
+    "comparator": "Pak's randomized random-subproduct algorithm (O(k) group operations), certified optimal by the Omega(k) randomized lower bound of S1 Theorem 4 (all classical randomized algorithms).",
+    "route": "Magniez–Nayak Szegedy-walk algorithm (S1, Section 3, Theorem 3), l = k^{2/3} log k."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 in the query model; reading the k generator encodings costs O(k ceil(n/w)) word reads end to end",
+      "case": "(iii) data-dependent reading only; no instance compilation",
+      "evidence": "Own accounting"
+     },
+     "number_of_runs": {
+      "expression": "O(1) repetitions for constant error",
+      "evidence": "S2 (abstract: O(k) group operations); constant-error amplification is standard"
+     },
+     "cost_per_run": {
+      "expression": "O(k) group-oracle calls (random subproducts of the generators, then a commutation test by comparing encodings)",
+      "unit": "oracle queries; end to end O(k (T_G^C + ceil(n/w))) word operations with T_G^C unspecified",
+      "conditions": "unique encoding or identity-test oracle",
+      "evidence": "S2 abstract; end-to-end expression is own derivation"
+     },
+     "postprocessing": {
+      "expression": "O(1) comparisons of n-bit encodings, O(ceil(n/w))",
+      "evidence": "Own accounting"
+     },
+     "total": {
+      "queries": "Theta(k): U_C = O(k) (S2), L_C = Omega(k) for all randomized algorithms (S1 Thm 4)",
+      "end_to_end": "U_C^E2E = O(k (T_G^C + ceil(n/w))) (own derivation); L_C^E2E >= (1-2δ)k reads under explicit storage (Proposition 2, own application)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "No compilation cost stated; building a coherent-access structure (QRAM) for k n-bit generators would cost at least Omega(k ceil(n/w)) if used",
+      "case": "(iii) data-dependent loading (unspecified in S1)",
+      "evidence": "Own accounting; missing in S1"
+     },
+     "number_of_runs": {
+      "expression": "O(1) for constant error",
+      "evidence": "S1 Section 2.2 bounded-error model"
+     },
+     "cost_per_run": {
+      "preparation": "Setup of the walk state: 2(l-1) group operations to build product trees for l-tuples, l = k^{2/3} log k, i.e. O(k^{2/3} log k) queries; plus coherent generator access (cost unspecified)",
+      "primitive": "About (1/sqrt(eps))·(1/sqrt(delta)) = O((k/l)·sqrt(l log l)) walk steps, each with O(log l) group operations for tree updates plus a checking step; balanced with the setup this totals O(k^{2/3} log k) queries; time O(k^{2/3} log^2 k) under unit-cost operations on encodings",
+      "measurement": "Measurement of the marked-state flag: O(1) per run",
+      "oracle_charging": "Charged as queries in the source's black-box oracle model; implementation cost T_G^Q not specified, so no gate count",
+      "evidence": "S1 Section 3 and Theorem 3 (cost decomposition as paraphrased from the ar5iv rendering; the exact formula is reconstructed from the Szegedy framework and is consistent with Theorem 3)"
+     },
+     "postprocessing": {
+      "expression": "O(1) classical work to output the decision",
+      "evidence": "Own accounting"
+     },
+     "total": {
+      "queries": "U_Q = O(k^{2/3} log k) (S1 Thm 3); L_Q = Omega(k^{2/3}) for all quantum algorithms (S1 Thm 4)",
+      "end_to_end": "Not determined: requires T_G^Q, coherent generator access, n-bit register operations and routing for width Theta(k^{2/3} n log k); lower bound >= (1-2δ)k reads under explicit storage (Proposition 2, own application)"
+     },
+     "shared_dependencies": "Reading the explicitly supplied generators is shared by both sides and is counted once in each account. Oracle calls are counted as queries on both sides, with no separate implementation charge, so nothing is double-counted. The end-to-end implementation costs T_G^C and T_G^Q are left symbolic."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial reduction in black-box group oracle queries",
+     "comparator": "All bounded-error classical randomized query algorithms (Pak's algorithm attains the bound)",
+     "L_C": "Omega(k) queries, lower bound valid for every randomized algorithm (S1 Thm 4)",
+     "U_C": "O(k) queries (S2, Pak)",
+     "L_Q": "Omega(k^{2/3}) queries, valid for every quantum algorithm (S1 Thm 4)",
+     "U_Q": "O(k^{2/3} log k) queries (S1 Thm 3)",
+     "inequality_for_S": "Omega(k^{1/3}/log k) = L_C/U_Q <= S_query <= U_C/L_Q = O(k^{1/3})",
+     "propositions_used": "Evidence-to-claim matrix (lower and upper bounds on both sides)",
+     "scope": "Task-wide in the black-box oracle model; worst-case, bounded error",
+     "assumptions": "Unique encoding (or identity-test oracle); oracle calls unit-cost queries",
+     "verdict": "Established advantage",
+     "ceiling": "O(k^{1/3})",
+     "type": "Polynomial",
+     "g": "1/3",
+     "k": "3/2",
+     "justification": "The classical Omega(k) lower bound covers every randomized algorithm and the quantum upper bound is O(k^{2/3} log k), so the ratio diverges as k^{1/3}/log k. The matching U_C/L_Q = O(k^{1/3}) fixes S_query = Theta~(k^{1/3}). Hence log S/log C_C -> 1/3, i.e. polynomial with degree 3/2."
+    },
+    {
+     "claim": "End-to-end work on the reference machine",
+     "comparator": "Pak's algorithm with a classical group-operation implementation",
+     "L_C": ">= (1-2δ)k memory reads under explicit generator storage (Proposition 2, own application with instance (a,...,a))",
+     "U_C": "O(k (T_G^C + ceil(n/w))) (own derivation from S2)",
+     "L_Q": ">= (1-2δ)k memory reads (Proposition 2) and >= Omega(k^{2/3}) oracle calls of unknown implementation cost",
+     "U_Q": "Not available: oracle implementation, coherent generator access and register-level costs are unspecified",
+     "inequality_for_S": "S_E2E <= U_C/L_in = O(T_G^C + ceil(n/w)); no lower ratio is available",
+     "propositions_used": "Proposition 1 (interface ceiling), Proposition 2 (explicit data, common-witness sensitivity)",
+     "scope": "Explicit classical storage of generators; any group representation",
+     "assumptions": "Generators stored in classical memory; the coprocessor learns them only through controller-issued operations",
+     "verdict": "Indeterminate",
+     "ceiling": "O(T_G^C + ceil(n/w)); polylogarithmic in k when T_G^C and n are polylog(k)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both procedures must read Theta(k) generator items, the same order as the classical query count. The query separation can therefore survive only when group-operation cost dominates (T_G >~ k^{1/3} polylog k) and coherent generator access is cheap. Neither condition is specified by the sources."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Walk setup (product trees for l-tuples)",
+      "cost": "2(l-1) = O(k^{2/3} log k) queries",
+      "S_j": "Theta(k^{1/3}/log k) against C_C = Theta(k) queries"
+     },
+     {
+      "name": "Walk steps (updates + checks)",
+      "cost": "O((k/l) sqrt(l log l) log l) = O(k^{2/3} log k) queries for l = k^{2/3} log k",
+      "S_j": "Theta(k^{1/3}/log k)"
+     },
+     {
+      "name": "Measurement / classical decision",
+      "cost": "O(1)",
+      "S_j": "Theta(k)"
+     },
+     {
+      "name": "End-to-end: generator loading / coherent access",
+      "cost": "At least (1-2δ)k reads (shared); per-access coherent lookup cost unspecified (route-specific)",
+      "S_j": "<= O(T_G^C + ceil(n/w)) in end-to-end units"
+     },
+     {
+      "name": "End-to-end: oracle implementation",
+      "cost": "O(k^{2/3} log k)·T_G^Q, T_G^Q unspecified",
+      "S_j": "Theta~(k^{1/3}·T_G^C/T_G^Q)"
+     }
+    ],
+    "dominant_component": "Query model: walk setup and walk steps, balanced at Theta(k^{2/3} log k) queries against classical Theta(k). End-to-end: undetermined (input reading Theta(k) versus oracle-implementation terms).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism in the query model (supported advantage).",
+     "End-to-end caution: Shared-interface bottleneck from reading the k explicit generators (Proposition 2), which caps S_E2E at O(T_G^C + ceil(n/w)).",
+     "End-to-end caution: route-specific coherent generator access (QRAM or active lookup) and polynomial-width quantum memory (routing) are uncosted."
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "F. Magniez and A. Nayak, Quantum complexity of testing group commutativity, ICALP 2005, LNCS 3580, pp. 1312–1324; arXiv:quant-ph/0506265 v4 (Algorithmica version)",
+     "identifier": "arXiv:quant-ph/0506265; DOI 10.1007/11523468_106",
+     "locator": "Section 2.1 (black-box group model, unique encoding), Section 2.2 (query model, bounded error), Section 3 / Theorem 3 (O(k^{2/3} log k) queries, O(k^{2/3} log^2 k) time), Section 4 / Theorem 4 and Proposition 1 (randomized Omega(k), quantum Omega(k^{2/3}) via Unique Split Collision)",
+     "result": "Quantum upper and lower bounds; classical randomized lower bound",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML; the PDF text could not be parsed)"
+    },
+    {
+     "id": "S2",
+     "reference": "I. Pak, Testing commutativity of a group and the power of randomization, LMS Journal of Computation and Mathematics 15 (2012) 38–43",
+     "identifier": "DOI 10.1112/S1461157012000046",
+     "locator": "Abstract",
+     "result": "Randomized O(k) group operations; deterministic Omega(k^2)",
+     "status": "Abstract consulted (Cambridge Core); the full text was not readable"
+    },
+    {
+     "id": "S3",
+     "reference": "Quantum Algorithm Zoo, entry 'Group Commutativity'",
+     "identifier": null,
+     "locator": "Entry text as supplied in the input",
+     "result": "Nominal claim (Polynomial)",
+     "status": "Provided in input; not fetched"
+    },
+    {
+     "id": "S4",
+     "reference": "M. Szegedy, Quantum speed-up of Markov chain based algorithms (FOCS 2004)",
+     "identifier": null,
+     "locator": "Cited in S1 Section 2.3",
+     "result": "Quantization of walks used by the route",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "S5",
+     "reference": "Collision / element distinctness lower bounds (Aaronson–Shi; Ambainis; Kutin)",
+     "identifier": null,
+     "locator": "Cited in S1 Theorem 2",
+     "result": "Omega(k^{2/3}) for Unique Collision, inherited by Group Commutativity",
+     "status": "Seen cited only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation cost T_G^C, T_G^Q",
+     "reason": "The group is a black box; no group representation or circuit is specified",
+     "evidence_needed": "A concrete group family (e.g. permutation or matrix groups) with classical and reversible-circuit costs for multiplication and inversion as functions of n"
+    },
+    {
+     "field": "Scaling of n with k",
+     "reason": "n is a free parameter of the source",
+     "evidence_needed": "A declared relation n(k) for the instance family"
+    },
+    {
+     "field": "Coherent access to generator encodings",
+     "reason": "S1 treats access to encodings as unit time; the reference machine requires a loading mechanism",
+     "evidence_needed": "A QRAM architecture assumption with its access cost, or an active-lookup cost (O(k ceil(n/w)) per access)"
+    },
+    {
+     "field": "Topology / routing for the walk memory",
+     "reason": "The walk stores Theta(k^{2/3} log k) n-bit encodings, a polynomial width",
+     "evidence_needed": "Declared connectivity and routing overhead"
+    },
+    {
+     "field": "Gate-level account of tree updates and of the checking step",
+     "reason": "S1 counts time with unit-cost operations on encodings",
+     "evidence_needed": "Gate counts for register operations on n-bit encodings"
+    },
+    {
+     "field": "Full text of Pak's paper",
+     "reason": "Only the abstract was readable",
+     "evidence_needed": "Error type (one-sided or two-sided) and exact constants of the O(k) algorithm"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z43-1",
+   "field": "Resource",
+   "change": "End-to-end work on the reference machine for a concrete group representation (e.g. permutation groups on m points or matrix groups over a finite field), with explicitly stored generators",
+   "expected_effect": "Proposition 2 gives a shared Theta(k) read floor for both sides. The speedup becomes at most O(T_G^C + ceil(n/w)), which is polylogarithmic if group operations are cheap, and approaches k^{1/3} only when the oracle-implementation cost dominates."
+  },
+  {
+   "based_on": "Z43-1",
+   "field": "Route",
+   "change": "Coherent generator access implemented by active lookup over the k n-bit encodings, instead of unit-cost access",
+   "expected_effect": "Each access costs O(k ceil(n/w)), so the quantum route grows like O(k^{5/3} polylog k · ceil(n/w)), exceeding the classical cost. This is a route-specific interface bottleneck."
+  },
+  {
+   "based_on": "Z43-1",
+   "field": "Input",
+   "change": "QRAM (passive coherent memory) assumption for the generator list",
+   "expected_effect": "The query separation could transfer up to the QRAM build cost Omega(k ceil(n/w)) and per-access polylog factors, subject to an unproven architecture premise."
+  },
+  {
+   "based_on": "Z43-1",
+   "field": "Input",
+   "change": "Non-unique encodings with an additional identity-test oracle",
+   "expected_effect": "S1 states that its results carry over. The query-model type is expected to be unchanged if identity tests are counted as queries."
+  },
+  {
+   "based_on": "Z43-1",
+   "field": "Resource",
+   "change": "Time in S1's unit-cost model (O(k^{2/3} log^2 k)) versus Pak's O(k) group operations",
+   "expected_effect": "Polynomial type with g = 1/3 is expected under the unit-cost convention; it is not a reference-machine certificate."
+  }
+ ]
+}

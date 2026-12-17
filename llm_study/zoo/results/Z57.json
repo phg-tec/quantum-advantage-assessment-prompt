@@ -1,0 +1,321 @@
+{
+ "written_assessment": "Record Z57-1: quantum k-junta tester of Ambainis, Belovs, Regev and de Wolf (ABRW, SODA 2016, arXiv:1507.03126), checked against the source contract restricted to a constant ε. This is an LLM assessment pending human review.\n\nVerdict: Established advantage in the query model. The task is to decide, with bounded error (success probability at least 2/3), whether a Boolean function f:{0,1}^n→{0,1} is a k-junta or is ε-far from every k-junta. The comparison runs against all classical randomized adaptive testers that make membership queries to f. The size parameter is k. The dimension n ≥ k+1 is free and does not enter either query bound. The distance ε is fixed at a constant in (0,1/8); this is an audit restriction. The quantum route is the query-efficient tester of ABRW Theorem 4.1, which uses O(√(k/ε) log k) oracle queries and is built on a quantum algorithm for gapped group testing. The classical side has two task-wide bounds:\n- Lower bound: Chockler and Gutfreund (Inf. Process. Lett. 90(6), 2004) show that every adaptive classical tester needs Ω(k) queries for constant ε < 1/8. This scope is confirmed by Chen–Servedio–Tan–Waingarten–Xie (arXiv:1704.06314, §1) and Blais's survey.\n- Upper bound: Blais's adaptive tester (STOC 2009) uses O(k log k + k/ε) queries. That is optimal up to an O(log k) factor for constant ε.\n\nHence S ≥ L_C/U_Q = Ω(√k/log k), which diverges, and the lower bound covers the whole classical class. On the quantum side, Bun–Kothari–Thaler (arXiv:1710.09079) prove a lower bound of Ω̃(√k) for every quantum tester. With U_C = O(k log k), this gives a matching ceiling S = Õ(√k). The classical query cost is Θ̃(k) and the quantum query cost is Θ̃(√k). So g = 1/2 and the query-model speedup is Polynomial and quadratic (degree 2), which confirms the Zoo's \"Polynomial\" label in its query reading.\n\nEffect of access, output and accuracy on the costs. Both sides access f only through black-box evaluation: classical membership queries on one side, and a phase or standard oracle on the n-bit input register on the other (ABRW §2.1). The output is one decision bit at the same reliability on both sides, so readout costs O(1) and no output conversion is needed. The parameter ε decides how far the claim extends. ABRW §1.3 states the best classical lower bound as Ω(k/ε), citing Chockler–Gutfreund. However, the consulted literature (Chen et al. §1; the Blais survey as summarised there; Servedio–Tan–Wright, seen only through search excerpts) gives the adaptive Ω(k) bound only for constant distance; the ε-dependent bound Ω(k/(ε log(k/ε))) applies to non-adaptive testers. With ε free, the supported certificate is therefore only S ≥ Ω(√(kε)/log k). For that reason record 1 fixes ε as a constant, and the regime with decreasing ε is listed as a candidate variant. Under this restriction the advantage holds task-wide and is not conditional.\n\nWhat remains open end to end. The end-to-end comparison is not determined. ABRW Theorem 5.4 gives a time bound of Õ(n√(k/ε)), but it counts each oracle call as one gate and leaves the oracle's implementation unspecified. Following the methodology, the result therefore stays in the source's oracle model. Two further gaps:\n- No documented reference-machine time analysis exists for Blais's classical tester.\n- Because n varies independently of k, the per-query cost of Ω(n) gates on the quantum route can cancel the √k ratio whenever n grows at least as fast as √k.\n\nThe controlling cost in the query model is the oracle-query count of the gapped-group-testing primitive. There is no limiting interface bottleneck for the certified claim. The nominal quadratic speedup therefore survives as a task-wide query-model type for constant ε. It is not certified in ε, because the adaptive classical lower bound does not document an ε-dependence; this varying parameter is the source of the discrepancy. It is also not certified in end-to-end work. Three items would complete the account: an oracle-implementation model (for example f given as a circuit of size G_f), a classical time analysis on the reference machine, and an adaptive classical lower bound that depends on ε.\n\nSources and scope of the check. The defining paper was read through the arXiv abstract and the ar5iv HTML. Chen et al. was read through ar5iv. Bun–Kothari–Thaler was checked through its abstract and search metadata. Chockler–Gutfreund, Blais, Servedio–Tan–Wright, Atıcı–Servedio, Ambainis–Montanaro and Belovs were seen only as citations or through secondary statements. The fetch of the Quantum Algorithm Zoo page did not reach the entry, so the entry text supplied in the input was used.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z57-1",
+    "Algorithm": "Ambainis–Belovs–Regev–de Wolf quantum k-junta tester (query-efficient version, Theorem 4.1; time-efficient version, Theorem 5.4), built on quantum gapped group testing; arXiv:1507.03126, SODA 2016",
+    "Family": "Junta Testing and Group Testing (Quantum Algorithm Zoo, oracular algorithms)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Property testing: decide, with bounded error, whether f:{0,1}^n→{0,1} is a k-junta or is ε-far (normalized Hamming distance) from every k-junta",
+    "Input access": "Black-box access to f. Classical side: membership queries f(x). Quantum side: oracle on an n-qubit input register (phase oracle as in ABRW §2.1; equivalent to a standard XOR oracle up to a constant factor). The oracle implementation is not specified.",
+    "Output and accuracy": "One decision bit (k-junta versus ε-far), under the promise that one of the two cases holds; constant ε in (0,1/8); success probability ≥ 2/3 on both sides",
+    "Quantum primitive / cost": "Gapped group testing plus influence testing. Queries: O(√(k/ε) log k) (Theorem 4.1). Time: Õ(n√(k/ε)) gates with Õ(√(k/ε)) queries, each query gate counted as one unit (Theorem 5.4). Query lower bound for any quantum tester: Ω̃(√k) at constant ε (Bun–Kothari–Thaler).",
+    "Classical comparator / cost": "Blais (STOC 2009) adaptive tester: O(k log k + k/ε) queries, an upper bound. Task-wide lower bound: Ω(k) queries for every adaptive randomized tester at constant ε < 1/8 (Chockler–Gutfreund 2004). Classical query complexity is therefore Θ̃(k) at constant ε.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model (black-box oracle to f), task-wide against every classical randomized adaptive tester. Fixed constant ε < 1/8, bounded error 2/3, worst-case query count, size parameter k with n ≥ k+1 free. Certified ratio: S ≥ Ω(√k/log k); ceiling: S ≤ Õ(√k). End-to-end work is not determined.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's 'quadratic speedup over the classical complexity' (Polynomial) survives as a task-wide quadratic query-model speedup for constant ε. Two discrepancies remain: (1) the ε-dependence is not certified, because the adaptive classical lower bound Ω(k) is documented only for constant ε (ABRW's 'Ω(k/ε)' attribution to Chockler–Gutfreund is not supported by the consulted literature for adaptive testers); (2) the time claim Õ(n√(k/ε)) charges each oracle call as one gate and has no matched classical time analysis, so no end-to-end type is certified.",
+    "Scientific cautions": "The query separation depends on constant ε; with ε free, the certified ratio is only Ω(√(kε)/log k). The quantum time bound grows linearly in n per query and the oracle cost is unspecified; when n grows at least as fast as √k, the end-to-end ratio against the Ω(k) classical floor need not diverge. ABRW also prove an Ω(k^{1/3}) quantum lower bound (Theorem 6.7), which Bun–Kothari–Thaler superseded with Ω̃(√k). Sağlam (FOCS 2018) was checked: the search excerpts give its Ω(k log k) bound only for k-linearity testing, and no junta-testing implication was verified, so it is not used. The Chockler–Gutfreund and Blais papers were not consulted directly.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Query model: S ≤ U_C/L_Q = O(k log k)/Ω̃(√k) = Õ(√k), at constant ε. End-to-end: no ceiling determined.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle query complexity: worst-case number of black-box calls to f, bounded error 2/3, constant ε",
+    "Type evidence": "Classical: L_C = Ω(k) (Chockler–Gutfreund, all adaptive testers) and U_C = O(k log k) (Blais). Quantum: U_Q = O(√k log k) (ABRW Theorem 4.1) and L_Q = Ω̃(√k) (Bun–Kothari–Thaler). Hence S = k^{1/2 ± o(1)} and log S / log C_C → 1/2: g = 1/2, degree 2 (quadratic).",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "ε is fixed at a constant in (0,1/8), k is the size parameter with n ≥ k+1 free, and the resource is the oracle-query count in the source's black-box model."
+   },
+   "taxonomy": {
+    "task_family": "Property testing (decision on oracle-given Boolean functions)",
+    "subfamily": "k-junta testing"
+   },
+   "nominal_claim": {
+    "statement": "In [266], a quantum algorithm solves k-junta testing with Õ(√(k/ε)) queries and Õ(n√(k/ε)) time. This is a quadratic speedup over the classical complexity and improves on the earlier quantum algorithm of [267].",
+    "source": "Quantum Algorithm Zoo, entry 'Junta Testing and Group Testing', citing ABRW arXiv:1507.03126",
+    "claimed_type": "Polynomial (quadratic)",
+    "claimed_resource": "Queries (time also stated)"
+   },
+   "contract": {
+    "task": "Decide whether f:{0,1}^n→{0,1} is a k-junta or is ε-far from every k-junta",
+    "claim_under_test": "Quantum query complexity Õ(√(k/ε)) against classical query complexity Θ̃(k): a quadratic, polynomial speedup",
+    "input": {
+     "classical": "Membership-query oracle for f (black box); its implementation cost is not specified",
+     "quantum": "Coherent oracle for f on an n-qubit register (phase oracle, ABRW §2.1); its implementation cost is not specified"
+    },
+    "output": "One decision bit: accept a k-junta, reject a function that is ε-far",
+    "accuracy": "Distance parameter ε, fixed constant in (0,1/8), normalized Hamming distance; promise problem",
+    "reliability": "Success probability ≥ 2/3 on every admissible instance (two-sided bounded error), on both sides",
+    "instances": {
+     "N": "k (junta size)",
+     "family": "All f:{0,1}^n→{0,1} with n ≥ k+1 that are either k-juntas or ε-far from every k-junta",
+     "parameters_and_scaling": "k grows. ε is a fixed constant. n ≥ k+1 varies independently and does not appear in the query bounds, but enters the time bound linearly. δ = 1/3 is fixed. The output length is 1 bit. M = 1."
+    },
+    "workload": "One test of one function (M = 1); no repetitions beyond the constant-factor amplification inside the bounded-error algorithms",
+    "resource": {
+     "measure": "Oracle queries; end-to-end work recorded as not determined",
+     "statistic": "Worst-case query count over admissible instances, bounded error"
+    },
+    "comparator": "Best documented classical method: Blais's adaptive tester, O(k log k + k/ε) queries. Task-wide lower bound: Chockler–Gutfreund, Ω(k).",
+    "route": "ABRW Theorem 4.1 (O(√(k/ε) log k) queries); Theorem 5.4 for the time bound"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract, restricted to constant ε)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (i): no instance-dependent construction; the tester is a fixed randomized procedure",
+     "number_of_runs": "1 (bounded error 2/3 within a single run)",
+     "cost_per_run": "Queries: O(k log k + k/ε) = O(k log k) at constant ε (Blais, upper bound, selected implementation); Ω(k) for every adaptive tester (Chockler–Gutfreund, lower bound, task-wide). Work on the reference machine with an oracle implementation: not documented.",
+     "postprocessing": "O(1) to output the decision; included in the run",
+     "total": "Query complexity Θ̃(k) at constant ε. End-to-end work: unknown, and at least Ω(k) if each query costs at least one operation.",
+     "evidence": "S2, S3, S5"
+    },
+    "quantum": {
+     "construction": "Case (i): the circuit does not depend on f, and its compilation is an instance-independent up-front cost. Case (ii) for time: ABRW give an explicit near-linear-time implementation of a shallow quantum Fourier transform over the symmetric group, included in Õ(n√(k/ε)).",
+     "number_of_runs": "1 (bounded error 2/3)",
+     "cost_per_run": {
+      "preparation": "Initialize the n-qubit input register and ancillas: O(n) gates per use, included in the Õ(n√(k/ε)) time",
+      "primitive": "O(√(k/ε) log k) oracle queries (Theorem 4.1), charged as queries because no implementation is specified. Non-query gates: Õ(n) per query, totalling Õ(n√(k/ε)) (Theorem 5.4, which uses Õ(√(k/ε)) queries).",
+      "measurement": "Measurement of a decision bit: O(1)"
+     },
+     "postprocessing": "O(1) classical control to output the decision",
+     "total": "Queries: O(√(k/ε) log k) = O(√k log k) at constant ε. Time: Õ(n√k) gates plus Õ(√k) oracle calls, each at an unknown implementation cost.",
+     "oracle_charging": "Queries counted in the source's oracle model; the implementation cost is unknown, not zero",
+     "shared_dependencies": "Both sides pay for evaluating f through the same unspecified oracle; the per-query implementation cost G_f is common and is not double counted. The n-dependent gate overhead on the quantum route is specific to it; the classical side's cost for writing n-bit query inputs is undocumented.",
+     "evidence": "S1 (Theorems 4.1 and 5.4, §2.1); S4 for the lower bound Ω̃(√k)"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic query speedup for k-junta testing at constant ε",
+     "comparator": "All classical randomized adaptive testers (lower bound); Blais's tester (upper bound)",
+     "L_C": "Ω(k) queries (Chockler–Gutfreund; task-wide; constant ε < 1/8)",
+     "U_C": "O(k log k + k/ε) queries (Blais; selected implementation)",
+     "L_Q": "Ω̃(√k) queries (Bun–Kothari–Thaler; all quantum testers; constant ε)",
+     "U_Q": "O(√(k/ε) log k) queries (ABRW Theorem 4.1)",
+     "inequality_for_S": "Ω(√k/log k) ≤ S_queries ≤ Õ(√k)",
+     "propositions_used": "Evidence-to-claim matrix (L_C/U_Q and U_C/L_Q); Propositions 1–3 do not apply (coherent-oracle contract)",
+     "scope": "Task-wide, query model, constant ε, bounded error, worst case",
+     "assumptions": "Black-box oracle access on both sides; standard equivalence of phase and XOR oracles; ε constant",
+     "verdict": "Established advantage",
+     "ceiling": "Õ(√k)",
+     "type": "Polynomial",
+     "g": 0.5,
+     "k": 2,
+     "justification": "The classical lower bound Ω(k) holds for every adaptive randomized tester at constant ε, and the quantum upper bound is O(√k log k), so L_C/U_Q = Ω(√k/log k) diverges. The matching bounds U_C = O(k log k) and L_Q = Ω̃(√k) give a ceiling of Õ(√k). Hence log S / log C_C → 1/2 (quadratic)."
+    },
+    {
+     "claim": "End-to-end work advantage (time Õ(n√(k/ε)))",
+     "comparator": "Classical tester on the reference machine with an implemented oracle",
+     "L_C": "Ω(k) operations, assuming at least unit cost per query (derived from S2)",
+     "U_C": "Not documented (no reference-machine time analysis of Blais's tester located)",
+     "L_Q": "Not established beyond Ω̃(√k) query calls",
+     "U_Q": "Õ(n√(k/ε)) gates with oracle calls at unit cost (ABRW Theorem 5.4); oracle implementation cost unknown",
+     "inequality_for_S": "Not determinable. With unit-cost oracles, L_C/U_Q = Ω̃(√k/n), which diverges only when n = o(√k)/polylog; since n ≥ k+1, this never holds in this family.",
+     "propositions_used": "Evidence-to-claim matrix; the oracle-charging rule of step 0",
+     "scope": "End-to-end, reference machine",
+     "assumptions": "Oracle implementation unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Since n ≥ k+1, the quantum time bound Õ(n√k) is at least Ω̃(k^{3/2}) and exceeds the classical query floor Ω(k), so no end-to-end certificate follows. Deciding this comparison requires a classical time upper bound that accounts for n and a common oracle implementation."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (gapped-group-testing primitive plus influence testing), query model",
+      "cost": "O(√k log k) queries",
+      "S_j": "Ω(√k/log k) against classical Θ̃(k) queries"
+     },
+     {
+      "name": "Non-query gates (end-to-end only)",
+      "cost": "Õ(n√k) gates",
+      "S_j": "Undetermined: classical end-to-end cost not documented; against the Ω(k) floor the ratio is at least Ω̃(√k/n), which does not diverge for n ≥ k+1"
+     },
+     {
+      "name": "Measurement / readout",
+      "cost": "O(1)",
+      "S_j": "Ω(k)"
+     }
+    ],
+    "dominant_component": "In the query model, the oracle-query count of the primitive (O(√k log k)) against Θ̃(k) classical queries. End to end, the per-query Õ(n) gate overhead and the unknown oracle cost would dominate if n ≫ √k.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None for the certified query-model claim",
+     "Unfavorable scaling (decreasing ε) would restrict an extension in ε because the adaptive classical lower bound is not documented as a function of ε",
+     "Interface/overhead (oracle implementation, O(n) gates per query) leaves the end-to-end type undetermined"
+    ],
+    "nominal_discrepancy_source": "Varying parameter"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Ambainis, A. Belovs, O. Regev, R. de Wolf, Efficient Quantum Algorithms for (Gapped) Group Testing and Junta Testing, SODA 2016, pp. 903–922",
+     "identifier": "arXiv:1507.03126",
+     "locator": "Abstract; §1.3 (main theorem informal, classical bounds); §2.1 (oracle and time model); Theorem 3.3/3.4 (classical GGT), Theorem 3.10 and Proposition 3.9 (quantum GGT); Theorem 4.1; Theorem 5.4; Theorem 6.7",
+     "supports": "Quantum upper bounds O(√(k/ε) log k) queries and Õ(n√(k/ε)) time; Ω(k^{1/3}) quantum lower bound; citations of the classical bounds",
+     "status": "Consulted (arXiv abstract page and ar5iv HTML)"
+    },
+    {
+     "id": "S2",
+     "reference": "H. Chockler, D. Gutfreund, A lower bound for testing juntas, Information Processing Letters 90(6):301–305, 2004",
+     "identifier": "dblp journals/ipl/ChocklerG04",
+     "locator": "Main theorem (as summarized in S5 §1 and by Blais)",
+     "supports": "Ω(k) query lower bound for adaptive testers at constant ε < 1/8",
+     "status": "Not consulted directly; result verified through S5 and search excerpts of S6 and the Blais survey"
+    },
+    {
+     "id": "S3",
+     "reference": "E. Blais, Testing juntas nearly optimally, STOC 2009",
+     "identifier": null,
+     "locator": "As cited in S1 §1.3 and S5 §1",
+     "supports": "Adaptive classical tester using O(k log k + k/ε) queries",
+     "status": "Cited only (verified through S1 and S5)"
+    },
+    {
+     "id": "S4",
+     "reference": "M. Bun, R. Kothari, J. Thaler, The Polynomial Method Strikes Back: Tight Quantum Query Bounds via Dual Polynomials, STOC 2018 / Theory of Computing 2020",
+     "identifier": "arXiv:1710.09079",
+     "locator": "Abstract (junta testing result)",
+     "supports": "Ω̃(√k) quantum query lower bound for k-junta testing, showing that ABRW is optimal up to polylogarithmic factors",
+     "status": "Consulted (abstract and search metadata only)"
+    },
+    {
+     "id": "S5",
+     "reference": "X. Chen, R. A. Servedio, L.-Y. Tan, E. Waingarten, J. Xie, Settling the query complexity of non-adaptive junta testing, CCC 2017",
+     "identifier": "arXiv:1704.06314",
+     "locator": "§1 Introduction (adaptive junta testing paragraph)",
+     "supports": "Scope of the Chockler–Gutfreund bound (constant ε, adaptive); Blais's O(k log k + k/ε) bound is optimal up to O(log k) for constant ε; non-adaptive bound Θ̃(k^{3/2}/ε)",
+     "status": "Consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S6",
+     "reference": "R. A. Servedio, L.-Y. Tan, J. Wright, Adaptivity helps for testing juntas, CCC 2015",
+     "identifier": null,
+     "locator": "Introduction (as shown in search excerpt)",
+     "supports": "Ω(k/(ε log(k/ε))) applies to non-adaptive testers; Chockler–Gutfreund's adaptive Ω(k) is for constant distance",
+     "status": "Seen only through search excerpts"
+    },
+    {
+     "id": "S7",
+     "reference": "A. Atıcı, R. A. Servedio, Quantum algorithms for learning and testing juntas, Quantum Information Processing 6(5):323–348, 2007",
+     "identifier": "arXiv:0707.3479",
+     "locator": "As cited in S1 §1.3",
+     "supports": "Earlier quantum tester using O(k/ε) queries",
+     "status": "Cited only"
+    },
+    {
+     "id": "S8",
+     "reference": "A. Ambainis, A. Montanaro, Quantum algorithms for search with wildcards and combinatorial group testing, QIC 14(5–6):439–453, 2014",
+     "identifier": "arXiv:1210.1148",
+     "locator": null,
+     "supports": "Earlier quantum group-testing results (relevant to the candidate variant)",
+     "status": "Cited only"
+    },
+    {
+     "id": "S9",
+     "reference": "A. Belovs, Quantum algorithms for learning symmetric juntas via the adversary bound, Computational Complexity 24(2):255–293, 2015",
+     "identifier": "arXiv:1311.6777",
+     "locator": null,
+     "supports": "Earlier quantum group-testing and learning results",
+     "status": "Cited only"
+    },
+    {
+     "id": "S10",
+     "reference": "Quantum Algorithm Zoo, entry 'Junta Testing and Group Testing'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text supplied in the input; the fetch did not reach the entry",
+     "supports": "Nominal claim",
+     "status": "Provided (text in the input); page fetch incomplete"
+    },
+    {
+     "id": "S11",
+     "reference": "M. Sağlam, Near log-convexity of measured heat in (discrete) time and consequences, FOCS 2018",
+     "identifier": "arXiv:1808.06717",
+     "locator": "Abstract",
+     "supports": "Ω(k log k) bound for k-linearity testing; no junta-testing implication verified, so not used",
+     "status": "Seen via search"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation cost",
+     "reason": "The source works in a black-box model and counts each query gate as one unit",
+     "evidence_needed": "A declared implementation of f (for example a circuit of size G_f, or an explicit truth table with a stated memory architecture) charged on both sides"
+    },
+    {
+     "field": "Classical end-to-end time",
+     "reason": "No reference-machine time analysis of Blais's tester (including n-bit query construction and random partitioning) was located",
+     "evidence_needed": "A published time bound for an adaptive classical junta tester as a function of n, k and ε"
+    },
+    {
+     "field": "Adaptive classical lower bound with ε-dependence",
+     "reason": "S1 states Ω(k/ε), but S5 and S6 document the adaptive Ω(k) bound only for constant ε",
+     "evidence_needed": "A theorem giving an ε-dependent lower bound (for example Ω(k/ε) or Ω(1/ε + k)) valid for adaptive testers, read in the primary Chockler–Gutfreund paper or later work"
+    },
+    {
+     "field": "Exact ε range and polylogarithmic factors of the Bun–Kothari–Thaler lower bound",
+     "reason": "Only the abstract was consulted",
+     "evidence_needed": "Theorem statement in arXiv:1710.09079"
+    },
+    {
+     "field": "Zoo entry text",
+     "reason": "The webpage fetch truncated before the entry",
+     "evidence_needed": "Direct verification of the entry wording (the input text was used)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z57-1",
+   "field": "Accuracy",
+   "change": "Let ε decrease with k (for example ε = k^{-a}) instead of staying constant",
+   "expected_effect": "The quantum cost becomes O(√(k/ε) log k), and the documented classical bounds become Ω(k) (lower, constant-ε only) and O(k log k + k/ε) (upper). The certified ratio becomes Ω(√(kε)/log k), which may stop diverging; the result would become Indeterminate or Conditional unless an adaptive ε-dependent classical lower bound is established."
+  },
+  {
+   "based_on": "Z57-1",
+   "field": "Resource",
+   "change": "End-to-end work on the reference machine, with f given as a circuit of size G_f or with n tied to k",
+   "expected_effect": "The quantum cost becomes Õ(√k·(n + G_f)) and the classical cost roughly Õ(k·(n/w + G_f)) if an analysis existed. With n ≥ k+1, the n-dependent overhead of the quantum route may cancel the √k ratio; this requires a classical time bound."
+  },
+  {
+   "based_on": "Z57-1",
+   "field": "Input",
+   "change": "Give f as an explicit 2^n-entry truth table in classical memory",
+   "expected_effect": "Each quantum query needs an active lookup of O(2^n) operations or a QRAM assumption; classical queries are O(1) lookups. The query ratio would not survive end to end without a QRAM assumption (a route-specific interface bottleneck)."
+  },
+  {
+   "based_on": "Z57-1",
+   "field": "Comparator",
+   "change": "Restrict the classical comparator to non-adaptive testers (Chen et al. 2017: Θ̃(k^{3/2}/ε))",
+   "expected_effect": "The separation would grow to about Θ̃(k), cubic-type in the query model, but only relative to a restricted classical class."
+  },
+  {
+   "based_on": "Z57-1",
+   "field": "Output",
+   "change": "Gapped group testing (GGT) from the same source: decide whether |A| ≤ d or |A| ≥ k using subset queries",
+   "expected_effect": "Different task. Quantum cost: Θ(√(k/d)) (ABRW Theorem 3.10 and Proposition 3.9). Classical cost: Θ̃(min{k, (k/d)^2}) (ABRW Theorems 3.3 and 3.4). This would give up to a quartic query separation for √k ≤ d ≤ k."
+  },
+  {
+   "based_on": "Z57-1",
+   "field": "Route",
+   "change": "Earlier quantum tester of Atıcı–Servedio (O(k/ε) queries)",
+   "expected_effect": "Against the classical Ω(k) bound at constant ε, the query ratio would be O(1), so no growing speedup for that route."
+  }
+ ]
+}

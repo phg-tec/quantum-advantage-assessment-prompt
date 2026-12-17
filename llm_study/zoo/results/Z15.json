@@ -1,0 +1,390 @@
+{
+ "written_assessment": "Z15-1. Quantum-walk Howgrave-Graham–Joux subset-sum algorithm (Bernstein, Jeffery, Lange and Meurer, PQCrypto 2013; heuristic time Õ(2^{0.241n})). LLM assessment, pending human review.\n\nVerdict: Indeterminate. The task is the average-case random subset-sum search problem at density one. The instance a is drawn uniformly from (Z_{2^n})^n, a hidden vector e ∈ {0,1}^n has weight n/2, the target is t = a·e mod 2^n, and the output is any e' with a·e' = t mod 2^n. This is an exact certificate that can be checked classically in poly(n) work, delivered with constant or overwhelming probability on almost all instances. The comparator is the most competitive classical method documented for this contract: the randomized algorithm of Kim, Kim and Lee (IACR ePrint 2026/3055). Its abstract states that it uses at most 2^{0.2614n} bit operations and 2^{0.2373n} bits of space, and that it needs no heuristic assumptions. The heuristic Õ(2^{0.283n}) of Bonnetain–Bricout–Schrottenloher–Shen (BBSS, ASIACRYPT 2020) and the heuristic Õ(2^{0.291n}) of Becker–Coron–Joux (BCJ, Eurocrypt 2011) are weaker. BCJ is the baseline the Zoo cites. The resource is logical work on the reference machine. The source states its result in a unit-cost quantum-RAM time model, and no oracle model is involved: the n integers of n bits are explicit classical data. The evidence on both sides consists only of upper bounds. The quantum bound is Õ(2^{0.241n}) time with Õ(2^{0.241n}) quantum-accessible quantum memory (QRAQM), and it is heuristic (BBSS Table 1). The classical bounds are upper bounds on selected algorithms. No lower bound exists for every classical algorithm on this distribution. No published tight cost or lower bound L_bk exists for the best-known classical algorithm. The structural lower bound that the KKL memory footprint would give (2^{0.2373n}) lies below the quantum upper bound. No quantum lower bound exists either. By the evidence-to-claim matrix, upper guarantees alone leave S_E2E undetermined. The interface floors are too small to give a useful ceiling: reading n² input bits and writing an n-bit certificate cost poly(n), so the only ceiling is the vacuous S ≤ 2^{0.2614n+o(n)}.\n\nWhat the numbers would mean if they were tight: Õ(2^{0.241n}) against KKL's 2^{0.2614n} gives g ≈ 1 − 0.241/0.2614 ≈ 0.078 and degree k ≈ 1.085. Against BBSS's 0.283 it gives k ≈ 1.17, and against the Zoo's BCJ baseline of 0.291 it gives k ≈ 1.21. So the nominal \"Polynomial\" label survives only as a comparison between upper bounds. That comparison is heuristic on the quantum side and uses a time model that charges each quantum random access to an exponentially large quantum memory as one operation. The degree it implies has narrowed sharply as classical methods improved. No query-model statement applies, because there is no designated oracle; the query-model type therefore stays \"Not determined\".\n\nCharging the end-to-end cost raises two further issues, and both are specific to the quantum route.\n- Memory access: the walk needs QRAQM of size about 2^{0.241n}. If each quantum memory access is implemented as an active circuit lookup costing time linear in memory size (the convention BBSS Sec. 3.1 attributes to Helm and May for QRACM), the setup alone needs about 2^{0.241n} quantum-addressed writes. Each such write costs Ω(2^{0.241n}) gates. The route would then cost at least about 2^{0.48n}, above the classical 2^{0.2614n}. This is an own derivation and bounds only this route.\n- Heuristics: BBSS (Sec. 3.2) report that the original analysis implicitly relied on an unjustified assumption about update times (\"Heuristic 2\"), which they argue is wrong in general. Their reanalysis (Sec. 6.4) keeps the 0.241 exponent without it, but the bound still rests on the standard subset-sum heuristic (Heuristic 1).\n\nTo decide the comparison, the following evidence is needed: (a) a published lower bound or tight cost for the best-known classical algorithm, or a lower bound for every classical algorithm, at this instance distribution; (b) a quantum bound free of heuristics; (c) an implementation cost for QRAQM on the reference machine, or an explicit hardware premise. The full text of the defining paper (ePrint 2013/199) could not be retrieved; only its abstract and Springer metadata were consulted. Its internal details are therefore taken from BBSS (arXiv:2002.05276, consulted through the ar5iv HTML rendering) and remain unverified at the source. The KKL comparator is a preprint posted on 2026-11-26/27. Its claims were checked only at abstract level, and it has not been peer reviewed. Without it, the comparator would be BBSS's heuristic 2^{0.283n} and the verdict would be unchanged.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z15-1",
+    "Algorithm": "Quantum-walk Howgrave-Graham–Joux subset-sum algorithm (Bernstein, Jeffery, Lange, Meurer, PQCrypto 2013, LNCS 7932:16-33; ePrint 2013/199): MNRS/Ambainis-style quantum walk on a product Johnson graph with a radix-tree data structure, heuristic time Õ(2^{0.241n})",
+    "Family": null,
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Average-case random subset-sum search at density 1: given a uniform in (Z_{2^n})^n and t = a·e mod 2^n for a hidden e ∈ {0,1}^n of weight n/2, output some e' ∈ {0,1}^n with a·e' = t mod 2^n",
+    "Input access": "Explicit classical data: n integers of n bits (n^2 bits) in word-RAM memory. The quantum route needs the controller to load the HGJ intermediate lists into quantum-accessible quantum memory (QRAQM) of about 2^{0.241n} entries, with each qRAM access charged one unit in the source model. No oracle.",
+    "Output and accuracy": "Exact certificate e' (n bits), verifiable classically in poly(n). Success with constant or overwhelming probability on almost all random instances; the quantum analysis is heuristic.",
+    "Quantum primitive / cost": "Quantum walk (MNRS framework; Ambainis element-distinctness-type walk) over HGJ representation lists. U_Q = Õ(2^{0.241n}) time and Õ(2^{0.241n}) QRAQM in the unit-cost qRAM model (BBSS Table 1, reporting BJLM). Heuristic: Heuristic 1 always; the original analysis also implicitly used Heuristic 2, which BBSS Sec. 6.4 removes. No L_Q is known. If qRAM access is implemented as an active lookup linear in memory size, the route cost is ≳ 2^{0.48n} (own derivation, route-specific).",
+    "Classical comparator / cost": "Kim–Kim–Lee (ePrint 2026/3055): randomized algorithm, ≤ 2^{0.2614n} bit operations and 2^{0.2373n} bits of space, heuristic-free per the abstract. This is an upper bound on a selected implementation. Alternatives considered: BBSS 2020, Õ(2^{0.283n}) heuristic; BCJ 2011, Õ(2^{0.291n}) heuristic (the Zoo baseline); HGJ 2010, Õ(2^{0.337n}); Esser–May 2^{0.255n} (arXiv 1907.04295, withdrawn, not admissible). No classical lower bound for the class and no L_bk.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not determined",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Comparator scope: a specific implementation (the KKL algorithm), with BBSS and BCJ as heuristic alternatives. Only upper bounds are available on both sides. The quantum bound holds in the unit-cost QRAQM time model under the standard subset-sum heuristic; it is not an end-to-end reference-machine bound. Instance family: random density-1 modular subset sum, weight n/2, single task (M=1). The comparison as stated by the sources is an upper-bound-versus-upper-bound comparison, which cannot certify a ratio.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The Zoo's 'Polynomial' label (2^{0.241n} vs 2^{0.291n}, k≈1.21) survives only as a heuristic comparison of upper bounds in a unit-cost QRAM time model. It is not certified as a query-model type (there is no oracle) or as an end-to-end type, because no classical lower bound or L_bk exists and QRAQM is uncosted. Against the current most competitive classical bound, KKL's provable 2^{0.2614n} (2026), the implied degree drops to k≈1.085 (g≈0.078); against BBSS's 0.283 it is k≈1.17.",
+    "Scientific cautions": "(1) BJLM's full text was not retrievable (HTTP 403/404); its internal details come from BBSS (arXiv:2002.05276), and the locators within BJLM are unverified. (2) The quantum bound needs QRAQM of size 2^{0.241n} at unit cost per access. With linear-cost active lookup, the route loses to classical (own derivation). (3) BBSS Sec. 3.2 argue that the update-time assumption (Heuristic 2) implicit in BJLM is wrong in general. Their Sec. 6.4 removes it while keeping the 0.241 exponent, but Heuristic 1 remains. (4) KKL 2026/3055 was posted on 2026-11-26/27, has not been peer reviewed, and was checked only at abstract level. (5) Later quantum routes (Helm–May 0.226; BBSS 0.2156 heuristic, 0.2182, and 0.2356 with QRACM) are not assessed here. (6) Worst-case subset sum (classical O*(2^{n/2}); quantum O*(2^{2n/7}) per Chukhin et al. 2026) is a different contract. (7) NP-completeness does not supply an average-case lower bound for this distribution.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "No nontrivial ceiling. The interface floors are poly(n): Ω(n^2/log n) word reads for n^2 input bits (common-witness sensitivity unverified) and Ω(n/log n) word writes for the certificate. With U_C = 2^{0.2614n} this gives only S_E2E ≤ 2^{0.2614n+o(n)}, which is vacuous.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Source model: time in a unit-cost quantum RAM model (QRAQM), heuristic, typical case over random instances. Reference-machine end-to-end logical work is not determined because the QRAQM implementation cost is missing. No query model applies (explicit data, no oracle).",
+    "Type evidence": "Upper bounds only. If the bounds were tight: g ≈ 1−0.241/0.2614 ≈ 0.078 and k ≈ 1.085 vs KKL; g ≈ 0.148 and k ≈ 1.17 vs BBSS; g ≈ 0.172 and k ≈ 1.21 vs BCJ. These figures are not certificates: the required L_C or L_bk and a non-heuristic U_Q are missing.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Combinatorial search / NP-hard problems with certificate output (derived; two-level taxonomy not supplied)",
+    "subfamily": "Average-case random modular subset sum (density 1, weight n/2), solution finding via representation-technique list merging"
+   },
+   "nominal_claim": {
+    "statement": "In [178] (BJLM), a quantum algorithm solves average-case hard subset-sum instances (integers of order 2^n) in time 2^{0.241n} up to polynomial factors, by applying a variant of Ambainis's quantum-walk element-distinctness algorithm to the Howgrave-Graham–Joux algorithm. The fastest known classical algorithm runs in 2^{0.291n} [404] (BCJ).",
+    "source": "Quantum Algorithm Zoo, entry 'Subset-sum' (as provided in the input; not fetched)",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "time (up to polynomial factors), average case, quantum RAM model implicit"
+   },
+   "contract": {
+    "task": "Random modular subset-sum search, density 1: a ← U((Z_{2^n})^n), e ∈ {0,1}^n of weight n/2, t = a·e mod 2^n; find e' with a·e' ≡ t (mod 2^n)",
+    "claim_under_test": "The quantum algorithm's time 2^{(0.241+o(1))n} grows polynomially more slowly than the best classical time for this contract (nominal: vs 2^{0.291n})",
+    "input": {
+     "classical": "n integers of n bits stored explicitly in word-RAM memory (n^2 bits)",
+     "quantum": "Same explicit data read by the controller. The algorithm builds HGJ lists in quantum-accessible quantum memory (QRAQM) of about 2^{0.241n} entries, with unit-cost qRAM gates in the source model. Audit promise: the QRAQM load and access costs are charged on the reference machine, and are unknown if no implementation is given."
+    },
+    "output": "A classical certificate e' ∈ {0,1}^n (n bits), checked in poly(n)",
+    "accuracy": "Exact (the certificate must satisfy the modular equation)",
+    "reliability": "Constant or overwhelming success probability on almost all random instances; the quantum side relies on Heuristic 1 (BBSS Sec. 2.2)",
+    "instances": {
+     "N": "n = number of integers = bit length of each integer (density 1); input size n^2 bits",
+     "family": "Uniform random instances over Z_{2^n} with a planted weight-n/2 solution",
+     "parameters_and_scaling": "Density fixed at 1; weight fixed at n/2; ε = 0 (exact); δ constant; output length n bits; M = 1; memory grows as 2^{Θ(n)} on both sides"
+    },
+    "workload": "One instance (M=1), including any success amplification by repetition",
+    "resource": {
+     "measure": "Logical work (time) on the reference machine; the source uses unit-cost QRAM time",
+     "statistic": "Typical or expected cost on random instances (heuristic for the quantum side and for BBSS/BCJ; provable with overwhelming probability for KKL)"
+    },
+    "comparator": "Most competitive documented classical method: Kim–Kim–Lee 2026 (≤2^{0.2614n} bit operations, provable); alternatives BBSS 2020 (Õ(2^{0.283n})) and BCJ 2011 (Õ(2^{0.291n})), both heuristic",
+    "route": "BJLM quantum walk on a product Johnson graph over HGJ lists with radix-tree QRAQM data structure, as reanalysed by BBSS Sec. 6.4"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "Read n^2 input bits: O(n^2/log n) word operations",
+      "case": "(iii) data-dependent reading of explicit input; no reusable structure",
+      "unit": "word-RAM operations",
+      "conditions": "Explicit input",
+      "evidence": "Own derivation"
+     },
+     "number_of_runs": "1 randomized run with overwhelming success probability (KKL abstract); BBSS/BCJ: poly(n) randomized repetitions at most, heuristic",
+     "cost_per_run": {
+      "expression": "≤ 2^{0.2614n} bit operations, 2^{0.2373n} bits of memory (KKL, for sufficiently large n); alternatives Õ(2^{0.283n}) time and memory (BBSS), Õ(2^{0.291n}) (BCJ)",
+      "unit": "bit operations (each is at most one word operation, so the upper bound transfers)",
+      "conditions": "Density 1, weight n/2, random instance",
+      "evidence": "S6 abstract; S4 Table 1 / Sec. 2.5; S3 abstract"
+     },
+     "postprocessing": {
+      "expression": "Verify a·e' mod 2^n: poly(n)",
+      "unit": "word operations",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "U_C ≤ 2^{0.2614n}(1+o(1)) + poly(n); no lower bound L_C and no L_bk",
+      "direction": "upper bound on a selected implementation",
+      "evidence": "S6 (abstract only), S4"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Classical: read input and fix HGJ parameters (moduli, list sizes), poly(n). Data-dependent QRAQM initialization of about 2^{0.241n} entries is charged in the walk setup (below).",
+      "case": "(iii) data-dependent memory initialization; circuit generation is (ii), nearly linear in circuit size and absorbed",
+      "unit": "word operations / qRAM gates",
+      "evidence": "Own derivation; S4 Sec. 3.2"
+     },
+     "number_of_runs": "O(1) to poly(n) repetitions for constant success (heuristic); not separately quantified in consulted sources",
+     "cost_per_run": {
+      "preparation": {
+       "expression": "Walk setup: build the superposition over vertices with radix-tree data structure, Õ(2^{0.241n}) qRAM operations in the unit-cost model; under active lookup each quantum-addressed write costs Ω(2^{0.241n}), giving ≳ 2^{0.48n}",
+       "unit": "qRAM gates (source model) / logical gates (reference machine)",
+       "conditions": "QRAQM premise",
+       "evidence": "S4 Table 1 (0.241 time and memory, QRAQM), S4 Sec. 3.1 (linear-cost access convention); active-lookup figure is an own derivation"
+      },
+      "primitive": {
+       "expression": "MNRS quantum walk updates and checks, Õ(2^{0.241n}) total in the unit-cost QRAM model (heuristic). Memory accesses are charged as unit-cost qRAM gates, not at an implementation cost.",
+       "unit": "qRAM gates",
+       "conditions": "Heuristic 1; Heuristic 2 not required after BBSS Sec. 6.4",
+       "evidence": "S1 abstract (exponent below 0.25, heuristic); S4 Sec. 3.2, Sec. 6.4, Table 1"
+      },
+      "measurement": {
+       "expression": "Measure the vertex register and extract a candidate e', poly(n)",
+       "unit": "measurements and gates",
+       "evidence": "Own derivation"
+      }
+     },
+     "postprocessing": {
+      "expression": "Classical verification of e', poly(n)",
+      "unit": "word operations",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "U_Q = Õ(2^{0.241n}) in the unit-cost QRAQM model (heuristic). Reference-machine end-to-end cost unknown (QRAQM implementation missing); ≳ 2^{0.48n} under linear-cost active lookup (own derivation, route-specific). No L_Q.",
+      "direction": "upper bound (heuristic), selected route",
+      "evidence": "S1, S4"
+     },
+     "shared_dependencies": "Input reading (poly(n)) and certificate verification (poly(n)) appear on both sides and are negligible. QRAQM setup writes are counted only in preparation, not again in primitive, which charges only the update and check operations."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end logical work on the reference machine: quantum cost grows polynomially more slowly than classical",
+     "comparator": "Kim–Kim–Lee 2026 (alternatives BBSS 2020, BCJ 2011)",
+     "L_C": null,
+     "U_C": "2^{0.2614n} bit operations (S6, provable per abstract)",
+     "L_Q": "poly(n) interface floor only",
+     "U_Q": null,
+     "inequality_for_S": "None available: U_Q on the reference machine is missing (QRAQM implementation cost unknown) and L_C/L_bk are missing; the only bound is S ≤ U_C/poly(n), which is vacuous",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling, vacuous here)",
+      "Proposition 2 (explicit-data floor, poly(n); common-witness sensitivity not verified)"
+     ],
+     "scope": "Specific quantum route; random density-1 instances",
+     "assumptions": "Explicit classical input; QRAQM must be implemented on the reference machine",
+     "verdict": "Indeterminate",
+     "ceiling": "S_E2E ≤ 2^{0.2614n+o(n)} (vacuous)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The quantum route's end-to-end cost is not available, because the QRAQM implementation is unspecified. With a linear-cost active lookup, an own derivation gives ≳ 2^{0.48n}, which exceeds the classical upper bound; that statement concerns this route only and is not backed by a lower bound on the route's access count from the source. No classical lower bound exists, so no favorable ratio can be certified."
+    },
+    {
+     "claim": "Source-model time (unit-cost QRAQM, heuristic): 2^{0.241n} vs best classical",
+     "comparator": "KKL 2^{0.2614n}; BBSS Õ(2^{0.283n}); BCJ Õ(2^{0.291n})",
+     "L_C": null,
+     "U_C": "2^{0.2614n} (KKL)",
+     "L_Q": null,
+     "U_Q": "Õ(2^{0.241n}) (heuristic, S4 Table 1)",
+     "inequality_for_S": "Upper guarantees alone; no ratio certified. If both bounds were tight, S = 2^{(0.0204±o(1))n} vs KKL",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper bounds alone give Indeterminate"
+     ],
+     "scope": "Specific implementations on both sides",
+     "assumptions": "Unit-cost QRAQM; Heuristic 1",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": "≈0.078 if both bounds were tight (vs KKL); ≈0.148 (vs BBSS); ≈0.172 (vs BCJ)",
+     "k": "≈1.085 (vs KKL); ≈1.17 (vs BBSS); ≈1.21 (vs BCJ)",
+     "justification": "A best-known certificate needs a tight cost or lower bound for the classical algorithm. KKL gives only 'at most', and BBSS and BCJ give heuristic upper estimates. KKL's memory footprint, 2^{0.2373n}, is below 2^{0.241n}, so even a memory-based structural lower bound could not certify the comparison."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "Not applicable (no designated oracle)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable",
+     "propositions_used": [],
+     "scope": "Explicit-input task without an oracle model",
+     "assumptions": null,
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The sources state time bounds in a RAM/QRAM model, not query bounds. Ambainis's query-optimal element-distinctness walk (S2) is a building block, but no subset-sum query separation is claimed."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Classical construction (input reading, parameters)",
+      "cost": "poly(n)",
+      "S_j": "2^{0.2614n}/poly(n) (upper-bound ratio only)"
+     },
+     {
+      "name": "QRAQM setup / data loading",
+      "cost": "Õ(2^{0.241n}) unit-cost qRAM; ≳2^{0.48n} under active lookup (own derivation)",
+      "S_j": "≈2^{0.02n} under unit cost (upper/upper, not certified); →0 under active lookup"
+     },
+     {
+      "name": "Quantum walk updates and checks",
+      "cost": "Õ(2^{0.241n}) unit-cost qRAM (heuristic)",
+      "S_j": "≈2^{0.02n} under unit cost (not certified)"
+     },
+     {
+      "name": "Measurement and verification",
+      "cost": "poly(n)",
+      "S_j": "2^{0.2614n}/poly(n)"
+     }
+    ],
+    "dominant_component": "QRAQM-based walk (setup and updates), Õ(2^{0.241n}) in the unit-cost model, compared with the classical 2^{0.2614n}. Under any memory implementation whose per-access cost grows with memory size, the QRAQM accesses dominate.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "The comparison is undecided because only upper bounds exist on both sides",
+     "Route-specific interface premise: quantum random access to 2^{0.241n} quantum memory (QRAQM) at unit cost",
+     "Classical competition: newer classical bounds (BBSS 0.283 heuristic; KKL 0.2614 provable) narrow the implied degree from about 1.21 to about 1.085",
+     "Heuristic analysis on the quantum side (Heuristic 1; Heuristic 2 issue reported by BBSS)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. J. Bernstein, S. Jeffery, T. Lange, A. Meurer, 'Quantum algorithms for the subset-sum problem', PQCrypto 2013, LNCS 7932, pp. 16-33",
+     "identifier": "DOI 10.1007/978-3-642-38616-9_2; IACR ePrint 2013/199",
+     "locator": "Abstract (ePrint landing page)",
+     "supports": "Defining algorithm; heuristic cost exponent below 0.25; HGJ combined with a streamlined quantum-walk data structure on Johnson graphs",
+     "status": "Provided and consulted (abstract only; full-text PDF returned 403/404)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Ambainis, 'Quantum walk algorithm for element distinctness', SIAM J. Comput. 37:210-239, 2007",
+     "identifier": "arXiv:quant-ph/0311001",
+     "locator": "Abstract",
+     "supports": "O(N^{2/3}) query quantum walk for element distinctness (query model; matches Shi's lower bound); building block of the route",
+     "status": "Provided and consulted (abstract)"
+    },
+    {
+     "id": "S3",
+     "reference": "A. Becker, J.-S. Coron, A. Joux, 'Improved generic algorithms for hard knapsacks', Eurocrypt 2011, pp. 364-385",
+     "identifier": "IACR ePrint 2011/474",
+     "locator": "Abstract",
+     "supports": "Classical Õ(2^{0.291n}) for density-close-to-1 knapsacks (heuristic per S4); the Zoo baseline",
+     "status": "Provided and consulted (abstract)"
+    },
+    {
+     "id": "S4",
+     "reference": "X. Bonnetain, R. Bricout, A. Schrottenloher, Y. Shen, 'Improved classical and quantum algorithms for subset-sum', ASIACRYPT 2020",
+     "identifier": "arXiv:2002.05276 (v4); IACR ePrint 2020/168",
+     "locator": "Def. 3 (random instance); Sec. 2.2 Heuristic 1; Sec. 2.5 (0.283 classical); Sec. 3.1 (QRAQM/QRACM, linear-cost access remark); Sec. 3.2 Heuristic 2 and critique; Sec. 6.4; Table 1",
+     "supports": "Problem definition; BJLM's 0.241 time and memory in QRAQM; Heuristic 2 issue and its removal; classical 0.283 (heuristic); later quantum exponents",
+     "status": "Not provided; consulted via ar5iv HTML (first ~100k characters) and arXiv abstract"
+    },
+    {
+     "id": "S5",
+     "reference": "A. Helm, A. May, 'Subset Sum Quantumly in 1.17^n', TQC 2018, LIPIcs 111, paper 5",
+     "identifier": "DOI 10.4230/LIPIcs.TQC.2018.5",
+     "locator": "Introduction (via search snippet)",
+     "supports": "Describes BJLM as heuristic 2^{0.241n}; quantum BCJ walk 2^{0.226n} (heuristic)",
+     "status": "Not provided; seen in search results only (PDF not parsable)"
+    },
+    {
+     "id": "S6",
+     "reference": "H. Kim, J. Kim, C. Lee, 'Faster Provable Algorithm For Random Modular Subset Sum'",
+     "identifier": "IACR ePrint 2026/3055",
+     "locator": "Abstract",
+     "supports": "Classical randomized algorithm for the density-1, weight-n/2 setting: ≤2^{0.2614n} bit operations, 2^{0.2373n} bits of space, overwhelming success probability, no heuristic assumptions",
+     "status": "Not provided; consulted (abstract only; preprint, not peer reviewed)"
+    },
+    {
+     "id": "S7",
+     "reference": "A. Esser, A. May, 'Better Sample — Random Subset Sum in 2^{0.255n} and its Impact on Decoding Random Linear Codes'",
+     "identifier": "arXiv:1907.04295",
+     "locator": "arXiv listing (v2 withdrawn)",
+     "supports": "Excluded as a comparator because it was withdrawn",
+     "status": "Not provided; seen in search results only"
+    },
+    {
+     "id": "S8",
+     "reference": "N. Chukhin, A. S. Kulikov, M. Levitskii, I. Mihajlin, 'Improved Quantum Algorithms for Subset Sum and k-SUM'",
+     "identifier": "arXiv:2608.07309",
+     "locator": "Abstract",
+     "supports": "Worst-case contract context: classical O*(2^{n/2}), prior quantum O*(2^{n/3}), new quantum O*(2^{2n/7})",
+     "status": "Not provided; consulted (abstract)"
+    },
+    {
+     "id": "S9",
+     "reference": "N. Howgrave-Graham, A. Joux, 'New generic algorithms for hard knapsacks', Eurocrypt 2010",
+     "identifier": null,
+     "locator": "Cited via S3/S4",
+     "supports": "Classical Õ(2^{0.337n}) base algorithm of the route",
+     "status": "Not provided; cited only"
+    },
+    {
+     "id": "S10",
+     "reference": "Quantum Algorithm Zoo, entry 'Subset-sum'",
+     "identifier": "https://quantumalgorithmzoo.org",
+     "locator": "Entry text as provided in the input",
+     "supports": "Nominal claim",
+     "status": "Provided in the input; not fetched"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_bk / L_C",
+     "reason": "No published tight cost or lower bound for the best-known classical algorithm (KKL, BBSS, BCJ) and no lower bound for the whole class on this instance distribution",
+     "evidence_needed": "A published Θ-cost analysis of KKL (or BBSS) at this distribution, or an average-case lower bound for every classical algorithm"
+    },
+    {
+     "field": "Quantum end-to-end cost (QRAQM implementation)",
+     "reason": "The source charges each quantum random access to a 2^{0.241n}-entry quantum memory as one operation",
+     "evidence_needed": "Gate-level cost of QRAQM access on the reference machine (with topology), or an explicitly named hardware premise together with the remaining evidence"
+    },
+    {
+     "field": "Rigorous U_Q",
+     "reason": "The 0.241 exponent relies on Heuristic 1; the original analysis also relied on Heuristic 2 (removed by BBSS Sec. 6.4)",
+     "evidence_needed": "A heuristic-free analysis of the quantum walk's cost and success probability on random instances"
+    },
+    {
+     "field": "BJLM full-text locators",
+     "reason": "The ePrint PDF was inaccessible (403) and the cr.yp.to mirror returned 404",
+     "evidence_needed": "Access to ePrint 2013/199 full text to verify the theorem/section of the 0.241 result, the cost model and the memory requirement"
+    },
+    {
+     "field": "KKL verification",
+     "reason": "A very recent preprint (Nov 2026); only the abstract was checked",
+     "evidence_needed": "Full-text verification of the 2^{0.2614n} bound, its model and its success guarantee"
+    },
+    {
+     "field": "Number of quantum repetitions / success probability",
+     "reason": "Not quantified in the consulted material",
+     "evidence_needed": "Success probability per walk run on typical instances"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z15-1",
+   "field": "Comparator",
+   "change": "Use the Zoo's baseline BCJ 2011 (Õ(2^{0.291n}), heuristic) or BBSS 2020 (Õ(2^{0.283n}), heuristic) instead of KKL 2026",
+   "expected_effect": "Still upper bounds only. The implied degree if both were tight rises to about 1.21 (BCJ) or 1.17 (BBSS), but no L_bk is available, so the verdict would likely remain undecided."
+  },
+  {
+   "based_on": "Z15-1",
+   "field": "Resource",
+   "change": "Charge QRAQM access at the cost of an active-circuit lookup, linear in memory size, instead of unit cost",
+   "expected_effect": "The quantum route's cost rises to at least about 2^{0.48n}, above the classical 2^{0.2614n}. This would likely give a route-specific negative result driven by quantum memory access."
+  },
+  {
+   "based_on": "Z15-1",
+   "field": "Route",
+   "change": "Replace the BJLM walk with later quantum routes: BBSS Sec. 4.3 (0.2356, QRACM only), Helm–May (0.226, QRAQM), or BBSS Sec. 5.3/6.4 (0.2156 heuristic / 0.2182, QRAQM)",
+   "expected_effect": "Lower quantum exponents and, for the QRACM route, a weaker memory premise. The heuristic degree against KKL rises (for example to about 1.20 with 0.2182), but the lower bounds would still be missing."
+  },
+  {
+   "based_on": "Z15-1",
+   "field": "Instances",
+   "change": "Worst-case subset sum (arbitrary integers) instead of random density-1 instances",
+   "expected_effect": "Classical O*(2^{n/2}) (Horowitz–Sahni/Schroeppel–Shamir) against quantum O*(2^{n/3}) or O*(2^{2n/7}) (Chukhin et al. 2026). There is still no classical lower bound; an ETH-type premise would exclude only 2^{o(n)} algorithms."
+  },
+  {
+   "based_on": "Z15-1",
+   "field": "Output",
+   "change": "Decision version ('does a subset sum to s?') as in the Zoo description, instead of planted-solution search",
+   "expected_effect": "Changes the instance distribution (an unplanted target is needed for nontrivial decisions) and the cost accounts. The heuristic analyses for planted instances may not transfer."
+  },
+  {
+   "based_on": "Z15-1",
+   "field": "Resource",
+   "change": "Time–memory product or a bounded-memory regime (for example memory ≤ 2^{0.091n}, Esser–Zweydinger trade-offs)",
+   "expected_effect": "Memory-constrained classical trade-offs and QRAQM size become decisive. The comparison could change substantially, since the quantum route uses 2^{0.241n} quantum memory."
+  }
+ ]
+}

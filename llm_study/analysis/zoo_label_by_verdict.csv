@@ -1,0 +1,6 @@
+Zoo label,Established,Best-known,Conditional,Named,Negative,Indeterminate,Outside
+Constant factor,1,0,0,0,0,0,0
+Exponential,1,0,0,0,2,1,0
+Other,0,0,1,1,2,0,1
+Polynomial,24,2,5,3,5,8,1
+Superpolynomial,7,1,1,16,3,10,0

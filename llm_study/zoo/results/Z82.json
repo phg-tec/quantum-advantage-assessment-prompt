@@ -1,0 +1,331 @@
+{
+ "written_assessment": "Z82-1 — Leyton–Osborne quantum algorithm for sparse polynomial (quadratic) nonlinear ODEs (arXiv:0812.4423), audit-restricted source contract. Verdict: Indeterminate. The task is to estimate, to fixed additive error ε_M, the expectation ⟨M⟩ in the normalized solution z(T) of a sparse quadratic system dz/dt = f(z) on n variables. The system has O(1) coefficients, O(1) Lipschitz constant, a measure-preserving flow and fixed T. M is a readout observable that can be evaluated classically from an explicit vector, such as a diagonal observable or the Fourier-type sums of Eq. 21 [S2]. The classical comparator is explicit forward-Euler integration of all n components, followed by evaluation of ⟨M⟩. The resources are end-to-end logical work on the reference machine and, separately, sparse-oracle queries. The source's nominal claim is \"polylogarithmic in the number of variables\" against \"best known classical algorithm … linear\". The Quantum Algorithm Zoo labels this \"Superpolynomial\". That claim gives a diverging ratio between two upper bounds: the quantum U_Q = poly(log n) at fixed T, step h and ε_M, and a classical U_C = O(n·m·polylog n). Neither a classical lower bound L_C nor a published tight cost L_bk of a best-known classical method exists for this contract, so no speedup type is certified in queries or end to end. The source's claim is an informal statement with no cited cost analysis. The authors themselves note (Sec. 3) that a single component z_j can be computed efficiently classically. No published reduction makes this fixed-T task hard under a standard complexity hypothesis, so the named-hypothesis verdict is also unavailable.\n\nAccess and output choices decide the costs. Under rule 1(d), the record fixes the minimal classical interface. Coefficients and the initial vector b are given by implicit classical rules that can be evaluated in poly(log n) time. b is promised to be efficiently integrable, so the quantum side can prepare |φ(0)⟩ in poly(log n) gates (Grover–Rudolph, cited in [S2]). The sparse-Hamiltonian oracle for H in Eq. 13 is then implemented from the coefficient rule at polylogarithmic cost. Oracle calls are therefore charged at their implementation cost, and no Θ(n) loading term enters either account. The quantum route builds the quadratic map by postselecting on two copies of the state (Eqs. 15–17). Each round succeeds with probability p ≈ ε²/2 (O(h²) for an Euler step) and consumes and halves the pool of copies (Algorithm 1). This gives (16/p)^m initial pairs for m = T/h steps, with Proposition 1 stating (p/8)^{-m} instead, an internal inconsistency. The parallel time is m·poly(log n·log* n)·s²·9^{κ√m} (Eq. 19). The error recursion of Proposition 2 forces the simulation precision η below (3γ)^{-m}. Estimating ⟨M⟩ by Hoeffding sampling (Eq. 20) multiplies this by O(ε_M^{-2} log 1/δ) independent final copies. Because Euler's global error is O(h·e^{λT}), the cost is exp(O((T e^{λT}/ε_ODE)·log(1/h))). The quantum cost is therefore exponential in T and in the inverse ODE accuracy, whereas the classical Euler cost grows only as T e^{λT}/ε_ODE. The advantage in n exists only at fixed T and accuracy. Liu et al. (Theorem 2, Sec. 5 [S3]) show that any quantum algorithm producing u(T)/‖u(T)‖ needs worst-case time 2^{Ω(T)} for R ≥ √2. Lewis et al. [S4] extend this to chaotic regimes. These bounds confirm that the exponential T-dependence cannot be removed in general, but they bound only the T-dependence and give no ceiling in n.\n\nThe dominant quantum cost is the postselection cascade: the number of state copies, each paying preparation and m sparse-simulation steps, which grows as (c/h²)^m. It is specific to the quantum route, but the comparison is undecided, so no limiting mechanism is assigned. On instances with delocalized solutions (max_j |z_j(T)|² = O(1/n)), an own-derivation classical procedure competes directly with the quantum route. It computes sampled components through their dependency light cone in O(m(s+1)^m) work and averages O(ε_M^{-2}) uniform samples. Its cost, poly(log n)·exp(O(m))·ε_M^{-2}, matches the quantum upper bound up to the base of the exponential. This is an admissible classical upper bound on that subfamily only; it is not a best-known certificate. The verdict could be sharpened by any of: a classical lower bound Ω(n^c) for estimating ⟨M⟩ under the implicit-input interface at fixed T; a published reduction making the task BQP-hard at the parameters where the route is efficient; or a corrected, self-consistent quantum cost (copy count, measure-preservation hypothesis, preparation of complex amplitudes). Using the source's general readout class (any M with efficiently simulable e^{iM}) would make the readout alone BQP-hard even at T = 0, so any advantage would come from the readout rather than the ODE solver. That and the other contract changes are listed as candidate variants without verdicts. This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z82-1",
+    "Algorithm": "Leyton–Osborne quantum algorithm for sparse polynomial (quadratic) nonlinear ODEs: nonlinear amplitude transformation by postselected two-copy Hamiltonian evolution, combined with a quantum forward-Euler method (arXiv:0812.4423, v1, 2008)",
+    "Family": "Solving Nonlinear Differential Equations (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Estimate to additive error ε_M the expectation ⟨M⟩ of a classically evaluable readout observable M in the amplitude-encoded normalized solution z(T) of a sparse quadratic ODE system dz/dt = f(z) on n variables at fixed time T.",
+    "Input access": "Classical: implicit rules, evaluable in poly(log n), for the sparse coefficients a_kl^(α) (s = O(1) monomials per equation) and for the initial vector b (efficiently integrable). Quantum: the same rules, compiled into a sparse-Hamiltonian oracle for H (Eq. 13) and into Grover–Rudolph preparation of |φ(0)⟩ = (|0⟩ + Σ_j b_j|j⟩)/√2, both at poly(log n) cost.",
+    "Output and accuracy": "Classical scalar ⟨M⟩ at fixed additive error ε_M with failure probability δ ≤ 1/3. ODE discretization error ε_ODE = O(h·e^{λT}), fixed. The source's native output is a quantum state at Euclidean error δ_m (Proposition 2). The readout is the rule-1(d) conversion (Eq. 20, Hoeffding).",
+    "Quantum primitive / cost": "Postselected nonlinear map on pairs of copies (Eqs. 15–17), success probability p ≈ ε²/2 (O(h²) per Euler step), m = T/h rounds (Algorithm 1). Copies: (16/p)^m pairs ((p/8)^{-m} in Proposition 1). Parallel time m·poly(log n·log* n)·s²·9^{κ√m} (Eq. 19). Total U_Q = O(ε_M^{-2} log(1/δ)·(c/h²)^m·poly(log n, m, s)), which is poly(log n) at fixed T, h, ε_M (own derivation from S2).",
+    "Classical comparator / cost": "Explicit forward Euler on all n components plus evaluation of ⟨M⟩: U_C = O(n·s·m) + O(n log n) = O(n·m·polylog n) word operations, deterministic (own derivation of a standard method; an upper bound for this selected implementation). Alternative on delocalized solutions: light-cone evaluation of sampled components with Monte Carlo averaging, O(ε_M^{-2}·m(s+1)^m·polylog n) (own derivation, subfamily only). No classical lower bound and no published L_bk.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Comparison against a selected classical implementation (explicit Euler), under the implicit-input interface with T, h, ε_M, s, λ fixed. Only upper bounds exist on both sides. The source-claimed exponential separation in n is unproven: no L_C, no L_bk and no complexity-hypothesis reduction. In the query model there are likewise only upper bounds (quantum sparse-oracle calls (c/h²)^m·poly(m) against O(n s) classical rule evaluations).",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The Zoo's 'Superpolynomial' label and the source's 'exponential improvement' (polylog n against linear n) do not survive as a certified query-model or end-to-end type. The classical linear cost is an upper bound on one method, not a lower bound, and a light-cone classical method matches the quantum route on delocalized instances. The quantum cost is exponential in T and in 1/ε_ODE (through m = T/h), which the source acknowledges. The nominal claim is supported only as a ratio of upper bounds at fixed T and accuracy.",
+    "Scientific cautions": "(1) Proposition 1 and Algorithm 1 give inconsistent copy counts ((p/8)^{-m} vs (p/16)^{-m}). (2) The analysis assumes a measure-preserving (norm-preserving) flow, |coefficients| = O(1) and λ = O(1). The authors state the method suits only well-conditioned systems. (3) Grover–Rudolph prepares real nonnegative amplitudes, so complex initial data need further preparation. (4) The error recursion requires the simulation error η < (3γ)^{-m}. (5) With the source's general readout class (any M with efficiently simulable e^{iM}), estimating ⟨M⟩ is BQP-hard already at T = 0, so the hardness would come from the readout rather than the ODE solver. This is an own observation; the reduction is not taken from a consulted source. (6) Liu et al. Theorem 2 [S3]: for R ≥ √2, any quantum algorithm producing u(T)/‖u(T)‖ needs worst-case time 2^{Ω(T)}. Lewis et al. [S4] extend such limits to chaotic regimes. Whether the hard instance meets Leyton–Osborne's promises was not verified. (7) Explicit-data input would add Θ(n) loading on the quantum side. (8) Assessed algorithm choice: the first algorithm described by the Zoo entry; whether the Zoo label was intended for it or for the Carleman algorithm [426] is not documented.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "None established in n: no quantum lower bound valid for every procedure with this interface. In T and accuracy, the quantum route's upper bound exp(O((T e^{λT}/ε_ODE) log(1/h))) grows exponentially, while the classical cost is linear in T e^{λT}/ε_ODE. Liu et al. Thm 2 gives L_Q = 2^{Ω(T)} for state output with R ≥ √2, which is not a ceiling in n. On delocalized solutions, own-derived classical U_C = poly(log n)·exp(O(m))·ε_M^{-2}, the same order as U_Q; no ceiling follows because L_Q is missing.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the word-RAM plus coprocessor (gates and word operations), worst-case expected cost; sparse-oracle query count reported separately.",
+    "Type evidence": "Only U_Q (S2, with own composition for readout and Euler error) and U_C (own derivation, explicit Euler) are available. No L_C, L_bk or L_Q in n, so g is undetermined. The ratio of upper bounds is n/polylog n at fixed T, h, ε_M.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The readout is restricted to observables M evaluable classically in O(n polylog n) from an explicit vector (diagonal or Fourier-type sums, Eq. 21); coefficients and b are given by implicit poly(log n)-time classical rules; and T, h, ε_M, s, λ are fixed as n grows."
+   },
+   "taxonomy": {
+    "task_family": "Differential equations — nonlinear ODE solution, observable readout",
+    "subfamily": "Amplitude-encoded solution of sparse polynomial ODEs by multi-copy postselected nonlinear maps (Euler time stepping)"
+   },
+   "nominal_claim": {
+    "statement": "Zoo: 'A quantum algorithm for solving nonlinear differential equations, in the sense of obtaining a solution encoded in the amplitudes, is described in [411], which has exponential scaling in t.' Entry label 'Superpolynomial'. Source abstract: expected resources 'polylogarithmic in the number of variables and exponential in the integration time'; best known classical algorithm 'scaling linearly with the number of variables'; 'exponential improvement'.",
+    "source": "Quantum Algorithm Zoo, entry 'Solving Nonlinear Differential Equations' (text supplied in input); Leyton & Osborne arXiv:0812.4423, abstract",
+    "claimed_type": "Superpolynomial (exponential in number of variables n)",
+    "claimed_resource": "Expected time/resources (not specified whether queries or gates)"
+   },
+   "contract": {
+    "task": "Given sparse quadratic ODE dz/dt = f(z) on n complex variables, with initial z(0)=b, Σ|z_j|²=1, a measure-preserving flow, s=O(1) sparsity, O(1) coefficients and O(1) Lipschitz constant, output an estimate of ⟨M⟩ in the normalized z(T) for a classically evaluable readout observable M.",
+    "claim_under_test": "Exponential (superpolynomial) speedup in n: quantum cost poly(log n) against classical cost Θ(n), at fixed T and accuracy.",
+    "input": {
+     "classical": "Implicit coefficient rule (α,k,l)→a_kl^(α) and initial-vector rule j→b_j, each evaluable in poly(log n) word operations; integrable-distribution description of b.",
+     "quantum": "Sparse-Hamiltonian oracle for H = −iA⊗|1⟩⟨0| + h.c. (Eq. 13), compiled from the coefficient rule; Grover–Rudolph preparation of |φ(0)⟩ from the integrable description; poly(log n) gates per call (promise)."
+    },
+    "output": "Classical estimate of ⟨M⟩ (scalar); source-native output is the state |φ(T)⟩, converted by sampling (Eq. 20).",
+    "accuracy": "Additive ε_M on ⟨M⟩ (fixed); ODE error ε_ODE = O(h e^{λT}) fixed; state error δ_m (Proposition 2).",
+    "reliability": "Success probability ≥ 2/3 (Algorithm 1 yields a final copy with probability ≥ 1/3 for m ≥ 6; boosted by repetition).",
+    "instances": {
+     "N": "n = number of ODE variables (state dimension); q = ⌈log2 n⌉+1 data qubits per copy",
+     "family": "Sparse quadratic, measure-preserving ODE systems with implicit poly(log n)-computable coefficients and efficiently integrable initial data (e.g. Orszag–McLaughlin, discrete NLS on bounded-degree graphs, Sec. 5)",
+     "parameters_and_scaling": "s, λ, coefficient bounds O(1) fixed; T fixed; h fixed (so m = T/h fixed); ε_M, δ fixed; n grows. Dependencies on T, h, ε kept explicit in bounds."
+    },
+    "workload": "M = 1: one ODE instance, one observable estimate; includes O(ε_M^{-2} log 1/δ) repetitions.",
+    "resource": {
+     "measure": "End-to-end logical work (primary); sparse-oracle query count (secondary)",
+     "statistic": "Expected cost on worst-case admissible input (source algorithm is nondeterministic, expected resources)"
+    },
+    "comparator": "Best documented classical method: explicit forward Euler on all n components plus O(n log n) evaluation of ⟨M⟩. The light-cone component evaluation noted in S2 Sec. 3 was considered for the delocalized subfamily.",
+    "route": "Leyton–Osborne Algorithm 1 with quantum Euler steps, sparse Hamiltonian simulation (Berry et al., cited in S2), Hoeffding readout."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, audit-restricted source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(n·s·polylog n) to materialize the coefficient lists and b from the implicit rules",
+      "case": "(iii) data-dependent construction from implicit rule",
+      "unit": "word operations",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": "R_C = 1 (deterministic)",
+     "cost_per_run": {
+      "expression": "O(n·s·m) for m = T/h forward-Euler steps of the quadratic map",
+      "unit": "word operations (arithmetic model; finite-precision with polylog overhead)",
+      "conditions": "fixed-step explicit Euler; global error O(h e^{λT})",
+      "evidence": "own derivation of a standard method; upper bound for the selected implementation"
+     },
+     "postprocessing": {
+      "expression": "O(n) for diagonal M; O(n log n) for Fourier-type sums S_k via FFT",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_C = O(n·m·polylog n) = O(n polylog n) at fixed T, h",
+      "direction": "upper bound, selected implementation",
+      "alternative": "Delocalized subfamily (max_j|z_j(T)|² ≤ c/n): Monte Carlo over uniformly sampled j with light-cone evaluation of z_j(T): O(ε_M^{-2}·m·(s+1)^m·polylog n), own derivation, an admissible U_C only on that subfamily and not an L_bk"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Compilation of poly(log n)-width circuits for e^{iεH} and for state preparation: O(G polylog G)",
+      "case": "(ii) absorbed by execution; no (iii) data loading under the implicit-input promise",
+      "evidence": "own accounting"
+     },
+     "number_of_runs": "R_Q = O(ε_M^{-2} log(1/δ)) successful final copies; each run of Algorithm 1 succeeds with probability ≥ 1/3, so the expected number of runs is ≤ 3R_Q",
+     "cost_per_run": {
+      "preparation": "2·(16/p)^m copies of |φ(0)⟩ (Proposition 1 states (p/8)^{-m}) at poly(log n) gates each (Grover–Rudolph, cited in S2, not consulted); p ≈ ε²/2, O(h²) in Euler setting",
+      "primitive": "m rounds of e^{iεH} on 2q+1 qubits per surviving pair, by sparse Hamiltonian simulation at precision η < (3γ)^{-m}; per-pair cost poly(log n, s, m); parallel time m·poly(log n·log* n)·s²·9^{κ√m} (Eq. 19). Oracle calls charged at implementation cost, poly(log n) from the coefficient rule (promise).",
+      "measurement": "One ancilla postselection measurement per pair per round; final measurement of M (basis measurement for diagonal M, or Hadamard test/phase estimation using e^{iM})",
+      "total_per_run": "(c/h²)^m·poly(log n, m, s)",
+      "evidence": "S2 Sec. 3, Sec. 4, Appendix A.1–A.3; composition own derivation"
+     },
+     "postprocessing": "O(R_Q) classical averaging (Hoeffding)",
+     "total": {
+      "expression": "U_Q = O(ε_M^{-2} log(1/δ)·(c/h²)^m·poly(log n, m, s)), with m = T/h and h = Θ(ε_ODE e^{-λT}), i.e. exp(O((T e^{λT}/ε_ODE) log(1/h)))·poly(log n)·ε_M^{-2}; poly(log n) at fixed T, h, ε_M",
+      "direction": "upper bound (expected), subject to the validity caveats on S2",
+      "shared_dependencies": "The exponential copy count multiplies both preparation and primitive costs; each copy's preparation is counted once in preparation and its evolution once in primitive. The readout repetitions multiply the whole run and are not counted again in measurement."
+     }
+    }
+   },
+   "comparisons": [
+    {
+     "resource": "End-to-end logical work",
+     "claim": "Superpolynomial speedup in n at fixed T and accuracy",
+     "comparator": "Explicit forward Euler plus O(n log n) readout (selected implementation)",
+     "L_C": null,
+     "U_C": "O(n·m·polylog n) (own derivation); O(ε_M^{-2} m (s+1)^m polylog n) on delocalized subfamily (own derivation)",
+     "L_Q": "2^{Ω(T)} for state output when R ≥ √2 (S3 Thm 2), not in n; none in n",
+     "U_Q": "O(ε_M^{-2} log(1/δ)(c/h²)^m poly(log n, m, s)) (S2 plus own composition)",
+     "inequality_for_S": "No certified inequality; only U_C/U_Q ~ n/polylog n, a ratio of upper bounds",
+     "propositions_used": "None applicable; Propositions 2 and 3 do not apply under implicit input",
+     "scope": "Selected classical implementation; implicit-input interface; fixed T, h, ε_M",
+     "assumptions": "Implicit poly(log n)-time coefficient and initial-data rules; efficiently integrable b; measure-preserving flow; validity of S2 Propositions 1–2",
+     "verdict": "Indeterminate",
+     "ceiling": "None in n",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both sides have only upper guarantees. Neither a classical lower bound for the task nor a published tight cost of a best-known method exists, so the diverging ratio of upper bounds does not certify a speedup. A light-cone classical method matches the quantum route's order on delocalized instances, so the explicit-Euler baseline is not demonstrably the most competitive method."
+    },
+    {
+     "resource": "Queries (sparse-oracle / coefficient-rule evaluations)",
+     "claim": "Superpolynomial reduction in oracle calls",
+     "comparator": "Explicit Euler reading all O(n s) coefficients and n initial entries",
+     "L_C": null,
+     "U_C": "O(n s) rule evaluations",
+     "L_Q": null,
+     "U_Q": "(c/h²)^m·poly(m) oracle calls per final copy, times O(ε_M^{-2})",
+     "inequality_for_S": "None certified",
+     "propositions_used": "None",
+     "scope": "Source query model is informal (no formal oracle model in S2)",
+     "assumptions": "As above",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "No query lower bound is known on either side for observable estimation under this access model, and the source defines no formal oracle model."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "State preparation of exponentially many copies",
+      "cost": "(16/p)^m·poly(log n)·ε_M^{-2}",
+      "S_j": "Against U_C = O(n m polylog n): n/[(c/h²)^m polylog n·ε_M^{-2}] (ratio of upper bounds; not certified)"
+     },
+     {
+      "name": "Quantum processing (postselected two-copy evolutions over m rounds)",
+      "cost": "(c/h²)^m·poly(log n, m, s)·ε_M^{-2}",
+      "S_j": "Same order as preparation; not certified"
+     },
+     {
+      "name": "Measurement / readout repetitions",
+      "cost": "O(ε_M^{-2} log 1/δ) final copies (multiplicative factor on the above); per-copy measurement poly(log n)",
+      "S_j": "Not separately limiting at fixed ε_M"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(ε_M^{-2})",
+      "S_j": "Not limiting"
+     }
+    ],
+    "dominant_component": "Postselection cascade: the (c/h²)^m copies, each paying preparation plus m sparse-simulation steps; exponential in m = T/h and hence in T and 1/ε_ODE",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "The dominant cost is specific to the quantum route: postselection with success probability O(h²) per step forces exponentially many copies.",
+     "Unfavorable scaling in T and accuracy: the quantum cost is exponential in T e^{λT}/ε_ODE while the classical Euler cost is linear in it; the Liu et al. lower bound 2^{Ω(T)} for R ≥ √2 shows that the T-dependence cannot be removed in general for state output.",
+     "Possible classical competition: light-cone plus Monte Carlo estimation on delocalized solutions matches the quantum order (own derivation)."
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Solving Nonlinear Differential Equations'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text supplied in input; fetch reached only the first 100k characters, entry not re-read",
+     "result": "Nominal claim, Superpolynomial label",
+     "status": "provided; consultation attempted, entry text taken from input"
+    },
+    {
+     "id": "S2",
+     "reference": "S. K. Leyton, T. J. Osborne, A quantum algorithm to solve nonlinear differential equations",
+     "identifier": "arXiv:0812.4423 (v1)",
+     "locator": "Abstract; Sec. 2 Eqs. 1–2; Sec. 3 Eqs. 9–21; Sec. 4 Eqs. 22–24; Sec. 6; Appendix A.1 (Algorithm 1), A.2 (Proposition 1), A.3 (Proposition 2)",
+     "result": "Problem definition, quantum route, copy count, run-time Eq. 19, error recursion, classical claim, single-component classical caveat",
+     "status": "consulted (ar5iv HTML rendering)"
+    },
+    {
+     "id": "S3",
+     "reference": "J.-P. Liu, H. Ø. Kolden, H. K. Krovi, N. F. Loureiro, K. Trivisa, A. M. Childs, Efficient quantum algorithm for dissipative nonlinear differential equations, PNAS 118(35) e2026805118 (2021); correction 2026",
+     "identifier": "arXiv:2011.03185 (v4)",
+     "locator": "Abstract; Sec. 5 Theorem 2 (lower bound 2^{Ω(T)} for R ≥ √2); Sec. 2 hypothesis ‖F0‖ ≤ ‖F2‖",
+     "result": "Quantum lower bound exponential in T for state output; characterization of Leyton–Osborne as poly(log n), exponential in T",
+     "status": "consulted (arXiv abstract and HTML v4)"
+    },
+    {
+     "id": "S4",
+     "reference": "D. Lewis, S. Eidenbenz, B. Nadiga, Y. Subaşı, Limitations for quantum algorithms to solve turbulent and chaotic systems, Quantum 8, 1509 (2024)",
+     "identifier": "arXiv:2307.09593",
+     "locator": "Abstract (via search result summary)",
+     "result": "Limitations at least exponential in integration time for state-output algorithms in chaotic regimes",
+     "status": "seen via search summary only; full text not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "Berry, Ahokas, Cleve, Sanders, sparse Hamiltonian simulation (cited in S2 as berry:2007a)",
+     "identifier": null,
+     "locator": null,
+     "result": "poly(log n, s) sparse Hamiltonian simulation used in the quantum route",
+     "status": "cited in S2, not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "Grover & Rudolph, state preparation for efficiently integrable distributions (cited in S2 as rudolph:2002a)",
+     "identifier": null,
+     "locator": null,
+     "result": "poly(log n) initial-state preparation",
+     "status": "cited in S2, not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "Zoo references [434], [441], [427], [417], [443], [447], [448], [450], [444], [445], [449]",
+     "identifier": "as listed in input",
+     "locator": null,
+     "result": "Other algorithms of the entry; not used for record 1",
+     "status": "provided, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C / L_bk",
+     "reason": "No classical lower bound or published tight cost of a best-known classical method exists for estimating ⟨M⟩ under the implicit-input interface at fixed T",
+     "evidence_needed": "A classical lower bound Ω(n^c), or a published reduction showing BQP-hardness (or a comparable hypothesis) at parameters where the quantum route is efficient"
+    },
+    {
+     "field": "U_Q validity",
+     "reason": "Copy count inconsistent between Algorithm 1 and Proposition 1; reliance on measure preservation; complex-amplitude preparation unspecified",
+     "evidence_needed": "A corrected, self-consistent cost theorem for the route with explicit dependence on h, T, ε and n"
+    },
+    {
+     "field": "Best-known classical comparator",
+     "reason": "Light-cone and sampling-based classical methods for non-delocalized solutions have no documented cost analysis at the contract's accuracy",
+     "evidence_needed": "A documented analysis of the most competitive classical method for the restricted readout class"
+    },
+    {
+     "field": "Oracle and state-preparation implementation",
+     "reason": "Grover–Rudolph and sparse-simulation costs are taken as poly(log n) by promise; not verified from S5 and S6",
+     "evidence_needed": "Explicit gate counts for the coefficient oracle and the initial-state preparation"
+    },
+    {
+     "field": "Accuracy scaling",
+     "reason": "The source does not state how h is chosen for a target ε_ODE; the dependence is derived here from Euler's global error",
+     "evidence_needed": "Source-level error-to-step-size relation"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z82-1",
+   "field": "Output",
+   "change": "Use the source's general readout class: any Hermitian M with efficiently simulable e^{iM} (Eq. 20)",
+   "expected_effect": "The readout alone becomes BQP-hard even at T = 0, so any advantage could rest on a complexity hypothesis but would come from the readout rather than the ODE solver; quantum cost unchanged."
+  },
+  {
+   "based_on": "Z82-1",
+   "field": "Input",
+   "change": "Explicit classical data: n·s coefficients and the n entries of b stored in memory",
+   "expected_effect": "Quantum state loading costs Ω(n). If common-witness sensitivity held, Proposition 2 would give L_in = (1−2δ)n and a ceiling of at most polylog against O(n m polylog n) classical. At fixed additive ε_M, single-entry sensitivity may fail, so the needed lower bound must be checked."
+  },
+  {
+   "based_on": "Z82-1",
+   "field": "Output",
+   "change": "Full classical vector z(T) at fixed accuracy",
+   "expected_effect": "Ω(n) output writes for every procedure; with U_C = O(n m polylog n) this gives a bounded or polylogarithmic ceiling."
+  },
+  {
+   "based_on": "Z82-1",
+   "field": "Instances",
+   "change": "Let T or 1/ε_ODE grow with n (e.g. T = polylog n, or ε = 1/poly(n))",
+   "expected_effect": "The quantum cost exp(O(T e^{λT}/ε)) becomes superpolynomial in log n and can exceed the classical O(n T e^{λT}/ε), making the ratio vanish (unfavorable scaling)."
+  },
+  {
+   "based_on": "Z82-1",
+   "field": "Instances",
+   "change": "Chaotic or strongly nonlinear regime (R ≥ √2)",
+   "expected_effect": "Liu et al. Thm 2 and Lewis et al. give quantum lower bounds 2^{Ω(T)} for state output, confirming exponential T-dependence for every quantum procedure."
+  },
+  {
+   "based_on": "Z82-1",
+   "field": "Route",
+   "change": "Carleman-linearization route of Liu et al. [426] (R < 1, ‖F0‖ ≤ ‖F2‖), or improved Carleman routes [434, 441]",
+   "expected_effect": "Quantum cost T²q·poly(log T, log n, log 1/ε)/ε, removing the exponential T-dependence on dissipative instances; comparison in n still needs classical lower bounds."
+  },
+  {
+   "based_on": "Z82-1",
+   "field": "Comparator",
+   "change": "Light-cone plus Monte Carlo classical estimator on delocalized solutions",
+   "expected_effect": "Classical cost poly(log n)·exp(O(m))·ε_M^{-2}, matching the quantum route's order; would support a negative assessment on that subfamily if a matching quantum lower bound were available."
+  },
+  {
+   "based_on": "Z82-1",
+   "field": "Output",
+   "change": "Source-native output: quantum state |φ(T)⟩ with no classical readout",
+   "expected_effect": "Without a classical comparison for the state-output task, the record would fall outside comparison scope."
+  }
+ ]
+}

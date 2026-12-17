@@ -1,0 +1,339 @@
+{
+ "written_assessment": "Z70-1 — Diagonal entry estimation for powers of sparse symmetric matrices (Janzing–Wocjan), source contract. This is an LLM assessment pending human review.\n\nVerdict: Advantage under a named hypothesis. The premise is a standard complexity hypothesis (kind a): PromiseBQP ⊄ PromiseBPP. The task is to estimate (A^m)_jj to additive error ε·b^m, or equivalently to decide the threshold promise problem of Definition 1. Here A is a real symmetric N×N matrix with at most s = polylog(N) nonzeros per row. A classical circuit of size G_A = poly(log N) computes the positions and values of the nonzeros in a row; both sides can evaluate it, and the quantum side evaluates it reversibly. The other parameters are m = polylog(N), ε = 1/polylog(N), a known bound b ≥ ‖A‖ and constant failure probability. The resource is worst-case end-to-end logical work on the reference machine, and the comparator is the best documented classical method.\n\nThe quantum route is Janzing and Wocjan's membership procedure (arXiv quant-ph/0606229, Sec. 3; Theory of Computing 3:61–79, Sec. 5). It runs phase estimation of U = exp(iA/b) on |j⟩ with p = 2⌈log(48m/ε)⌉ ancillas. Each outcome is raised to the m-th power, and the average is taken over k = O(ε⁻² log(1/δ)) runs, a count fixed by Hoeffding's inequality. exp(iA) is simulated with sparse Hamiltonian simulation at precision Θ(ε³/m²) (Eqs. 3–6). The source states a total cost polynomial in log N, m and 1/ε. With each row-oracle call charged as one reversible evaluation of the poly(log N) row circuit, this gives U_Q = poly(log N) logical operations in the declared regime. Because the input is an implicit, efficiently computable function and the output is a scalar or a decision bit, neither Proposition 2 nor the output bound yields a nontrivial floor, and no interface ceiling applies.\n\nOn the classical side, the most competitive documented methods are exact evaluation by sparse matrix–vector recursion and the sparse-matrix dequantization of Gharibian and Le Gall (arXiv:2111.09079, Thm. 4.1, Lemma 4.2). The recursion explores the radius-⌈m/2⌉ neighbourhood of j and uses (A^m)_jj = ⟨A^{⌈m/2⌉}e_j, A^{⌊m/2⌋}e_j⟩; its cost is O(m·s·G_A·min{N, 2s^{⌈m/2⌉}}·polylog) word operations. The dequantization costs O*(s^{2d}/ε²) for degree-2d polynomials. Both are upper bounds that are exponential in poly(log N) whenever m·log s ≳ log N. Neither supplies a published tight cost or lower bound L_bk, so there is no procedure-relative certificate. The favorable comparison rests on Sec. 4 of the source, which proves PromiseBQP-hardness. A circuit of M gates is embedded in A = (W + W†)/2 with m = M³, ε = 1/(4M) and b = 1. Hence a classical algorithm running in time poly(log N) would place PromiseBQP in PromiseBPP. Under this hypothesis no polynomial-time classical algorithm in the input length n = Θ(log N) exists, while the quantum cost is poly(n). The hypothesis-qualified type is therefore Superpolynomial, under the limsup-relative convention.\n\nThe certified query-model and end-to-end types remain Not determined. No unconditional classical lower bound exists in the row-oracle model or in logical work. The dominant quantum cost is the phase-estimation and Hamiltonian-simulation primitive, which is polylogarithmic in N. No interface or overhead cost limits the claim. The claim does depend on the regime. For constant m, the classical recursion costs poly(s) = polylog(N), and constant-degree, constant-precision instances are dequantized. If b is loose, so that (‖A‖/b)^m ≤ ε, the trivial answer 0 meets the accuracy target.\n\nThe Quantum Algorithm Zoo's label \"Superpolynomial\" survives only under the hypothesis. The entry's opening phrase, \"Quantum computers have an exponential advantage,\" is not backed by a proven classical bound, although the entry itself adds \"classical computers probably cannot.\" The difference comes from the classical baseline, which is characterized only by the hypothesis. Three pieces of evidence would sharpen the result: an unconditional classical query lower bound in the black-box row-oracle model, a published tight cost analysis of a best-known classical algorithm, and an explicit gate count for the quantum route using modern sparse Hamiltonian simulation.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z70-1",
+    "Algorithm": "Janzing–Wocjan phase-estimation sampling algorithm for diagonal entry estimation of powers of sparse symmetric matrices (membership proof of PromiseBQP-completeness; arXiv:quant-ph/0606229, Theory of Computing 3:61–79, 2007)",
+    "Family": "Approximation and Simulation Algorithms (Quantum Algorithm Zoo section; entry 'Matrix Powers')",
+    "Record class": "Documented",
+    "In 100-case sample": "not documented",
+    "Task": "Given a real symmetric N×N matrix A with at most s = polylog(N) nonzeros per row (specified by an efficiently computable row function), an index j, m = polylog(N) and a bound b ≥ ‖A‖, estimate (A^m)_jj to additive error ε·b^m with ε = 1/polylog(N). Equivalently, decide the threshold promise problem (A^m)_jj ≥ g + εb^m versus ≤ g − εb^m (Definition 1).",
+    "Input access": "Implicit sparse access: a classical circuit of size G_A = poly(log N) returns the positions and values of the nonzero entries of a given row. Classically it is evaluated directly; quantumly it is implemented reversibly as a coherent sparse oracle. Audit promise: both sides receive the same circuit description, so no explicit N-entry data are loaded.",
+    "Output and accuracy": "A classical scalar estimate of (A^m)_jj within additive ε·b^m (or the promise-decision bit), with success probability ≥ 2/3, amplifiable to 1−δ.",
+    "Quantum primitive / cost": "Phase estimation of exp(iA/b) on |j⟩ with p = 2⌈log(48m/ε)⌉ ancillas, followed by z ↦ z^m and averaging over k = O(ε^-2 log(1/δ)) runs (Hoeffding). The evolution is simulated by sparse Hamiltonian simulation at precision Θ(ε^3/m^2). The source gives a total cost of poly(log N, m, 1/ε), i.e. poly(log N) logical operations, with each oracle call charged at O(G_A) reversible gates (S1, Sec. 3 of arXiv / Sec. 5 of ToC).",
+    "Classical comparator / cost": "Best documented methods: (a) exact sparse recursion over the radius-⌈m/2⌉ ball, O(m·s·G_A·min{N, 2s^{⌈m/2⌉}}·polylog) word operations (own derivation; upper bound for a selected procedure); (b) Gharibian–Le Gall sparse SVT dequantization, O*(s^{2d}/ε^2) (S3, Thm 4.1; upper bound). No published L_bk and no unconditional classical lower bound; classical hardness follows from PromiseBQP-hardness (S1, Sec. 4).",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Comparison against all classical algorithms, conditional on the standard complexity hypothesis PromiseBQP ⊄ PromiseBPP (kind a). Conditions: implicit sparse row-oracle input given as a poly(log N)-size circuit; s, m = polylog(N); ε = 1/polylog(N); b a tight-enough norm bound (the hardness instances use b = 1 ≥ ‖A‖ with m = M^3, ε = 1/(4M)); constant failure probability; M = 1; worst-case end-to-end logical work. Evidence: quantum U_Q = poly(log N) (S1 Sec. 3); classical hardness via PromiseBQP-hardness (S1 Sec. 4); best classical upper bounds are exponential in poly(log N) in this regime (own derivation; S3).",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo label 'Superpolynomial' and its 'exponential advantage' survive only as a hypothesis-qualified claim (PromiseBQP ⊄ PromiseBPP). Neither the source nor the literature consulted gives an unconditional classical lower bound in queries or logical work, so neither a query-model type nor an end-to-end type is certified. The Zoo's own wording ('classical computers probably cannot') is consistent with this; the unhedged phrase 'exponential advantage' is not.",
+    "Scientific cautions": "(1) Regime dependence: for constant m (or m·log s = O(log log N)), the exact classical recursion costs polylog(N), and constant-degree, constant-precision instances are dequantized (S3). Hardness needs m and 1/ε growing as polylog(N) (m = M^3, ε = 1/(4M)). (2) The precision is relative to b^m: if b exceeds ‖A‖ by a constant factor c > 1 and c^-m ≤ ε, the output 0 is always acceptable and the task is trivial. (3) The off-diagonal version is in BQP; its PromiseBQP-hardness is asserted by the Zoo and by the ToC abstract but was not verified in the consulted text. (4) Through PromiseBQP-hardness, any BQP problem, factoring included (via Shor's algorithm, not consulted here), reduces to this task; that transfer is reported only as context. (5) The source's polynomial cost relies on older sparse-simulation methods it cites ([12–14]); explicit gate exponents were not verified. (6) The Zoo phrases the task as approximation, while the source's Definition 1 is a decision promise problem; the quantum algorithm directly outputs an estimate, so the two coincide up to O(log(1/ε)) overhead.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:quant-ph/0606229; DOI:10.4086/toc.2007.v003a004",
+    "Speedup ceiling": "No informative ceiling. The only applicable quantum lower bound is the trivial L_Q = Ω(log N), giving S_E2E ≤ U_C/L_Q = O(N·polylog N) (exponential in log N). No interface ceiling applies because the input is implicit and the output is a scalar.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Worst-case end-to-end logical work on the reference machine (classical word-RAM plus quantum coprocessor), with row-oracle calls charged at a poly(log N)-gate reversible implementation; the query model counts calls to the sparse row oracle.",
+    "Type evidence": "Hypothesis-qualified only. Under PromiseBQP ⊄ PromiseBPP, no classical poly(log N) algorithm exists (limsup, along the hardness instances of S1 Sec. 4), while U_Q = poly(log N). Hence the Superpolynomial label follows the limsup convention (g = 1 relative to any superpolynomial-in-log N classical cost). Neither certified type field is determined because no unconditional L_C or L_bk exists.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra / matrix functions: estimation of a scalar matrix element",
+    "subfamily": "Diagonal (and off-diagonal) entries of powers of implicitly specified sparse symmetric matrices; spectral-moment estimation"
+   },
+   "nominal_claim": {
+    "statement": "Quantum computers have an exponential advantage in approximating matrix elements of powers of exponentially large sparse matrices; approximating (A^m)_ii within b^m·ε for polylog-sparse symmetric A, m = polylog(N), ε = 1/polylog(N) is PromiseBQP-complete, so quantum computers can solve it in polynomial time but classical computers probably cannot.",
+    "source": "Quantum Algorithm Zoo, entry 'Matrix Powers' (Approximation and Simulation Algorithms), citing [60] Janzing & Wocjan, Theory of Computing 3:61–79 (2007), arXiv:quant-ph/0606229",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Running time (polynomial in log N for quantum versus presumably superpolynomial for classical); not separated into queries and gates"
+   },
+   "contract": {
+    "task": "Estimate (A^m)_jj within additive ε·b^m (equivalently, decide the Definition 1 threshold promise problem) for real symmetric sparse A.",
+    "claim_under_test": "A quantum algorithm runs in poly(log N) while no classical algorithm runs in poly(log N); superpolynomial (exponential in log N) speedup.",
+    "input": {
+     "classical": "Description of a classical circuit (size G_A = poly(log N)) computing the nonzero positions and values in a row; index j; m; b; ε; threshold g for the decision version.",
+     "quantum": "The same circuit, compiled reversibly into a coherent sparse oracle (row-index → column/value), plus j, m, b, ε."
+    },
+    "output": "Classical scalar estimate (or a decision bit under the promise).",
+    "accuracy": "Additive error ε·b^m with ε = 1/polylog(N); b ≥ ‖A‖ known.",
+    "reliability": "Success probability ≥ 2/3 (BQP convention, S1 Definition 2), amplifiable to 1−δ at O(log(1/δ)) factor.",
+    "instances": {
+     "N": "Matrix dimension; input length n = Θ(log N) + |circuit| = poly(log N)",
+     "family": "Real symmetric N×N matrices with at most s = polylog(N) nonzeros per row and efficiently computable rows; hardness instances from S1 Sec. 4 (A = (W+W†)/2 encoding an M-gate circuit, b = 1).",
+     "parameters_and_scaling": "s = polylog(N) (grows with N); m = polylog(N) (grows; hardness uses m = M^3); ε = 1/polylog(N) (decreasing; hardness uses ε = 1/(4M)); δ fixed; b fixed known bound (b = 1 after rescaling); output length O(log(1/ε)) bits, fixed precision relative to b^m; M (workload) = 1; G_A = poly(log N)."
+    },
+    "workload": "One estimate for one (A, j, m), M = 1; includes the k = O(ε^-2) repetitions of the quantum route.",
+    "resource": {
+     "measure": "End-to-end logical work (primary); row-oracle query count (secondary)",
+     "statistic": "Worst case over admissible instances, with constant failure probability"
+    },
+    "comparator": "Best documented classical methods: exact sparse recursion over the m/2-neighbourhood (own derivation from standard sparse matrix–vector products) and Gharibian–Le Gall sparse SVT dequantization (S3). The classical class as a whole is addressed only under PromiseBQP ⊄ PromiseBPP.",
+    "route": "S1 membership algorithm: phase estimation of the simulated exp(iA/b) on |j⟩, m-th power of the outcome, empirical mean over k = O(ε^-2 log 1/δ) shots."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (the instance is supplied as a circuit description; no data-dependent construction)",
+      "case": "(iii) not triggered: implicit input",
+      "unit": "word operations",
+      "evidence": "Audit promise of the contract"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic exact recursion)",
+      "evidence": "own derivation"
+     },
+     "cost_per_run": {
+      "expression": "O(m · s · G_A · min{N, 2 s^{⌈m/2⌉}} · polylog(N)) word operations. Computing v_k = A^k e_j for k ≤ ⌈m/2⌉ with a hash map over the support, then (A^m)_jj = ⟨v_{⌈m/2⌉}, v_{⌊m/2⌋}⟩ using symmetry. Each row evaluation costs O(G_A); arithmetic uses O(m log(s·max|A_ij|/b) + log(1/ε)) bits, i.e. polylog.",
+      "unit": "word operations",
+      "conditions": "s, m = polylog(N); hard regime typically has s^{m/2} ≥ N, so the cost is Õ(N)",
+      "evidence": "Own derivation from standard sparse matrix–vector products (upper bound for a selected implementation; not L_bk)"
+     },
+     "alternative_upper_bound": {
+      "expression": "O*(s^{2d}/ε^2) with success 1−1/poly(N) for ε-additive estimates of v†P(√(A†A))u, ‖A‖ ≤ 1, P even of degree 2d; Lemma 4.2 computes a single entry exactly in O*(s^{2d})",
+      "unit": "classical time (arithmetic model, polylog overhead)",
+      "evidence": "S3, Theorem 4.1 and Lemma 4.2 (source result; upper bound)"
+     },
+     "postprocessing": {
+      "expression": "O(s^{⌈m/2⌉} ∧ N) for the final inner product, included in the per-run cost",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_C = O(m·s·G_A·min{N, 2s^{⌈m/2⌉}}·polylog N) = Õ(N) in the hard regime; superpolynomial in log N whenever m·log s = ω(log log N). No unconditional L_C.",
+      "unit": "word operations",
+      "evidence": "own derivation; S3"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Reversible compilation of the row circuit (O(G_A) gates plus O(G_A) ancillas for uncomputation) and generation of the phase-estimation/Hamiltonian-simulation circuit, of size poly(log N).",
+      "case": "(ii) instance-dependent, nearly-linear compilation of a polylog-width circuit; absorbed by execution",
+      "evidence": "Standard reversible compilation; size bound inherited from S1's polynomial cost"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = k = ⌈18 ε^-2 ln(2/δ)⌉ (Hoeffding: Pr(|mean − E| ≥ ε/3) ≤ 2exp(−ε^2 k/18))",
+      "evidence": "S1 Sec. 3, step 2"
+     },
+     "cost_per_run": {
+      "preparation": "Basis state |j⟩: O(log N) gates; p = 2⌈log(48m/ε)⌉ ancillas in uniform superposition, O(p) gates.",
+      "primitive": "Controlled powers of V ≈ exp(iA/b), total evolution time O(2^p) = O((m/ε)^2), simulated to precision δ_sim = ε/(3·2^{p+2}) = Θ(ε^3/m^2) by sparse Hamiltonian simulation (S1 cites [12–14]); inverse QFT on p qubits, O(p^2) gates. The cost is poly(s, m, 1/ε, log N) oracle calls, each charged by its implementation at O(G_A + polylog N) gates. Oracle calls are charged at implementation cost, not as bare queries.",
+      "measurement": "Measure the p ancillas: O(p) = O(log(m/ε)) single-qubit measurements; the controller computes z^m at O(m·polylog) bit operations."
+     },
+     "postprocessing": {
+      "expression": "Average of k values: O(k · poly(p, m)) word operations",
+      "evidence": "S1 Sec. 3"
+     },
+     "total": {
+      "expression": "U_Q = poly(log N, s, m, 1/ε) · G_A = poly(log N) logical operations in the declared regime; L_Q = Ω(log N) (trivial: read j). Exponents are not stated in the consulted source.",
+      "unit": "logical gates/measurements plus classical word operations",
+      "evidence": "S1 Sec. 3 (source result: polynomial cost); explicit exponents not verified"
+     },
+     "shared_dependencies": "Both accounts evaluate the same row circuit (G_A per call). It is counted once per call on each side: classical calls in U_C, coherent calls inside the Hamiltonian-simulation primitive. Classical shot aggregation is counted in quantum postprocessing only."
+    }
+   },
+   "comparisons": [
+    {
+     "resource": "End-to-end logical work (worst case)",
+     "claim": "Quantum poly(log N) vs classical superpolynomial in log N",
+     "comparator": "All classical algorithms (under hypothesis); best documented: exact sparse recursion and S3 dequantization",
+     "L_C": null,
+     "U_C": "O(m·s·G_A·min{N, 2s^{⌈m/2⌉}}·polylog N) (own derivation); O*(s^{2d}/ε^2) (S3 Thm 4.1)",
+     "L_Q": "Ω(log N) (trivial)",
+     "U_Q": "poly(log N, s, m, 1/ε)·G_A = poly(log N) (S1 Sec. 3)",
+     "inequality_for_S": "No unconditional lower ratio. Conditional: if PromiseBQP ⊄ PromiseBPP, then for every classical poly-time algorithm there are infinitely many instances it fails on, so C_C^E2E is superpolynomial in log N along a subsequence while C_Q^E2E = poly(log N). Trivial ceiling S ≤ U_C/L_Q = O(N polylog N).",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone are Indeterminate unless recorded under a named premise",
+      "PromiseBQP-hardness reduction (S1 Sec. 4) transferring the hypothesis to the task"
+     ],
+     "scope": "All classical algorithms, conditional on the hypothesis; implicit sparse row-oracle input; regime s, m = polylog N, ε = 1/polylog N, tight b",
+     "assumptions": [
+      "PromiseBQP ⊄ PromiseBPP (standard complexity hypothesis, kind a)",
+      "The row circuit has poly(log N) size and both sides can evaluate it",
+      "b is a tight-enough norm bound (as in the hardness instances)"
+     ],
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "None informative (O(N polylog N))",
+     "type": "Superpolynomial (hypothesis-qualified, limsup convention); certified end-to-end type Not determined",
+     "g": "1 under the hypothesis (limsup-relative); not certified",
+     "k": null,
+     "justification": "S1 Sec. 3 gives a quantum algorithm polynomial in log N, m and 1/ε, hence poly(log N) in the declared regime. S1 Sec. 4 embeds any M-gate quantum circuit into an instance with m = M^3, ε = 1/(4M), b = 1, so a classical poly(log N) algorithm would collapse PromiseBQP to PromiseBPP. Without an unconditional classical lower bound or a published L_bk, the favorable comparison is recorded only under this premise."
+    },
+    {
+     "resource": "Row-oracle queries (black-box sparse oracle model)",
+     "claim": "Quantum poly(s, m, 1/ε, log N) queries vs classical query count",
+     "comparator": "Classical randomized algorithms with black-box row-oracle access",
+     "L_C": null,
+     "U_C": "O(m·s·min{N, 2s^{⌈m/2⌉}}) row queries (own derivation)",
+     "L_Q": "Ω(1)",
+     "U_Q": "poly(s, m, 1/ε, log N) queries (S1 Sec. 3)",
+     "inequality_for_S": "Not available: no classical query lower bound in the consulted sources",
+     "propositions_used": [
+      "Evidence-to-claim matrix"
+     ],
+     "scope": "Black-box sparse row-oracle model",
+     "assumptions": [
+      "Row oracle treated as a black box"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source proves no classical query lower bound for this task. An oracle separation would require a separate query-complexity theorem (e.g. a glued-trees-type construction adapted to diagonal-entry estimation), which was not found in the consulted sources."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (reversible compilation of row circuit and simulation circuit)",
+      "cost": "O(poly(log N)), absorbed (case ii)",
+      "S_j": "≥ U_C-dependent; not limiting"
+     },
+     {
+      "name": "Preparation (|j⟩ and ancillas)",
+      "cost": "O(k·(log N + p))",
+      "S_j": "Not limiting"
+     },
+     {
+      "name": "Quantum processing (phase estimation with sparse Hamiltonian simulation, oracle calls at G_A each, over k runs)",
+      "cost": "k · poly(s, m/ε, log N) · G_A = poly(log N)",
+      "S_j": "Unconditionally only upper-bounded by U_C/C_Q,prim; superpolynomial in log N under the hypothesis"
+     },
+     {
+      "name": "Measurement (p ancilla measurements per run)",
+      "cost": "O(k·p)",
+      "S_j": "Not limiting"
+     },
+     {
+      "name": "Classical postprocessing (z^m and averaging)",
+      "cost": "O(k·poly(p, m))",
+      "S_j": "Not limiting"
+     }
+    ],
+    "dominant_component": "Quantum processing: Hamiltonian simulation inside phase estimation, total evolution time O((m/ε)^2) at precision Θ(ε^3/m^2), repeated k = O(ε^-2) times. It is compared with the classical recursion cost O(m·s·G_A·min{N, s^{⌈m/2⌉}}).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting within the declared regime",
+     "Regime sensitivity (Unfavorable scaling if m becomes constant or b loose) reported in cautions",
+     "Classical competition in the constant-degree / constant-precision regime (S3) lies outside the declared regime"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. Janzing and P. Wocjan, 'A simple PromiseBQP-complete matrix problem' (arXiv title: 'Estimating diagonal entries of powers of sparse symmetric matrices is BQP-complete'), Theory of Computing 3:61–79 (2007)",
+     "identifier": "DOI:10.4086/toc.2007.v003a004; arXiv:quant-ph/0606229",
+     "locator": "arXiv version (via ar5iv): Sec. 2 Definition 1 (problem), Sec. 3 Eqs. (3)–(6) (membership; p = 2⌈log(48m/ε)⌉; Hoeffding; simulation precision), Sec. 4 Eqs. (7)–(10) (hardness: m = M^3, ε = 1/(4M), b = 1), Sec. 5 (entries 0, ±1). ToC version: Sec. 4 definition, Sec. 5 (5.1–5.3) membership, Sec. 6 hardness, Sec. 7 restriction to {0, ±1}.",
+     "supports": "Task definition, quantum upper bound (polynomial in log N, m, 1/ε), PromiseBQP-hardness, off-diagonal membership",
+     "status": "Provided (cited by the Zoo) and consulted: arXiv abstract, ToC abstract page, ar5iv full-text rendering; the ToC PDF was not text-readable beyond its outline"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Matrix Powers'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Section 'Approximation and Simulation Algorithms', entry 'Matrix Powers', reference [60]",
+     "supports": "Nominal claim and speedup label 'Superpolynomial'",
+     "status": "Provided in input and consulted (entry located on the web page)"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Gharibian and F. Le Gall, 'Dequantizing the Quantum Singular Value Transformation: Hardness and Applications to Quantum Chemistry and the Quantum PCP Conjecture', STOC 2022",
+     "identifier": "arXiv:2111.09079 (v5)",
+     "locator": "Theorem 1.3 / Theorem 4.1 (O*(s^{2d}/ε^2) classical SVT for s-sparse A), Lemma 4.2 (exact entry in O*(s^{2d}))",
+     "supports": "Classical comparator upper bound; constant-degree/constant-precision regime is classically easy",
+     "status": "Not provided; consulted (arXiv abstract and HTML v5)"
+    },
+    {
+     "id": "S4",
+     "reference": "Sparse Hamiltonian simulation references [12–14] cited by S1 (including Aharonov–Ta-Shma and Berry–Ahokas–Cleve–Sanders, arXiv:quant-ph/0508139)",
+     "identifier": "arXiv:quant-ph/0508139 (others not resolved)",
+     "locator": "as cited in S1 Sec. 3, step 3",
+     "supports": "Efficient simulation of exp(-iAt) for sparse A within the quantum route",
+     "status": "Seen cited only; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "W. Hoeffding, probability inequalities for sums of bounded random variables (cited in S1)",
+     "identifier": null,
+     "locator": "as cited in S1 Sec. 3, step 2",
+     "supports": "Number of repetitions k",
+     "status": "Seen cited only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C (end-to-end and query model)",
+     "reason": "No unconditional classical lower bound; hardness holds only under PromiseBQP ⊄ PromiseBPP",
+     "evidence_needed": "An unconditional classical query lower bound in the black-box sparse-row-oracle model for diagonal-entry estimation, or a proof of the complexity separation"
+    },
+    {
+     "field": "L_bk",
+     "reason": "No published tight cost or lower bound for a specified best-known classical algorithm in this regime",
+     "evidence_needed": "A published analysis of a best-known classical algorithm (e.g. exact recursion or Monte Carlo path sampling) with a matching lower bound on its cost"
+    },
+    {
+     "field": "Explicit quantum gate count",
+     "reason": "S1 states only polynomial cost and relies on older simulation methods; exponents were not verified",
+     "evidence_needed": "An explicit gate/query count with modern sparse Hamiltonian simulation (qubitization or QSP) and possibly amplitude estimation"
+    },
+    {
+     "field": "Off-diagonal hardness",
+     "reason": "The consulted text shows off-diagonal membership; hardness is asserted in the Zoo and ToC abstract but was not verified in the body",
+     "evidence_needed": "The ToC version's section containing the off-diagonal completeness argument"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z70-1",
+   "field": "Input",
+   "change": "The nonzeros of A are stored explicitly in classical memory (N·s words) instead of being given by a poly(log N)-size row circuit; the quantum side needs data loading (active lookup or an assumed QRAM).",
+   "expected_effect": "The classical recursion still reads only the ball of radius ⌈m/2⌉ (≤ min{N, 2s^{m/2}}·s items). The answer lacks common-witness sensitivity over all N items, so Proposition 2 gives a floor only over the ball. An active-lookup oracle costs O(N·s) per call, which would make the quantum route's interface cost dominate (ceiling O(1) or a vanishing ratio). A QRAM assumption would turn the claim into a named interface hypothesis (kind b)."
+  },
+  {
+   "based_on": "Z70-1",
+   "field": "Instances",
+   "change": "m = O(1), or m·log s = O(log log N); alternatively constant ε with constant degree.",
+   "expected_effect": "The classical exact recursion costs O(s^{m/2}·s·m·G_A) = polylog(N), and S3 dequantizes the constant-degree, constant-precision case. The speedup is at most polylogarithmic; expected negative tier (iii) or a bounded ceiling relative to the polylog quantum cost."
+  },
+  {
+   "based_on": "Z70-1",
+   "field": "Accuracy",
+   "change": "A loose norm bound b ≥ c‖A‖ with c > 1 constant, so that c^-m ≤ ε.",
+   "expected_effect": "The constant output 0 meets the accuracy target, so both procedures cost O(1) and no advantage is possible."
+  },
+  {
+   "based_on": "Z70-1",
+   "field": "Instances",
+   "change": "Entrywise nonnegative (or sign-structured, stoquastic-like) A with s·max|A_ij| ≤ c·b for constant c.",
+   "expected_effect": "Classical Monte Carlo random-walk estimators of (A^m)_jj have variance O(c^{2m}) relative to b^{2m}, which is polynomial when c^m = poly. This could give a polynomial classical algorithm and remove the superpolynomial claim (Classical competition)."
+  },
+  {
+   "based_on": "Z70-1",
+   "field": "Route",
+   "change": "Replace phase estimation plus sampling with a block-encoding/QSVT or Hamiltonian-simulation Fourier estimator combined with amplitude estimation.",
+   "expected_effect": "Polynomially reduces the dependence on m and 1/ε (e.g. ε^-2 sampling to ε^-1 coherent estimation); U_Q stays poly(log N) and the hypothesis-qualified type is unchanged."
+  },
+  {
+   "based_on": "Z70-1",
+   "field": "Output",
+   "change": "Off-diagonal entries (A^m)_ij instead of diagonal ones.",
+   "expected_effect": "Membership follows from S1 via |i⟩ ± |j⟩ superpositions with a modified ε; if the off-diagonal PromiseBQP-hardness (Zoo, ToC abstract) is verified, the same hypothesis-qualified verdict is expected."
+  },
+  {
+   "based_on": "Z70-1",
+   "field": "Resource",
+   "change": "Query complexity in a black-box sparse-row-oracle model with an unconditional classical query lower bound (e.g. a glued-trees-type construction).",
+   "expected_effect": "Could certify a query-model Superpolynomial type unconditionally; the end-to-end type would still need the oracle implementation cost."
+  },
+  {
+   "based_on": "Z70-1",
+   "field": "Comparator",
+   "change": "Newer classical methods: tensor-network or path-integral estimators of spectral moments, or robust dequantization (Le Gall, arXiv:2304.04932).",
+   "expected_effect": "May narrow the regime in which classical hardness is plausible (e.g. structured or low-entanglement instances); cannot remove the generic claim unless PromiseBQP = PromiseBPP."
+  }
+ ]
+}

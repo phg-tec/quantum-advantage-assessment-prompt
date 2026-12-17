@@ -1,0 +1,288 @@
+{
+ "written_assessment": "Z34-1: Dürr–Heiligman–Høyer–Mhalla (DHHM) quantum Borůvka algorithm for Minimum Spanning Tree in the adjacency (weight) matrix model [S1, Theorem 8; Table 1]. Status: LLM assessment pending human review.\n\nVerdict: Established advantage in the query model. The task is to output the n−1 edges of a minimum spanning tree of a weighted undirected graph on n vertices. The weights are available through a coherent oracle to the n×n weight matrix (M_ij = ∞ for non-edges). The tree must be exactly minimum, with constant success probability. The comparator is the whole class of classical randomized query algorithms.\n\nThe quantum route repeats Borůvka's merging procedure. Each iteration uses Grover-type search to find the \"d smallest values of different type\" (S1, Sec. 3, Thm 6, built on Dürr–Høyer minimum finding, Thm 3). It interrupts iteration ℓ after (ℓ+2)c√(km) queries, so the bound O(√(nm)) = O(n^{3/2}) is a worst-case cap on queries. The theorem as worded gives success ≥ 1/4, but its proof bounds the total error by Σ_ℓ 2^−(ℓ+2) = 1/4, which means success ≥ 3/4 (S1, Sec. 4). Theorem 24 gives a lower bound of Ω(√(nm)) for every quantum algorithm; with m = n(n−1) this is Ω(n^{3/2}) (S1, Sec. 8; Table 1 lists Θ(n^{3/2})).\n\nOn the classical side, reading every entry gives an O(n²) upper bound, and Prim's dense-matrix implementation runs in O(n²) word operations (S3, S6). The source states an Ω(n²) classical randomized lower bound only for Connectivity, by sensitivity (S1, Introduction). For MST, this assessment derives the bound in a checkable way:\n- Take the complete graph in which a fixed spanning tree T has weight 1 and every other edge has weight 2.\n- Lowering any non-tree entry to 0, or raising any tree entry to 3, makes T incorrect.\n- So the answer has common-witness sensitivity on all n(n−1)/2 entries. Every bounded-error randomized algorithm therefore makes at least (1−2δ)n(n−1)/2 expected queries.\n\nThe four bounds L_C = Ω(n²), U_C = O(n²), U_Q = O(n^{3/2}) and L_Q = Ω(n^{3/2}) give S_query = Θ(n^{1/2}). Against the classical cost this is g = 1/4, so C_Q = C_C^{3/4}. This is a Polynomial speedup of degree k = 4/3; it is not quadratic in the classical cost. The Zoo's \"Polynomial\" label therefore holds as a query-model type. The entry's appeal to the Aanderaa–Karp–Rosenberg conjecture is unnecessary here, because the classical Ω(n²) bound for MST and Connectivity is unconditional.\n\nThe end-to-end comparison is not determined. The source says the time complexity equals the query complexity \"by using an appropriate data structure\", with an extra O(log n) factor in the bit model. It also says the algorithm uses O(log n) qubits and O(n log n) classical bits (S1, Sec. 1 and 4). The classical union-find bookkeeping is therefore not the bottleneck. However, that time claim treats each oracle call as unit cost, and the source does not say how the oracle is implemented on the reference machine. If the weights sit explicitly in classical memory, the coprocessor learns about them only through reads issued by the controller. Proposition 3 then transfers the Ω(n²) randomized bound to every hybrid procedure, and Proposition 2 applies on the witness above. Together with Prim's O(n²) this gives a bounded end-to-end ceiling, and the limiting cost is shared by both procedures. An active-circuit lookup over n² words would cost O(n²) per call, which makes the quantum route worse than the classical one. Only a preloaded passive QRAM with polylog(n) access cost, an unproven architecture assumption, would carry the Õ(n^{3/2}) cost through end to end.\n\nThe controlling cost of the evaluated route is the oracle calls inside Grover minimum finding, Θ(n^{3/2}) queries. Classical control and the O(n) output writes are lower order. These alternative access models are listed as candidate variants, not assessed. To sharpen the end-to-end result, the assessment would need a declared oracle implementation with its per-call cost (QRAM architecture or explicit-memory lookup) and a full gate-level account of the Borůvka bookkeeping.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z34-1",
+    "Algorithm": "Dürr–Heiligman–Høyer–Mhalla quantum Borůvka minimum-spanning-tree algorithm (adjacency/weight matrix model), Theorem 8 of 'Quantum query complexity of some graph problems' (SIAM J. Comput. 35(6):1310-1328, 2006; arXiv:quant-ph/0401091)",
+    "Family": "Graph Properties in the Adjacency Matrix Model (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Output a minimum spanning tree (list of n-1 edges) of a weighted undirected graph on n vertices given by its weight matrix",
+    "Input access": "Coherent oracle O_M|i,j,z> = |i,j,z XOR M_ij> to the n x n weight matrix (M_ij = infinity for non-edges); classical side queries entries M_ij; weights assumed to fit in O(1) machine words",
+    "Output and accuracy": "Explicit classical list of the n-1 edges of an exact minimum spanning tree; success probability >= 3/4 per proof of Thm 8 (theorem text states 1/4); bounded error",
+    "Quantum primitive / cost": "Borůvka iterations with Grover-based 'find d smallest values of different type' (Thm 6, Dürr–Høyer minimum finding Thm 3); O(sqrt(nm)) = O(n^{3/2}) queries worst-case cap (Thm 8); Omega(n^{3/2}) for every quantum algorithm (Thm 24 with m=n(n-1)); time = queries up to O(log n) assuming unit-cost oracle; O(log n) qubits, O(n log n) classical bits",
+    "Classical comparator / cost": "All classical randomized query algorithms: Theta(n^2) queries (upper: read all entries / Prim dense O(n^2); lower: (1-2delta)n(n-1)/2 by common-witness sensitivity, own derivation analogous to S1's connectivity argument). Best-known end-to-end: Prim (array implementation) O(n^2) word operations",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model with coherent oracle to the weight matrix; task-wide against all classical randomized query algorithms and tight against all quantum query algorithms; S_query = Theta(n^{1/2}), g = 1/4, k = 4/3. End-to-end comparison not determined (oracle implementation unspecified).",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "Zoo label 'Polynomial' (Theta(n^{3/2}) quantum queries) survives as a query-model type; relative to classical cost Theta(n^2) the degree is k = 4/3 (g = 1/4), not quadratic. Classical Omega(n^2) is unconditional for MST/connectivity (sensitivity), so the Zoo's appeal to the Aanderaa-Karp-Rosenberg conjecture is not needed here. End-to-end speedup is not established: it requires a unit-cost (QRAM-type) oracle; with explicit classical data the ceiling is O(1).",
+    "Scientific cautions": "(1) Source time claim ('time complexity is the same as the query complexity by using an appropriate data structure', O(log n) extra in bit model) presumes unit-cost oracle access; on the reference machine with explicit classical data, Propositions 2-3 give an Omega(n^2) floor for every hybrid procedure, hence bounded ceiling (candidate variant). (2) An active-circuit lookup over n^2 words costs O(n^2) per call and would reverse the comparison. (3) Thm 8 states success probability 'at least 1/4' while its proof gives error <= 1/4; constant success can be amplified with O(1) repetitions and O(n) classical weight comparisons. (4) The classical MST lower bound is an own derivation (sensitivity), not a quoted source result. (5) Weights assumed to be O(1)-word values; growing bit length b adds factors on both sides.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:quant-ph/0401091",
+    "Speedup ceiling": "Query model: S = O(n^{1/2}) (U_C/L_Q = O(n^2)/Omega(n^{3/2})), matching the lower ratio; end-to-end ceiling not determined for the oracle contract (O(1) under explicit classical data, candidate variant)",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Queries to the weight-matrix oracle (bounded-error, worst-case query count)",
+    "Type evidence": "L_C = (1-2delta)n(n-1)/2 (own derivation, common-witness sensitivity), U_C = n(n-1)/2 reads; U_Q = O(n^{3/2}) (S1 Thm 8), L_Q = Omega(n^{3/2}) (S1 Thm 24, m = n(n-1)); S = Theta(n^{1/2}); g = log S / log C_C = 1/4; k = 1/(1-g) = 4/3",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Graph problems with oracle (adjacency/weight matrix) access",
+    "subfamily": "Optimization output: minimum spanning tree (explicit edge list)"
+   },
+   "nominal_claim": {
+    "statement": "Dürr et al. showed that finding a minimum spanning tree, deciding connectivity, and deciding strong connectivity each have quantum query complexity Theta(n^{3/2}); according to the Aanderaa-Karp-Rosenberg conjecture, all of the above problems have Omega(n^2) classical query complexity.",
+    "source": "Quantum Algorithm Zoo, entry 'Graph Properties in the Adjacency Matrix Model' (citing [34] = DHHM 2006)",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Queries"
+   },
+   "contract": {
+    "task": "Given a weighted undirected graph on n vertices, output the edge set of a minimum spanning tree",
+    "claim_under_test": "Quantum query complexity Theta(n^{3/2}) versus classical randomized query complexity Theta(n^2) for MST in the matrix model",
+    "input": {
+     "classical": "Query access to entries M_ij of the n x n weight matrix (one entry per query); weights in O(1) words",
+     "quantum": "Coherent oracle to M_ij (bit-XOR into a target register), as in S1 Sec. 1; implementation unspecified"
+    },
+    "output": "Explicit classical list of n-1 edges forming a minimum spanning tree",
+    "accuracy": "Exact (tree must be minimum)",
+    "reliability": "Bounded error: success >= 3/4 (proof of S1 Thm 8; theorem text states >= 1/4); any constant > 1/2 attainable with O(1) repetitions",
+    "instances": {
+     "N": "n = number of vertices (input has n(n-1)/2 weight entries)",
+     "family": "Weighted undirected graphs on n vertices given by weight matrix; dense regime m = Theta(n^2)",
+     "parameters_and_scaling": "m (edges) up to n(n-1)/2; weight bit length b fixed (O(1) words); delta fixed constant; output length n-1 edges; M = 1"
+    },
+    "workload": "One MST instance (M = 1)",
+    "resource": {
+     "measure": "Oracle queries (primary); end-to-end logical work assessed as status only",
+     "statistic": "Worst-case query count (quantum: deterministic interruption cap); classical: worst-case expected queries for bounded-error randomized algorithms"
+    },
+    "comparator": "All classical randomized query algorithms (lower bound by sensitivity); best-known end-to-end classical: Prim's algorithm with array/adjacency-matrix implementation, O(n^2)",
+    "route": "DHHM quantum Borůvka with Grover-based multi-minimum finding (S1 Sec. 3-4, Thm 6, Thm 8)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None; input supplied (case (iii) not triggered: no data-dependent structure needed)",
+     "number_of_runs": "R_C = 1 (deterministic Prim)",
+     "cost_per_run": "Queries: n(n-1)/2 reads; logical work: O(n^2) word operations (Prim with distance array: n rounds of O(n) min-scan and update) [S3, S6]",
+     "postprocessing": "0",
+     "total": "Theta(n^2) queries and Theta(n^2) word operations; tight in queries by own sensitivity lower bound (1-2delta)n(n-1)/2"
+    },
+    "quantum": {
+     "construction": "Oracle construction/QRAM loading not specified by source (case (iii) unknown; never zero); circuit generation for Grover search is instance-independent up to classical parameters (case (i)/(ii))",
+     "number_of_runs": "1 run (success >= 3/4); O(1) repetitions plus O(n) classical weight comparisons to boost reliability",
+     "cost_per_run": {
+      "preparation": "O(log n) qubits initialization per Grover call; data loading only through oracle calls (counted under primitive)",
+      "primitive": "O(n^{3/2}) oracle queries total (sum over Borůvka iterations l of (l+2)c sqrt(k_l m), k_l <= n/2^{l-1}) [S1 Thm 8]; oracle charged as queries (implementation unspecified); Grover diffusion O(log n) gates per query; classical union-find/pointer bookkeeping O(n^{3/2}) up to O(log n) in bit model [S1 Sec. 4]",
+      "measurement": "Computational-basis measurement of O(log n)-qubit index registers per Grover search; output n-1 edges written classically, O(n) writes"
+     },
+     "postprocessing": "Assemble edge list O(n); optional verification by comparing total weights of O(1) candidate trees, O(n)",
+     "total": "Query model: Theta(n^{3/2}) queries (U_Q Thm 8, L_Q Thm 24). End-to-end: O(n^{3/2} log n) times the per-query oracle cost; equals O~(n^{3/2}) only if the oracle has polylog cost (QRAM assumption); unknown otherwise",
+     "shared_dependencies": "Oracle calls are counted once under primitive; Grover gate count and classical union-find control are separate additive terms; output writes O(n) counted once in measurement/postprocessing"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial query-complexity separation for MST in matrix model",
+     "comparator": "All classical randomized query algorithms",
+     "L_C": "(1-2delta)n(n-1)/2 queries (own derivation: common-witness sensitivity on instance with tree T weight 1, others 2)",
+     "U_C": "n(n-1)/2 queries (read all)",
+     "L_Q": "Omega(n^{3/2}) (S1 Thm 24 with m = n(n-1))",
+     "U_Q": "O(n^{3/2}) (S1 Thm 8)",
+     "inequality_for_S": "Omega(n^2)/O(n^{3/2}) <= S_query <= O(n^2)/Omega(n^{3/2}) => S_query = Theta(n^{1/2})",
+     "propositions_used": "Evidence-to-claim matrix (L_C/U_Q and U_C/L_Q); sensitivity argument for randomized lower bound (as in Proposition 2/3 logic)",
+     "scope": "Task-wide in the oracle/query model for both sides",
+     "assumptions": "Coherent oracle to weight matrix; bounded error delta < 1/2; dense regime",
+     "verdict": "Established advantage",
+     "ceiling": "O(n^{1/2}) in queries",
+     "type": "Polynomial",
+     "g": "1/4",
+     "k": "4/3",
+     "justification": "Classical lower bound Omega(n^2) holds for every randomized algorithm (each of the n(n-1)/2 entries is sensitive for a common witness), and the quantum upper bound O(n^{3/2}) is achieved by Thm 8; matching L_Q and U_C make the ratio tight at Theta(n^{1/2}), i.e. C_Q = C_C^{3/4}."
+    },
+    {
+     "claim": "End-to-end logical-work speedup on the reference machine",
+     "comparator": "Prim's algorithm, O(n^2) word operations",
+     "L_C": "Omega(n^2) reads if data explicit (Proposition 2 on the sensitivity witness)",
+     "U_C": "O(n^2) word operations (Prim, array implementation)",
+     "L_Q": "Omega(n^{3/2}) queries; per-query implementation cost unknown",
+     "U_Q": "Not determined (O(n^{3/2} log n) x oracle cost; oracle cost unspecified)",
+     "inequality_for_S": "Not determinable without oracle implementation cost",
+     "propositions_used": "Proposition 1 (interface ceiling), Propositions 2-3 apply only under explicit classical data (candidate variant)",
+     "scope": "Oracle contract of record 1",
+     "assumptions": "Oracle implementation not specified by source",
+     "verdict": "Indeterminate",
+     "ceiling": "Not determined for the oracle contract; O(1) under explicit classical data (variant)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source equates time with queries under unit-cost oracle access; no implementation of the oracle on the reference machine is given, so the end-to-end account stays open; it is Theta(n^{3/2}) up to logs only under a QRAM-type assumption."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (Grover minimum finding)",
+      "cost": "Theta(n^{3/2}) queries",
+      "S_j": "Theta(n^{1/2}) in query model"
+     },
+     {
+      "name": "Grover diffusion gates",
+      "cost": "O(n^{3/2} log n) gates",
+      "S_j": "Omega(n^{1/2}/log n) against O(n^2) classical work"
+     },
+     {
+      "name": "Classical control (Borůvka union-find, pointer chasing)",
+      "cost": "O(n^{3/2}) up to O(log n) (S1 Sec. 4)",
+      "S_j": "Omega(n^{1/2}/log n)"
+     },
+     {
+      "name": "Output writes",
+      "cost": "O(n)",
+      "S_j": "Theta(n)"
+     },
+     {
+      "name": "Oracle implementation / data loading",
+      "cost": "Unknown (not specified)",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "Oracle queries in Grover-based minimum finding: Theta(n^{3/2}) versus classical Theta(n^2); end-to-end dominance depends on unknown per-query oracle cost",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism for the query-model advantage",
+     "End-to-end caveat: per-query memory access (interface); shared Omega(n^2) floor under explicit classical data, route-specific dependence on QRAM otherwise"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "C. Dürr, M. Heiligman, P. Høyer, M. Mhalla, Quantum query complexity of some graph problems, SIAM J. Comput. 35(6):1310-1328, 2006",
+     "identifier": "arXiv:quant-ph/0401091",
+     "locator": "Sec. 1 (model, classical connectivity Omega(n^2), space O(log n) qubits); Sec. 3 Thm 3, Thm 6; Sec. 4 Thm 8 and time-complexity remark; Sec. 8 Thm 23, Thm 24; Table 1",
+     "result": "MST O(n^{3/2}) quantum queries (worst-case cap) and Omega(n^{3/2}) lower bound; time = queries with appropriate data structure (unit-cost oracle)",
+     "status": "Consulted (arXiv abstract page and ar5iv HTML full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Graph Properties in the Adjacency Matrix Model'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text",
+     "result": "Nominal claim, speedup label 'Polynomial'",
+     "status": "Consulted (partially; entry text also provided in input)"
+    },
+    {
+     "id": "S3",
+     "reference": "R. C. Prim, Shortest connection networks and some generalizations, Bell System Technical Journal 36:1389-1401, 1957",
+     "identifier": null,
+     "locator": "Whole paper (algorithm); O(n^2) dense implementation per secondary sources",
+     "result": "Classical MST algorithm; O(n^2) with adjacency matrix",
+     "status": "Cited, not consulted directly; bibliographic details verified by web search"
+    },
+    {
+     "id": "S4",
+     "reference": "C. Dürr, P. Høyer, A quantum algorithm for finding the minimum",
+     "identifier": "arXiv:quant-ph/9607014",
+     "locator": "Main theorem (via S1 Thm 3)",
+     "result": "O(sqrt(N)) expected queries for minimum finding",
+     "status": "Provided reference, not consulted directly"
+    },
+    {
+     "id": "S5",
+     "reference": "M. Heiligman, quant-ph/0303131; C. Dürr, M. Mhalla, Y. Lei, quant-ph/0303169",
+     "identifier": "arXiv:quant-ph/0303131; arXiv:quant-ph/0303169",
+     "locator": null,
+     "result": "Precursors subsumed by S1",
+     "status": "Provided reference, not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "Wikipedia 'Prim's algorithm' and cp-algorithms 'Minimum spanning tree - Prim's algorithm' (search results)",
+     "identifier": "https://en.wikipedia.org/wiki/Prim%27s_algorithm; https://cp-algorithms.com/graph/mst_prim.html",
+     "locator": "Time complexity sections (search snippets)",
+     "result": "O(|V|^2) running time with adjacency matrix and linear min-scan",
+     "status": "Consulted via search snippets only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation",
+     "reason": "S1 charges queries at unit cost and does not specify how the weight-matrix oracle is realized on the reference machine",
+     "evidence_needed": "Declared access architecture (QRAM with its per-call cost, or explicit-memory active lookup) to complete the end-to-end account"
+    },
+    {
+     "field": "Published classical randomized lower bound for MST",
+     "reason": "S1 states Omega(n^2) only for Connectivity; MST bound here is an own sensitivity derivation",
+     "evidence_needed": "Published theorem or confirmation of the derivation"
+    },
+    {
+     "field": "Thm 8 success probability wording",
+     "reason": "Theorem text gives 'at least 1/4', proof gives error at most 1/4",
+     "evidence_needed": "Check of the published SIAM version"
+    },
+    {
+     "field": "Gate-level account",
+     "reason": "Source gives time only as 'same as query complexity' with O(log n) in bit model, without explicit gate counts for oracle and data structure",
+     "evidence_needed": "Explicit gate and classical-instruction count including oracle circuit"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z34-1",
+   "field": "Input",
+   "change": "Weight matrix stored explicitly in classical memory; coprocessor receives data only through controller-issued operations (no QRAM)",
+   "expected_effect": "Proposition 2 (common-witness sensitivity on n(n-1)/2 entries) and Proposition 3 give an Omega(n^2) floor for every hybrid procedure; with Prim O(n^2) this yields a bounded O(1) ceiling, shared-interface bottleneck"
+  },
+  {
+   "based_on": "Z34-1",
+   "field": "Route",
+   "change": "Preloaded passive QRAM with polylog(n) access cost per query",
+   "expected_effect": "End-to-end O~(n^{3/2}) versus Theta(n^2), polynomial (g = 1/4) under an unproven hardware/interface assumption"
+  },
+  {
+   "based_on": "Z34-1",
+   "field": "Route",
+   "change": "Active-circuit lookup oracle over the n^2-word table",
+   "expected_effect": "Each query costs O(n^2) operations; quantum cost O(n^{7/2}), ratio tends to zero"
+  },
+  {
+   "based_on": "Z34-1",
+   "field": "Input",
+   "change": "Array (adjacency-list) model with m edges",
+   "expected_effect": "Quantum Theta(sqrt(nm)) (S1 Thm 8, Thm 24) versus classical Theta(m); speedup sqrt(m/n), vanishing for sparse graphs"
+  },
+  {
+   "based_on": "Z34-1",
+   "field": "Output",
+   "change": "Decision output: graph connectivity (S1 Thm 9, Thm 23) or strong connectivity (Thm 12)",
+   "expected_effect": "Same Theta(n^{3/2}) vs Theta(n^2) query pattern; classical Omega(n^2) for connectivity stated in S1"
+  },
+  {
+   "based_on": "Z34-1",
+   "field": "Instances",
+   "change": "Weight bit length b growing with n",
+   "expected_effect": "Adds O(b/log n) word factors on both sides; query-model ratio unchanged"
+  },
+  {
+   "based_on": "Z34-1",
+   "field": "Resource",
+   "change": "Gate/logical-work count with explicit oracle circuit",
+   "expected_effect": "Determines end-to-end type; depends on oracle realization"
+  }
+ ]
+}

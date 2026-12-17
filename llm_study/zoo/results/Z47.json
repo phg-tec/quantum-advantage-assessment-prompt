@@ -1,0 +1,368 @@
+{
+ "written_assessment": "Z47-1 — Cheung–Mosca black-box Abelian group decomposition applied to Abelian group isomorphism (Quantum Algorithm Zoo, \"Group Isomorphism\", ref. [127])\n\nVerdict: Established advantage in the query model, with superpolynomial type. The task is to decide whether two finite Abelian groups G and G′ are isomorphic. Each group is given by a list of generators and a group-multiplication oracle with unique encoding. The comparison is with every classical randomized algorithm that uses the same oracle, and the resource is the number of group-oracle calls, worst case, at bounded error. The Zoo entry names three algorithms; the first one, which carries the label \"Superpolynomial\", is the Cheung–Mosca algorithm [S2]. It decomposes a black-box Abelian group into cyclic factors of prime-power order. It uses Shor-type order finding, the Abelian hidden subgroup problem on Z_q^k and classical Smith normal form (Thm 7, Cor 8, Algorithm 10; Section 5 lists its assumptions). Decomposing G and G′ and comparing the multisets of their invariants decides isomorphism. Le Gall [S3, Thm 2.1(ii) and Section 1] states that this takes time polynomial in log|G| in the black-box model, with a quantum oracle V_G that acts on superpositions. Neither Cheung–Mosca nor the Zoo gives the polynomial explicitly. A 2026 analysis of the extended Cheung–Mosca algorithm [S12, abstract only] reports total quantum time Õ(n³·T_op), where T_op is the cost of one group operation. This gives U_Q = poly(n, k) oracle calls for label length n and k generators.\n\nOn the classical side, the best documented algorithms for black-box Abelian structure and isomorphism use about |G|^{1/2} group operations. Le Gall [S3, Section 1] cites Buchmann–Schmidt [S5] at O(|G|^{1/2}(log|G|)^{O(1)}) as the fastest classical algorithm for black-box Abelian isomorphism. Sutherland [S6, S7] gives O(|G|^{1/2}) structure computation and o(N^{1/2}) generic order computation, so the exponent stays 1/2.\n\nThe certificate also needs a lower bound that holds for every classical algorithm. Le Gall–Yoshida [S8] attribute to Babai and Babai–Szemerédi [S9, S10] the result that computing the order of an elementary Abelian black-box group takes exponential time. Those primary papers were not consulted. The assessment therefore uses its own derivation, which can be checked. On the subfamily G = ⟨g_1, …, g_s⟩ ≤ Z_2^s, with a random sparse unique encoding and G′ = Z_2^s, each classical oracle call corresponds to one evaluation of the Simon function f(x) = enc(∏ g_i^{x_i}). Deciding whether G ≅ G′ is then exactly Simon's decision problem: is f injective or 2-to-1? Simon's classical bound [S11] gives L_C = Ω(2^{s/2}) = Ω(|G|^{1/2}) queries. So L_C/U_Q = Ω(|G|^{1/2}/poly(log|G|)), which grows without bound. Classical cost is Θ̃(|G|^{1/2}) and quantum cost is polylog in it, so g = 1.\n\nProposition 3 does not apply, because this is a coherent-oracle contract, not explicit classical data. The bound is the one justified in the oracle's own access model. The query cost is controlled by the oracle calls inside order finding and HSP sampling (the primitive). Loading the O(kn) generator bits and the polynomial classical post-processing (Smith normal form, comparing invariants) are each far below the classical cost. No interface ceiling binds in the query model, so the limiting mechanism is None.\n\nThe end-to-end comparison is Indeterminate. The contract does not say how the group oracle is implemented, and the reference machine charges each call at its implementation cost T_op. If the oracle is a concrete circuit, for example multiplication in Z_N^* or composition in a class group, a classical procedure may read that circuit and exploit the structure. The black-box classical lower bound then no longer applies. For Z_N^* the best classical methods are subexponential factoring-type algorithms, so any separation would rest on a complexity hypothesis. The end-to-end type therefore stays Not determined. To settle it, one would need the oracle implementation, T_op on both sides, and a classical lower bound or best-known bound for that explicit group family. Those settings are listed as candidate variants.\n\nCompared with the nominal Zoo claim, the superpolynomial speedup holds as a query-model type, which is how the Zoo states it (\"poly(log|G|, log|G′|) queries\"). It is not certified end to end. There are three cautions. First, the task-wide classical floor rests on a reduction derived here plus a secondary attribution, not on a consulted primary theorem. Second, Cheung–Mosca decompose groups; they do not state the isomorphism decision themselves. Third, the regime is fixed: label length polynomial in log|G| and k ≤ poly(log|G|) generators. This record is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z47-1",
+    "Algorithm": "Cheung–Mosca quantum decomposition of finite Abelian black-box groups (Cheung & Mosca, QIC 1(2):26–32, 2001, arXiv:cs/0101004), applied to Abelian group isomorphism by decomposing both groups and comparing their invariants",
+    "Family": "Group Isomorphism (Quantum Algorithm Zoo, algebraic and number-theoretic algorithms)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Decide whether two finite Abelian groups G and G′, each given by generators and a group-multiplication oracle with unique encoding, are isomorphic.",
+    "Input access": "Each group has a black-box multiplication oracle with unique n-bit encoding; each side gets k ≤ poly(n) generator labels. The quantum side has a coherent reversible oracle V_G:|g,h>→|g,gh> (inverses come from order finding, per Le Gall's footnote 2). The classical side makes classical calls to the same oracle. The oracle implementation is unspecified.",
+    "Output and accuracy": "A decision bit (isomorphic or not), exact, with two-sided error ≤ 1/3, amplifiable to δ with O(log 1/δ) repetitions. The decomposition also yields cyclic generators and invariants.",
+    "Quantum primitive / cost": "Order finding (Shor) for the generators, Abelian HSP on Z_q^k, then classical Smith normal form. U_Q = poly(n,k) oracle calls plus poly(n,k) other gates. The extended route analysed in arXiv:2609.36480 reports Õ(n³·T_op) total quantum time.",
+    "Classical comparator / cost": "Buchmann–Schmidt (Math. Comp. 2005): O(k|G|^{1/2}) group operations, O(|G|^{1/2}(log|G|)^{O(1)}) time as cited by Le Gall 2010 Sec. 1. Sutherland 2011: O(|G|^{1/2}). Lower bound for every classical algorithm (own derivation via Simon's bound on the elementary Abelian 2-group subfamily): Ω(|G|^{1/2}) queries.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Holds against every classical randomized algorithm in the black-box group (oracle/query) model with unique encoding, worst case, bounded error. Resource: group-oracle calls. The end-to-end comparison is Indeterminate because the oracle implementation is unspecified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's Superpolynomial label holds as a query-model type (g = 1), the model in which the Zoo states it. It is not certified end to end, because the oracle implementation and T_op are unspecified. Cheung–Mosca state the decomposition, not the isomorphism decision; the decision follows by comparing invariants (Le Gall 2010 Thm 2.1(ii) and Sec. 1).",
+    "Scientific cautions": "(1) The task-wide classical lower bound is this assessment's own reduction to Simon's problem (random sparse unique encoding, subfamily of elementary Abelian 2-groups). It is corroborated only by a secondary attribution to Babai–Szemerédi 1984 and Babai 1991 (via arXiv:1105.1842); those primary papers were not consulted. (2) Cheung–Mosca give no explicit polynomial; the Õ(n³T_op) figure comes from the abstract of arXiv:2609.36480 only. (3) Concrete groups (Z_N^*, class groups) let the classical side exploit structure, so any advantage there is a different contract and would depend on factoring-type hypotheses. (4) The quantum route needs a coherent reversible oracle and unique encoding; without unique encoding the quantum algorithm fails (Le Gall 2010 Sec. 2.2). (5) Assumed regime: n = poly(log|G|), k ≤ poly(n).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:cs/0101004; arXiv:1001.0608; doi:10.4230/LIPIcs.STACS.2010.2484; arXiv:1305.1327; arXiv:2609.36480; arXiv:1105.1842",
+    "Speedup ceiling": "S_query ≤ U_C/L_Q = O(k|G|^{1/2}) (with the trivial L_Q ≥ 1). No interface ceiling applies in the query model. End to end there is no ceiling or type, because T_op is unspecified.",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Group-oracle queries in the black-box group model with unique encoding; worst-case instance; bounded-error randomized classical versus bounded-error quantum.",
+    "Type evidence": "L_C = Ω(|G|^{1/2}) (own derivation from Simon's classical bound) and U_C = Õ(k|G|^{1/2}) (Buchmann–Schmidt, via Le Gall Sec. 1) give C_C = Θ̃(|G|^{1/2}). U_Q = poly(log|G|) (Cheung–Mosca; Le Gall Thm 2.1(ii)). Then log S/log C_C → 1, so g = 1 and k is undefined.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Fixes the parameters the sources leave free: encoding length n = poly(log max(|G|,|G′|)), k ≤ poly(n) generators, unique encoding with a coherent reversible quantum oracle, the classical side limited to classical oracle calls, and the comparison kept in the oracle-query model."
+   },
+   "taxonomy": {
+    "task_family": "Algebraic problems on black-box groups (decision)",
+    "subfamily": "Abelian group isomorphism via structure decomposition / Abelian hidden subgroup"
+   },
+   "nominal_claim": {
+    "statement": "For Abelian groups, isomorphism of black-box groups can be decided with poly(log|G|, log|G′|) oracle queries using the Cheung–Mosca decomposition. Speedup label: Superpolynomial.",
+    "source": "Quantum Algorithm Zoo, entry 'Group Isomorphism', refs [127], [128], [202]",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Oracle queries (black-box group model)"
+   },
+   "contract": {
+    "task": "Decide G ≅ G′ for finite Abelian black-box groups",
+    "claim_under_test": "Quantum query cost poly(log|G|) versus classical query cost superpolynomial in log|G|",
+    "input": {
+     "classical": "Generator lists (k labels of n bits each) and classical access to the multiplication oracles of G and G′ (unique encoding)",
+     "quantum": "The same generator labels and coherent access to the reversible multiplication oracles V_G and V_G′ (unique encoding); inverses via order finding"
+    },
+    "output": "Decision bit (isomorphic or not); the quantum route also produces invariant factors and generators",
+    "accuracy": "Exact decision",
+    "reliability": "Two-sided error ≤ 1/3 (amplifiable to δ at O(log 1/δ) cost); Le Gall Thm 2.1 subroutines succeed with probability 1 − 1/poly(|G|)",
+    "instances": {
+     "N": "N = max(|G|,|G′|); input length about kn bits plus the oracle",
+     "family": "All finite Abelian groups with unique encoding; the classical lower bound uses the elementary Abelian 2-group subfamily",
+     "parameters_and_scaling": "n = Θ(log N) up to a polynomial (n ≥ log2 N); k ≤ poly(n), with k = O(log N) in Le Gall's convention; exact accuracy fixed; δ fixed at 1/3; M = 1"
+    },
+    "workload": "One isomorphism decision (M = 1)",
+    "resource": {
+     "measure": "Group-oracle queries (main); end-to-end work assessed separately",
+     "statistic": "Worst case over instances, bounded-error (expected or worst-case count over internal randomness)"
+    },
+    "comparator": "Best documented classical: Buchmann–Schmidt 2005 / Sutherland 2011, Θ̃(|G|^{1/2}) group operations. Lower bound over all classical algorithms: Ω(|G|^{1/2}) queries (own derivation via Simon 1997)",
+    "route": "Cheung–Mosca decomposition (order finding, Abelian HSP on Z_q^k, Smith normal form), applied to both groups, then comparison of invariants"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (case i: no instance-dependent construction; hash table allocation is counted in the run)",
+      "unit": "word operations",
+      "conditions": "Generators supplied",
+      "evidence": "S5, S3"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic baby-step/giant-step structure computation); randomized variants O(1)",
+      "evidence": "S5, S6"
+     },
+     "cost_per_run": {
+      "expression": "O(k|G|^{1/2}) group-oracle calls plus Õ(k|G|^{1/2}) word operations (hashing, storage of O(|G|^{1/2}) elements)",
+      "unit": "oracle calls; word operations",
+      "conditions": "Unique encoding (needed for hashing); worst case",
+      "evidence": "S5 as cited in S3 Sec. 1 (O(n^{1/2}(log n)^{O(1)}) time); S6 O(|G|^{1/2})"
+     },
+     "postprocessing": {
+      "expression": "poly(k, log|G|) for the relation-matrix Smith normal form and comparison of invariants",
+      "evidence": "standard; S2 Thm 7"
+     },
+     "total": {
+      "expression": "U_C = Õ(k|G|^{1/2}) queries and work; L_C = Ω(|G|^{1/2}) queries for every classical randomized algorithm (worst case, elementary Abelian 2-group subfamily)",
+      "unit": "group-oracle queries",
+      "conditions": "Black-box model, random sparse unique encoding for the lower bound",
+      "evidence": "U_C: S5/S3/S6 (source results). L_C: own derivation from S11 (Simon), corroborated by the secondary attribution in S8 to S9/S10"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Instance-independent circuit templates for given (n, k): case (i), up-front. Loading generator labels: case (iii), O(kn) gates per run. Classical choice of q and the HSP map: poly(n,k)",
+      "unit": "gates / word operations",
+      "evidence": "S2 Sec. 5; S3 Sec. 2.2"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = poly(n,k)·O(log 1/δ): O(k) order-finding runs with O(1) repetitions each, plus O(k + log 1/δ) HSP sampling runs. Per S12, the improved route uses O(√n) circuits run ≤ O(n) times each",
+      "evidence": "S2 Cor 8, Alg. 10; S12 abstract"
+     },
+     "cost_per_run": {
+      "preparation": "O(kn) gates to write generator labels and initialize O(k log q) control qubits and n-qubit work registers",
+      "primitive": "Controlled multi-exponentiation by repeated squaring: O(k·n) oracle calls (V_G) per run plus a QFT over Z_q^k with poly(k, n) gates. Oracle calls are charged as queries (implementation unspecified); at gate level each costs T_op (unknown)",
+      "measurement": "O(k log q) computational-basis measurements per run",
+      "evidence": "S2 Sec. 4–5; S3 Sec. 2.2; S12 abstract (extended Cheung–Mosca: Õ(n²T_op) summed circuit gates, Õ(n³T_op) total quantum time)"
+     },
+     "postprocessing": {
+      "expression": "poly(n,k) classical work: continued fractions or lattice post-processing, Smith normal form (S2 Thm 7), factoring of orders (Shor, inside the quantum budget), comparison of invariants",
+      "evidence": "S2 Thm 7, Thm 9"
+     },
+     "total": {
+      "expression": "U_Q = poly(log|G|, k) oracle calls (about Õ(n³) group-operation calls for the extended route per S12) plus poly(n,k) non-oracle gates. The end-to-end total is poly(n,k)·T_op + poly(n,k), with T_op unspecified",
+      "unit": "oracle queries (main); gates + T_op (end to end)",
+      "conditions": "Coherent reversible oracle, unique encoding, bounded error",
+      "evidence": "S2, S3 Thm 2.1(ii), S12"
+     },
+     "shared_dependencies": "Generator-label loading and invariant comparison are charged once on each side. Order-finding oracle calls are counted only in the primitive. Inverses are obtained from orders (S3 footnote 2), with no separate inverse-oracle charge. Factoring of orders is counted inside the quantum runs, not again in postprocessing."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial reduction in group-oracle queries for black-box Abelian group isomorphism",
+     "comparator": "All classical randomized algorithms in the black-box group model (lower bound); best documented Buchmann–Schmidt / Sutherland (upper bound)",
+     "L_C": "Ω(|G|^{1/2}) queries, worst case, bounded error, valid for every classical algorithm with this oracle (own derivation: a T-query black-box algorithm on G = ⟨g_1..g_s⟩ ≤ Z_2^s with random sparse unique encoding simulates a T-query algorithm for Simon's decision problem, f(x) = enc(∏g_i^{x_i}); Simon gives Ω(2^{s/2}))",
+     "U_C": "O(k|G|^{1/2}) group operations (Buchmann–Schmidt; Sutherland O(|G|^{1/2}))",
+     "L_Q": "Ω(1) (trivial); no stronger quantum lower bound needed",
+     "U_Q": "poly(log|G|, k) oracle queries (Cheung–Mosca; Le Gall Thm 2.1(ii))",
+     "inequality_for_S": "S_query ≥ L_C/U_Q = Ω(|G|^{1/2}/poly(log|G|)) → ∞; S_query ≤ U_C/L_Q = O(k|G|^{1/2})",
+     "propositions_used": "Evidence-to-claim matrix (L_C with U_Q). Proposition 3 not applicable (coherent-oracle contract); the lower bound uses the oracle's own access model",
+     "scope": "Black-box (oracle/query) model with unique encoding; all finite Abelian groups; worst-case instance",
+     "assumptions": "Random sparse encoding used to construct the hard distribution (Yao's principle gives the worst-case bound); classical algorithm limited to oracle calls; n = poly(log|G|), k ≤ poly(n)",
+     "verdict": "Established advantage",
+     "ceiling": "O(k|G|^{1/2})",
+     "type": "Superpolynomial",
+     "g": 1,
+     "k": null,
+     "justification": "Classical query cost is Θ̃(|G|^{1/2}): the upper bound is a source result and the lower bound is derived here from Simon. Quantum cost is poly(log|G|), i.e. polylog of the classical cost. So log S/log C_C → 1 and g = 1. The lower bound holds for every classical algorithm with the same oracle interface, which makes the verdict task-wide in the query model."
+    },
+    {
+     "claim": "End-to-end work on the reference machine",
+     "comparator": "Not determined (depends on how the oracle is implemented and whether the classical side may inspect it)",
+     "L_C": null,
+     "U_C": "Õ(k|G|^{1/2})·T_op^C (generic algorithm; T_op^C unspecified)",
+     "L_Q": null,
+     "U_Q": "poly(n,k)·T_op^Q + poly(n,k) (T_op^Q unspecified)",
+     "inequality_for_S": "None available: no implementation-level classical lower bound",
+     "propositions_used": "Step 0 (oracle calls charged at implementation cost); Indeterminate rule for upper guarantees alone",
+     "scope": "Reference machine, gate/word-operation level",
+     "assumptions": "Oracle implementation unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The black-box lower bound does not transfer to work once the oracle is a concrete circuit the classical side can read. For explicit families such as Z_N^* the best classical methods are subexponential, and hardness rests on hypotheses. Deciding this needs the oracle implementation, T_op on both sides, and a classical bound for that family."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction / loading of generator labels",
+      "cost": "O(kn) gates per run × poly(n) runs = poly(log|G|) gates (no oracle calls)",
+      "S_j": "Ω(|G|^{1/2}/poly(log|G|)) relative to C_C (in queries the component makes no oracle calls)"
+     },
+     {
+      "name": "Quantum processing: oracle calls in order finding and HSP sampling",
+      "cost": "poly(log|G|, k) oracle queries (about Õ(n³) group operations for the extended route)",
+      "S_j": "Ω(|G|^{1/2}/poly(log|G|))"
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(k log q) measurements per run, poly(n) total",
+      "S_j": "Ω(|G|^{1/2}/poly(log|G|))"
+     },
+     {
+      "name": "Classical post-processing (Smith normal form, comparison of invariants)",
+      "cost": "poly(n,k) word operations",
+      "S_j": "Ω(|G|^{1/2}/poly(log|G|))"
+     }
+    ],
+    "dominant_component": "Quantum processing (oracle calls in order finding / HSP): poly(log|G|) queries against the classical Θ̃(|G|^{1/2}) queries",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism in the query model.",
+     "End to end, the per-query oracle implementation cost T_op is unspecified (interface); for concrete groups, classical competition from structure-exploiting algorithms (e.g. subexponential methods for Z_N^* or class groups) would apply under a different contract."
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Group Isomorphism'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Group Isomorphism', refs [127], [128], [202]",
+     "supports": "Nominal claim and Superpolynomial label",
+     "status": "consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "K. K. H. Cheung and M. Mosca, Decomposing finite Abelian groups, Quantum Information and Computation 1(2):26–32, 2001",
+     "identifier": "arXiv:cs/0101004",
+     "locator": "Sec. 4 (HSP), Sec. 5 assumptions 1–4, Thm 6, Thm 7 (Smith normal form), Cor 8 (order finding), Thm 9, Algorithm 10 (Decompose_Group); Introduction (no known efficient classical decomposition for Z_N^*)",
+     "supports": "Quantum route, quantum polynomial time, model assumptions (unique encoding, efficient U_a)",
+     "status": "consulted (ar5iv HTML; no explicit polynomial in the paper)"
+    },
+    {
+     "id": "S3",
+     "reference": "F. Le Gall, An efficient quantum algorithm for some instances of the group isomorphism problem, STACS 2010, pp. 549–560",
+     "identifier": "arXiv:1001.0608; doi:10.4230/LIPIcs.STACS.2010.2484",
+     "locator": "Sec. 1 (Buchmann–Schmidt O(n^{1/2}(log n)^{O(1)}) is the fastest classical method for black-box Abelian isomorphism; Cheung–Mosca exponential speed-up over best known), Sec. 2.2 (black-box model, unique encoding, quantum oracle V_G, footnote 2 on inverses), Thm 2.1(ii), Thms 1.1–1.2",
+     "supports": "Classical comparator citation; black-box model; quantum poly(log|G|) for Abelian decomposition",
+     "status": "consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S4",
+     "reference": "K. C. Zatloukal, Classical and Quantum Algorithms for Testing Equivalence of Group Extensions, TQC 2013, LIPIcs 22, 126–145",
+     "identifier": "arXiv:1305.1327",
+     "locator": "Abstract",
+     "supports": "Related task (central-extension equivalence); separation in black-box model under complexity conjectures; used only for candidate variants",
+     "status": "consulted (abstract only)"
+    },
+    {
+     "id": "S5",
+     "reference": "J. Buchmann and A. Schmidt, Computing the structure of a finite abelian group, Mathematics of Computation 74 (2005) 2017–2026",
+     "identifier": "https://www.ams.org/mcom/2005-74-252/S0025-5718-05-01740-0/",
+     "locator": "Main algorithm; O(|M||G|^{1/2}) group operations as characterised by later authors",
+     "supports": "Classical upper bound U_C",
+     "status": "cited; cost verified only through S3 Sec. 1 and secondary search snippets"
+    },
+    {
+     "id": "S6",
+     "reference": "A. V. Sutherland, Structure computation and discrete logarithms in finite abelian p-groups, Mathematics of Computation (2011)",
+     "identifier": "doi:10.1090/S0025-5718-10-02356-2",
+     "locator": "Main result: O(|G|^{1/2}) group operations (per search snippet)",
+     "supports": "Competitive classical upper bound",
+     "status": "cited; not consulted beyond search snippet"
+    },
+    {
+     "id": "S7",
+     "reference": "A. V. Sutherland, Order Computations in Generic Groups, PhD thesis, MIT, 2007",
+     "identifier": "https://math.mit.edu/~drew/sutherland_thesis_abstract.html",
+     "locator": "Abstract: o(N^{1/2}) generic order computation; structure determination with an additional O(N^{δ/4}) group operations",
+     "supports": "The classical exponent stays 1/2 in the worst case; no sub-polynomial classical method",
+     "status": "consulted (abstract only)"
+    },
+    {
+     "id": "S8",
+     "reference": "Property Testing for Cyclic Groups and Beyond (arXiv:1105.1842)",
+     "identifier": "arXiv:1105.1842",
+     "locator": "Introduction: attribution to Babai [1] and Babai–Szemerédi [2] that computing the order of an elementary Abelian black-box group requires exponential time, and that classical decomposition is hard; Definition 4 (unique encoding)",
+     "supports": "Secondary corroboration of the classical lower bound",
+     "status": "consulted (ar5iv HTML); authors not verified in the fetched text"
+    },
+    {
+     "id": "S9",
+     "reference": "L. Babai and E. Szemerédi, On the complexity of matrix group problems I, Proc. FOCS 1984, pp. 229–240",
+     "identifier": null,
+     "locator": null,
+     "supports": "Classical black-box lower bounds (as attributed in S8)",
+     "status": "cited only; not consulted"
+    },
+    {
+     "id": "S10",
+     "reference": "L. Babai, Local expansion of vertex-transitive graphs and random generation in finite groups, Proc. STOC 1991, pp. 164–174",
+     "identifier": null,
+     "locator": null,
+     "supports": "Classical black-box lower bound for elementary Abelian order (as attributed in S8)",
+     "status": "cited only; not consulted"
+    },
+    {
+     "id": "S11",
+     "reference": "D. R. Simon, On the power of quantum computation, SIAM J. Comput. 26(5):1474–1483, 1997",
+     "identifier": null,
+     "locator": "Classical probabilistic lower bound Ω(2^{n/2}) for Simon's problem (exact theorem number not verified)",
+     "supports": "Basis of the own-derived classical lower bound L_C = Ω(|G|^{1/2})",
+     "status": "cited; bound confirmed via secondary sources (e.g. arXiv:1907.09415 lecture notes); primary text not consulted"
+    },
+    {
+     "id": "S12",
+     "reference": "J. Luo, Y. Li, F. Le Gall, Improved Quantum Algorithms for Black-Box Abelian Group Decomposition (2026)",
+     "identifier": "arXiv:2609.36480",
+     "locator": "Abstract: extended Cheung–Mosca Õ(n²T_op) summed gates, Õ(n³T_op) total quantum time, O(n²) qubits; improved route Õ(n^{5/2}T_op), O(n) qubits",
+     "supports": "Explicit polynomial quantum cost in units of T_op",
+     "status": "consulted (abstract only)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end cost (both sides)",
+     "reason": "The group-oracle implementation and its cost T_op are unspecified, and the classical black-box lower bound does not transfer to concrete groups",
+     "evidence_needed": "A concrete group family with its multiplication circuit, T_op on both sides, and a classical lower bound or best-known bound for that family"
+    },
+    {
+     "field": "Primary-source classical lower bound",
+     "reason": "Babai–Szemerédi 1984 and Babai 1991 were not consulted; L_C here is the assessment's own reduction to Simon's bound",
+     "evidence_needed": "Theorem locator in S9/S10, or a published lower bound for black-box Abelian isomorphism/structure with unique encoding"
+    },
+    {
+     "field": "Explicit quantum query polynomial for the original Cheung–Mosca route",
+     "reason": "S2 gives no explicit count; S12 was consulted only at abstract level",
+     "evidence_needed": "Full text of S12, or an explicit count of oracle calls for order finding and HSP sampling"
+    },
+    {
+     "field": "Exact theorem locator for Simon's classical lower bound",
+     "reason": "Primary text not accessed",
+     "evidence_needed": "SIAM J. Comput. 26(5) theorem number"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z47-1",
+   "field": "Input",
+   "change": "Replace the black-box oracle with an explicit group family whose multiplication circuit the classical side may inspect, e.g. Z_N^* given N, or class groups of imaginary quadratic fields",
+   "expected_effect": "End-to-end costs become definable: quantum poly(log N)·T_op with T_op = poly(log N). The classical comparator becomes structure-exploiting (factoring-type, subexponential; Hafner–McCurley-type under GRH for class groups). The separation would then likely rest on a named complexity hypothesis (hardness of factoring)."
+  },
+  {
+   "based_on": "Z47-1",
+   "field": "Input",
+   "change": "Groups supplied as explicit Cayley tables in classical memory (|G|² entries), with quantum access through active lookup or QRAM",
+   "expected_effect": "Classical Abelian isomorphism in near-linear time in |G|. Per-query table lookup costs Θ(|G|²) word operations under active lookup; reading or loading dominates and the end-to-end speedup likely becomes bounded or at most polylogarithmic (interface bottleneck)."
+  },
+  {
+   "based_on": "Z47-1",
+   "field": "Instances",
+   "change": "Non-Abelian class from Le Gall 2010 [128]: G = A ⋊ ⟨y⟩ with A normal Abelian and gcd(ord(y), |A|) = 1",
+   "expected_effect": "Quantum poly(log|G|) (Le Gall Thm 1.2) against best known classical n^{1+o(1)} (Le Gall Thm 1.1) in the black-box setting. Expected to be an advantage over best-known methods unless a classical lower bound for this class is established."
+  },
+  {
+   "based_on": "Z47-1",
+   "field": "Output",
+   "change": "Zatloukal [202]: equivalence of central group extensions instead of isomorphism",
+   "expected_effect": "Different task. The black-box separation is stated under common complexity conjectures, so the expected verdict is an advantage under a named hypothesis."
+  },
+  {
+   "based_on": "Z47-1",
+   "field": "Route",
+   "change": "Improved decomposition algorithm of Luo, Li and Le Gall (arXiv:2609.36480), Regev-style sampling plus lattice reduction",
+   "expected_effect": "Lowers the quantum polynomial (Õ(n^{5/2}T_op) total time, O(n) qubits); the superpolynomial query-model type is unchanged."
+  },
+  {
+   "based_on": "Z47-1",
+   "field": "Comparator",
+   "change": "Sutherland's primorial-steps generic algorithms (o(N^{1/2}) order computation, median about N^{1/3})",
+   "expected_effect": "Lowers the classical upper bound by subpolynomial factors (worst case) or changes the exponent on typical instances; worst-case type unchanged because of the Ω(|G|^{1/2}) lower bound on the elementary Abelian subfamily."
+  },
+  {
+   "based_on": "Z47-1",
+   "field": "Resource",
+   "change": "Gate-level or physical-time resource with an explicit T_op and fault-tolerance overhead",
+   "expected_effect": "Needs the oracle implementation. With T_op = poly(log|G|) and a classical side still restricted to black-box use, the superpolynomial type would carry over; without that restriction, see the explicit-group input variant."
+  }
+ ]
+}

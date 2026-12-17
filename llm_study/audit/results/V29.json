@@ -1,0 +1,335 @@
+{
+ "written_assessment": "V29-1: Quantum backtracking (Montanaro, Theory of Computing 14(15), 2018; arXiv:1509.02374). Audit-restricted source contract. This is an LLM assessment pending human review.\n\nVerdict: Established advantage, in the query model. The task is to find an assignment x with P(x) = true in the backtracking tree defined by a black-box predicate P and a branching heuristic h, or to report that none exists. The variables are n, the domain size is d = O(1), and T is the number of vertices in the tree explored by the classical Algorithm 1. Success probability must be at least 1 − δ, with δ fixed. The comparison is against all classical randomized algorithms that have the same oracle access to P and h. Record 1 keeps the source's statement that \"we usually think of T as being exponential in n\" by fixing the regime log n = o(log T). That restriction is the only one added.\n\nQuantum cost. Theorem 2 of the source (S1, Section 1.1) gives a bounded-error algorithm that evaluates P and h O(√T · n^{3/2} log n · log(1/δ)) times each. It does not need T in advance, uses poly(n) space, and needs only O(1) auxiliary operations per evaluation. The detection version (Theorem 1) needs O(√(Tn) log(1/δ)) evaluations when T is given. Section 5 of the source gives a quantum lower bound of Ω(√T) evaluations, by reduction from unstructured search (BBBV, cited there).\n\nClassical cost. Algorithm 1 tests every vertex of its tree, so it uses Θ(T) evaluations (S1, Section 2.2).\n\nClassical lower bound (own derivation, not a source result). Every classical randomized algorithm needs Ω(T) evaluations on a worst-case instance. Take a d-ary tree of depth ⌊log_d T⌋ ≤ n. P is indeterminate at internal vertices, false at every leaf except at most one, and P on any other assignment depends only on its leaf prefix. One query then reveals the status of at most one leaf, so the problem embeds OR on Θ(T) bits, whose bounded-error randomized query complexity is Θ(T).\n\nQuery-model result. Combining these bounds gives Ω(√T/(n^{3/2} log n)) ≤ S_query ≤ O(√T). Under log n = o(log T) this means S_query = T^{1/2 ± o(1)}, so g = 1/2: a polynomial (quadratic, k = 2) speedup. This confirms the source's \"near-quadratic\" claim in the oracle model.\n\nAccess and output. The access model is a pair of black boxes, so the classical-access transfer for explicit data (Propositions 2–3) does not apply. The classical floor comes from the oracle model itself. The output is a short certificate (O(n log d) bits) or \"not found\", so output extraction costs little. Measurement and classical checking of the candidate add only poly(n).\n\nAccuracy and reliability. The two sides do not match exactly. The quantum procedure carries a log(1/δ) factor, while Algorithm 1 is deterministic. With δ fixed this is a constant.\n\nDependence on depth. The factor n^{3/2} log n comes from the depth. Section 5 of the source cites Aaronson–Ambainis: some depth-n trees need Ω(√(Tn)) queries just to detect a solution. So once n grows polynomially in T, the separation weakens. In the extreme n = Θ(T), the source's guarantee is no better than classical. This regime dependence is why record 1 states its restriction.\n\nEnd-to-end status. Against the specified classical backtracking procedure, the comparison is procedure-relative. It is not task-wide. The source assumes P and h run in poly(n) time. With reversible implementations of cost c_P, c_h = poly(n), Section 3 adds O(1)-time auxiliary operations, O(n)-time format conversion and a polylogarithmic overhead for gate synthesis.\n\n- Quantum work (own derivation from Theorem 2 and Section 3): O(√T · n^{3/2} log n · (c_P + c_h + n) · polylog(Tn)) logical operations.\n- Algorithm 1: at least T evaluations of P, by its definition (L_bk), and at most O(T(c_P + c_h + d)).\n- Result: S_E2E ≥ √T/poly(n). Any quantum route that treats P as a black box needs Ω(√T) evaluations, which gives S_E2E ≤ √T · poly(n). Under log n = o(log T) this is polynomial with g = 1/2, relative to Algorithm 1 only.\n\nNo end-to-end lower bound exists against all classical algorithms. Once P and h are explicit programs, the oracle floor no longer binds them: a classical solver can exploit the structure of P. A task-wide end-to-end verdict therefore stays Indeterminate. For particular CSP families, for example k-SAT with PPSZ or Schöning-type algorithms, the classical comparator has to be identified again; this is listed as a candidate variant.\n\nControlling cost. The dominant quantum component is the walk primitive: √T · n^{3/2} log n coherent evaluations of P and h. Both procedures pay for evaluating P and h, but the quantum side does so about √T times instead of T times. No limiting mechanism removes the advantage in the restricted regime. Polynomial factors in n (unfavorable scaling when n is not T^{o(1)}) and the cost of fault-tolerant execution affect only constants and crossover sizes; no constants are given, so no finite-size statement is possible.\n\nResults that would sharpen the record:\n- a published classical lower bound for black-box backtracking-tree search, to replace the own derivation;\n- explicit reversible gate counts for P and h on concrete CSPs;\n- a comparison with the best classical algorithms for specific constraint-satisfaction families.\n\nOther caveats. Theorem 2's bound depends on the instance, and the quantum algorithm explores the whole tree. Section 5 notes that on instances where the classical search finds a solution early, the quantum algorithm may not beat it. Ambainis–Kokainis (arXiv:1704.06774, seen only as a search summary) address this case.\n\nSources. S1 was consulted on the ToC landing page, on the arXiv abstract page and in the ar5iv full text of arXiv v2; the theorem numbering follows the arXiv version. S3–S5 were seen only through search results or cited in S1, and were not consulted.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V29-1",
+    "Algorithm": "Quantum backtracking (Montanaro): Belovs quantum-walk detection on the backtracking tree (Theorem 1) and the finding algorithm built on it (Theorem 2)",
+    "Family": null,
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given black-box access to a predicate P on partial assignments in ([d] ∪ {*})^n (values true/false/indeterminate) and a branching heuristic h, find an x in the backtracking tree of Algorithm 1 with P(x) = true, or report 'not found'.",
+    "Input access": "Oracle model: P and h are black boxes. The classical side evaluates them on chosen partial assignments. The quantum side evaluates them coherently (reversible P and h with O(1) auxiliary operations per use). d = O(1). The tree is implicit and never written out.",
+    "Output and accuracy": "A classical certificate x with P(x) = true (O(n log d) bits) or 'not found'. Exact answer; quantum failure probability ≤ δ (fixed constant); classical Algorithm 1 is deterministic.",
+    "Quantum primitive / cost": "Belovs quantum walk on the backtracking tree inside a finding procedure. O(√T · n^{3/2} log n · log(1/δ)) evaluations of P and h (Theorem 2); detection with known T uses O(√(Tn) log(1/δ)) (Theorem 1). poly(n) space. End-to-end (own derivation): O(√T · n^{3/2} log n · (c_P + c_h + n) · polylog(Tn)) logical operations.",
+    "Classical comparator / cost": "Query model: every classical randomized algorithm with oracle access needs Ω(T) evaluations in the worst case (own derivation via an OR embedding); Algorithm 1 uses Θ(T) (S1, Section 2.2). End-to-end: Algorithm 1 costs between T evaluations of P and O(T(c_P + c_h + d)) operations.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model with black-box P and h, against all classical randomized algorithms with the same oracle access. Worst case over instances with explored-tree size T and depth ≤ n; regime log n = o(log T), d = O(1), fixed δ. Bounds: Ω(√T/(n^{3/2} log n)) ≤ S_query ≤ O(√T), so g = 1/2, k = 2. End-to-end: procedure-relative advantage over the classical backtracking Algorithm 1 only, assuming P and h have poly(n)-size reversible implementations. No task-wide end-to-end lower bound exists (Indeterminate against all classical algorithms).",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The source's 'near-quadratic speedup over the classical algorithm when T is exponential in n' holds as a query-model quadratic type (g = 1/2) when log n = o(log T). End to end it holds only relative to the classical backtracking procedure. The n^{3/2} log n factor removes the speedup when n is polynomial in T. On instances where the classical search terminates early, no instance-wise speedup is guaranteed (S1, Section 5).",
+    "Scientific cautions": "The classical Ω(T) query lower bound is an own derivation (OR embedding into a depth-⌊log_d T⌋ tree), not a result stated in S1. Theorem 2's T is the exact size of the tree explored by Algorithm 1 and depends on the instance. Without the restriction log n = o(log T), the depth factor weakens the advantage: for trees of depth n, Aaronson–Ambainis give an Ω(√(Tn)) detection lower bound (cited in S1, Section 5). The end-to-end statement needs reversible implementations of P and h with poly(n) gates. Gate synthesis adds polylog factors (S1, Section 3). No constants are given, so no crossover can be stated. When P and h are explicit programs (for example DPLL on CNF), classical algorithms other than backtracking (PPSZ, Schöning, CDCL) may be faster than the accelerated procedure; the quadratic speedup over DPLL does not certify a speedup over the best classical k-SAT algorithms. Average-case exponential claims (S1, Section 4) were not assessed.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.4086/toc.2018.v014a015; arXiv:1509.02374",
+    "Speedup ceiling": "Query model: S = O(√T), from L_Q = Ω(√T) (S1, Section 5, reduction from unstructured search) and U_C = O(T) (Algorithm 1). End-to-end relative to Algorithm 1 for black-box quantum routes: S = O(√T · poly(n)). No task-wide end-to-end ceiling.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Polynomial",
+    "Type resource model": "Query type: evaluations of P and h (oracle calls) in the black-box model, worst case, bounded error. End-to-end type: logical operations on the reference machine, with P and h implemented reversibly in poly(n) gates, relative to the classical backtracking Algorithm 1 only.",
+    "Type evidence": "Query model: L_C = Ω(T) (own derivation) and U_Q = O(√T n^{3/2} log n) (S1, Theorem 2) give S ≥ Ω(√T/(n^{3/2} log n)); U_C = O(T) and L_Q = Ω(√T) (S1, Section 5) give S ≤ O(√T). With log n = o(log T), g = 1/2 and k = 2. End-to-end: L_bk = T evaluations by Algorithm 1 (by the definition of T, S1, Section 1) against U_Q = √T · poly(n) gives S ≥ √T/poly(n). The black-box quantum floor Ω(√T) together with U_C = T · poly(n) gives S ≤ √T · poly(n). So g = 1/2 relative to Algorithm 1.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The relation between n and T, which the source leaves free, is fixed to log n = o(log T) (for example T exponential in n, as the source assumes), with d = O(1) and fixed failure probability δ."
+   },
+   "taxonomy": {
+    "task_family": "Search and constraint satisfaction",
+    "subfamily": "Implicit tree search with black-box predicate and heuristic (backtracking); witness-finding output"
+   },
+   "nominal_claim": {
+    "statement": "A classical backtracking algorithm that explores a tree of T vertices (tests) on n variables can be replaced by a bounded-error quantum algorithm using O(√T n^{3/2} log n) tests. Detection takes O(√(Tn)). When T is exponential in n, this is a near-quadratic speedup over the classical algorithm.",
+    "source": "S1 (abstract; Theorems 1–2 and the remark after Theorem 1, Section 1.1)",
+    "claimed_type": "Near-quadratic (polynomial) speedup over the specified classical backtracking algorithm",
+    "claimed_resource": "Evaluations of P and h (queries/tests) in the black-box model, with poly(n) space and O(1) auxiliary operations per evaluation"
+   },
+   "contract": {
+    "task": "Backtracking search: find x with P(x) = true in the tree explored by Algorithm 1, or report 'not found'.",
+    "claim_under_test": "Quantum query cost O(√T n^{3/2} log n log(1/δ)) against classical Θ(T): a near-quadratic speedup in the number of P and h evaluations.",
+    "input": {
+     "classical": "Oracle access to P: ([d] ∪ {*})^n → {true, false, indeterminate} and h: partial assignment → next variable index. Each call costs one query; in the end-to-end account it costs the classical evaluation c_P or c_h = poly(n).",
+     "quantum": "Coherent (reversible) oracle access to P and h. Each use costs one query; in the end-to-end account it costs a reversible implementation of poly(n) gates plus O(1) auxiliary operations and O(n) format conversion (S1, Section 3)."
+    },
+    "output": "Classical witness x (n variables over [d]) or 'not found'.",
+    "accuracy": "Exact: the output must satisfy P(x) = true, or no such x may exist in the tree.",
+    "reliability": "Quantum: failure probability ≤ δ, δ a fixed constant (cost factor log(1/δ)). Classical Algorithm 1: deterministic; the randomized lower bound is for bounded error.",
+    "instances": {
+     "N": "T, the number of vertices in the tree explored by Algorithm 1 (instance-dependent; S1, Theorem 2).",
+     "family": "All (P, h) pairs over n variables with domain [d], d = O(1), whose backtracking tree has T vertices.",
+     "parameters_and_scaling": "T grows; n grows with log n = o(log T) (audit restriction; the source says T is usually exponential in n, and n ≥ log_d T − 1 always holds); d = O(1) fixed; δ fixed; c_P, c_h = poly(n) for the end-to-end account; output length O(n log d)."
+    },
+    "workload": "M = 1: a single search on one instance. Repetitions inside the finding procedure and for success amplification are included in Theorem 2's bound.",
+    "resource": {
+     "measure": "Primary: queries (evaluations of P and h). Secondary: end-to-end logical work on the reference machine.",
+     "statistic": "Worst case over instances with given T and n; bounded error (fixed δ)."
+    },
+    "comparator": "Query model: all classical randomized algorithms with oracle access to P and h (Ω(T) lower bound, own derivation); Algorithm 1 (Θ(T)) attains it. End-to-end: classical backtracking Algorithm 1 (procedure-relative).",
+    "route": "Montanaro's algorithm: Belovs quantum-walk detection (Lemma 6, Theorem 1) used inside the finding procedure (Theorem 2), with R_A and R_B implemented by Algorithm 3 using O(1) auxiliary operations per evaluation of P and h."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract, audit-restricted to log n = o(log T)).",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii) only when P and h depend on explicit instance data (for example a CNF formula): reading it costs O(input size) = poly(n), charged once. Otherwise none.",
+     "number_of_runs": "R_C = 1 (deterministic Algorithm 1).",
+     "cost_per_run": "Query model: P evaluated once per vertex of the explored tree, so T evaluations (at most T for h). End-to-end: O(T(c_P + c_h + d)) word operations with incremental updates to the partial assignment. Evidence: S1, Section 1 (Algorithm 1, definition of T) and Section 2.2 (classical O(T)).",
+     "postprocessing": "0",
+     "total": "Θ(T) queries; between T·c_P and O(T(c_P + c_h + d)) operations. Lower bound for every classical randomized algorithm in the oracle model: Ω(T) queries in the worst case (own derivation, OR embedding)."
+    },
+    "quantum": {
+     "construction": "Case (i): the walk circuit structure (Belovs walk, phase estimation, R_A and R_B per S1, Section 3) is instance-independent for given n, d and T bound; it is reported as an up-front cost. Case (ii): reversible compilation of P and h into poly(n)-gate circuits, done once and reused for every step, so it is absorbed. Case (iii): instance data on which P depends are loaded through classically controlled gates at O(poly(n)) cost, charged once.",
+     "number_of_runs": "Inside Theorem 2: detection runs on subtrees along a descent of depth ≤ n, with repetitions and doubling of the T estimate. All of these are included in the O(√T n^{3/2} log n log(1/δ)) evaluation bound.",
+     "cost_per_run": {
+      "preparation": "Initialize the vertex registers to the root state: n registers of O(log n + log d) qubits (S1, Section 3), O(n log n) gates per run; at most poly(n)·polylog(T) runs in total.",
+      "primitive": "O(√T n^{3/2} log n log(1/δ)) evaluations of P and h in total. Query model: charged one per call. End-to-end: charged at implementation cost c_P^rev + c_h^rev = poly(n) (assumption consistent with S1's poly(n)-time P and h), plus O(1) auxiliary operations of O(1) time and O(n)-time format conversion per use (S1, Section 3), plus polylog gate-synthesis overhead.",
+      "measurement": "Measurement of the phase-estimation and detection outcome bits per run and of the candidate x (O(n log d) qubits): poly(n)·polylog(T) total, negligible."
+     },
+     "postprocessing": "Classical decisions in the descent, majority votes and a final classical check P(x): poly(n)·log(1/δ) operations.",
+     "total": "Query model: O(√T n^{3/2} log n log(1/δ)) evaluations of P and h (S1, Theorem 2), with L_Q = Ω(√T) (S1, Section 5). End-to-end (own derivation): O(√T n^{3/2} log n log(1/δ) (c_P + c_h + n) polylog(Tn)) logical operations. Shared dependencies: the evaluation cost of P and h enters both accounts; auxiliary operations and conversion are charged once, inside the primitive."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Near-quadratic reduction in evaluations of P and h for finding a solution",
+     "comparator": "All classical randomized algorithms with oracle access to P and h",
+     "L_C": "Ω(T) queries, worst case, bounded error (own derivation: OR on Θ(T) leaves embedded in a d-ary tree of depth ⌊log_d T⌋ ≤ n)",
+     "U_C": "O(T) queries (Algorithm 1; S1, Section 2.2)",
+     "L_Q": "Ω(√T) queries (S1, Section 5, reduction from unstructured search, citing BBBV); Ω(√(Tn)) for detection on some depth-n trees (Aaronson–Ambainis as cited in S1, Section 5; not consulted)",
+     "U_Q": "O(√T n^{3/2} log n log(1/δ)) (S1, Theorem 2)",
+     "inequality_for_S": "Ω(√T/(n^{3/2} log n)) ≤ S_query ≤ O(√T)",
+     "propositions_used": [
+      "Evidence-to-claim matrix: L_C/U_Q lower ratio and U_C/L_Q upper ratio",
+      "Oracle-model lower bounds (Proposition 3 not applicable: the contract uses black-box oracles, not explicit data)"
+     ],
+     "scope": "Every classical algorithm in the black-box oracle model; worst case over instances with tree size T and depth ≤ n; log n = o(log T); d = O(1).",
+     "assumptions": "Fixed δ; regime log n = o(log T); the OR-embedding instance family is admissible (tree size T, depth ≤ n).",
+     "verdict": "Established advantage",
+     "ceiling": "O(√T)",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "Under log n = o(log T), n^{3/2} log n = T^{o(1)}, so the lower and upper ratios are both T^{1/2 ± o(1)}. Since C_C = Θ(T) queries, log S / log C_C → 1/2, so g = 1/2 and k = 2. The classical lower bound covers every classical oracle algorithm, so the verdict is task-wide within the oracle model."
+    },
+    {
+     "claim": "End-to-end logical-work speedup over the classical backtracking procedure being accelerated",
+     "comparator": "Algorithm 1 (classical backtracking with the same P and h), procedure-relative",
+     "L_C": "L_bk = T evaluations of P by Algorithm 1, so at least T operations (by the definition of T as the number of vertices explored, each one a test; S1, Section 1)",
+     "U_C": "O(T(c_P + c_h + d)) = T·poly(n)",
+     "L_Q": "Ω(√T) operations for any quantum route that uses P as a black box (each evaluation costs ≥ 1 operation)",
+     "U_Q": "O(√T n^{3/2} log n log(1/δ)(c_P + c_h + n) polylog(Tn)) = √T·poly(n) (own derivation from S1, Theorem 2 and Section 3)",
+     "inequality_for_S": "√T/poly(n) ≤ S_E2E ≤ √T·poly(n) (relative to Algorithm 1)",
+     "propositions_used": [
+      "Best-known certificate L_bk/U_Q",
+      "Appendix proposition on gate sets (polylog synthesis overhead)",
+      "Compilation case (ii) absorbed"
+     ],
+     "scope": "Specific classical procedure (Algorithm 1) only; P and h with poly(n)-size reversible implementations.",
+     "assumptions": "c_P, c_h = poly(n) (the source assumes poly(n)-time P and h); reversible compilation overhead is polynomial; log n = o(log T).",
+     "verdict": "Advantage over best-known classical methods",
+     "ceiling": "O(√T·poly(n)) relative to Algorithm 1 for black-box quantum routes",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "T evaluations is the tight cost of Algorithm 1 by its definition. The quantum upper bound is √T·T^{o(1)} in the restricted regime, so the ratio grows as T^{1/2 − o(1)} against that procedure. For arbitrary poly(n)-time P, no documented generic classical method beats exhaustive exploration of the backtracking tree, but this is not established as a lower bound."
+    },
+    {
+     "claim": "End-to-end speedup against all classical algorithms when P and h are explicit programs",
+     "comparator": "All classical algorithms with explicit descriptions of P and h",
+     "L_C": null,
+     "U_C": "T·poly(n) (Algorithm 1)",
+     "L_Q": "Ω(√T) for black-box quantum routes only",
+     "U_Q": "√T·poly(n)",
+     "inequality_for_S": "S_E2E ≤ U_C/L_Q for black-box routes; no lower ratio is available",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone give Indeterminate"
+     ],
+     "scope": "Explicit-program contract (task-wide).",
+     "assumptions": "No classical lower bound exists for explicit P (such a bound would imply unconditional lower bounds for problems like SAT).",
+     "verdict": "Indeterminate",
+     "ceiling": "Not established",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "With explicit programs the oracle lower bound does not bind classical solvers, which can exploit the structure of P. A task-wide end-to-end comparison needs a classical lower bound or a complexity hypothesis, and neither is supplied by the sources."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (reversible compilation of P and h; instance data loading)",
+      "cost": "poly(n), once",
+      "S_j": "T·poly(n)/poly(n), grows as ~T"
+     },
+     {
+      "name": "Preparation (root-state initialization over all runs)",
+      "cost": "O(n log n)·poly(n)·polylog(T)",
+      "S_j": "~T/poly(n)·polylog(T)"
+     },
+     {
+      "name": "Quantum processing (walk steps with coherent P and h evaluations)",
+      "cost": "O(√T n^{3/2} log n log(1/δ)(c_P + c_h + n) polylog(Tn))",
+      "S_j": "~√T/poly(n)"
+     },
+     {
+      "name": "Measurement (phase-estimation bits, candidate readout)",
+      "cost": "poly(n)·polylog(T)",
+      "S_j": "~T/poly(n)"
+     },
+     {
+      "name": "Classical postprocessing (descent control, verification of P(x))",
+      "cost": "poly(n)·log(1/δ)",
+      "S_j": "~T"
+     }
+    ],
+    "dominant_component": "Quantum processing: √T n^{3/2} log n coherent evaluations of P and h, compared with the classical cost of T evaluations (Algorithm 1) or Ω(T) queries (every classical oracle algorithm).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None (supported advantage in the restricted regime)",
+     "Unfavorable scaling would apply outside the restriction: the n^{3/2} log n depth factor (unavoidable in part, by the Ω(√(Tn)) detection bound cited in S1, Section 5) erodes the speedup when n = T^{Ω(1)}",
+     "Quantum overhead (reversible implementation of P and h, gate synthesis, fault tolerance) affects constants and poly(n) factors only",
+     "Possible classical competition for specific CSP families (not assessed; candidate variant)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Montanaro, Quantum-Walk Speedup of Backtracking Algorithms, Theory of Computing 14(15):1–24 (2018); arXiv:1509.02374 (v2, 4 Jan 2016)",
+     "identifier": "doi:10.4086/toc.2018.v014a015; arXiv:1509.02374",
+     "locator": "Abstract; Section 1 (model, Algorithm 1, definition of T, P and h as black boxes, d = O(1), poly(n)-time P and h); Section 1.1 Theorems 1 and 2 and the remark on near-quadratic speedup; Section 2.2 (classical O(T), Lemma 6); Section 3 (O(1) auxiliary operations, O(n) conversion, polylog gate synthesis); Section 4 (average-case); Section 5 (Ω(√T) lower bound, Aaronson–Ambainis Ω(√(Tn)) for depth-n trees, early-termination caveat). Numbering follows the arXiv/ar5iv version; the ToC version may number theorems differently.",
+     "supports": "Quantum upper bounds, quantum lower bound, classical Algorithm 1 cost, implementation remarks, nominal claim",
+     "status": "Provided and consulted (ToC landing page and arXiv abstract; full text via ar5iv HTML of arXiv v2; the PDF text could not be extracted)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Ambainis and M. Kokainis, Quantum algorithm for tree size estimation, with applications to backtracking and 2-player games, STOC 2017, pp. 989–1002; arXiv:1704.06774",
+     "identifier": "arXiv:1704.06774",
+     "locator": "Abstract (via search summary)",
+     "supports": "Improved route Õ(√T' n^{3/2}), where T' is the number of nodes the classical algorithm actually explores (candidate variant)",
+     "status": "Seen through search results only; not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "M. Jarret and K. Wan, Improved quantum backtracking algorithms using effective resistance estimates, Phys. Rev. A 97 (2018); arXiv:1711.05295",
+     "identifier": "arXiv:1711.05295",
+     "locator": "Abstract (via search summary)",
+     "supports": "Route Õ(√(T η̄_max)), with η̄_max the largest effective resistance of subtrees containing marked vertices (candidate variant)",
+     "status": "Seen through search results only; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "C. H. Bennett, E. Bernstein, G. Brassard, U. Vazirani, Strengths and weaknesses of quantum computing, SIAM J. Comput. 26(5) (1997)",
+     "identifier": "doi:10.1137/S0097539796300933",
+     "locator": "Cited as [10] in S1, Section 5",
+     "supports": "Ω(√T) quantum search lower bound behind S1's Ω(√T) claim",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "S. Aaronson and A. Ambainis (reference [1] of S1)",
+     "identifier": null,
+     "locator": "Cited in S1, Section 5",
+     "supports": "Ω(√(Tn)) detection lower bound for trees with T vertices and depth O(n)",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "Standard result: bounded-error randomized query complexity of OR on m bits is Θ(m)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Basis of the own derivation of the classical Ω(T) lower bound",
+     "status": "Standard fact; no specific source consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "Assessing fault-tolerant quantum advantage for k-SAT with structure, arXiv:2412.13274",
+     "identifier": "arXiv:2412.13274",
+     "locator": null,
+     "supports": "Possible end-to-end and fault-tolerant cost analysis for backtracking on k-SAT (candidate variant)",
+     "status": "Title seen in search results only; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical query lower bound",
+     "reason": "The Ω(T) bound for all classical oracle algorithms is an own derivation; S1 states only the classical O(T) upper bound.",
+     "evidence_needed": "A published classical lower bound for black-box backtracking-tree search, or human check of the OR embedding."
+    },
+    {
+     "field": "Reversible implementation costs c_P, c_h",
+     "reason": "S1 assumes poly(n)-time P and h but gives no gate counts.",
+     "evidence_needed": "Explicit reversible circuits and gate counts for P and h on concrete CSPs (for example DPLL with the unit-clause heuristic)."
+    },
+    {
+     "field": "Constants and crossover",
+     "reason": "Only asymptotic bounds are available.",
+     "evidence_needed": "Constant-level costs of the walk, phase estimation and finding procedure, plus fault-tolerant overhead, needed for any finite-size statement."
+    },
+    {
+     "field": "End-to-end task-wide classical comparator",
+     "reason": "For explicit P and h there is no classical lower bound, and the best classical method depends on the CSP family.",
+     "evidence_needed": "An instance family (for example random or structured k-SAT) with the best documented classical algorithm and its cost at the same reliability."
+    },
+    {
+     "field": "Aaronson–Ambainis depth lower bound",
+     "reason": "Known only through S1's citation.",
+     "evidence_needed": "Consult reference [1] of S1 to confirm the Ω(√(Tn)) statement and its access model."
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V29-1",
+   "field": "Instances",
+   "change": "Drop the restriction log n = o(log T) and allow n = T^{Ω(1)} (deep, narrow trees).",
+   "expected_effect": "The quantum bound O(√T n^{3/2} log n) and the Ω(√(Tn)) detection lower bound (cited in S1, Section 5) shrink the speedup to at most O(√(T/n)) up to logs. For n = Θ(T) the speedup is bounded or absent; the n-T regime becomes the controlling factor."
+  },
+  {
+   "based_on": "V29-1",
+   "field": "Output",
+   "change": "Detection only (does a solution exist?) with T known (S1, Theorem 1).",
+   "expected_effect": "Quantum cost O(√(Tn) log(1/δ)) evaluations, matching the Ω(√(Tn)) lower bound for some depth-n trees. Classical Ω(T) is unchanged; same quadratic type, tighter depth factor."
+  },
+  {
+   "based_on": "V29-1",
+   "field": "Route",
+   "change": "Ambainis–Kokainis tree-size-estimation route (arXiv:1704.06774), cost Õ(√T' n^{3/2}), where T' is the number of nodes the classical algorithm visits before finding a solution.",
+   "expected_effect": "Removes the caveat that the quantum algorithm explores the whole tree. The speedup becomes instance-wise against Algorithm 1 on instances where the classical search stops early."
+  },
+  {
+   "based_on": "V29-1",
+   "field": "Route",
+   "change": "Jarret–Wan effective-resistance route (arXiv:1711.05295), cost Õ(√(T η̄_max)).",
+   "expected_effect": "Can replace the n^{3/2} log n depth factor by the effective resistance η̄_max, which may improve the poly(n) factors on favorable trees."
+  },
+  {
+   "based_on": "V29-1",
+   "field": "Input",
+   "change": "P and h given as explicit programs for a concrete CSP (for example DPLL with the unit-clause heuristic on k-SAT CNF formulas), with an end-to-end logical-work resource.",
+   "expected_effect": "The oracle lower bound no longer binds classical solvers. A task-wide verdict would need a classical lower bound or a hypothesis, so the comparison becomes procedure-relative or Indeterminate."
+  },
+  {
+   "based_on": "V29-1",
+   "field": "Comparator",
+   "change": "Replace backtracking (DPLL) by the best documented classical k-SAT or CSP algorithms (for example PPSZ, Schöning random walk, CDCL solvers) on the same instance family.",
+   "expected_effect": "The quadratic speedup over DPLL tree size may not beat classical algorithms with smaller exponential bases. The verdict depends on comparing √T_DPLL with the best classical exponent, and the advantage may shrink or vanish (classical competition)."
+  },
+  {
+   "based_on": "V29-1",
+   "field": "Resource",
+   "change": "Expected cost over input distributions with heavy-tailed classical runtimes (S1, Section 4, for example NaïveBt on random 3-SAT).",
+   "expected_effect": "S1 claims polynomial quantum expected cost against exponential classical expected cost for the specified backtracking algorithm. This would need a distributional contract and a comparison with the best classical average-case algorithms."
+  },
+  {
+   "based_on": "V29-1",
+   "field": "Resource",
+   "change": "Physical time under fault-tolerant execution, including error-correction overhead and the serial depth of the walk.",
+   "expected_effect": "Large constant and polylog overheads together with a quadratic-only speedup may push the crossover beyond practical sizes. Requires resource estimates (for example arXiv:2412.13274, not consulted)."
+  }
+ ]
+}

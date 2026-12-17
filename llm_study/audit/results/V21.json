@@ -1,0 +1,265 @@
+{
+ "written_assessment": "V21-1 — Data re-uploading single-qubit classifier (Pérez-Salinas, Cervera-Lierta, Gil-Fuster, Latorre, Quantum 4, 226 (2020))\n\nVerdict: No claimed advantage within scope, negative tier (i) route-specific. Resource: end-to-end logical work on the reference machine (classical word-RAM plus coprocessor). Task: supervised classification of explicit low-dimensional real data (d ≤ 4 features in the paper's benchmarks, C ≤ 4 classes). The quantum procedure trains a single-qubit re-uploading circuit with L layers by hybrid optimisation (L-BFGS-B on the fidelity cost χ²_f or the weighted fidelity cost χ²_wf) and then labels m test points. The classical comparator is a direct simulation of the same model on the classical controller. It tracks a 2×2 unitary, or the qubit state, through the L·⌈d/3⌉ data-dependent rotations. Where the quantum route draws measurement shots, the simulator samples them from the computed Born probabilities.\n\nContract. The source states no accuracy or quality target. Table 5 reports test success rates only as empirical figures. Record 1 is therefore an audit-restricted contract. Its quality target is that the classical procedure must output a classifier whose labels, and therefore whose test success rate, have the same distribution as those of the evaluated quantum route on the same training and test sets. Under this target, the simulator reproduces every operation of the route with O(1) word operations per single-qubit gate and O(1) per shot. Precision is O(log) bits under an inverse-polynomial error budget.\n\nCeiling and its scope. This gives U_C = O(C_Q) for every execution of the route. Hence S_E2E ≤ O(1) along any growth of n, m, L, C, E or the shot count. If the comparator uses exact fidelities instead of sampled shots, its per-evaluation cost is O(n(Ld + C)). The quantum route needs Ω(n·L·d·S) per evaluation, where S is the number of shots per measurement setting. The ratio is then O(C/S): the quantum route is slower by the readout-repetition factor. The bound covers routes whose coprocessor width is a fixed constant (one qubit here, giving a constant factor of 4^q for q qubits). It does not cover every procedure with the same explicit-data interface. A many-qubit quantum classifier is not bounded by this argument, which is why the tier is route-specific and not (ii). The paper's own statement (Section 4) agrees: \"the single-qubit classifier cannot carry any quantum advantage respect classical classification techniques\". The paper also reports that all its numbers come from classical numerical simulation (Section 5). The reported success rates were therefore obtained by the classical comparator itself.\n\nQueries versus end-to-end. There is no oracle and no query model. The data are explicit classical numbers that the controller turns into rotation angles φ + w∘x at every layer and every run. The query-model type is therefore \"Not determined\" (no designated oracle). The end-to-end type is also \"Not determined\": O(1) is a ceiling, not a certified Θ(1), and with shot repetition the ratio may even tend to zero.\n\nControlling cost. The dominant quantum component is the primitive. It applies L·⌈d/3⌉ data-dependent rotations, with O(Ld) controller arithmetic to compute their angles, and this is repeated for every training point, cost evaluation, measurement setting and shot. Its ratio to the classical cost is S_j = O(1) or less. The limiting mechanism is classical competition: exact or sampling simulation of a constant-width register. This cost is specific to the quantum route, so it bounds this route and not a wider quantum classifier. Reading the (n+m)·d input values is common to both sides but does not control the comparison.\n\nClassical baselines and claims. The paper's classical baselines are a one-hidden-layer, 100-neuron ReLU network trained with scikit-learn's lbfgs solver, and scikit-learn's default SVC (Section 6.5, Table 5). They reach comparable success rates; for example, the network beats χ²_wf on 'squares' (0.98 vs 0.95), and the quantum χ²_wf beats SVC on several datasets. The paper reports no costs for them, so they enter only as quality comparisons at fixed sizes. The universality statement (Section 3) is an expressivity argument by analogy with the Universal Approximation Theorem, which the paper calls \"motivation\" and not a proof; it is not a computational-complexity claim. No nominal speedup is recorded in the input and the source explicitly disclaims one, so there is no discrepancy with the nominal claim. The multi-qubit extension with entanglement (Section 4), which the paper describes as a possible route to advantage, is listed as a candidate variant. It would require a hardness or simulation-cost argument and a comparison with later classical surrogate methods. These were seen only in the journal's citing-works list and were not consulted.\n\nMissing data. The paper reports no shot counts, no hardware execution, no convergence or iteration bound for training, and no costs for the network and SVC baselines. None of these could change the route-specific ceiling, because the simulation argument holds for any values of them.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V21-1",
+    "Algorithm": "Data re-uploading universal quantum classifier (single-qubit version, fidelity and weighted-fidelity costs, L-BFGS-B training)",
+    "Family": "Quantum machine learning — variational classifier",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Supervised classification of explicit low-dimensional real-valued data: train a parametrised single-qubit re-uploading circuit on n labelled points and assign class labels to m test points",
+    "Input access": "Explicit classical data (n+m points, d real features each, C class labels) in classical memory; the controller computes rotation angles φ_i + w_i∘x per layer and issues single-qubit rotations; no oracle, no QRAM",
+    "Output and accuracy": "Class label per test point (maximum fidelity to the label states, or weighted fidelity); the source reports test success rates (≈0.91–0.99) without a target; audit restriction: the classical output must have the same label/success-rate distribution as the evaluated quantum route",
+    "Quantum primitive / cost": "Per circuit run: qubit reset O(1); L·⌈d/3⌉ data-dependent SU(2) rotations plus O(L·d) controller arithmetic; measurement O(1). Runs per point per cost evaluation: (number of settings, e.g. 3 for single-qubit tomography)·S shots. Total ≈ O((E·n + m)·S·L·d) + classical optimiser work O(E·P), with P = (3+d)L (+C). E and S are not specified in the source",
+    "Classical comparator / cost": "Classical simulation of the same single-qubit model: O(L·d + C) arithmetic per point for exact fidelities; shot-faithful simulation costs O(1) per gate and O(1) per shot, giving U_C = O(C_Q). The source's empirical baselines (100-neuron ReLU MLP with lbfgs; default sklearn SVC) are quality comparisons only, with no cost data",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "End-to-end logical work on the reference machine for routes with a constant-width coprocessor (one qubit here; the bound degrades as 4^q for q qubits). S_E2E ≤ O(1) for every execution of the route, through the classical simulation upper bound U_C = O(C_Q). Many-qubit quantum classifiers are not covered",
+    "Limiting mechanism": "Classical competition",
+    "Nominal-claim discrepancy": "No nominal speedup is recorded in the input. The source explicitly states that the single-qubit classifier cannot carry quantum advantage (Section 4) and claims only expressive universality (Section 3, motivated by an analogy with the UAT, not proved) and success rates comparable to an MLP and an SVC (Section 6.5). No discrepancy",
+    "Scientific cautions": "The accuracy target is an audit restriction (the route's own output distribution); the source gives none. Every reported success rate comes from classical numerical simulation, with no hardware runs and no shot counts. The universality argument is a motivation and not a theorem. The MLP and SVC comparisons are single-instance, fixed-size, best-of-ten results without cost accounting. Arbitrary-angle rotations need gate synthesis at polylog(1/ε) cost per rotation at the declared gate level, which only strengthens the ceiling. The multi-qubit entangling variant is not covered by this record",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.22331/q-2020-02-06-226; arXiv:1907.02085",
+    "Speedup ceiling": "S_E2E ≤ O(1) (≤ c·4^q with q = 1) for the evaluated route, by shot-faithful classical simulation. Against exact-fidelity simulation along the same optimiser trajectory, S_E2E = O(C/S) per cost evaluation, where S is the number of shots per measurement setting",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (word-RAM operations plus single-qubit gates and measurements); there is no oracle, so no query model is defined",
+    "Type evidence": "Only a ceiling O(1) is established (own derivation from the route structure in S3, Sections 2 and 4–5); Θ(1) is not certified, and S may tend to 0 because of the readout repetitions. g is undefined",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The accuracy, left unspecified by the source, is fixed as reproducing the distribution of labels (and hence of test success rates) produced by the evaluated single-qubit route on the same training and test data, and the quantum route is the constant-width (single-qubit) re-uploading circuit executed with sampled measurements"
+   },
+   "taxonomy": {
+    "task_family": "Machine learning / supervised classification",
+    "subfamily": "Variational (parametrised-circuit) classifier with data re-uploading; output: class labels"
+   },
+   "nominal_claim": {
+    "statement": "Not specified in the input. Source statements: a single qubit with data re-uploading suffices for a universal quantum classifier (expressivity); performance 'at least comparable' with classical methods (Section 6.5); 'The single-qubit classifier cannot carry any quantum advantage respect classical classification techniques' (Section 4)",
+    "source": "S3 (Pérez-Salinas et al. 2020)",
+    "claimed_type": null,
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Train a single-qubit data re-uploading classifier on n labelled points (d features, C classes) and label m test points",
+    "claim_under_test": "Whether the quantum route gives any end-to-end logical-work speedup over a classical procedure that delivers labels of the same quality",
+    "input": {
+     "classical": "Explicit (n+m)·d real features and n labels in memory; full random access",
+     "quantum": "The same explicit data; the controller computes the angles φ_i + w_i∘x and issues the rotations (re-uploading at every layer and every run); no coherent data access"
+    },
+    "output": "Class label per test point (and the trained parameters)",
+    "accuracy": "Audit restriction: the classical output's label distribution must equal the quantum route's, so the test success rate is matched in distribution; the source reports success rates without a target",
+    "reliability": "Matched in distribution with the quantum route (the simulator reproduces the route's randomness); the source specifies none",
+    "instances": {
+     "N": "Input size N = (n+m)·d stored real values",
+     "family": "Low-dimensional synthetic benchmarks (circle, 3 circles, hypersphere, annulus, non-convex, binary annulus, sphere, squares, wavy lines); n = 200–1000, test sets ≈ 10× larger (e.g. 4000), d = 2–4, C = 2–4, L ≤ 10",
+     "parameters_and_scaling": "q = 1 qubit, fixed. L, d, C and the parameter count P = (3+d)L(+C) are fixed per benchmark. The number of optimiser cost evaluations E and the shots S are not specified. The source defines no asymptotic family; the ceiling holds along any growth of n, m, L, d, C, E, S with q fixed"
+    },
+    "workload": "M = 1: one training plus one labelling of the test set",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine",
+     "statistic": "Cost of each execution (worst case over the route's randomness; the simulation bound holds pathwise)"
+    },
+    "comparator": "Classical simulation of the same single-qubit model on the controller (exact or shot-faithful); the source's MLP and SVC baselines are recorded as quality-only comparators",
+    "route": "Single-qubit re-uploading circuit, L layers of U(φ_i + w_i∘x), fidelity or weighted-fidelity cost estimated from measurements, classical L-BFGS-B outer loop"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, audit-restricted source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Classical competition (constant-width simulation)"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): none beyond reading the data; the model is defined by its parameters. Evidence: own derivation from S3, Section 2",
+     "number_of_runs": "R_C = 1 (a deterministic exact simulation); the shot-faithful simulation reproduces the route's runs at O(1) per shot",
+     "cost_per_run": "Exact: E'·n·O(L·d + C) for training cost evaluations plus O(E'·P) optimiser work, and m·O(L·d + C) for labelling. Shot-faithful: O(1) word operations per simulated gate and per shot, i.e. O(C_Q). Unit: word-RAM operations with O(log)-bit precision. Evidence: own derivation",
+     "postprocessing": "Argmax over C fidelities per point, O(C), included above",
+     "total": "U_C = O(C_Q) (shot-faithful); or O((E'·n + m)(L·d + C) + E'·P) (exact), with E' the number of evaluations the exact optimiser uses. Evidence: own derivation; the source's results were produced this way (S3, Section 5)"
+    },
+    "quantum": {
+     "construction": "Case (iii)/(ii): the per-run angle computation is charged to the primitive; there is no compilation beyond the native rotations (synthesis at polylog(1/ε) per rotation if a discrete gate set is declared)",
+     "number_of_runs": "R_Q = (E·n + m)·k·S, with k measurement settings (≤3 for single-qubit tomography) and S shots per setting; E and S are not specified in the source",
+     "cost_per_run": "Preparation O(1) (qubit reset). Primitive: L·⌈d/3⌉ rotations plus O(L·d) controller arithmetic for the angles. Measurement O(1). Data are explicit, so there are no oracle calls",
+     "postprocessing": "Aggregation of the shot frequencies into fidelities, O(C) per point per evaluation; L-BFGS-B update O(E·P)",
+     "total": "C_Q = Θ((E·n + m)·k·S·L·d) + O((E·n + m)·C + E·P) (route-specific lower and upper bound up to constants; own derivation from S3, Sections 2, 4 and 5). Shared dependencies: the data reads and the angle computation are counted once per run in the primitive, not again in the preparation"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end logical-work speedup of the single-qubit re-uploading route for the matched classification contract",
+     "comparator": "Shot-faithful (or exact) classical simulation of the same model",
+     "L_C": "Ω((n+m)·d) to read the input (not used for the ceiling)",
+     "U_C": "O(C_Q) by shot-faithful simulation; or O((E'·n + m)(L·d + C) + E'·P) exact",
+     "L_Q": "Route-specific: Ω((E·n + m)·S·L·d) (every run issues the L·⌈d/3⌉ data-dependent rotations)",
+     "U_Q": "O((E·n + m)·k·S·L·d + E·P), with E and S unspecified",
+     "inequality_for_S": "S_E2E ≤ U_C/L_Q = O(1)",
+     "propositions_used": "Evidence-to-claim rule U_C/L_Q; constant-width simulation (own derivation); appendix proposition on gate sets (synthesis overhead only increases C_Q)",
+     "scope": "Evaluated route and any route whose coprocessor has a fixed constant width; not task-wide",
+     "assumptions": "Word-RAM with O(log)-bit words; inverse-polynomial error budget, so O(1) words suffice per amplitude; the quality target is matched in distribution",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Every operation of a one-qubit hybrid procedure can be emulated by the classical controller in O(1) word operations: each gate is a 2×2 complex multiplication and each shot is a Bernoulli draw from the computed probability. The simulator therefore reproduces the route's label distribution at cost O(C_Q), so S_E2E ≤ O(1). The bound concerns this route, not all quantum procedures with explicit-data input, hence tier (i)."
+    },
+    {
+     "claim": "Empirical quality comparison with an MLP (one hidden layer, 100 ReLU neurons, lbfgs) and the default sklearn SVC (S3, Section 6.5, Table 5)",
+     "comparator": "MLP and SVC as in S3",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "None (no costs reported)",
+     "propositions_used": "None",
+     "scope": "Nine fixed-size benchmarks; best of ten runs",
+     "assumptions": "Success rates from exact classical simulation of the quantum model",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Table 5 compares success rates only (e.g. squares: MLP 0.98 vs χ²_wf 0.95; 3 circles: χ²_wf 0.91 vs MLP 0.88 vs SVC 0.66). With no cost data and no size family, this supports only the source's statement of 'comparable' performance, not any resource comparison. The main verdict rests on the simulation comparator."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Preparation (qubit reset per run)",
+      "cost": "O((E·n + m)·k·S)",
+      "S_j": "≥ Ω(L·d/S)·(E'/E), not limiting"
+     },
+     {
+      "name": "Primitive (data re-uploading rotations plus angle computation, per run)",
+      "cost": "Θ((E·n + m)·k·S·L·d)",
+      "S_j": "O(1) against the shot-faithful simulation; O(1/S) against the exact simulation with E' = E"
+     },
+     {
+      "name": "Measurement (shots)",
+      "cost": "O((E·n + m)·k·S)",
+      "S_j": "≥ Ω(L·d/S), not limiting"
+     },
+     {
+      "name": "Classical postprocessing (fidelity aggregation, L-BFGS-B updates)",
+      "cost": "O((E·n + m)·C + E·P)",
+      "S_j": "Θ(1) when E' = E (the same optimiser work appears on the classical side)"
+     }
+    ],
+    "dominant_component": "Primitive: L·⌈d/3⌉ data-dependent rotations with O(L·d) controller work, repeated over every training point, cost evaluation, measurement setting and shot, Θ((E·n + m)·k·S·L·d), compared with the classical simulation cost O((E·n + m)(L·d + C)) (exact) or O(C_Q) (shot-faithful)",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Classical competition (constant-width register simulable at O(1) per gate and per shot) — controlling",
+     "Route-specific interface bottleneck (readout repetitions S multiply the cost; the exact classical simulation needs none)",
+     "Shared reading of the explicit (n+m)·d inputs (not controlling)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Pérez-Salinas, A. Cervera-Lierta, E. Gil-Fuster, J. I. Latorre, Data re-uploading for a universal quantum classifier, arXiv abstract page",
+     "identifier": "arXiv:1907.02085",
+     "locator": "Abstract",
+     "result": "A single qubit with a classical subroutine and data re-uploading forms a universal classifier; the multi-qubit extension is more efficient. Status: consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "Same paper, Quantum 4, 226 (2020), journal landing page",
+     "identifier": "doi:10.22331/q-2020-02-06-226",
+     "locator": "Abstract and landing page; citing-works list",
+     "result": "Publication details. The fetch tool also reported the sentence 'This procedure cannot provide any quantum advantage as a single qubit can be simulated classically' on the page; its location could not be verified, and it is not used as evidence. Status: consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "Same paper, full text (ar5iv rendering of arXiv:1907.02085)",
+     "identifier": "arXiv:1907.02085",
+     "locator": "Section 2 (circuit layers, Eqs. 7 and 9 for the cost functions); Section 3 (universality as motivation via the UAT); Section 4 ('The single-qubit classifier cannot carry any quantum advantage respect classical classification techniques'); Section 5 (L-BFGS-B; small training sets 'due to computational capabilities for our simulations'); Section 6 and Tables 1–7 (benchmarks); Section 6.5 and Table 5 (MLP and SVC comparison); Appendix B",
+     "result": "Route structure, parameter counts, benchmark sizes, success rates, classical baselines and the source's no-advantage statement. Status: consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "F. J. Schreiber, J. Eisert, J. J. Meyer, Classical Surrogates for Quantum Learning Models",
+     "identifier": null,
+     "locator": null,
+     "result": "Possible classical surrogate comparator for re-uploading models. Status: seen only in the citing-works list of S2, not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "M. Schuld, N. Killoran, Is Quantum Advantage the Right Goal for Quantum Machine Learning?",
+     "identifier": null,
+     "locator": null,
+     "result": "Context on advantage claims in QML. Status: seen only in the citing-works list of S2, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Shot count S and the number of measurement settings",
+     "reason": "The source evaluates fidelities exactly in simulation",
+     "evidence_needed": "Hardware or sampled-execution protocol with S chosen to reach the reported success rates; this would sharpen the ratio O(C/S) but not change the ceiling"
+    },
+    {
+     "field": "Optimiser cost evaluations E (training convergence)",
+     "reason": "The source gives no iteration counts or convergence guarantee for L-BFGS-B",
+     "evidence_needed": "Reported iteration and evaluation counts, or a convergence bound"
+    },
+    {
+     "field": "Accuracy target / generalization guarantee",
+     "reason": "The source reports empirical success rates only",
+     "evidence_needed": "A stated quality target (e.g. test error ≤ ε with probability 1 − δ) to define a task-wide contract that does not depend on the route"
+    },
+    {
+     "field": "Costs of the MLP and SVC baselines",
+     "reason": "Table 5 reports success rates only",
+     "evidence_needed": "Training and inference cost of the classical baselines at matched success rates"
+    },
+    {
+     "field": "Task-wide quantum lower bound",
+     "reason": "The ceiling is route-specific (constant width)",
+     "evidence_needed": "A lower bound valid for every quantum procedure with explicit-data input (e.g. Proposition 2 or 3 type, with a matching classical upper bound) to upgrade to tier (ii)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V21-1",
+   "field": "Route",
+   "change": "Multi-qubit re-uploading classifier with entangling layers and a number of qubits q that grows with the problem (S3, Section 4)",
+   "expected_effect": "Simulation cost grows as 2^q, so the O(1) constant-width ceiling no longer applies. The verdict would depend on a hardness argument for the trained model class and on classical surrogate or Fourier-series comparators; it is likely Indeterminate without them"
+  },
+  {
+   "based_on": "V21-1",
+   "field": "Comparator",
+   "change": "Classical surrogate / Fourier-series models for re-uploading circuits (e.g. Schreiber, Eisert, Meyer; seen cited, not consulted)",
+   "expected_effect": "May give a classical upper bound that does not depend on the circuit, for the multi-qubit case, and could remove the room for advantage there (classical competition)"
+  },
+  {
+   "based_on": "V21-1",
+   "field": "Accuracy",
+   "change": "Fix a task-level generalization target (test error ≤ ε with probability 1 − δ on a declared distribution family) in place of matching the route's output distribution",
+   "expected_effect": "Defines a task-wide contract. The classical side could use the MLP, SVC or any learner; L_in = Ω(m·d) for explicit test data and L_out = Ω(m) labels could give a shared-interface ceiling for the labelling stage. Training cost would need sample-complexity bounds"
+  },
+  {
+   "based_on": "V21-1",
+   "field": "Instances",
+   "change": "Let the feature dimension d (and the number of layers L) grow with N",
+   "expected_effect": "Both sides scale as L·d per point; the single-qubit ceiling stays O(1), but expressivity and trainability (number of layers needed) would become the controlling parameters"
+  },
+  {
+   "based_on": "V21-1",
+   "field": "Resource",
+   "change": "Physical elapsed time on hardware, including the controller–coprocessor latency per shot",
+   "expected_effect": "Adds a per-run communication and reset latency that the classical simulation avoids; it is expected to worsen the ratio further, but requires hardware data"
+  },
+  {
+   "based_on": "V21-1",
+   "field": "Output",
+   "change": "Output only the trained parameters (the model), or only inference labels for a supplied pretrained model",
+   "expected_effect": "Inference-only removes the E factor. Both sides then cost Θ(m·L·d) up to shots, giving a bounded ceiling of the same kind"
+  }
+ ]
+}

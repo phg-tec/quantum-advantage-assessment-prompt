@@ -1,0 +1,310 @@
+{
+ "written_assessment": "V13-1 — Quantum nearest-neighbour algorithm, inner-product method (Wiebe, Kapoor and Svore, QIC 15(3&4), 2015; arXiv:1401.2142v2, Theorem 1). LLM assessment pending human review.\n\nVerdict: No claimed advantage within scope, negative tier (ii) parameter-restricted. The task is the nearest-neighbour step of Theorem 1: given a test vector u and M training vectors v_j of dimension N, return an index j and an estimate of max_j |<u|v_j>|^2 within additive error ε, with success probability at least 1−δ. The source accesses the data through coherent oracles: O returns the entry v_ji and F returns the location of the ℓ-th nonzero entry. It suggests qRAM as one implementation and otherwise assumes the oracles are provided [S1, Sec. II]. Because the training data are classical and the source claims an advantage over classical algorithms, record 1 follows rule 1(d): both sides receive the data explicitly in classical memory, addressable by (j,i) and by (j,ℓ). The contract is also restricted to the regime where the source's efficiency condition holds, d·r_max^2 = O(1), with ε and δ fixed and M growing. The comparator is an assembled classical procedure, not a published best-known algorithm. It applies the source's unbiased sampling estimator [S1, Sec. VI, eq. 8] to the 2M signed arms (sample a nonzero coordinate of v_j through the F-analogue, read the matching entry of u, rescale by d). It then finds the best arm with the median-elimination algorithm of Even-Dar, Mannor and Mansour [S2]. Each sample is bounded by d·r_max^2 = O(1), so this procedure uses O((M/ε^2)·log(1/δ)) word operations, which is O(M) in the restricted regime. A lower bound comes from an own derivation: set u flat and v_j ∈ {u, w}, where w is flat and orthogonal to u. Any answer with ε < 1/2 then decides OR of M bits, and each read reveals at most one bit, so every classical procedure needs at least (1−2δ)M reads. The classical cost is therefore Θ(M).\n\nIn the source's query model the quantum result is strong, and it is certified. Theorem 1 bounds the oracle calls at 1080·√M·⌈4π(π+1)d^2 r_max^4/ε⌉·⌈ln(81M(ln M+γ)/δ)/(2(8/π^2−1/2)^2)⌉, which is O(√M·log(M/δ)/ε) when d·r_max^2 = O(1). The OR embedding implies a classical query lower bound of Ω(M). The quantum lower bound Ω(√M) also holds (BBBV via OR; Nayak–Wu as cited in [S1]). Within the oracle model, the speedup is therefore polynomial: S = Ω(√M/log M), g = 1/2, degree k = 2 (quadratic) in M at fixed ε. The dependence on accuracy also improves quadratically, from 1/ε^2 to 1/ε. End to end with explicit classical data, Proposition 3 applies. The coprocessor can learn about the stored entries only through operations the controller issues after memory reads. Every hybrid procedure therefore performs at least R_δ(f) ≥ (1−2δ)M reads in the worst case, the same reads the classical comparator performs. Since U_C = O(M), the ceiling is S_E2E = O(1) for every hybrid procedure at fixed ε, δ and d·r_max^2. The source's route is weaker still. Building a qRAM or oracle that answers arbitrary superposed queries requires reading and writing all stored nonzero entries, Ω(M·d) operations (data-dependent construction, case iii). It also adds a per-query access cost that the source leaves unspecified. For flat vectors (d = N) this construction alone is Ω(MN), while the classical cost does not depend on N. The route-specific ratio is O(1/(d·ε^2)), which tends to zero as d grows.\n\nThe controlling cost is the data interface. Reading the training set is a shared-interface bottleneck: the classical comparator pays Θ(M) reads and Proposition 3 imposes the same reads on every quantum procedure. For the evaluated route, the qRAM construction and loading cost Ω(Md) dominates. The nominal claim needs to be split into its parts:\n- **Polynomial reduction in query complexity.** This survives as a quadratic query-model type in the coherent-oracle model.\n- **End-to-end advantage.** This does not survive once the classical data must be loaded.\n- **Exponential and super-exponential reductions.** The abstract states these \"in certain cases\" against direct calculation, which costs O(NM). They have no support against the N-independent sampling comparator, which the source itself describes [S1, Table I]. The discrepancy comes from the access contract and its interface cost. The classical baseline is a secondary cause.\n\nThree further data would extend the assessment:\n- a cost model for a preloaded coherent memory (a separate contract, listed as a candidate variant);\n- a composed randomized lower bound of Ω(M·min(N, ε^-2)), which would decide the varying-ε regime;\n- an analysis of the Euclidean-centroid method (Theorem 2) and the k-means method (Corollary 3), which are listed as candidate variants.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V13-1",
+    "Algorithm": "Quantum nearest-neighbour classification, inner-product method (Wiebe, Kapoor, Svore 2015, Theorem 1): swap-test/amplitude estimation with coherent majority voting inside Dürr–Høyer minimum finding",
+    "Family": "Machine learning (nearest-neighbour classification)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given a test vector u and M d-sparse training vectors v_j of dimension N (entries bounded by r_max, normalized), output an index j and an estimate of max_j |<u|v_j>|^2 within additive error ε with success probability ≥ 1−δ.",
+    "Input access": "Audit promise (rule 1(d)): explicit classical data in memory, addressable by (j,i) (analogue of O) and by (j,ℓ) for the ℓ-th nonzero location (analogue of F). The quantum side must build its oracle or qRAM from these data. Source model: coherent oracles O and F, assumed provided (qRAM suggested).",
+    "Output and accuracy": "Classical index plus scalar estimate of the maximum squared inner product; additive error ε (fixed); failure probability δ (fixed); worst case over the admissible class.",
+    "Quantum primitive / cost": "Oracle model: 1080·√M·⌈4π(π+1)d²r_max⁴/ε⌉·⌈ln(81M(ln M+γ)/δ)/(2(8/π²−1/2)²)⌉ queries to O,F = O(√M log(M/δ)/ε) when d·r_max² = O(1) [S1 Thm 1]. End to end with explicit data: Ω(M) reads for every hybrid procedure (Prop. 3); the source route additionally needs Ω(M·d) qRAM/oracle construction plus an unspecified per-query cost.",
+    "Classical comparator / cost": "Assembled procedure (own derivation): the source's unbiased sampling estimator [S1 Sec. VI, eq. 8] on 2M signed arms combined with median elimination [S2]: O((M/ε²)log(1/δ)) word operations = O(M) at fixed ε, δ and d·r_max² = O(1). Lower bound (own derivation, OR embedding): ≥ (1−2δ)M reads for every classical procedure. Direct calculation O(Md) and the source's Monte Carlo O(M d² r_max⁴/ε²) were also considered.",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(ii) parameter-restricted",
+    "Logical scope": "Every hybrid procedure on the reference machine with explicit classical input (Prop. 3), worst-case cost, fixed ε and δ, instances with d·r_max² = O(1), M growing; resource: end-to-end logical work. Separately, the source's coherent-oracle query model gives a certified quadratic query separation (Ω(M) classical vs O(√M log M) quantum).",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "The polynomial (near-quadratic) query reduction survives only in the coherent-oracle query model. Under explicit classical data it collapses to an O(1) end-to-end ceiling (interface cost). The abstract's 'exponential or even super-exponential' reductions rest on comparison with direct O(NM) calculation and are not supported against N-independent sampling comparators (classical baseline / contract).",
+    "Scientific cautions": "The classical upper bound comes from an assembled procedure (sampling estimator plus median elimination) and is not a published best-known certificate. The Ω(M) classical lower bound is an own derivation via an OR embedding on a flat-vector subfamily. The oracle and qRAM implementation costs are not specified by the source. The ceiling assumes fixed ε; for ε = Θ(N^{-1/2}) only a route-specific ceiling is established. The cost carries a d²r_max⁴ factor that erodes the quantum bound for concentrated vectors. The journal page range given in the INPUT (316–356) differs from arXiv's 0318–0358. LLM assessment pending human review.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.26421/QIC15.3-4-7; arXiv:1401.2142",
+    "Speedup ceiling": "S_E2E = O(1) for every hybrid procedure with explicit classical data (U_C = O(M), L_Q ≥ (1−2δ)M) at fixed ε, δ and d·r_max² = O(1); route-specific S = O(1/(d ε²)) for the qRAM-construction route.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query-model type: queries to O,F (coherent quantum) vs classical queries to the same entries, worst case. End-to-end: logical work on the reference machine with explicit classical data.",
+    "Type evidence": "Query model: L_C = (1−2δ)M (own, OR embedding), U_Q = O(√M log(M/δ)/ε) [S1 Thm 1], L_Q = Ω(√M) [S5; S4 cited in S1]; S = Θ̃(√M), g = 1/2, k = 2 (quadratic) at fixed ε. End to end: only an O(1) ceiling; Θ(1) is not certified because the source route may be slower than classical (ratio → 0 as d grows).",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Explicit classical input data (rule 1(d) audit promise) restricted to d·r_max² = O(1), fixed ε and δ, with M as the growing size."
+   },
+   "taxonomy": {
+    "task_family": "Machine learning and data analysis: distance-based classification",
+    "subfamily": "Nearest-neighbour search: maximum inner-product value and index estimation"
+   },
+   "nominal_claim": {
+    "statement": "In the worst case the quantum algorithms give polynomial reductions in query complexity relative to the corresponding classical algorithm (near-quadratic advantages over Monte Carlo); in certain cases exponential or even super-exponential reductions over the classical analogue.",
+    "source": "Wiebe, Kapoor, Svore, QIC 15(3&4) 2015, abstract and Sec. II/VI, Table I [S1]",
+    "claimed_type": "Polynomial (worst case); Superpolynomial in certain cases",
+    "claimed_resource": "Queries to the input oracles O and F"
+   },
+   "contract": {
+    "task": "Return an index j* and an estimate of max_j |<u|v_j>|^2 within additive ε.",
+    "claim_under_test": "A polynomial reduction of the cost of nearest-neighbour (max inner product) estimation relative to classical methods.",
+    "input": {
+     "classical": "Explicit sparse-row storage of u and v_1..v_M in memory; O(1)-time read of v_ji by coordinate and of the ℓ-th nonzero location.",
+     "quantum": "The same explicit classical data; coherent oracles O and F must be implemented from them (qRAM build or active lookup), charged on the reference machine. The source's coherent-oracle model is retained as a separate query-model comparison."
+    },
+    "output": "Classical index plus classical scalar estimate.",
+    "accuracy": "Additive error ε on |<u|v_j>|^2 (fixed constant ε < 1/2).",
+    "reliability": "Success probability ≥ 1−δ, δ fixed < 1/2.",
+    "instances": {
+     "N": "Size index M (number of training vectors). The dimension N and sparsity d are explicit parameters; N may grow independently.",
+     "family": "Normalized d-sparse vectors with |v_ji| ≤ r_max and d·r_max² = O(1). This includes flat vectors (d = N, r_max = N^{-1/2}).",
+     "parameters_and_scaling": "M grows; ε, δ fixed; d·r_max² = O(1); N, d free (do not enter the restricted costs except through quantum data loading Ω(Md)); output length O(log M + log 1/ε) bits; data-register width O(log(NM/ε)) qubits plus arithmetic [S1 Table I caption]."
+    },
+    "workload": "One test vector and one query task (M_tasks = 1); training-set access structures are not amortized over many test vectors.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine. A secondary comparison is made in the query model (oracle calls).",
+     "statistic": "Worst case over instances; success probability ≥ 1−δ."
+    },
+    "comparator": "Assembled classical procedure: sampling estimator [S1 eq. 8] plus median elimination [S2]. Also considered: direct calculation O(Md), the source's Monte Carlo O(M d² r_max⁴/ε²) with a union bound.",
+    "route": "Source route: qRAM/oracle built from the data, then Dürr–Høyer minimum finding over coherent amplitude estimation with coherent majority voting [S1 Thm 1, App. B]."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Proposition 3 (classical-access transfer) applied to the source task under the rule 1(d) classical-data interface"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None required: data are supplied explicitly in classical memory (no case (i)–(iii) cost).",
+     "number_of_runs": "R_C = 1 (a single adaptive median-elimination run)",
+     "cost_per_run": "O((M/ε²)·log(1/δ)) samples. Each sample: draw ℓ ∈ [d], read the location f(j,ℓ) and the entries v_j,f and u_f, multiply and rescale (O(1) word operations). Values are bounded by d·r_max² = O(1). Own derivation from [S1 eq. 8] and [S2 median elimination, ε-optimal arm with O((n/ε²)log(1/δ)) pulls].",
+     "postprocessing": "O(log(1/δ)/ε²) extra samples to re-estimate the chosen arm, then square the estimate: O(1) for fixed ε, δ.",
+     "total": "U_C = O((M/ε²)log(1/δ)) = O(M) word operations (own derivation). L_C ≥ (1−2δ)M reads for every classical procedure (own derivation, OR embedding with v_j ∈ {u, w}). Hence C_C = Θ(M)."
+    },
+    "quantum": {
+     "construction": "Case (iii) data-dependent: a qRAM or oracle answering arbitrary superposed (j,i) queries must encode all stored nonzero entries, so Ω(M·d) reads/writes, which is Ω(MN) for flat vectors. The qRAM hardware cost is not specified by the source. Universal floor: ≥ (1−2δ)M reads for every hybrid procedure (Prop. 3).",
+     "number_of_runs": "1 (Theorem 1 includes failure-probability control via coherent majority voting and the Dürr–Høyer rank analysis).",
+     "cost_per_run": {
+      "preparation": "Uniform superposition over M indices (Lemma 6), O(log M) gates per use; state preparation via 3 oracle calls (Lemma 10).",
+      "primitive": "Dürr–Høyer search with O(√M) iterations. Each iteration runs coherent amplitude estimation with R = ⌈4π(π+1)d²r_max⁴/ε⌉ and O(log(M/δ)) coherent repetitions for the median. Total oracle calls: 1080·√M·⌈4π(π+1)d²r_max⁴/ε⌉·⌈ln(81M(ln M+γ)/δ)/(2(8/π²−1/2)²)⌉ [S1 Thm 1]. Oracle calls are charged as queries in the source; their implementation cost c_q per call is unspecified (qRAM assumed, or active lookup O(M·d) word-controlled operations per call).",
+      "measurement": "Measure index and value registers: O(log M + log(1/ε)) single-qubit measurements."
+     },
+     "postprocessing": "O(1) classical work to report the index and value.",
+     "total": "C_Q ≥ Ω(M·d) (construction) + O(√M log(M/δ) d² r_max⁴/ε)·c_q + O(log M). The construction term dominates for this route. Lower bound for all hybrid procedures: (1−2δ)M reads (Prop. 3). Shared dependency: the classical reads that build the oracle are charged once, under construction, and not again per query."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial reduction of query complexity (source's oracle model)",
+     "comparator": "Every classical query algorithm with access to the classical analogues of O and F",
+     "L_C": "(1−2δ)M queries (own derivation: OR embedding on flat vectors, ε < 1/2)",
+     "U_C": "O((M/ε²)log(1/δ)) queries (own derivation from S1 eq. 8 and S2)",
+     "L_Q": "Ω(√M) queries (OR lower bound S5; Nayak–Wu minimum-finding bound cited in S1)",
+     "U_Q": "1080√M⌈4π(π+1)d²r_max⁴/ε⌉⌈ln(81M(ln M+γ)/δ)/(2(8/π²−1/2)²)⌉ = O(√M log(M/δ)/ε) [S1 Thm 1]",
+     "inequality_for_S": "S_query ≥ L_C/U_Q = Ω(√M/log M) at fixed ε, δ",
+     "propositions_used": [
+      "evidence-to-claim matrix: L_C and U_Q"
+     ],
+     "scope": "Coherent-oracle query model, worst case, d·r_max² = O(1), fixed ε and δ",
+     "assumptions": "Oracles O and F are provided at unit cost; classical side queries the same entries",
+     "verdict": "Established advantage",
+     "ceiling": "S_query = O(√M) up to ε factors (U_C/L_Q)",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "The OR embedding makes every classical procedure read Ω(M) entries, while Theorem 1 gives O(√M log M) quantum queries. The ratio diverges as M^{1/2−o(1)} against a classical cost of Θ(M), giving g = 1/2 (quadratic). This holds only in the source's oracle model."
+    },
+    {
+     "claim": "End-to-end advantage with explicit classical training data (record verdict)",
+     "comparator": "Assembled classical procedure: sampling estimator plus median elimination",
+     "L_C": "(1−2δ)M reads (own derivation)",
+     "U_C": "O((M/ε²)log(1/δ)) = O(M) word operations (own derivation from S1, S2)",
+     "L_Q": "(1−2δ)M reads for every hybrid procedure (Prop. 3 with R_δ(f) ≥ R_δ(OR_M))",
+     "U_Q": "Not established (qRAM construction Ω(Md) plus an unspecified per-query cost for the source route)",
+     "inequality_for_S": "S_E2E ≤ U_C/L_Q = O((1/ε²)log(1/δ)) = O(1)",
+     "propositions_used": [
+      "Proposition 1",
+      "Proposition 3"
+     ],
+     "scope": "Every hybrid procedure on the reference machine with explicit classical data; worst case; fixed ε, δ; d·r_max² = O(1)",
+     "assumptions": "The coprocessor receives data only through controller-issued operations after memory reads (no preloaded qRAM)",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1) (parameter-restricted: ε, δ, d·r_max² fixed)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Prop. 3 transfers the classical randomized query lower bound R_δ(f) ≥ (1−2δ)M to every hybrid procedure. Combined with the admissible classical upper bound O(M), this bounds the ratio by a constant depending only on ε and δ. Θ(1) is not certified."
+    },
+    {
+     "claim": "End-to-end cost of the source's qRAM route",
+     "comparator": "Same classical procedure",
+     "L_C": "(1−2δ)M",
+     "U_C": "O((M/ε²)log(1/δ))",
+     "L_Q": "Ω(M·d) for the route (construction of a coherent oracle over all stored entries)",
+     "U_Q": "Not established (per-query qRAM cost unspecified)",
+     "inequality_for_S": "S_route ≤ O(1/(d·ε²)·log(1/δ))",
+     "propositions_used": [
+      "construction case (iii)",
+      "Proposition 4"
+     ],
+     "scope": "Specific route evaluated in S1 with oracles built from explicit data",
+     "assumptions": "The oracle must answer arbitrary superposed (j,i) queries, so all stored entries are written",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1/d); tends to 0 for growing d (e.g. Ω(MN) vs O(M) for flat vectors)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The construction component alone is at least Md, which exceeds the classical cost O(M) by a factor of d."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction/data loading (qRAM or oracle build from explicit data)",
+      "cost": "Ω(M·d); universal floor (1−2δ)M reads",
+      "S_j": "O(1/d) for the route; O(1) for every hybrid procedure"
+     },
+     {
+      "name": "Quantum processing (Dürr–Høyer + amplitude estimation)",
+      "cost": "O(√M log(M/δ)/ε)·c_q, with c_q unspecified",
+      "S_j": "Ω(√M/log M)/c_q"
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(log M + log 1/ε)",
+      "S_j": "Θ(M/log M)"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(1)",
+      "S_j": "Θ(M)"
+     }
+    ],
+    "dominant_component": "Construction/data loading: Ω(M·d) for the source route, against a classical cost of Θ(M); for every hybrid procedure, ≥ (1−2δ)M reads.",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (reading Ω(M) training entries, paid by both sides)",
+     "Route-specific interface bottleneck (qRAM construction Ω(Md) and unspecified per-query access)",
+     "Unfavorable scaling (d² r_max⁴ factor for concentrated vectors; ε = Θ(N^{-1/2}) regime)",
+     "Classical competition (N-independent sampling and median elimination versus direct O(NM) baseline)"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "N. Wiebe, A. Kapoor, K. M. Svore, Quantum algorithms for nearest-neighbor methods for supervised and unsupervised learning, Quantum Inf. Comput. 15(3&4) (2015)",
+     "identifier": "doi:10.26421/QIC15.3-4-7; arXiv:1401.2142v2",
+     "locator": "Abstract; Sec. II (oracles O, F; qRAM remark); Theorem 1 (Sec. III); Theorem 2 (Sec. IV); Sec. VI eq. 8 and Table I; Corollary 3 (Sec. VII); App. B (Lemmas 6, 7, 10, 11, eqs. B15–B18); App. D",
+     "supports": "Quantum query upper bounds, oracle model, classical Monte Carlo estimator, nominal claim",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML of v2; the journal PDF was not consulted)"
+    },
+    {
+     "id": "S2",
+     "reference": "E. Even-Dar, S. Mannor, Y. Mansour, Action elimination and stopping conditions for the multi-armed bandit and reinforcement learning problems, JMLR 7 (2006); COLT 2002 version 'PAC bounds for multi-armed bandit and Markov decision processes'",
+     "identifier": "JMLR v7 evendar06a",
+     "locator": "Median elimination: ε-optimal arm with O((n/ε²)log(1/δ)) pulls",
+     "supports": "Classical upper bound U_C for the assembled comparator",
+     "status": "Consulted only through search-result summaries; the full text was not read"
+    },
+    {
+     "id": "S3",
+     "reference": "C. Dürr, P. Høyer, A quantum algorithm for finding the minimum",
+     "identifier": "arXiv:quant-ph/9607014",
+     "locator": "Cited in S1 Lemma 7",
+     "supports": "Minimum-finding cost",
+     "status": "Cited in S1, not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Nayak, F. Wu, The quantum query complexity of approximating the median and related statistics, STOC 1999",
+     "identifier": "arXiv:quant-ph/9804066",
+     "locator": "Cited in S1 for an Ω(√M) minimum-finding lower bound",
+     "supports": "Quantum query lower bound for minimum finding",
+     "status": "Cited in S1, not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "C. H. Bennett, E. Bernstein, G. Brassard, U. Vazirani, Strengths and weaknesses of quantum computing, SIAM J. Comput. 26 (1997)",
+     "identifier": "arXiv:quant-ph/9701001",
+     "locator": "Ω(√M) quantum query lower bound for OR/search",
+     "supports": "L_Q in the query model via OR embedding",
+     "status": "Standard result, not consulted in this run"
+    },
+    {
+     "id": "S6",
+     "reference": "S. Mannor, J. N. Tsitsiklis, The sample complexity of exploration in the multi-armed bandit problem, JMLR 5 (2004)",
+     "identifier": "JMLR v5",
+     "locator": "Lower bound matching median elimination",
+     "supports": "Context for the optimality of the classical sampling comparator",
+     "status": "Seen in search results only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle/qRAM implementation cost",
+     "reason": "S1 assumes the oracles are provided and gives no gate or time cost for O and F.",
+     "evidence_needed": "A per-query cost model and a construction cost for a coherent memory holding M·d entries"
+    },
+    {
+     "field": "Varying-accuracy regime (ε = Θ(N^{-1/2}), the source's 'typical' case)",
+     "reason": "Prop. 3 yields only Ω(max{M, min(N, ε^-2)}), while the classical upper bound is O(M·min(N, ε^-2)); there is no universal ceiling.",
+     "evidence_needed": "A randomized query lower bound of Ω(M·min(N, ε^-2)) for the composed task (OR/max of inner-product estimation)"
+    },
+    {
+     "field": "Published best-known classical algorithm with tight cost",
+     "reason": "The classical comparator is assembled (S1 estimator + S2); it gives U_C but not L_bk.",
+     "evidence_needed": "A published analysis of classical approximate maximum inner-product search under the same accuracy notion"
+    },
+    {
+     "field": "Θ(1) certification of the end-to-end ratio",
+     "reason": "Only an O(1) ceiling is established; the source route may be slower than classical.",
+     "evidence_needed": "A quantum upper bound U_Q = O(M) on the end-to-end route"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V13-1",
+   "field": "Input",
+   "change": "Replace the explicit classical data with a preloaded coherent memory or oracle (the source's O/F model, qRAM present before the task) with a declared per-query cost",
+   "expected_effect": "Prop. 3 no longer applies. The query-model quadratic separation in M (and 1/ε vs 1/ε²) carries over end to end if per-query access is polylogarithmic. This is likely an advantage under a named interface/hardware hypothesis (b) on qRAM."
+  },
+  {
+   "based_on": "V13-1",
+   "field": "Accuracy",
+   "change": "ε = Θ(N^{-1/2}) (the source's 'typical' Haar-random regime, App. D)",
+   "expected_effect": "Classical cost becomes O(MN). The source quotes a quantum O(√(NM)) query cost, so the query-model ratio is about √(MN). With explicit data, the route's construction Ω(MN) gives a route-specific bounded ceiling, and a universal ceiling requires a composed lower bound."
+  },
+  {
+   "based_on": "V13-1",
+   "field": "Instances",
+   "change": "Allow d·r_max² to grow (concentrated or non-flat vectors)",
+   "expected_effect": "The quantum d² r_max⁴/ε factor and the classical d² r_max⁴/ε² variance factor both grow. The quantum advantage in M can be eroded (unfavorable scaling), and direct O(Md) calculation may dominate."
+  },
+  {
+   "based_on": "V13-1",
+   "field": "Route",
+   "change": "Euclidean-distance/centroid method (S1 Theorem 2, O(√M' log M' d r_max²/ε) queries over M' clusters)",
+   "expected_effect": "Different task (nearest centroid, normalized distance). The query model gives a √M' advantage; with explicit data, Prop. 3 and the loading costs again bound the end-to-end ratio."
+  },
+  {
+   "based_on": "V13-1",
+   "field": "Output",
+   "change": "Quantum k-means iteration (S1 Corollary 3), with centroid output",
+   "expected_effect": "Centroids are not output classically; the source notes that tomography would be prohibitively expensive. A classical-output contract adds readout costs that likely remove the advantage."
+  },
+  {
+   "based_on": "V13-1",
+   "field": "Comparator",
+   "change": "Quantum-inspired/dequantized classical algorithms with ℓ2-norm sample-and-query access (e.g. Tang 2019 and successors)",
+   "expected_effect": "Under sampling access, classical inner-product estimation costs O(1/ε²) independently of d·r_max². This strengthens classical competition in the oracle-type contract."
+  },
+  {
+   "based_on": "V13-1",
+   "field": "Output",
+   "change": "Return only the classification label (decision), with a margin promise between classes",
+   "expected_effect": "Same costs up to constants under a margin ≥ ε. Without a margin, the decision is ill-posed at finite accuracy."
+  }
+ ]
+}

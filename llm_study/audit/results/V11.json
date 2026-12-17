@@ -1,0 +1,492 @@
+{
+ "written_assessment": "Record V11-1. Quantum recommendation systems (Kerenidis–Prakash), source contract on the preloaded data structure. Verdict: No claimed advantage within scope, tier (i) route-specific. The task is to output one item sampled, for a typical user i, from row i of a thresholded low-rank approximation T̂ of the m×n user–item matrix. The quantum side reads the entries through the binary-tree data structure of Kerenidis–Prakash (Theorem 5.1, arXiv:1603.08675v3) using QRAM. The classical comparator is Tang's quantum-inspired algorithm (arXiv:1807.04271; STOC 2019). It reads the same tree as a classical structure, with sample-and-query operations that each cost O(log mn) (Proposition 3.2). The assessment fixes N = mn and holds k, ε, the subsampling probability p, and therefore ‖T‖_F/σ = O(√k/(ε√p)), constant as N grows, with m ≤ poly(n). These are the conditions under which the source says its online time \"can be viewed as exponentially smaller\" than classical time (Sec. 1.2). The comparison is in end-to-end logical work. The data structure is a shared input whose O(w log²(mn)) construction is maintained online in the source's model, so the classical comparator pays it as well. The quantum route does not output a quantum state: measuring the projected state gives one sample, so the output is a classical sample with total-variation accuracy, and that is the readout this comparison requires.\n\nThe quantum upper bound is U_Q = O(polylog(mn)·poly(k)) expected time for a (1−ξ)(1−δ−ζ) fraction of users (Theorem 6.1, built on QSVE in Theorem 5.2 and Theorem 5.4). It holds only if each call to Ũ or Ṽ costs polylog(mn). That is a QRAM architecture assumption. On the reference machine, where the coprocessor gets data only through operations issued by the controller, an active lookup over the w stored entries costs Ω(w) per call. Tang's Theorem 2 gives an admissible classical upper bound U_C = O(poly(k, 1/ε, ‖A_i‖/‖D_i‖)·polylog(mn, 1/δ)). In the formal analysis (Sec. 4.3) the time is Õ(‖A‖_F^24/(σ^24 ε^12 η^6)), and the query count is independent of mn. For fixed parameters this is O(log^a(mn)) with a fixed exponent a. The lower bound on the quantum route is derived here from the route's own structure; it is not a source result. The route prepares a row state on ⌈log₂ n⌉ data qubits and measures that register, and each operation acts on O(1) qubits, so L_Q^route = Ω(log n) = Ω(log mn). Therefore S_E2E ≤ U_C/L_Q = O(log^(a−1)(mn)). Rewriting this in terms of the classical cost gives S ≤ O(C_C^(1−1/a)), so g ≤ 1 − 1/a < 1. This rules out the superpolynomial (\"exponential\") type claimed nominally, for this route. The ceiling does not depend on the QRAM premise, because removing QRAM only makes the quantum cost larger. In the query model, both sides make a number of data-structure calls that does not depend on mn when the parameters are fixed. The query-model type is therefore not determined, with at most a bounded or polylogarithmic ceiling. The end-to-end type is also not determined: the evidence gives only a ceiling, and a polylogarithmic gain relative to the classical cost is not ruled out.\n\nThe limiting mechanism is classical competition. The source's nominal claim compares against classical methods that reconstruct the matrix in poly(mn) preprocessing time (Sec. 1). Once the classical side is given the same ℓ₂-sampling data structure, that baseline no longer applies, so the discrepancy comes from the classical baseline. The later comparators narrow the gap in the parameters but do not change the dependence on dimension. Chia et al. (arXiv:1910.06151, Fig. 1) give about ‖A‖_F^6‖A‖^10/(σ^16 ε^6). Chepurko et al. (arXiv:2011.04125) reach about ‖A‖_F^6/(σ^6 ε^6), a figure known here only as Chia et al. attribute it. What remains open is a polynomial gap in k, 1/ε and ‖A‖_F/σ: about ‖A‖_F/σ with polylog(1/ε) on the quantum side against powers of these parameters on the classical side, and only upper bounds exist on both sides. That regime is listed as a candidate variant. Settling it would need classical lower bounds in the sample-and-query model and a lower bound on the quantum route.\n\nRecord V11-2. Controlled variant of V11-1 (changed fields: Input, Output). The user–item table is stored explicitly in the controller's classical memory as an m×n array, with N = mn cells. Any access structure must be built fresh for the instance, and the output is a single recommended item. Verdict: No claimed advantage within scope, tier (i) route-specific, with a bounded speedup ceiling for fixed k, ε and p. In the Kerenidis–Prakash route, every call to Ũ or Ṽ requires first building the tree, and loading it into QRAM under the source's assumption. That construction is data-dependent (case iii). Locating the w nonzero entries requires reading all mn cells, and storing them costs O(log²(mn)) per entry (Theorem 5.1). So C_Q^build = Ω(mn), and C_Q^E2E = Ω(mn) + O(w log²(mn)) + polylog(mn) under QRAM. Without QRAM, active lookups add Ω(w) per call.\n\nOn the classical side, the matched procedure is assembled from published methods; it is an upper bound, not a best-known certificate. It reads the array once, builds sample-and-query access with row prefix sums and a prefix sum over row norms (O(mn) word operations at polylogarithmic precision overhead, an own derivation), and then runs Tang's algorithm in poly(k, 1/ε, ‖A_i‖/‖D_i‖)·polylog(mn). This gives U_C = O(mn) for fixed parameters, or more generally O(mn + poly(params)·polylog(mn)). Hence S_E2E ≤ U_C/L_Q^route = O(1), and this holds whenever poly(params) = O(mn/polylog(mn)). The query-model comparison is not changed by the construction cost, but the end-to-end account is now dominated by reading the explicit table. The fact that a single recommended item is a short output adds no output-side bound.\n\nThe controlling cost is the interface: building the access structure from explicit data. In this variant it is classified as specific to the quantum route, because no lower bound shows that every hybrid procedure must read Ω(mn) cells. Proposition 2 or 3 would give such a bound if the task had common-witness sensitivity. However, the accuracy notion inherited from the sources, Frobenius closeness ‖T − T̂‖_F ≤ O(ε)‖T‖_F with guarantees for typical users, does not give single-cell sensitivity for one fixed user. For a row carrying less than an ε fraction of the Frobenius mass, the per-user guarantee is nearly vacuous. A task-wide tier (ii) would need a randomized query lower bound of Ω(mn) for the typical-user recommendation relation, transferred through Proposition 3. The nominal polylogarithmic online time does not survive end to end under fresh construction from explicit data. The source of the discrepancy is the interface cost, which the source sets aside by assuming the data structure is maintained as entries arrive.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V11-1",
+    "Algorithm": "Quantum recommendation systems (Kerenidis–Prakash, ITCS 2017; arXiv:1603.08675v3): QSVE-based projection onto the top singular subspace of a subsampled preference matrix, followed by measurement",
+    "Family": "Quantum machine learning / QRAM-based quantum linear algebra",
+    "Record class": "Documented",
+    "In 100-case sample": "Not documented",
+    "Task": "For a user i, output one item sampled from (a distribution close to) row i of a thresholded low-rank approximation T̂ of the m×n user–item preference matrix T (observed through a p-subsample), with the guarantee holding for typical users.",
+    "Input access": "The revealed entries are stored in the Kerenidis–Prakash binary-tree data structure in classical memory (size O(w log²(mn)), maintained online at O(log²(mn)) per entry). Quantum: QRAM-based maps Ũ, Ṽ at polylog(mn) per call (Thm 5.1, architecture assumption). Classical: the same tree used as sample-and-query access at O(log mn) per operation (Tang Prop. 3.2).",
+    "Output and accuracy": "One classical sample (an item index) from row i of a matrix D with ‖D − T_k-type approximation‖_F ≤ O(ε)‖T‖_F, within total-variation error ε. Success probability ≥ 1 − 1/poly(n) (quantum) or 1 − (mn)^−Θ(1) (Tang Thm 2), for a (1−ξ)(1−δ−ζ) fraction of users.",
+    "Quantum primitive / cost": "Row-state preparation via QRAM, QSVE at precision ~σ/‖A‖_F (Thm 5.2, O(polylog(mn)/ε)), projection with an expected number of repetitions ‖T_i‖²/‖proj‖², then measurement. Expected time O(polylog(mn)·poly(k)) (Thm 6.1) under QRAM. Route lower bound Ω(log n) operations (own derivation from register width).",
+    "Classical comparator / cost": "Tang 2019 quantum-inspired algorithm on the same data structure: O(poly(k,1/ε,‖A_i‖/‖D_i‖)·polylog(mn,1/δ)) (Thm 2); formal time Õ(‖A‖_F^24/(σ^24 ε^12 η^6)) (Sec. 4.3). Improved by Chia et al. 2020 (~‖A‖_F^6‖A‖^10/(σ^16 ε^6)) and Chepurko et al. (~‖A‖_F^6/(σ^6 ε^6), as attributed by Chia et al.). Upper bounds only.",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "End-to-end logical work on the reference machine, comparing the evaluated KP route with Tang's specific classical procedure (an admissible upper bound). N = mn; k, ε, p and ‖T‖_F/σ fixed; m ≤ poly(n); data structure supplied as a shared input. Within this scope the superpolynomial (exponential) type is excluded for the KP route; a polynomial gain relative to the classical cost is not excluded.",
+    "Limiting mechanism": "Classical competition",
+    "Nominal-claim discrepancy": "The nominal claim of a polylog(mn) online time that is exponentially smaller than classical time does not survive as a superpolynomial type, either in queries or end to end. It rested on a classical baseline (poly(mn) matrix reconstruction) that lacked the ℓ2-sampling access the quantum route uses through QRAM. With matched sample-and-query access (Tang), both sides are polylog(mn). Only a polynomial gap in k, 1/ε and ‖A‖_F/σ remains, and it is unresolved.",
+    "Scientific cautions": "U_Q relies on the unproven QRAM interface assumption (polylog(mn) per coherent access). Without QRAM, active lookup costs Ω(w) per call and the quantum route is slower than the classical one. Statistics differ: KP gives expected time for typical users, Tang gives high-probability bounds; the bounds are converted with Markov at a constant factor. L_Q^route = Ω(log n) is an own derivation from the route's register width, not a source theorem. Tang's informal and formal runtimes differ by an ‖A_i‖²/‖D_i‖² factor (Sec. 1.3 vs 4.3). The Chepurko et al. runtime was not verified in that paper itself. No classical lower bound in the sample-and-query model was found, so the residual polynomial gap is undetermined.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.4230/LIPIcs.ITCS.2017.49; arXiv:1603.08675; comparator arXiv:1807.04271 (doi:10.1145/3313276.3316310); arXiv:1910.06151 (doi:10.1145/3357713.3384314); arXiv:2011.04125",
+    "Speedup ceiling": "S_E2E ≤ U_C/L_Q^route = O(log^(a−1)(mn)) for fixed k, ε, p, where a is the fixed polylog exponent of Tang Thm 2. Equivalently S ≤ O(C_C^(1−1/a)), so g ≤ 1 − 1/a < 1 for the KP route.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (word-RAM plus coprocessor, with the QRAM access cost taken from the source's architecture assumption); query model = calls to Ũ/Ṽ vs sample-and-query operations on the same tree.",
+    "Type evidence": "Only upper bounds on both sides, plus a route-specific lower bound Ω(log n). This gives a ceiling g ≤ 1 − 1/a, not a type. In the query model both counts are independent of mn for fixed parameters, so the type is not determined.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "N = mn with k, ε, p (hence ‖T‖_F/σ) fixed and m ≤ poly(n), the regime in which the source states its exponential comparison; the classical side receives the stored tree as classical sample-and-query access (audit promise replacing QRAM access)."
+   },
+   "taxonomy": {
+    "task_family": "Low-rank matrix sampling / quantum linear algebra on classical data",
+    "subfamily": "Recommendation: sample from a row of a low-rank approximation"
+   },
+   "nominal_claim": {
+    "statement": "First algorithm for recommendation systems that runs in time polylogarithmic in the matrix dimensions, O(poly(k)·polylog(mn)). Online time can be viewed as exponentially smaller than classical time (poly(mn) preprocessing, O(nk) online) if k is a small constant and m, n are of the same order.",
+    "source": "Kerenidis & Prakash, arXiv:1603.08675v3, abstract and Sec. 1.2; field 7 of the input: not specified",
+    "claimed_type": "Superpolynomial (exponential in the matrix dimensions)",
+    "claimed_resource": "Running time (online recommendation time; data structure assumed maintained)"
+   },
+   "contract": {
+    "task": "Recommendation sampling for a typical user from a thresholded low-rank approximation of the subsampled preference matrix",
+    "claim_under_test": "Superpolynomial (exponential) end-to-end speedup of the KP route over the best documented classical method with matched access",
+    "input": {
+     "classical": "Classical memory holding the KP/Tang binary-tree structure over the w revealed entries; sample-and-query operations at O(log mn) word operations each",
+     "quantum": "QRAM access to the same tree: Ũ:|i⟩|0⟩→|i⟩|A_i⟩, Ṽ:|0⟩|j⟩→|Ã⟩|j⟩ at polylog(mn) per call (Thm 5.1; architecture assumption)"
+    },
+    "output": "One item index (classical sample) for user i",
+    "accuracy": "Total-variation distance ε to the row distribution of a matrix D with ‖D − T_approx‖_F ≤ O(ε)‖T‖_F (KP Thm 4.3: ≤ 9ε‖T‖_F)",
+    "reliability": "Success probability ≥ 1 − 1/poly(n) (KP) or 1 − (mn)^−Θ(1) (Tang), for a (1−ξ)(1−δ−ζ) fraction of users",
+    "instances": {
+     "N": "N = mn (matrix cells)",
+     "family": "m×n preference matrices, approximately low rank k, subsampled with probability p, satisfying the norm condition of KP Thm 4.3",
+     "parameters_and_scaling": "k, ε, p fixed; σ = √(μ/k)‖Â‖_F with μ = ε²p/2, so ‖T‖_F/σ = O(√k/(ε√p)) fixed; w ≤ mn varies; m ≤ poly(n); b = O(log mn) bits per entry; output length one word"
+    },
+    "workload": "M = 1: one recommendation for one user; data structure pre-existing (maintained online)",
+    "resource": {
+     "measure": "End-to-end logical work (also reported: query counts)",
+     "statistic": "Expected cost for typical users (KP); high-probability bound (Tang)"
+    },
+    "comparator": "Tang 2019 (verified locators); improved quantum-inspired methods Chia et al. 2020 and Chepurko et al. 2022 noted",
+    "route": "KP Algorithm 1 / Algorithm 2 with QSVE and QRAM-based state preparation"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract with audit restriction)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Matrix of evidence: U_C (Tang) / L_Q (route) ceiling; classical competition"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(w log(mn)) to O(w log²(mn)) to build the tree",
+      "case": "(iii) data-dependent, but supplied as the shared input in this contract (maintained online), so excluded from the per-instance comparison on both sides",
+      "evidence": "S1 Thm 5.1; S2 Lemma 3.1/Prop 3.2"
+     },
+     "number_of_runs": "1 (success amplification adds O(log 1/δ) factors, S2)",
+     "cost_per_run": {
+      "expression": "Õ(‖A‖_F^24/(σ^24 ε^12 η^6)) sample-query operations × O(log mn) each; Thm 2: O(poly(k,1/ε,‖A_i‖/‖D_i‖)·polylog(mn,1/δ))",
+      "unit": "word-RAM operations",
+      "conditions": "Fixed parameters give O(log^a(mn))",
+      "evidence": "S2 Thm 2, Sec. 4.3, Prop 3.2 (source result)"
+     },
+     "postprocessing": "Included in the run (output of the sampled index)",
+     "total": "U_C = O(polylog(mn)) for fixed k, ε, p (upper bound, specific procedure)"
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Same tree as the classical side plus QRAM availability",
+      "case": "(iii) shared input; QRAM loading assumed part of the architecture",
+      "evidence": "S1 Thm 5.1"
+     },
+     "number_of_runs": "Expected O(‖T_i‖²/‖T_{≥σ}T_i‖²·√(1/p)) repetitions, giving O(√k) factors (S1 Alg 1, Thm 6.1)",
+     "cost_per_run": {
+      "preparation": "Row/norm state preparation via Ũ, Ṽ: polylog(mn) per call under QRAM (charged at the source's declared implementation cost); Ω(w) per call by active lookup without QRAM",
+      "primitive": "QSVE at precision ~σ/(‖A‖_F): O(polylog(mn)·‖A‖_F/σ) (S1 Thm 5.2, 5.4)",
+      "measurement": "Measurement of ⌈log₂ n⌉ qubits: Θ(log n) operations",
+      "evidence": "S1 Thms 5.1, 5.2, 5.4, 6.1"
+     },
+     "postprocessing": "O(1) words (report the index)",
+     "total": "U_Q = O(polylog(mn)·poly(k)) expected (S1 Thm 6.1) under QRAM; route lower bound L_Q^route = Ω(log n) (own derivation: register width and measurement count)",
+     "shared_dependencies": "Tree construction is charged once, as the shared input; QRAM access cost is counted only inside the preparation term"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup",
+     "comparator": "Tang 2019 (S2) on the same data structure",
+     "L_C": null,
+     "U_C": "O(log^a(mn)) for fixed k, ε, p (S2 Thm 2)",
+     "L_Q": "Ω(log n) for the KP route (own derivation)",
+     "U_Q": "O(polylog(mn)) expected, under QRAM (S1 Thm 6.1)",
+     "inequality_for_S": "S_E2E ≤ U_C/L_Q^route = O(log^(a−1)(mn)) ≤ O(C_C^(1−1/a))",
+     "propositions_used": [
+      "Evidence-to-claim matrix: U_C and L_Q give a ceiling",
+      "Interface ceiling (route-specific)"
+     ],
+     "scope": "KP route only; fixed k, ε, p; m ≤ poly(n)",
+     "assumptions": [
+      "QRAM for U_Q (not needed for the ceiling)",
+      "Constant-factor conversion between expected and high-probability statistics"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "Polylogarithmic in mn; g ≤ 1 − 1/a",
+     "type": "Not determined",
+     "g": "≤ 1 − 1/a (ceiling only)",
+     "k": null,
+     "justification": "Tang's classical algorithm, with the same ℓ2-sampling access, runs in polylog(mn) for fixed parameters. The KP route needs at least log n operations to prepare and measure an index register. The ratio is therefore at most polylogarithmic, which in terms of the classical cost bounds g below 1 and excludes the superpolynomial type for this route. No lower bound covers every quantum procedure, so the negative result is route-specific."
+    },
+    {
+     "claim": "Query-model speedup (data-structure calls)",
+     "comparator": "Tang 2019 query complexity Õ(‖A‖_F^18/(σ^18 ε^8 η^4))",
+     "L_C": null,
+     "U_C": "O(1) in mn for fixed parameters (S2 Sec. 4.3)",
+     "L_Q": "≥ 1 call",
+     "U_Q": "O(poly(k)) calls for fixed ε, p (S1)",
+     "inequality_for_S": "S_query ≤ U_C/1 = O(1) up to log factors",
+     "propositions_used": [
+      "Evidence-to-claim matrix"
+     ],
+     "scope": "Query model of each source",
+     "assumptions": [
+      "Õ may hide log(1/δ) factors"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "Bounded up to polylogarithmic factors in mn",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both query counts are independent of the dimensions when the parameters are fixed, so no dimension-driven query separation exists. The residual polynomial gap in the parameters is undetermined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Quantum preparation (QRAM row and norm states)",
+      "cost": "polylog(mn) per call × O(poly(k)) calls under QRAM",
+      "S_j": "O(polylog(mn)/polylog(mn)): bounded to polylogarithmic"
+     },
+     {
+      "name": "QSVE processing",
+      "cost": "O(polylog(mn)·‖A‖_F/σ)",
+      "S_j": "polylogarithmic at most"
+     },
+     {
+      "name": "Measurement / extraction",
+      "cost": "Θ(log n)",
+      "S_j": "O(log^(a−1)(mn))"
+     }
+    ],
+    "dominant_component": "QSVE with QRAM-based preparation (polylog(mn)·poly(k)), compared with Tang's classical polylog(mn)·poly(k,1/ε,‖A‖_F/σ)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Classical competition (controlling): the dequantized algorithm with matched sampling access removes the dimension-driven separation",
+     "Interface caveat: QRAM assumption needed for U_Q",
+     "Residual polynomial gap in k, 1/ε and ‖A‖_F/σ (undetermined)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "I. Kerenidis, A. Prakash, Quantum Recommendation Systems, ITCS 2017, LIPIcs 67, 49:1–49:21",
+     "identifier": "doi:10.4230/LIPIcs.ITCS.2017.49; arXiv:1603.08675v3",
+     "locator": "Abstract; Sec. 1, 1.2; Thm 4.2, 4.3; Thm 5.1 (A.1); Thm 5.2; Thm 5.4; Alg 1; Thm 6.1",
+     "supports": "Quantum route, data structure, QSVE cost, accuracy, nominal claim",
+     "status": "Provided; consulted (arXiv HTML)"
+    },
+    {
+     "id": "S2",
+     "reference": "E. Tang, A quantum-inspired classical algorithm for recommendation systems, STOC 2019",
+     "identifier": "doi:10.1145/3313276.3316310; arXiv:1807.04271v3",
+     "locator": "Abstract; Thm 1; Thm 2; Sec. 1.3; Sec. 4.3; Lemma 3.1; Prop 3.2",
+     "supports": "Classical U_C with sample-and-query access, O(log mn) per operation",
+     "status": "Consulted (arXiv HTML); not provided"
+    },
+    {
+     "id": "S3",
+     "reference": "N.-H. Chia, A. Gilyén, T. Li, H.-H. Lin, E. Tang, C. Wang, Sampling-based sublinear low-rank matrix arithmetic framework for dequantizing quantum machine learning",
+     "identifier": "arXiv:1910.06151; doi:10.1145/3357713.3384314",
+     "locator": "Fig. 1 (Sec. 1.4), recommendation row",
+     "supports": "Improved classical runtime ~‖A‖_F^6‖A‖^10/(σ^16 ε^6); quantum ~‖A‖_F/σ",
+     "status": "Consulted (abstract and summary table only)"
+    },
+    {
+     "id": "S4",
+     "reference": "N. Chepurko, K. Clarkson, L. Horesh, H. Lin, D. Woodruff, Quantum-inspired algorithms from randomized numerical linear algebra",
+     "identifier": "arXiv:2011.04125",
+     "locator": "Abstract only",
+     "supports": "Faster dynamic classical data structures; runtime ~‖A‖_F^6/(σ^6 ε^6) only as attributed in S3",
+     "status": "Abstract consulted; runtime not verified"
+    },
+    {
+     "id": "S5",
+     "reference": "A. Bakshi, E. Tang, An improved classical singular value transformation for quantum machine learning",
+     "identifier": "arXiv:2303.01492",
+     "locator": "Abstract",
+     "supports": "General classical SVT bound; no recommendation-specific runtime stated",
+     "status": "Abstract consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C",
+     "reason": "No classical lower bound in the sample-and-query model for the recommendation sampling task was found",
+     "evidence_needed": "Classical query lower bound in the SQ model as a function of k, ε and ‖A‖_F/σ"
+    },
+    {
+     "field": "L_Q (task-wide)",
+     "reason": "Only a route-specific Ω(log n) bound is available",
+     "evidence_needed": "Lower bound for every quantum procedure with QRAM access to the tree"
+    },
+    {
+     "field": "QRAM implementation cost",
+     "reason": "Polylog(mn) per call is an architecture assumption",
+     "evidence_needed": "Declared QRAM implementation with operation counts on the reference machine"
+    },
+    {
+     "field": "Exact polylog exponent a in Tang Thm 2",
+     "reason": "Hidden in polylog/Õ notation",
+     "evidence_needed": "Explicit log-factor accounting in S2 Sec. 4.3"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V11-2",
+    "Algorithm": "Quantum recommendation systems (Kerenidis–Prakash) with fresh construction of the access structure from an explicitly stored table",
+    "Family": "Quantum machine learning / QRAM-based quantum linear algebra",
+    "Record class": "Controlled variant",
+    "In 100-case sample": "Not documented",
+    "Task": "Recommend from an explicitly stored matrix: given the m×n user–item table in classical memory and a user i, output one recommended item sampled from row i of a low-rank approximation (same accuracy notion as V11-1).",
+    "Input access": "Explicit controller-classical m×n table (N = mn cells). Neither side has a pre-existing data structure. The quantum route must build the KP tree and load it (QRAM assumed for later access); the classical side reads the array directly.",
+    "Output and accuracy": "One recommended item (one classical sample), TV ε to row i of D with ‖D − T_approx‖_F ≤ O(ε)‖T‖_F; reliability as in V11-1.",
+    "Quantum primitive / cost": "Construction Ω(mn) reads + O(w log²(mn)) insertions (S1 Thm 5.1), then the V11-1 run at polylog(mn)·poly(k) under QRAM.",
+    "Classical comparator / cost": "Own-assembled procedure from published methods: read the array and build prefix-sum sample-and-query access in O(mn), then Tang 2019 in poly(k,1/ε,‖A_i‖/‖D_i‖)·polylog(mn). U_C = O(mn) for fixed parameters (upper bound only).",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "End-to-end logical work, KP route with fresh construction vs an admissible classical upper bound; fixed k, ε, p (bounded whenever poly(params) = O(mn/polylog mn)); M = 1.",
+    "Limiting mechanism": "Route-specific interface bottleneck",
+    "Nominal-claim discrepancy": "The polylog(mn) online time does not survive end to end. Building the access structure from explicit data costs Ω(mn), which caps S at O(1). The source sets this cost aside by assuming the structure is maintained online (interface cost).",
+    "Scientific cautions": "The Ω(mn) floor is route-specific. A task-wide floor via Proposition 2/3 is not established, because the Frobenius-relative, typical-user accuracy notion lacks single-cell common-witness sensitivity for a fixed user; for low-mass rows the per-user guarantee is nearly vacuous. U_C is a procedure assembled for the audit (an upper bound, not L_bk). Finite-precision prefix sums are assumed to cost at most polylogarithmic overhead. Without QRAM, quantum access adds Ω(w) per call, which makes the route worse still.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "Variant of V11-1; doi:10.4230/LIPIcs.ITCS.2017.49; arXiv:1603.08675; arXiv:1807.04271",
+    "Speedup ceiling": "S_E2E ≤ U_C/L_Q^route = O(1 + poly(k,1/ε,‖A‖_F/σ)·polylog(mn)/(mn)) = O(1) for fixed parameters (route-specific bounded ceiling)",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine, construction included (case iii)",
+    "Type evidence": "Bounded ceiling O(1) only; no lower bound certifying Θ(1) or any growing ratio.",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Changed fields Input (explicit controller-classical m×n table with fresh access construction) and Output (one recommended item); all other fields as in V11-1."
+   },
+   "taxonomy": {
+    "task_family": "Low-rank matrix sampling / quantum linear algebra on classical data",
+    "subfamily": "Recommendation from explicit data with construction charged"
+   },
+   "nominal_claim": {
+    "statement": "Same as V11-1: O(poly(k)·polylog(mn)) time, exponentially smaller than classical time for constant k",
+    "source": "S1 abstract, Sec. 1.2",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Running time (online)"
+   },
+   "contract": {
+    "task": "Recommend from an explicitly stored matrix",
+    "claim_under_test": "End-to-end speedup of the KP route including construction of its access structure",
+    "input": {
+     "classical": "Explicit m×n array in controller memory, read at O(1) per word",
+     "quantum": "Coprocessor gets data only via controller-issued operations; KP tree plus QRAM must be built from the array (fresh construction)"
+    },
+    "output": "One recommended item (classical index)",
+    "accuracy": "As V11-1",
+    "reliability": "As V11-1",
+    "instances": {
+     "N": "N = mn table cells",
+     "family": "As V11-1, stored densely",
+     "parameters_and_scaling": "k, ε, p fixed; w ≤ mn nonzeros; m ≤ poly(n)"
+    },
+    "workload": "M = 1; construction charged to this single task",
+    "resource": {
+     "measure": "End-to-end logical work",
+     "statistic": "Worst-case expected (typical users)"
+    },
+    "comparator": "Read the array, build SQ access, run Tang 2019",
+    "route": "KP route with construction of the tree and QRAM loading"
+   },
+   "variant": {
+    "variant_of": "V11-1",
+    "changed_fields": [
+     "Input",
+     "Output"
+    ],
+    "change": "Pre-maintained data structure replaced by an explicit table with fresh access construction; output stated as one recommended item",
+    "cost_effect": "Adds Ω(mn) read and construction cost to the quantum route (and O(mn) to the classical procedure), which dominates the polylog(mn) runs",
+    "proposition_or_mechanism": "Data-dependent construction (case iii): computing state-loading/access parameters from explicit data requires reading all items; route-specific interface ceiling"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(mn) to read the array and compute squared-entry prefix sums per row and over row norms",
+      "case": "(iii) data-dependent",
+      "evidence": "Own derivation; SQ operations as in S2 Prop 3.2"
+     },
+     "number_of_runs": "1",
+     "cost_per_run": {
+      "expression": "poly(k,1/ε,‖A_i‖/‖D_i‖)·polylog(mn) (S2 Thm 2), with sampling by binary search O(log mn)",
+      "unit": "word-RAM operations",
+      "conditions": "fixed parameters",
+      "evidence": "S2"
+     },
+     "postprocessing": "O(1)",
+     "total": "U_C = O(mn + poly(params)·polylog(mn)) = O(mn) for fixed parameters"
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Ω(mn) reads + O(w log²(mn)) insertions + QRAM loading (cost under assumption)",
+      "case": "(iii) data-dependent",
+      "evidence": "S1 Thm 5.1; methodology rule that loading parameters require reading all items"
+     },
+     "number_of_runs": "As V11-1",
+     "cost_per_run": {
+      "preparation": "polylog(mn) per QRAM call (assumption); Ω(w) per call by active lookup",
+      "primitive": "QSVE O(polylog(mn)·‖A‖_F/σ)",
+      "measurement": "Θ(log n)",
+      "evidence": "S1"
+     },
+     "postprocessing": "O(1)",
+     "total": "C_Q ≥ L_Q^route = Ω(mn); U_Q = O(mn + w log²(mn) + polylog(mn)·poly(k)) under QRAM",
+     "shared_dependencies": "The array is read once by each side; on the quantum side the tree is built once and reused across QSVE calls and repetitions (charged once)"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end speedup with construction",
+     "comparator": "Assembled classical procedure (read array + Tang)",
+     "L_C": null,
+     "U_C": "O(mn) for fixed parameters",
+     "L_Q": "Ω(mn) for the KP route (construction)",
+     "U_Q": "O(mn + w log²(mn) + polylog(mn)·poly(k)) under QRAM",
+     "inequality_for_S": "S_E2E ≤ U_C/L_Q^route = O(1)",
+     "propositions_used": [
+      "Evidence-to-claim matrix (U_C, L_Q)",
+      "Construction accounting case (iii)"
+     ],
+     "scope": "KP route; fixed k, ε, p",
+     "assumptions": [
+      "Finite-precision prefix sums with at most polylog overhead"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "Bounded O(1)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The quantum route must read every cell to build its access structure, which costs at least mn. A classical procedure solves the task in O(mn). The ratio is therefore bounded for this route. No task-wide read lower bound is established, so the tier is route-specific."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction / loading",
+      "cost": "Ω(mn) + O(w log²(mn))",
+      "S_j": "O(1)"
+     },
+     {
+      "name": "Quantum processing (QSVE)",
+      "cost": "polylog(mn)·poly(k)",
+      "S_j": "Ω(mn/polylog(mn))"
+     },
+     {
+      "name": "Measurement",
+      "cost": "Θ(log n)",
+      "S_j": "Θ(mn/log n)"
+     }
+    ],
+    "dominant_component": "Construction of the access structure from the explicit table: Ω(mn), compared with classical O(mn)",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Interface bottleneck: input loading and construction (controlling)",
+     "Classical competition (Tang) for the run phase"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Kerenidis & Prakash, ITCS 2017",
+     "identifier": "doi:10.4230/LIPIcs.ITCS.2017.49; arXiv:1603.08675v3",
+     "locator": "Thm 5.1; Thm 6.1",
+     "supports": "Construction and run cost",
+     "status": "Provided; consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "Tang, STOC 2019",
+     "identifier": "arXiv:1807.04271; doi:10.1145/3313276.3316310",
+     "locator": "Thm 2; Prop 3.2",
+     "supports": "Classical run cost after building SQ access",
+     "status": "Consulted; not provided"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Task-wide L_in",
+     "reason": "Common-witness sensitivity fails for the Frobenius-relative, typical-user accuracy notion; no randomized query lower bound found",
+     "evidence_needed": "R̄_δ(f) = Ω(mn) for the typical-user recommendation relation, transferred through Proposition 3"
+    },
+    {
+     "field": "QRAM loading cost",
+     "reason": "Architecture assumption",
+     "evidence_needed": "Declared QRAM construction and access costs"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V11-1",
+   "field": "Instances",
+   "change": "Let k and/or ‖T‖_F/σ grow with mn",
+   "expected_effect": "The gap between quantum ~‖A‖_F/σ·polylog and classical ‖A‖_F^6/(σ^6 ε^6)-type bounds becomes polynomial in the classical cost. With upper bounds only, a verdict would need classical lower bounds in the SQ model."
+  },
+  {
+   "based_on": "V11-1",
+   "field": "Accuracy",
+   "change": "ε → 1/poly(mn)",
+   "expected_effect": "Quantum cost polylog(1/ε) against classical poly(1/ε) could give a large gap; requires checking the precision dependence of QSVE in KP and hardness results for dequantization at high precision."
+  },
+  {
+   "based_on": "V11-1",
+   "field": "Comparator",
+   "change": "Replace Tang 2019 with Chia et al. 2020 or Chepurko et al. 2022 (or Bakshi–Tang SVT)",
+   "expected_effect": "Lowers the classical parameter exponents; does not change the polylog(mn) dimension dependence or the superpolynomial exclusion."
+  },
+  {
+   "based_on": "V11-1",
+   "field": "Input",
+   "change": "Reference machine without QRAM (active-circuit lookup over the w-entry tree)",
+   "expected_effect": "Each coherent access costs Ω(w), so C_Q = Ω(w) against classical polylog(mn): the ratio tends to zero."
+  },
+  {
+   "based_on": "V11-1",
+   "field": "Output",
+   "change": "Full top-k recommendation list or reconstruction of the low-rank matrix",
+   "expected_effect": "Output bounds Ω(K) or Ω(mn·k) dominate both sides; readout repetitions penalize the quantum route."
+  },
+  {
+   "based_on": "V11-2",
+   "field": "Input",
+   "change": "Explicit sparse list of w revealed entries instead of a dense m×n table (N = w)",
+   "expected_effect": "Construction becomes Θ(w) on both sides; the route-specific bounded ceiling is expected to persist with N = w."
+  },
+  {
+   "based_on": "V11-2",
+   "field": "Accuracy",
+   "change": "Per-user ℓ2 or TV accuracy relative to ‖T_i‖ instead of Frobenius-relative typical-user accuracy",
+   "expected_effect": "Could restore common-witness sensitivity and allow a task-wide Ω(mn) floor via Proposition 2/3, upgrading the tier to (ii)."
+  },
+  {
+   "based_on": "V11-1",
+   "field": "Workload",
+   "change": "Many users served from one data structure (M > 1)",
+   "expected_effect": "Construction amortized; outside the M = 1 scope of the methodology."
+  }
+ ]
+}

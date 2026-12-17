@@ -1,0 +1,284 @@
+{
+ "written_assessment": "Z69-1 — Janzing–Wocjan PromiseBQP-complete string rewriting problem (sign of the difference of walk counts Δ(m) = A^m[s,t] − A^m[s,t′]); Quantum Algorithm Zoo entry \"String Rewriting\", headline reference [59]. LLM assessment pending human review.\n\nVerdict: Advantage under a named hypothesis. The premise is of kind (a), a standard complexity hypothesis: PromiseBQP ⊄ PromiseBPP (the source's \"BQP ≠ BPP\"). The task is the source's Definition 1 (arXiv:0705.1180, Sec. 2). Three strings s, t, t′ of length L over a fixed finite alphabet are given together with a symmetric, length-preserving rewriting relation on substrings of constant length k and an integer m = poly(L). The procedure must decide the sign of Δ(m), the difference between the number of m-step rewriting sequences from s to t and from s to t′. It may rely on a growth promise, |Δ(n)| ≤ c^n for all n, and a gap promise, |Δ(m)| ≥ ε c^m with ε = 1/poly(L). The output is one decision bit with bounded error. The input is explicit and classical, of size O(L) symbols plus a constant-size rule table and O(log L) bits for m. There is no oracle. The neighbour function of the rewriting graph, whose degree is D = O(L), is computed by a poly(L)-size reversible circuit that the controller builds from the explicit input. The quantum account is therefore a gate count, and no query model separates from it. The comparison is made against the best documented classical method. None of the sources gives a classical algorithm with a cost analysis for this task. The admissible classical upper bounds we could identify are all exponential in poly(L). One is a procedure we assembled for this assessment: exact walk counting by dynamic programming over the at most D^j strings reachable in j steps, with U_C = 2^{O(m log L)}. Another is generic classical simulation of the polynomial-width membership circuit, at 2^{Ω(L)}. The containments BQP ⊆ AWPP ⊆ PP ⊆ PSPACE cited in [59] (Fortnow–Rogers) are class-level bounds, not cost analyses. No classical lower bound L_C exists, and no lower bound L_bk on a named best-known algorithm has been published. An unconditional superpolynomial classical lower bound would separate PromiseBPP from PromiseBQP and, because BQP ⊆ PSPACE, would imply P ≠ PSPACE. Neither an Established verdict nor a best-known certificate is therefore available.\n\nThe quantum side is supported by a source result. Sec. 3 of [59] places the problem in PromiseBQP with three ingredients. First, it uses the identity Δ(m) = √2(⟨ψ+|A^m|ψ+⟩ − ⟨ψ−|A^m|ψ−⟩) for the three-term states |ψ±⟩. Second, it applies phase estimation to e^{−iA/b}, implemented by sparse-Hamiltonian simulation, and clips the function x^m to [−c^m, c^m], whose Lipschitz constant is m c^{m−1}. Third, it uses Hoeffding sampling. The source states only that the cost is polynomial and gives no explicit gate count. Our own order-of-magnitude derivation, which is not a source result, needs eigenvalue precision η ≤ εc/(4m). That gives O(m/(εc)) total evolution time, about Õ(L·D·m/(εc)) gates per run with poly(L)-gate neighbour evaluation, and O(ε^{−2} log 1/δ) runs. The total is about Õ(L² m/(c ε³)), polynomial in L. Section 4 of [59] proves hardness by mapping any polynomial-size Toffoli/Hadamard/swap circuit to a 0/1 rewriting graph with m = (ℓ+1)³, where ℓ is the number of computation steps. Under the hypothesis, every classical randomized polynomial-time algorithm fails on infinitely many instance sizes. The hypothesis-qualified advantage type is therefore Superpolynomial, in the limsup convention: the hypothesis excludes only polynomial classical cost and certifies no uniform rate. The query-model and end-to-end type fields stay \"Not determined\". Interface costs do not control the comparison. Loading the O(L)-symbol input and preparing the three-basis-state superpositions cost O(L) and are shared with the classical side. Readout is a single bit after polynomially many repetitions. The limiting mechanism label is therefore \"None\".\n\nThe Zoo's nominal label \"Superpolynomial\" survives only as a hypothesis-qualified claim, which matches the entry's own wording (\"classical computers probably cannot\") and the source's conclusion (\"Given that BQP≠BPP…\"). Two cautions concern the source rather than the verdict. First, the arXiv abstract of [59] states that m is \"polylogarithmic in L\" and that ε is inverse-polylogarithmic. Definition 1 and the hardness construction instead use m = poly(L) and ε = 1/poly(L), which is consistent with the companion paper [58], where m is polylogarithmic in the number of vertices |Σ|^L. This record adopts Definition 1. If m really were polylog(L), walk enumeration would run in quasi-polynomial time L^{O(polylog L)}, which would conflict with BQP-hardness under standard beliefs. Second, in the hardness construction the growth rate is √2·λ1 with λ1 = 2cos(Θ(1/ℓ)). If the promise constant c had to be one fixed number, such as 2√2, the factor (λ1/2)^{ℓ³} would make the gap exponentially small. The construction appears to require c to be specified per instance. This observation is our own reading of an HTML rendering of the arXiv version; the published QIC 10(3/4) version was not consulted. Three pieces of evidence would sharpen the record: an explicit gate count for the membership circuit, confirmation of the parameter regime and the role of c in the published version, and any classical algorithm, for example a sign-problem-free or structured special case, whose cost undercuts 2^{poly(L)} on the promised family.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z69-1",
+    "Algorithm": "Janzing–Wocjan PromiseBQP algorithm for the string rewriting problem (phase estimation on the sparse rewriting adjacency matrix A plus clipped-power estimation of Δ(m) = A^m[s,t] − A^m[s,t′]), arXiv:0705.1180 / QIC 10(3/4):234–257 (2010)",
+    "Family": "String Rewriting (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Promise decision problem: given strings s, t, t′ of length L over a fixed finite alphabet, a symmetric length-preserving rewriting relation on substrings of constant length k, and m = poly(L), decide whether Δ(m) > 0 or Δ(m) < 0, under the growth promise |Δ(n)| ≤ c^n for all n and the gap promise |Δ(m)| ≥ ε c^m with ε = 1/poly(L).",
+    "Input access": "Explicit classical input (O(L) symbols for s, t, t′; constant-size rule table; O(log L)-bit integer m; promise parameters c and ε). The quantum route evaluates the rewriting-graph neighbour function (degree D = O(L)) coherently through a poly(L)-gate reversible circuit compiled from the explicit input. No QRAM or oracle is assumed.",
+    "Output and accuracy": "One decision bit (the sign of Δ(m)), correct with probability at least 2/3 (amplifiable). Accuracy is set by the gap promise: Δ(m) is estimated to additive error below ε c^m / 2.",
+    "Quantum primitive / cost": "Phase estimation of e^{−iA/b} (b ≥ ‖A‖, b = O(L)) via sparse-Hamiltonian simulation on the states |ψ±⟩ = (|s⟩ ± (|t⟩ − |t′⟩)/√2)/√2, the clipped power function f(x) ≈ x^m, and Hoeffding averaging. The source states polynomial cost and gives no explicit count. Our own derivation: about Õ(L² m/(c ε³)) logical gates = poly(L).",
+    "Classical comparator / cost": "None of the sources documents a classical algorithm with a cost analysis. Admissible upper bounds: exact walk counting by DP or enumeration over reachable strings, U_C = 2^{O(m log L)} = 2^{poly(L)} (procedure assembled for this assessment); generic simulation of the membership circuit, 2^{Ω(L)}. Class containment BQP ⊆ AWPP ⊆ PP ⊆ PSPACE. No lower bound.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Hypothesis (a), a standard complexity hypothesis: PromiseBQP ⊄ PromiseBPP. Comparison against all classical randomized polynomial-time algorithms on the PromiseBQP-complete promise family of Definition 1. End-to-end logical work on explicit classical input. The superpolynomial label follows the limsup convention: the hypothesis excludes only polynomial classical cost.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo label 'Superpolynomial' survives only as a hypothesis-qualified claim (PromiseBQP ⊄ PromiseBPP), as the Zoo text ('probably cannot') and the source conclusion ('Given that BQP≠BPP') already indicate. No certified query-model or end-to-end type. The source abstract's 'm polylogarithmic in L' conflicts with Definition 1 (m = poly(L)); Definition 1 is adopted.",
+    "Scientific cautions": "(1) The arXiv abstract says m is polylog(L) and ε is inverse-polylog, but Definition 1 and the hardness proof use m = poly(L) (m = (ℓ+1)^3) and ε = 1/poly(L). With m = polylog(L), walk enumeration would be quasi-polynomial. (2) In the hardness instances the growth rate is √2·λ1 with λ1 = 2cos(Θ(1/ℓ)), so c appears to need per-instance specification: with a single fixed c the gap would be exponentially small (our own reading, not checked against the published version). (3) The source gives no explicit gate count for membership; the polynomial degree is our own estimate. (4) An unconditional classical lower bound would imply P ≠ PSPACE, so only a conditional verdict is attainable. (5) Promise problem: the instances must satisfy the promises, which cannot in general be checked efficiently.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:0705.1180; arXiv:quant-ph/0610235",
+    "Speedup ceiling": "No nontrivial ceiling: no quantum lower bound beyond input reading. Trivially S_E2E ≤ U_C / L_Q ≤ 2^{O(m log L)} / Ω(1).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (explicit classical input; no oracle model). The hypothesis-qualified type is superpolynomial in the limsup sense.",
+    "Type evidence": "Quantum: polynomial upper bound (source Sec. 3, our own gate estimate). Classical: only upper bounds 2^{poly(L)}; no L_C, no L_bk. Under PromiseBQP ⊄ PromiseBPP, no classical poly-time algorithm exists, giving g = 1 along a subsequence (limsup). The type is not certified.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None; the parameter regime of the source's Definition 1 (m = poly(L), ε = 1/poly(L), constant c) is adopted in place of the abstract's polylogarithmic wording."
+   },
+   "taxonomy": {
+    "task_family": "Promise decision problems complete for BQP (classical-input, classical-output)",
+    "subfamily": "Approximate signed walk counting / string rewriting (sign of a difference of path counts in an exponentially large sparse graph)"
+   },
+   "nominal_claim": {
+    "statement": "Janzing and Wocjan showed that a certain string rewriting problem is PromiseBQP-complete. Thus quantum computers can solve it in polynomial time, but classical computers probably cannot.",
+    "source": "Quantum Algorithm Zoo, entry 'String Rewriting', citing [59] Janzing & Wocjan, QIC 10(3/4):234–257 (2010), arXiv:0705.1180 and [58] arXiv:quant-ph/0610235",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Computation time (polynomial quantum vs. presumed superpolynomial classical); resource not further specified"
+   },
+   "contract": {
+    "task": "Decide the sign of Δ(m) = A^m[s,t] − A^m[s,t′] for the rewriting graph A on Σ^L under the growth and gap promises (Definition 1 of [59]).",
+    "claim_under_test": "A polynomial-time quantum algorithm solves the problem, while classical algorithms need superpolynomial time (conditional on PromiseBQP ⊄ PromiseBPP).",
+    "input": {
+     "classical": "Explicit strings s, t, t′ ∈ Σ^L, constant-size symmetric relation on substrings of length ≤ k, integer m (binary, m = poly(L)), promise parameters c, ε.",
+     "quantum": "Same explicit input held by the classical controller; the controller compiles a reversible neighbour-function circuit and the state-preparation circuits for |ψ±⟩. No quantum memory or oracle."
+    },
+    "output": "A single classical decision bit: sign of Δ(m).",
+    "accuracy": "Exact decision under the promises; internally an additive estimate of Δ(m) with error < ε c^m / 2.",
+    "reliability": "Bounded error, success probability ≥ 2/3, amplifiable to 1 − δ at O(log 1/δ) cost.",
+    "instances": {
+     "N": "L, the string length (input size Θ(L) symbols)",
+     "family": "All instances satisfying the growth and gap promises; includes the images of all polynomial-size quantum circuits under the hardness reduction of Sec. 4 of [59]",
+     "parameters_and_scaling": "Alphabet size |Σ| and rule length k fixed; graph degree D = O(L); m = poly(L) (hardness: m = (ℓ+1)^3); ε = 1/poly(L) decreasing with L; c > 0 a stated constant (the hardness construction appears to need c = √2·λ1, instance-dependent and bounded); δ fixed; output length 1 bit; M = 1."
+    },
+    "workload": "One instance (M = 1); O(ε^{-2} log 1/δ) quantum repetitions inside the task.",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations plus logical gates and measurements)",
+     "statistic": "Worst case over promised instances (bounded-error)"
+    },
+    "comparator": "Best documented classical method: none with a cost analysis is documented; admissible upper bounds are exact walk-count DP/enumeration (2^{O(m log L)}) and generic simulation of the membership circuit (2^{poly(L)}). No lower bound.",
+    "route": "Sec. 3 of [59]: sparse-Hamiltonian simulation of A, phase estimation, clipped power f(x) ≈ x^m, Hoeffding averaging over |ψ+⟩ and |ψ−⟩ runs."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "Not applicable.",
+    "proposition_or_mechanism": "Not applicable."
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(L) to read the input and set up the rule table",
+      "case": "(iii) data-dependent (trivial)",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": "1 (deterministic exact DP)",
+     "cost_per_run": {
+      "expression": "O(D^{m+1} · poly(m log D)) word operations, D = O(L) ⇒ 2^{O(m log L)} = 2^{poly(L)}",
+      "unit": "word-RAM operations",
+      "conditions": "Exact computation of A^m[s,t] and A^m[s,t′] by forward DP over the ≤ D^j strings reachable in j steps, with big-integer counts of O(m log D) bits",
+      "evidence": "own derivation (procedure assembled for this assessment; admissible U_C, not L_bk)"
+     },
+     "postprocessing": "O(m log D) to compare two integers",
+     "total": {
+      "expression": "U_C = 2^{O(m log L)}; alternative generic circuit simulation 2^{Ω(L)}; no lower bound",
+      "unit": "word-RAM operations",
+      "evidence": "own derivation; S1 Sec. 1 cites BQP ⊆ AWPP (class-level only)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "poly(L): compile the reversible neighbour-function circuit (O(L) positions × O(1) rules, O(L)–Õ(L) gates per evaluation), the Hamiltonian-simulation and phase-estimation circuit, and the |ψ±⟩ preparation",
+      "case": "(ii)/(iii): instance-dependent but near-linear in circuit size; absorbed by the execution cost",
+      "evidence": "own derivation; S1 Sec. 3 calls the construction 'straightforward but technical'"
+     },
+     "number_of_runs": "R_Q = O(ε^{-2} log 1/δ) (Hoeffding on an estimator bounded by √2·c^m with target error ε c^m/4)",
+     "cost_per_run": {
+      "preparation": "O(L) gates to prepare |ψ±⟩, a superposition of 3 computational-basis strings",
+      "primitive": "Phase estimation with eigenvalue precision η ≤ εc/(4m): total evolution time O(m/(εc)); sparse simulation needs Õ(D·m/(εc)) neighbour evaluations, each Õ(L) gates ⇒ Õ(L² m/(εc)) gates. Oracle calls are charged at their implementation cost (the neighbour function is computed from explicit data).",
+      "measurement": "Measure the phase register (O(log(m/(εc))) qubits) and compute f(λ) classically: polylog per run",
+      "evidence": "Structure from S1 Sec. 3 (source result: polynomial). The explicit expression is our own derivation and assumes standard sparse-simulation scaling (an assumption about the simulation method)"
+     },
+     "postprocessing": "O(R_Q) classical averaging of the + and − estimates and a sign comparison",
+     "total": {
+      "expression": "U_Q = Õ(L² m/(c ε³) · log 1/δ) = poly(L) for m = poly(L), ε = 1/poly(L), constant c",
+      "unit": "logical gates plus word operations",
+      "evidence": "S1 Sec. 3 (polynomiality: source result); explicit degree is our own derivation"
+     },
+     "shared_dependencies": "Input reading (O(L)) is common to both sides and is counted once in each account. The neighbour-function evaluation is counted inside the primitive, not again under construction. Phase-estimation failure (θ) is absorbed by clipping and the sample count, not by extra amplification."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup for deciding sign Δ(m) on the PromiseBQP-complete promise family",
+     "comparator": "All classical randomized algorithms (conditional); best documented upper bounds 2^{poly(L)}",
+     "L_C": null,
+     "U_C": "2^{O(m log L)} (own derivation, exact DP); 2^{poly(L)} generic simulation",
+     "L_Q": "Ω(1) trivially; no nontrivial quantum lower bound established",
+     "U_Q": "poly(L) (S1 Sec. 3); explicit estimate Õ(L² m/(c ε³))",
+     "inequality_for_S": "No unconditional L_C or L_bk: S_E2E is undetermined. Under PromiseBQP ⊄ PromiseBPP, no poly(L) classical algorithm exists, so limsup S_E2E is superpolynomial along a subsequence. Upper side: S_E2E ≤ U_C/L_Q (trivial, exponential).",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone ⇒ Indeterminate unless recorded under a named premise",
+      "Completeness transfer: PromiseBQP-hardness of the task (S1 Sec. 4)"
+     ],
+     "scope": "All classical randomized polynomial-time procedures on Definition-1 instances; end-to-end logical work",
+     "assumptions": [
+      "PromiseBQP ⊄ PromiseBPP (named hypothesis, kind (a))",
+      "m = poly(L), ε = 1/poly(L), c as specified per instance",
+      "Fixed universal gate set, polylog-width-independent overheads (appendix proposition): polynomial factors unchanged"
+     ],
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "None nontrivial",
+     "type": "Superpolynomial (hypothesis-qualified, limsup); certified types Not determined",
+     "g": "g = 1 along a subsequence under the hypothesis (limsup); not certified",
+     "k": null,
+     "justification": "S1 proves membership (polynomial quantum algorithm) and PromiseBQP-hardness by reduction from arbitrary polynomial-size circuits. A polynomial-time classical randomized algorithm would therefore give PromiseBQP ⊆ PromiseBPP. No classical lower bound or best-known-algorithm lower bound exists, so the favourable comparison rests on the hypothesis."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "Not applicable (no oracle in the contract)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not defined: the input is explicit and the quantum route computes the neighbour function from data",
+     "propositions_used": [],
+     "scope": "No query model is declared by the source",
+     "assumptions": [],
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The task has no designated oracle, so the end-to-end logical-work comparison is the only resource; the query-model type field stays Not determined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Classical construction (circuit compilation from explicit input)",
+      "cost": "poly(L), near-linear in circuit size",
+      "S_j": "≥ 2^{poly(L)}/poly(L) (only an upper bound on C_C is known, so S_j is conditional)"
+     },
+     {
+      "name": "State preparation (|ψ±⟩) over all runs",
+      "cost": "O(L ε^{-2})",
+      "S_j": "conditional, superpolynomial under the hypothesis"
+     },
+     {
+      "name": "Quantum processing (Hamiltonian simulation and phase estimation) over all runs",
+      "cost": "Õ(L² m/(c ε³))",
+      "S_j": "conditional, superpolynomial under the hypothesis"
+     },
+     {
+      "name": "Measurement and classical averaging",
+      "cost": "Õ(ε^{-2} polylog)",
+      "S_j": "conditional, superpolynomial under the hypothesis"
+     }
+    ],
+    "dominant_component": "Quantum processing: Õ(L² m/(c ε³)) logical gates (own estimate), polynomial in L, compared with a classical cost that is only bounded above by 2^{poly(L)} and is conjectured superpolynomial.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism for the hypothesis-qualified advantage",
+     "Caution (Unfavorable scaling, not controlling): ε = 1/poly(L) and m = poly(L) inflate the polynomial degree of U_Q (ε^{-3} m factor) but do not change the type"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. Janzing and P. Wocjan, 'A PromiseBQP-complete string rewriting problem', Quantum Information and Computation 10(3/4):234–257 (2010)",
+     "identifier": "arXiv:0705.1180 (v2, 17 Jan 2008)",
+     "locator": "Abstract; Sec. 2 Definition 1; Sec. 3 (membership: phase estimation, Eq. (3), clipped power, Hoeffding); Sec. 4.1–4.4 (hardness, m = (ℓ+1)^3, growth and gap verification); Sec. 1 (BQP ⊆ AWPP); Conclusions ('Given that BQP≠BPP…')",
+     "result": "Task definition, polynomial quantum algorithm, PromiseBQP-hardness, conditional classical separation",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML rendering of the arXiv version; the published QIC version was not consulted)"
+    },
+    {
+     "id": "S2",
+     "reference": "D. Janzing and P. Wocjan, 'BQP-complete problems concerning mixing properties of classical random walks on sparse graphs'",
+     "identifier": "arXiv:quant-ph/0610235",
+     "locator": "Abstract",
+     "result": "Related BQP-complete path-count difference and random-walk problems, with m polylogarithmic in the number of vertices (= poly in the string length); notes that naive simulation of the walk needs exponentially many trials",
+     "status": "Provided; abstract consulted only"
+    },
+    {
+     "id": "S3",
+     "reference": "Quantum Algorithm Zoo, entry 'String Rewriting'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'String Rewriting'; references [58], [59]",
+     "result": "Nominal claim: Superpolynomial",
+     "status": "Consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "L. Fortnow and J. Rogers, 'Complexity limitations on quantum computation' (BQP ⊆ AWPP)",
+     "identifier": null,
+     "locator": "Cited in S1 Sec. 1",
+     "result": "Class-level classical containment of BQP",
+     "status": "Only seen cited in S1; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum gate count",
+     "reason": "S1 states only that the membership circuit is polynomial and 'straightforward but technical' to construct",
+     "evidence_needed": "An explicit gate-level construction (neighbour-function circuit, Hamiltonian-simulation method, phase-estimation precision, sample count) with the polynomial degree"
+    },
+    {
+     "field": "Classical comparator",
+     "reason": "No classical algorithm with a cost analysis for this task is documented; only the generic exponential upper bounds and class containments are available",
+     "evidence_needed": "A published classical algorithm (or lower bound) for signed walk-count estimation on the promised family"
+    },
+    {
+     "field": "Classical lower bound",
+     "reason": "An unconditional superpolynomial lower bound would imply PromiseBPP ≠ PromiseBQP (and P ≠ PSPACE)",
+     "evidence_needed": "Proof of the complexity hypothesis, or an oracle- or restricted-model separation for a modified contract"
+    },
+    {
+     "field": "Parameter regime and promise constant c",
+     "reason": "The arXiv abstract (m polylog L, ε inverse-polylog) conflicts with Definition 1 (m = poly(L), ε = 1/poly(L)); in the hardness construction c = √2·λ1 depends on ℓ",
+     "evidence_needed": "Check of the published QIC 10(3/4) version for the corrected definition and the treatment of c"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z69-1",
+   "field": "Instances",
+   "change": "Take m = polylog(L) and ε inverse-polylog(L), as written in the arXiv abstract of [59], instead of m = poly(L) from Definition 1.",
+   "expected_effect": "Exact classical walk-count DP costs D^{O(m)} = L^{O(polylog L)}, which is quasi-polynomial. The quantum cost stays polynomial. The hypothesis-qualified superpolynomial separation would shrink to a quasi-polynomial ceiling, and BQP-hardness would no longer follow from the source reduction."
+  },
+  {
+   "based_on": "Z69-1",
+   "field": "Instances",
+   "change": "Require the promise constant c to be one fixed number for all instances (for example c = 2√2), rather than specified per instance.",
+   "expected_effect": "In the hardness instances the gap would decay as (λ1/2)^{(ℓ+1)^3} = exp(−Θ(ℓ)), which violates ε = 1/poly(L). Hardness, and with it the conditional separation, might fail for that family. The quantum upper bound would be unaffected on any instances that still satisfy the promises."
+  },
+  {
+   "based_on": "Z69-1",
+   "field": "Comparator",
+   "change": "Use as comparator the related BQP-complete problems of [58] (path-count differences on 4-regular graphs, continuous-time random-walk probability differences), or classical Monte Carlo random-walk sampling.",
+   "expected_effect": "[58] notes that naive simulation of the walk needs exponentially many trials. This would give a route-specific classical cost, not a lower bound for every classical procedure, so the comparison would remain conditional."
+  },
+  {
+   "based_on": "Z69-1",
+   "field": "Output",
+   "change": "Return an estimate of Δ(m) to relative error, or the exact value, instead of the sign under a 1/poly gap.",
+   "expected_effect": "Exact or relative-error estimation of signed walk counts is presumably #P-hard or GapP-hard. The quantum algorithm would lose its polynomial upper bound, and the comparison would change."
+  },
+  {
+   "based_on": "Z69-1",
+   "field": "Resource",
+   "change": "Assess physical time on a fault-tolerant machine for a concrete instance size.",
+   "expected_effect": "This would require explicit gate counts, error-correction overhead and classical-simulation benchmarks for finite L. A crossover statement is not possible from current evidence."
+  }
+ ]
+}

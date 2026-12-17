@@ -1,0 +1,393 @@
+{
+ "written_assessment": "V59-1. Quantum pricing with a smile (Kaneko, Miyamoto, Takeda, Yoshino, EPJ Quantum Technol. 9, 7 (2022); arXiv:2007.01467). Verdict: no claimed advantage within scope, route-specific (tier i). This is an LLM assessment pending human review. The task is estimating the price E[f(S_T)] of a European-type derivative with a Lipschitz payoff (a call, or the floored and capped linear payoff of Eq. 26) under the source's local-volatility model dS = σ(t,S) dW (Eq. 3). Here σ is the calibrated piecewise-linear surface σ = a_ij S + b_ij of Eqs. 8–9. The price is required to additive error ε with fixed failure probability δ < 1/2, and the size parameter is N = ⌈1/ε⌉. The record is audit-restricted on one point. The source fixes the discretisation at n_t = 360 Euler–Maruyama steps on the volatility time grid and n_dig = 16 bits, gives no accuracy target and never relates n_t or n_dig to ε. Record 1 therefore requires that ε include the time-discretisation bias and the rounding error, and each procedure chooses its own discretisation to meet it. The classical side keeps the explicit volatility surface that the source supplies. The comparator is multilevel Monte Carlo (MLMC) with Euler steps (Giles 2008, Thm 3.1; restated as Prop. 3 in An et al. 2021). For a globally Lipschitz payoff and Lipschitz coefficients it costs O(ε^-2 (log ε)^2) timesteps, which is O(ε^-2 log^2(1/ε)) word-RAM operations including the median trick for δ. This is a source-level upper bound.\n\nThe quantum route is the source's single-level Monte Carlo integration: it builds an n_t-step Euler path from discretised normal random numbers, using either the register-per-random-number way or the pseudo-random-number-on-a-register way, then applies amplitude estimation. The source states only the query-model claim: statistical error O(N^-1) in oracle calls against O(N^-1/2) for classical sampling, called a quadratic speed-up (Introduction and Sec. III.1). Its quantitative content is a per-oracle-call T-count. Both ways are linear in n_t: Eq. 38 for the pseudo-random way, and (7n_dig^2+63n_dig+28n_S+3.4×10^4)·n_dig·n_t for the register-per-random-number way. At the example parameters this gives about 3.7×10^8 and 2.1×10^8 T gates, with about 2.4×10^2 and 9.2×10^5 qubits (Table 5). The source counts no oracle calls and states neither an ε nor an end-to-end cost. Two bounds give an own-derivation lower bound for this route. First, amplitude estimation to additive error ε needs Ω(ε^-1) coherent calls (the standard Θ(ε^-1) coherent-estimation bound). Second, each call executes at least n_t Euler steps of n_dig-bit arithmetic, where n_dig ≥ log2(1/ε). With Euler weak error Θ(Δt) on at least one admissible instance (the generic Talay–Tubaro behaviour), n_t = Ω(ε^-1). Together these give L_Q = Ω(ε^-2 log(1/ε)) logical operations, and under the same premise U_Q = Õ(ε^-2). The interval ratio U_C/L_Q gives a route-specific polylogarithmic ceiling, S_E2E = O(log(1/ε)) up to at most O(log^2(1/ε)). Because log C_C = Θ(log N), this excludes any positive exponent g and so excludes the nominal quadratic speedup end to end.\n\nWhat separates the two levels is the contract. The quadratic separation (Θ(ε^-1) coherent calls against Θ(ε^-2) independent samples of one fixed discretised path) is a true query-model statement only if the classical side is restricted to sampling access. That restriction removes the explicit model that the source task gives the classical side, so it is listed as a candidate variant and not certified for record 1. The query-model type of record 1 is therefore recorded as not determined. Against plain Monte Carlo with Euler steps, which costs Θ(ε^-3) once the bias is included, the route would at best reach C_Q = C_C^(2/3) (g = 1/3, k = 1.5). That falls short of quadratic, because the number of steps n_t must grow with 1/ε (unfavourable scaling). MLMC then removes the remaining gap: this is the controlling mechanism, classical competition. The controlling cost is quantum processing, about ε^-1 calls times n_t ≈ ε^-1 Euler steps each. This cost is specific to the quantum route: quantum-accelerated MLMC (An et al. 2021, Cor. 4, Eq. 6.5) reaches Õ(ε^-1) with a strong-order-1 scheme if the volatility is smooth, although with Euler steps it also stays at Õ(ε^-2).\n\nSeveral datums would sharpen the result:\n- a weak-error lower bound, Θ(Δt), for Euler steps under a continuous piecewise-linear σ with kinked payoffs;\n- a check that the least-squares surface is continuous, and so globally Lipschitz in S, as the MLMC theorem assumes;\n- the oracle-call count and Clifford-gate overhead of the source's amplitude-estimation variant;\n- for the pseudo-random way, a justification that the 2^n_samp pseudo-random start points (Eq. 12) estimate the model expectation to ε.\n\nThe register-per-random-number way also has a width proportional to n_t ∝ ε^-1, so its topology and routing costs could add a polynomial factor; this is undeclared. A one-dimensional finite-difference PDE solver is a plausibly stronger classical comparator, but no cost analysis at this contract's accuracy was verified, so it is listed as a candidate variant and not used.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V59-1",
+    "Algorithm": "Quantum pricing with a smile: quantum Monte Carlo integration (amplitude estimation) of the local-volatility model with Euler-Maruyama time evolution; register-per-RN and PRN-on-a-register implementations (Kaneko, Miyamoto, Takeda, Yoshino 2022)",
+    "Family": "Quantum Monte Carlo / derivative pricing",
+    "Record class": "Documented",
+    "In 100-case sample": "not documented",
+    "Task": "Estimate the risk-neutral price E[f(S_T)] of a European-type Lipschitz payoff under the calibrated piecewise-linear local-volatility SDE dS = sigma(t,S) dW, to additive error epsilon (time-discretisation bias and rounding included) with fixed failure probability.",
+    "Input access": "Explicit classical description of the LV surface (coefficients a_ij, b_ij on n_t x n_S grid), S_0, payoff parameters, maturity; classical side reads them from memory; quantum side receives them compiled into reversible arithmetic circuits (Euler steps, SN gates or PRN generator) forming the state-preparation oracle used by amplitude estimation.",
+    "Output and accuracy": "Classical scalar estimate of the price; additive error epsilon (RMS or with probability >= 1-delta), delta fixed < 1/2; N := ceil(1/epsilon).",
+    "Quantum primitive / cost": "Amplitude estimation over an n_t-step Euler path circuit: Omega(1/epsilon) oracle calls, each with T-count linear in n_t (Eq. 38: (245 n_dig^2 n_S + 140 n_PRN^2 + 210 n_dig^2 + 56 n_dig n_ICDF) n_t; register-per-RN: (7 n_dig^2 + 63 n_dig + 28 n_S + 3.4e4) n_dig n_t). With n_t = Theta(1/epsilon) (Euler weak order 1 premise) and n_dig = Theta(log 1/epsilon): U_Q = O~(epsilon^-2), L_Q = Omega(epsilon^-2 log(1/epsilon)) logical operations (own derivation).",
+    "Classical comparator / cost": "Multilevel Monte Carlo with Euler-Maruyama (Giles 2008, Thm 3.1; An et al. 2021, Prop. 3): O(epsilon^-2 (log epsilon)^2) timesteps for Lipschitz payoff and Lipschitz coefficients, i.e. O(epsilon^-2 log^2(1/epsilon)) word-RAM operations (upper bound, selected implementation). Plain Euler Monte Carlo Theta(epsilon^-3) considered and superseded.",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "Evaluated route only (single-level amplitude-estimation Monte Carlo with Euler-Maruyama, as in the source), end-to-end logical work on the word-RAM + coprocessor reference machine, worst case over the admissible LV/payoff family, fixed delta, epsilon -> 0. The ceiling relies on L_Q = Omega(epsilon^-1) calls x Omega(n_t) steps with n_t = Omega(1/epsilon) (premise: Euler weak error Theta(Delta t) on some admissible instance) and on MLMC assumptions (globally Lipschitz sigma and payoff). It does not bound other quantum routes (e.g. quantum-accelerated MLMC with a higher strong-order scheme).",
+    "Limiting mechanism": "Classical competition",
+    "Nominal-claim discrepancy": "The source claims a quadratic speed-up in statistical error vs number of oracle calls (O(N^-1) vs O(N^-1/2)) relative to classical Monte Carlo sampling. This survives only as a query-model statement under a sampling-access restriction of the classical side for a fixed discretisation (candidate variant). End to end, the growing Euler step count reduces the gain against plain Monte Carlo to at most degree k = 1.5 (g = 1/3), and against MLMC no polynomial speedup remains (ceiling O(polylog(1/epsilon))). Sources of discrepancy: classical baseline (plain MC vs MLMC) and the varying discretisation parameter n_t(epsilon).",
+    "Scientific cautions": "The source gives no accuracy target, no oracle-call count and no end-to-end cost; its T-counts are per oracle call at fixed n_t = 360, n_dig = 16 and exclude Clifford gates. The L_Q premise (Euler weak error not o(Delta t)) is generic by the Talay-Tubaro expansion for smooth coefficients but is not proved here for piecewise-linear sigma and kinked payoffs; if it failed, the comparison would revert to Indeterminate. MLMC's O(epsilon^-2 log^2) needs globally Lipschitz sigma; continuity of the least-squares piecewise-linear fit (Eqs. 8-9) was not verified. The PRN-on-a-register way estimates the finite PRN average of Eq. 12, so its accuracy for the model expectation rests on an unproven pseudo-randomness premise. The register-per-RN width grows as n_t ~ 1/epsilon, so connectivity and routing could add a polynomial factor (topology undeclared). Quantum-accelerated MLMC (An et al. 2021) is a stronger quantum route. One-dimensional PDE solvers are a possibly stronger classical comparator but have no cost analysis verified at this accuracy.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1140/epjqt/s40507-022-00125-2; arXiv:2007.01467",
+    "Speedup ceiling": "Route-specific: S_E2E <= U_C/L_Q = O(epsilon^-2 log^2(1/epsilon)) / Omega(epsilon^-2 log(1/epsilon)) = O(log(1/epsilon)), at most O(log^2(1/epsilon)) if the arithmetic-width factor is dropped; polylogarithmic in N = 1/epsilon. This excludes every polynomial (positive g) end-to-end speedup of this route over MLMC, under the Euler weak-order premise.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (classical word operations + logical gates/T gates) on the reference machine; the query model (path-oracle calls vs i.i.d. path samples) applies only to the sampling-access candidate variant.",
+    "Type evidence": "End to end, only a polylogarithmic ceiling is supported (S = O(polylog(1/epsilon))); Theta(1) or a growing rate is not certified, so the type stays Not determined. In the query model, Theta(epsilon^-1) coherent calls vs Theta(epsilon^-2) samples (g = 1/2, k = 2) holds only if the classical side is restricted to i.i.d. samples of one fixed discretised path. That restriction is not the record-1 contract, which gives the classical side the explicit model.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The accuracy target epsilon (left unspecified by the source, which fixes n_t = 360 and n_dig = 16) is fixed to the LV-model price including Euler bias and rounding, with N = 1/epsilon and each side choosing its discretisation as epsilon -> 0."
+   },
+   "taxonomy": {
+    "task_family": "Expectation estimation / Monte Carlo integration",
+    "subfamily": "SDE-driven derivative pricing (local-volatility model), scalar price output"
+   },
+   "nominal_claim": {
+    "statement": "Quantum Monte Carlo integration brings quadratic speed-up compared with classical computers: statistical error decays as O(N^-1) in the number N of oracle calls, versus O(N^-1/2) classically (Introduction; Sec. III.1). The main contribution is a resource estimate (qubits, T-count), not an end-to-end speedup claim.",
+    "source": "S1 (Kaneko et al. 2022, Introduction and Sec. III.1); Field 7 of the input: not specified",
+    "claimed_type": "quadratic (polynomial, k = 2)",
+    "claimed_resource": "oracle calls vs classical samples (query/sample model) at a fixed discretisation"
+   },
+   "contract": {
+    "task": "Price E[f(S_T)] of a European-type Lipschitz payoff under the LV SDE dS = sigma(t,S) dW with piecewise-linear calibrated sigma (Eqs. 3, 8-9).",
+    "claim_under_test": "Polynomial (quadratic) speedup of the source's QAE + Euler route over the best documented classical method, in end-to-end logical work as epsilon -> 0.",
+    "input": {
+     "classical": "Explicit LV coefficients, S_0, payoff parameters, maturity in classical memory (O(n_t n_S) words, n_S fixed).",
+     "quantum": "The same data compiled by the controller into reversible arithmetic circuits (Euler update Eqs. 16-19, SN gates Eqs. 27-36 or PRN generator Eqs. 20-24), giving the state-preparation unitary and its inverse for amplitude estimation."
+    },
+    "output": "Classical scalar price estimate.",
+    "accuracy": "Additive error epsilon on the model price, including time-discretisation bias, random-number discretisation and fixed-point rounding.",
+    "reliability": "Success probability >= 1-delta, delta fixed < 1/2 (median amplification O(log 1/delta) on both sides).",
+    "instances": {
+     "N": "N = ceil(1/epsilon)",
+     "family": "Piecewise-linear LV surfaces from the source's least-squares calibration (assumed continuous, hence globally Lipschitz in S), bounded maturity, Lipschitz payoffs (call, floored/capped linear payoff Eq. 26).",
+     "parameters_and_scaling": "epsilon -> 0 (size); delta fixed; LV grid size n_S and maturity fixed; Euler step count n_t chosen by each procedure (n_t = Theta(1/epsilon) for weak order 1); arithmetic precision n_dig = Theta(log 1/epsilon); n_samp (PRN way) >= ~2 log2(1/epsilon); source example values n_t = 360, n_S = 5, n_dig = 16, n_PRN = 64, n_ICDF = 109, n_samp = 16."
+    },
+    "workload": "M = 1: one price for one payoff.",
+    "resource": {
+     "measure": "End-to-end logical work (word-RAM instructions + logical gates/measurements); T-count used as the quantum proxy where the source gives it.",
+     "statistic": "Worst case over admissible instances, with fixed failure probability."
+    },
+    "comparator": "Multilevel Monte Carlo with Euler-Maruyama (Giles 2008; An et al. 2021 Prop. 3); plain Euler Monte Carlo considered and superseded.",
+    "route": "Source route: amplitude estimation with Euler-Maruyama path circuits (register-per-RN or PRN-on-a-register), as in S1 Secs. III-V."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract, audit-restricted to an accuracy target including discretisation bias).",
+    "cost_effect": "Not applicable",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(n_t n_S) word reads of the LV table, i.e. O(1) in epsilon for a fixed surface (MLMC levels index the table)",
+      "case": "(iii) data-dependent, negligible",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": {
+      "expression": "MLMC with L = O(log 1/epsilon) levels and N_l samples per level; O(log 1/delta) repetitions for the median",
+      "evidence": "S2, S3 Prop. 3"
+     },
+     "cost_per_run": {
+      "expression": "Sum_l N_l h_l^-1 = O(epsilon^-2 (log epsilon)^2) Euler timesteps; each timestep is O(1) word operations (normal variate, LV lookup over a fixed n_S, multiply-add) on O(log 1/epsilon)-bit words",
+      "unit": "word-RAM operations",
+      "conditions": "Lipschitz payoff, globally Lipschitz sigma, MSE <= epsilon^2",
+      "evidence": "S2 Thm 3.1 (via S3 Prop. 3); arithmetic-model to word-RAM conversion with at most polylog overhead"
+     },
+     "postprocessing": {
+      "expression": "O(total samples) additions, absorbed",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_C = O(epsilon^-2 log^2(1/epsilon) log(1/delta)) word operations (upper bound, selected implementation)",
+      "direction": "upper",
+      "evidence": "S2, S3"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Instance-dependent compilation of the LV coefficients into the n_t-step arithmetic circuit: O(G polylog G) for G = O(n_t poly(n_dig)) gates per oracle; absorbed by execution",
+      "case": "(ii) and (iii), absorbed",
+      "evidence": "own derivation; S1 Sec. IV"
+     },
+     "number_of_runs": {
+      "expression": "Amplitude estimation with Theta(1/epsilon) coherent calls to the path oracle (and its inverse) per estimate, times O(log 1/delta) repetitions; the source gives no call count",
+      "evidence": "S1 Sec. III.1 (error O(N^-1)); S4, S5; coherent Theta(epsilon^-1) bound (S7, methodology)"
+     },
+     "cost_per_run": {
+      "preparation": "Random-number preparation per oracle call: SN gates about (7 n_dig^2 + 3.4e4) n_dig T per random number, n_t random numbers (register-per-RN); or PRN generator plus inverse-CDF, 140 n_PRN^2 + 56 n_dig n_ICDF per step (PRN way). Linear in n_t.",
+      "primitive": "Euler updates with LV interval selection: about (63 n_dig^2 + 28 n_S n_dig) n_t T (register-per-RN) or 245 n_dig^2 n_S n_t (PRN way), plus payoff and controlled rotation; the QAE Grover iterates repeat the oracle O(1/epsilon) times. Oracle calls are charged at their circuit implementation (T-count), not as unit queries.",
+      "measurement": "QAE readout: O(log 1/epsilon) phase qubits or O(log 1/epsilon) classical shots schedules (MLAE etc.), polylog post-processing",
+      "unit": "logical T gates (Clifford count not given)",
+      "evidence": "S1 Eqs. 37-39 and Sec. V, Table 5"
+     },
+     "postprocessing": {
+      "expression": "O(polylog(1/epsilon)) classical work (phase or likelihood estimation, median)",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_Q = O(epsilon^-1 log(1/delta) * n_t * poly(n_dig)) = O~(epsilon^-2) with n_t = Theta(1/epsilon), n_dig = Theta(log 1/epsilon); L_Q (route) = Omega(epsilon^-1 * n_t * n_dig) = Omega(epsilon^-2 log(1/epsilon))",
+      "direction": "upper and route-specific lower",
+      "conditions": "Premise: Euler weak error Theta(Delta t) on some admissible instance (lower bound) and O(Delta t) on all instances (upper bound)",
+      "evidence": "own derivation from S1 (T-count linear in n_t), S7/methodology (Omega(1/epsilon) coherent calls), S6 (Euler weak-error expansion, not consulted)"
+     }
+    },
+    "shared_dependencies": "The time-discretisation bias drives n_t on the quantum side and the finest MLMC level on the classical side; it is charged once inside each side's per-path cost. Reading the LV table is charged once in construction and not per call."
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial (quadratic) end-to-end speedup of the source route over the best documented classical method",
+     "comparator": "MLMC with Euler-Maruyama (S2, S3 Prop. 3)",
+     "L_C": null,
+     "U_C": "O(epsilon^-2 log^2(1/epsilon)) word operations (source result, selected implementation)",
+     "L_Q": "Omega(epsilon^-2 log(1/epsilon)) logical operations for the evaluated route (own derivation; premise on Euler weak order)",
+     "U_Q": "O~(epsilon^-2) (own derivation from S1 T-counts and QAE scaling)",
+     "inequality_for_S": "S_E2E <= U_C/L_Q = O(log(1/epsilon)) (<= O(log^2(1/epsilon)))",
+     "propositions_used": [
+      "Evidence-to-claim matrix (U_C, L_Q)",
+      "Ceiling levels (polylog ceiling with log C_C = Omega(log N))",
+      "Coherent estimation bound Theta(epsilon^-1)"
+     ],
+     "scope": "Evaluated route only; worst case over admissible LV/payoff family; fixed delta",
+     "assumptions": [
+      "Euler weak error Theta(Delta t) on some admissible instance",
+      "sigma globally Lipschitz (continuous piecewise-linear fit)",
+      "Lipschitz payoff"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(polylog(1/epsilon)), route-specific",
+     "type": "Not determined",
+     "g": "0 if growing; growing speedup not certified",
+     "k": null,
+     "justification": "MLMC prices Lipschitz payoffs under Lipschitz SDEs in O(epsilon^-2 log^2) work. The source route needs Omega(1/epsilon) amplitude-estimation calls, each simulating n_t = Omega(1/epsilon) Euler steps of n_dig-bit arithmetic, so its cost is Omega(epsilon^-2 log(1/epsilon)). The ratio is at most polylogarithmic in N = 1/epsilon. Since log C_C = Theta(log N), no positive g is possible for this route."
+    },
+    {
+     "claim": "End-to-end comparison against plain Euler Monte Carlo (the source's implicit baseline)",
+     "comparator": "Single-level Monte Carlo with Euler-Maruyama, cost Theta(epsilon^-3) (S2, standard-MC cost stated there; not best-known)",
+     "L_C": "Theta(epsilon^-3) for this specific algorithm with optimal sample/step allocation (cited in S2; secondary verification only)",
+     "U_C": "O(epsilon^-3)",
+     "L_Q": "Omega(epsilon^-2 log(1/epsilon)) (route)",
+     "U_Q": "O~(epsilon^-2)",
+     "inequality_for_S": "S = Theta~(epsilon^-1) relative to plain MC, i.e. C_Q = C_C^(2/3 + o(1))",
+     "propositions_used": [
+      "Best-known-style procedure-relative ratio"
+     ],
+     "scope": "Procedure-relative against a non-best classical method; not used for the verdict",
+     "assumptions": [
+      "Euler weak order 1 on both sides"
+     ],
+     "verdict": "Not the controlling comparison (superseded by MLMC)",
+     "ceiling": null,
+     "type": "Polynomial relative to plain MC only",
+     "g": "1/3",
+     "k": "1.5",
+     "justification": "Including the bias, plain MC costs epsilon^-2 samples times epsilon^-1 steps, while the quantum route costs epsilon^-1 calls times epsilon^-1 steps. Even against this weaker baseline the gain is degree 1.5, not quadratic, because n_t grows with 1/epsilon."
+    },
+    {
+     "claim": "Query-model quadratic speedup (source's stated claim)",
+     "comparator": "Classical i.i.d. sampling of the same fixed-discretisation path (sampling access only)",
+     "L_C": "Omega(epsilon^-2) samples (classical sampling lower bound for additive mean estimation)",
+     "U_C": "O(epsilon^-2) samples",
+     "L_Q": "Omega(epsilon^-1) coherent calls",
+     "U_Q": "O(epsilon^-1) calls (S4, S5)",
+     "inequality_for_S": "S_queries = Theta(epsilon^-1), g = 1/2",
+     "propositions_used": [
+      "Estimation and sampling access theorems (independent samples vs coherent amplitude oracle)"
+     ],
+     "scope": "Holds only if the classical side is restricted to sampling access, i.e. a constructed variant (Input), not record 1",
+     "assumptions": [
+      "fixed n_t, n_dig; accuracy refers to the sampling error only"
+     ],
+     "verdict": "Not assessed for record 1 (listed as a candidate variant)",
+     "ceiling": null,
+     "type": "Not determined for record 1",
+     "g": null,
+     "k": null,
+     "justification": "Record 1 gives the classical side the explicit LV model, so the classical side is not restricted to the path oracle. The sample-vs-query separation therefore does not certify a query-model type for this contract."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit compilation from LV coefficients)",
+      "cost": "O~(n_t poly(n_dig)) = O~(epsilon^-1), once",
+      "S_j": "Omega~(epsilon^-1) (not limiting)"
+     },
+     {
+      "name": "Preparation (random-number registers / PRN generation inside each oracle call, times QAE calls)",
+      "cost": "Theta(epsilon^-1) calls x Theta(n_t n_dig^3) T = O~(epsilon^-2)",
+      "S_j": "O(polylog(1/epsilon))"
+     },
+     {
+      "name": "Primitive (Euler arithmetic and LV interval selection, payoff, rotation, times QAE calls)",
+      "cost": "Theta(epsilon^-1) x Theta(n_t (n_dig^2 n_S)) T = Theta~(epsilon^-2)",
+      "S_j": "O(polylog(1/epsilon))"
+     },
+     {
+      "name": "Measurement and classical post-processing (QAE readout, median)",
+      "cost": "O(polylog(1/epsilon))",
+      "S_j": "Omega~(epsilon^-2) (not limiting)"
+     }
+    ],
+    "dominant_component": "Per-call path simulation (preparation + primitive, same order) repeated over Theta(1/epsilon) amplitude-estimation calls: Theta~(epsilon^-2), compared with the MLMC classical cost O(epsilon^-2 log^2(1/epsilon)).",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Classical competition (controlling): MLMC reaches O~(epsilon^-2), matching the route",
+     "Unfavorable scaling: n_t must grow as 1/epsilon, so the gain over plain MC is reduced from k = 2 to k = 1.5",
+     "Possible quantum overhead: polynomial width of the register-per-RN way (routing/topology undeclared)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "K. Kaneko, K. Miyamoto, N. Takeda, K. Yoshino, Quantum pricing with a smile: implementation of local volatility model on quantum computer, EPJ Quantum Technology 9, 7 (2022)",
+     "identifier": "doi:10.1140/epjqt/s40507-022-00125-2; arXiv:2007.01467",
+     "locator": "Introduction; Sec. II (Eqs. 2-3, 8-12); Sec. III.1 (O(N^-1) vs O(N^-1/2)); Sec. IV (Eqs. 16-36); Sec. V (Eqs. 37-39, Table 1, Table 5); Summary",
+     "result": "Task, LV model, Euler discretisation, quadratic query claim, qubit and T-count per oracle call linear in n_t",
+     "status": "Provided and consulted (arXiv HTML version; journal page behind redirect/login not accessed)"
+    },
+    {
+     "id": "S2",
+     "reference": "M. B. Giles, Multilevel Monte Carlo path simulation, Operations Research 56(3):607-617 (2008)",
+     "identifier": "doi:10.1287/opre.1070.0496",
+     "locator": "Theorem 3.1; standard-MC O(epsilon^-3) vs MLMC O(epsilon^-2 (log epsilon)^2)",
+     "result": "Classical MLMC upper bound for Euler with Lipschitz payoff",
+     "status": "Not directly consulted (PDF text not extractable); result verified via S3 Prop. 3 and search snippets of the Oxford preprint"
+    },
+    {
+     "id": "S3",
+     "reference": "D. An, N. Linden, J.-P. Liu, A. Montanaro, C. Shao, J. Wang, Quantum-accelerated multilevel Monte Carlo methods for stochastic differential equations in mathematical finance, Quantum 5, 481 (2021)",
+     "identifier": "doi:10.22331/q-2021-06-24-481; arXiv:2012.06283",
+     "locator": "Sec. 4.2 Proposition 3 (classical MLMC O(epsilon^-2 (log epsilon)^2) for Euler, globally Lipschitz payoff); Theorem 3 (quantum MLMC); Sec. 6 Corollary 4, Eq. 6.5 (LV model: O~(epsilon^-1) for strong order r >= 1, O~(epsilon^-1/r) for r < 1, sigma sufficiently smooth); Assumptions 1-3",
+     "result": "Classical comparator cost; stronger quantum route (candidate variant); cites S1 as a circuit without complexity bound",
+     "status": "Consulted (arXiv HTML)"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Montanaro, Quantum speedup of Monte Carlo methods, Proc. R. Soc. A 471:20150301 (2015)",
+     "identifier": "doi:10.1098/rspa.2015.0301",
+     "locator": null,
+     "result": "Quantum mean estimation O~(1/epsilon) vs classical O(1/epsilon^2)",
+     "status": "Cited in S1 (ref. [5]); not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "G. Brassard, P. Hoyer, M. Mosca, A. Tapp, Quantum amplitude amplification and estimation, Contemporary Mathematics 305:53 (2002)",
+     "identifier": "arXiv:quant-ph/0005055",
+     "locator": null,
+     "result": "Amplitude estimation with O(1/epsilon) calls",
+     "status": "Cited in S1 (ref. [24]); not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "D. Talay, L. Tubaro, Expansion of the global error for numerical schemes solving stochastic differential equations, Stochastic Analysis and Applications 8(4):483-509 (1990)",
+     "identifier": null,
+     "locator": null,
+     "result": "Euler weak error expansion C Delta t + O(Delta t^2) for smooth coefficients (premise for n_t = Theta(1/epsilon))",
+     "status": "Analyst knowledge; not provided, not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "Methodology paper, Step 5 (coherent amplitude oracle: Theta(epsilon^-1) for additive error; independent samples Theta(epsilon^-2)); A. Nayak, F. Wu, The quantum query complexity of approximating the median and related statistics, STOC 1999",
+     "identifier": "arXiv:quant-ph/9804066 (Nayak-Wu)",
+     "locator": null,
+     "result": "Omega(1/epsilon) coherent-call lower bound for amplitude/mean estimation",
+     "status": "Methodology provided in prompt; Nayak-Wu not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "B. Dupire, Pricing with a smile, Risk 7:18-20 (1994)",
+     "identifier": null,
+     "locator": null,
+     "result": "Local-volatility model (S1 Eq. 7)",
+     "status": "Cited in S1 (ref. [12]); not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "S. Chakrabarti et al., A threshold for quantum advantage in derivative pricing, Quantum 5, 463 (2021)",
+     "identifier": "doi:10.22331/q-2021-06-01-463",
+     "locator": null,
+     "result": "Fault-tolerant resource / physical-time analysis for derivative pricing (relevant to a Resource variant)",
+     "status": "Seen in search results; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Accuracy target and n_t(epsilon), n_dig(epsilon)",
+     "reason": "The source fixes n_t = 360 and n_dig = 16 and gives no error budget",
+     "evidence_needed": "An explicit error budget relating Euler bias, normal discretisation (2^n_dig points on [-4,4]), fixed-point rounding and the QAE error to epsilon"
+    },
+    {
+     "field": "Oracle-call count / QAE variant",
+     "reason": "The source defers amplitude estimation to other papers; no total T-count across calls",
+     "evidence_needed": "The number of oracle calls for target epsilon and delta (e.g. canonical QAE or MLAE), and the total T and Clifford counts"
+    },
+    {
+     "field": "Route lower bound premise",
+     "reason": "The Theta(Delta t) Euler weak error is established for smooth coefficients (S6), not verified for piecewise-linear sigma with kinked payoffs",
+     "evidence_needed": "A weak-error lower bound (or explicit example) for Euler under the source's admissible LV family"
+    },
+    {
+     "field": "Lipschitz continuity of the calibrated sigma",
+     "reason": "The MLMC O(epsilon^-2 log^2) bound assumes globally Lipschitz coefficients; continuity of the least-squares fit (Eqs. 8-9) was not verified",
+     "evidence_needed": "The calibration constraints in S1 Sec. II.2, or a continuity requirement on a_ij, b_ij"
+    },
+    {
+     "field": "PRN-on-a-register accuracy",
+     "reason": "That way estimates the finite PRN average of Eq. 12; its distance to the model expectation depends on PRN quality and N_samp",
+     "evidence_needed": "A bound on the PRN-average error vs n_samp (statistical premise), or the use of the register-per-RN way"
+    },
+    {
+     "field": "Topology / width",
+     "reason": "Register-per-RN width (3n_dig^2 + 111 n_dig) n_t grows polynomially in 1/epsilon",
+     "evidence_needed": "A declared connectivity and routing overhead"
+    },
+    {
+     "field": "Best classical comparator (PDE)",
+     "reason": "One-dimensional finite-difference solvers may beat MLMC, but no cost analysis at this contract's accuracy was verified",
+     "evidence_needed": "A published convergence and cost analysis of an FD/Crank-Nicolson solver for piecewise-linear LV with Lipschitz payoff"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V59-1",
+   "field": "Input",
+   "change": "Restrict the classical side to i.i.d. samples of the same fixed-discretisation path (n_t, n_dig fixed); accuracy refers to the sampling error of the discretised expectation (Eq. 11) only",
+   "expected_effect": "Query-model separation Theta(epsilon^-1) coherent calls vs Theta(epsilon^-2) samples (g = 1/2, k = 2), certified in that access model by the coherent/sampling estimation bounds; this is the source's stated quadratic claim. End-to-end gate cost O(n_t poly(n_dig)/epsilon) vs classical O(n_t/epsilon^2)."
+  },
+  {
+   "based_on": "V59-1",
+   "field": "Accuracy",
+   "change": "Fix n_t and n_dig and take the task to be the expectation of the discretised Markov chain (Eq. 11) to error epsilon, with the explicit model kept classical",
+   "expected_effect": "Bias is removed from the account, so the quantum route costs O~(n_t/epsilon). Classical deterministic 1D dynamic programming or quadrature over the n_t-step chain may cost poly(1/epsilon) of low degree and could compete; a documented cost is needed."
+  },
+  {
+   "based_on": "V59-1",
+   "field": "Route",
+   "change": "Replace single-level QAE with Euler by quantum-accelerated MLMC with a strong-order r >= 1 scheme (An et al. 2021, Cor. 4), with smooth sigma (Instances also change)",
+   "expected_effect": "Quantum cost O~(epsilon^-1) vs classical MLMC O(epsilon^-2): a plausible quadratic end-to-end separation over MLMC, subject to oracle implementation costs and the smoothness assumption. With Euler (r = 1/2) it stays O~(epsilon^-2), with no gain."
+  },
+  {
+   "based_on": "V59-1",
+   "field": "Comparator",
+   "change": "One-dimensional finite-difference PDE (backward Kolmogorov or Dupire forward equation, Crank-Nicolson with Rannacher smoothing)",
+   "expected_effect": "Expected classical cost roughly epsilon^-1 to epsilon^-3/2 for a 1D European payoff, which could beat both MLMC and the quantum route; a verified convergence analysis for piecewise-linear LV is needed."
+  },
+  {
+   "based_on": "V59-1",
+   "field": "Workload",
+   "change": "Prices for many strikes and maturities (calibration-style workload, M > 1)",
+   "expected_effect": "The Dupire forward PDE yields all strikes in one solve, which favours the classical side; the quantum route scales linearly in M."
+  },
+  {
+   "based_on": "V59-1",
+   "field": "Instances",
+   "change": "Path-dependent or multi-asset LV models with dimension d growing",
+   "expected_effect": "PDE methods suffer the curse of dimensionality, while MLMC and QAE costs grow polynomially in d; the comparison would hinge on MLMC vs quantum MLMC rates."
+  },
+  {
+   "based_on": "V59-1",
+   "field": "Resource",
+   "change": "Physical time on fault-tolerant hardware (T-factory throughput, code distance), as in Chakrabarti et al. 2021",
+   "expected_effect": "About 2-4 x 10^8 T gates per oracle call times O(1/epsilon) calls implies large constant factors, so any crossover with classical MLMC on CPUs/GPUs would require explicit hardware assumptions."
+  }
+ ]
+}

@@ -1,0 +1,347 @@
+{
+ "written_assessment": "Z04-1 — Hallgren's polynomial-time quantum algorithm for the principal ideal problem (PIP) in real quadratic orders Z[√d] (Hallgren, STOC 2002; J. ACM 54(1), 2007, doi:10.1145/1206035.1206039). LLM assessment pending human review.\n\nVerdict: Advantage under a named hypothesis, of kind (a), a standard complexity hypothesis. The task is the source contract. The input is an n-bit non-square integer d and an invertible ideal I of Z[√d], both given explicitly as poly(n)-bit classical data. The output is a decision on whether I is principal and, if it is, the integer ⌊log α⌉ for a generator α (taken modulo the regulator R). The accuracy is additive error below 1, which identifies α uniquely, and the success probability is bounded. The resource is end-to-end logical work on the reference machine, counted in the worst case over instances, with expected cost for randomized procedures. The comparator is the best documented classical method. According to Childs and van Dam (Rev. Mod. Phys. 2010, arXiv:0812.0380, §V.E), Pell's equation and the PIP can be solved classically in time 2^{O(√(log d·log log d))} = L_d[1/2] under the generalized Riemann hypothesis (GRH), which is subexponential but superpolynomial in n. Without GRH the best stated bound is O(d^{1/4} poly(log d)). For the closely related regulator problem, Vollmer (ANTS-V 2002, doi:10.1007/3-540-45455-1_12) gives an accelerated Buchmann algorithm with probabilistic running time L(1/2, 3/√8+o(1)); only the search-result snippet of this paper was available. All of these are classical upper bounds. None of them supplies a lower bound for the whole classical class, or a published tight cost of a best-known algorithm. On the quantum side, the period function is built from reduced-ideal arithmetic that runs in poly(log d) time (Childs–van Dam §V.C; Jozsa, quant-ph/0302134, §6–7). Hallgren's period finding over ℝ recovers the irrational period, or the distance of I, to within additive error 1 (Childs–van Dam §V.D). Each run succeeds with probability 1/poly(log d) (Jozsa, abstract), so the total cost is poly(n) logical operations. The comparison is favorable only because no polynomial-time classical algorithm is assumed to exist. Hallgren's abstract (seen as a search snippet) and Childs–van Dam (§V.E, citing Buchmann and Williams) state published reductions: integer factoring reduces to Pell's equation, which reduces to the PIP. The premise is therefore that integer factoring has no classical polynomial-time (BPP) algorithm. Under this premise, and following the limsup convention, the hypothesis-qualified advantage type is Superpolynomial. The certified query-model and end-to-end types stay Not determined. The Negative tier is Not applicable and the Limiting mechanism is None.\n\nAccounting. There is no black-box oracle in this contract. The function that is coherently evaluated (reduced ideal plus a rounded distance) is a classical poly(n)-size computation implemented reversibly. The quantum cost is therefore charged by its implementation, not as queries, and a query-model reading would add nothing; the query-model type field is left Not determined because no designated-oracle comparison exists. Input loading is a basis encoding of O(n) bits. Data-dependent construction is case (iii), costing O(n). Instance-dependent compilation of a poly(n)-gate circuit of poly(n) width is case (ii) and is absorbed into execution. Measurement and the classical post-processing are polynomial: continued-fraction or lattice-style recovery of the period approximation, and classical checking of a claimed distance (Schmidt, arXiv:0912.4807, §5). The dominant component is the coherent evaluation of the period function, together with the QFT, repeated poly(n) times to amplify success. Its polynomial exponent is not stated in the sources consulted, so the polynomial degree of the quantum work is missing. A finite-size crossover cannot be determined for the same reason. The interface ceiling is not informative. Reading the explicit input costs L_in = Ω(n) and the output needs only O(n) bits, so S_E2E ≤ U_C/Ω(n). With U_C = L_d[1/2] (under GRH) or d^{1/4} poly(n), this bound is far from bounded, and no interface bottleneck limits the claim.\n\nCautions and nominal claim. The Zoo label 'Superpolynomial' survives as a claim qualified by the factoring hypothesis. That is consistent with the entry's own wording ('probably not in P'), and the consulted evidence does not certify it unconditionally. Four further cautions apply. First, the best classical comparator's subexponential bound and the correctness of its output depend on GRH (Biasse–Jacobson, arXiv:1005.0205, §1, §2.1), whereas the quantum PIP algorithm does not. Second, Schmidt (arXiv:0912.4807, §1 and footnote 3 of §3.1) states that the functions of the STOC 2002 version cannot be computed in polynomial time because of the precision of the logarithm approximation. He states that the J. ACM version resolves this with functions periodic only on a subset, yet still asserts that 'there remains a gap in Hallgren's proof of polynomial run-time' for the quadratic case. Schmidt gives a Monte Carlo PIP algorithm with an explicit 1/8 distance precision, per-run success probability at least 2^-37, and at most 3 log Δ + 2 log ln Δ + N qubits (Thm. 4), which supports polynomial quantum cost independently. Third, a 'not principal' answer cannot be checked directly (Schmidt §5), so the reliability is bounded-error Monte Carlo. Fourth, the J. ACM full text could not be parsed with the available tools, so the theorem locators and the exact output precision of the defining paper were checked only through secondary sources. The following would sharpen the record: an explicit gate count for Hallgren's or Schmidt's route; a published tight cost or lower bound for the Buchmann-type algorithm, which would be needed for a best-known certificate and would itself rest on GRH; and a resolution of the proof-gap remark.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z04-1",
+    "Algorithm": "Hallgren's polynomial-time quantum algorithm for the principal ideal problem in real quadratic orders Z[√d] (period finding over ℝ with reduced-ideal distance functions); Hallgren, STOC 2002 / J. ACM 54(1) 2007, doi:10.1145/1206035.1206039",
+    "Family": "Algebraic and number theoretic (Quantum Algorithm Zoo entry 'Principal Ideal')",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an n-bit positive non-square integer d and an invertible ideal I of Z[√d], decide whether I is principal and, if so, output ⌊log α⌉ for a generator α (defined modulo the regulator R).",
+    "Input access": "Explicit classical input (d and a poly(n)-bit description of I, e.g. a Z-basis or reduced representative) in classical memory; the quantum route loads it in basis encoding (O(n) bits) and evaluates the period function by reversible reduced-ideal arithmetic. There is no black-box oracle.",
+    "Output and accuracy": "Classical decision bit plus an O(n)-bit integer approximating log α to additive error < 1 (closest integer); bounded failure probability (e.g. ≤ 1/3), obtained by repetition.",
+    "Quantum primitive / cost": "Hallgren period finding over ℝ (discretized pseudo-periodic function, QFT, continued fractions), with reduced-ideal arithmetic computable in poly(log d) time; per-run success 1/poly(log d); total poly(n) logical operations (exponent not stated in the consulted sources). Schmidt's variant gives a Monte Carlo PIP algorithm with success ≥ 2^-37 per run and at most 3 log Δ + 2 log ln Δ + N qubits.",
+    "Classical comparator / cost": "Best documented: Buchmann-type subexponential index-calculus methods, time 2^{O(√(log d log log d))} = L_d[1/2] under GRH (Childs–van Dam §V.E, citing refs [49,223]); for the regulator, Vollmer's accelerated Buchmann algorithm with probabilistic time L(1/2, 3/√8+o(1)); unconditional O(d^{1/4} poly(log d)). These are upper bounds only, with no lower bound.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Comparator scope: all admissible classical algorithms, conditional on the premise (a) that integer factoring has no classical polynomial-time (BPP) algorithm, transferred via the published reductions factoring → Pell's equation (Buchmann–Williams, as cited by Hallgren and by Childs–van Dam §V.E) → PIP (Hallgren; Childs–van Dam §V.E). Conditions: explicit classical input of n = log2 d bits, additive error < 1 in log α, bounded-error success, worst-case instance, end-to-end logical work. Evidence: quantum U_Q = poly(n) (Hallgren; Jozsa; Childs–van Dam §V.C–V.D; Schmidt Thm. 4); classical U_C = L_d[1/2] under GRH; no classical lower bound.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo label 'Superpolynomial' survives only as a hypothesis-qualified type under the hardness of factoring, consistent with the Zoo's own phrase 'probably not in P'. The consulted evidence certifies neither a query-model nor an end-to-end type. The best classical comparator is subexponential (L[1/2], GRH-conditional), not exponential.",
+    "Scientific cautions": "(1) The classical L[1/2] comparator's running time and the correctness of its output rely on GRH (Biasse–Jacobson §1, §2.1); the unconditional classical bound is O(d^{1/4} poly log d). (2) Schmidt (arXiv:0912.4807, §1, §3.1 fn. 3) states that the STOC 2002 functions cannot be computed in polynomial time because of logarithm precision, and that a gap remains in Hallgren's polynomial run-time proof for the quadratic case; the J. ACM version and Schmidt's own Monte Carlo algorithm address the issue. (3) A 'not principal' output is not directly verifiable (Schmidt §5); the reliability is Monte Carlo. (4) The quantum gate-count exponent is not stated, so no finite-size crossover can be stated. (5) The superpolynomial label follows the limsup convention for a hypothesis that excludes only polynomial classical algorithms. (6) The J. ACM full text could not be parsed; the theorem locators were verified through secondary sources.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "No informative ceiling: L_in = Ω(n) (explicit input), L_out = O(n)-bit output; S_E2E ≤ U_C/Ω(n) with U_C = L_d[1/2] (GRH) or d^{1/4} poly(n) (unconditional), which does not bound the type.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (classical word operations plus logical gates/measurements); worst-case instance, expected cost for randomized procedures; there is no designated oracle, so query-model typing is not meaningful for this contract.",
+    "Type evidence": "Hypothesis-qualified: if factoring has no polynomial-time classical algorithm, then by the published reductions C_C^E2E is superpolynomial in n on infinitely many n, while C_Q^E2E = poly(n); along that subsequence log S/log C_C → 1 (g = 1, limsup sense). There is no unconditional classical lower bound and no published tight cost of the best-known algorithm, so the certified types are Not determined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Algebraic and number-theoretic problems",
+    "subfamily": "Number-field computations: principal ideal problem / regulator via hidden-period finding over ℝ (real quadratic fields)"
+   },
+   "nominal_claim": {
+    "statement": "Determining whether an invertible ideal I of Z[√d] is principal and, if so, finding ⌊log α⌉ can be done in polynomial time on a quantum computer (Hallgren); the problem is at least as hard as factoring and therefore probably not in P.",
+    "source": "Quantum Algorithm Zoo, entry 'Principal Ideal' (refs [49], [131], [329])",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Running time (polynomial quantum time versus no known polynomial classical algorithm)"
+   },
+   "contract": {
+    "task": "Principal ideal problem in the real quadratic order Z[√d]: decide whether I is principal and output ⌊log α⌉ for a generator α if it is.",
+    "claim_under_test": "A quantum algorithm solves the PIP in poly(n) end-to-end logical work, whereas the best classical methods are superpolynomial (subexponential L[1/2] under GRH); the speedup is superpolynomial.",
+    "input": {
+     "classical": "d (n bits) and a poly(n)-bit description of I in classical memory; the classical side reads them directly.",
+     "quantum": "The same classical data, loaded by the controller into basis-encoded registers (O(n) operations); the period function is computed coherently by reversible reduced-ideal arithmetic (no black-box oracle)."
+    },
+    "output": "Classical decision bit and, if principal, the integer ⌊log α⌉ (O(n) bits; log α is O(√d log d), so O(log d) bits).",
+    "accuracy": "Additive error < 1 in log α (closest integer), which identifies α uniquely modulo units; the decision is exact.",
+    "reliability": "Bounded error (success ≥ 2/3); quantum per-run success 1/poly(log d) (Hallgren, via Jozsa) or ≥ 2^-37 (Schmidt), amplified by repetition; a 'principal' answer with distance is classically checkable.",
+    "instances": {
+     "N": "n = ⌈log2 d⌉, the input bit length",
+     "family": "All positive non-square d and all invertible ideals I of Z[√d] (worst case)",
+     "parameters_and_scaling": "Field degree fixed at 2; accuracy fixed (additive error < 1 in log α); failure probability fixed constant; output length O(n); regulator R up to O(√d log d), i.e. exponential in n; M = 1."
+    },
+    "workload": "One PIP instance (M = 1), including the poly(n) repetitions needed for amplification.",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations plus logical gates and measurements)",
+     "statistic": "Worst-case instance, expected cost for randomized/Monte Carlo procedures"
+    },
+    "comparator": "Best documented classical method: Buchmann-type subexponential index calculus, 2^{O(√(log d log log d))} under GRH (Childs–van Dam §V.E refs [49,223]; Vollmer ANTS 2002 for the regulator); unconditional O(d^{1/4} poly log d). Complexity premise for the class-wide comparison: hardness of factoring, via the published reductions.",
+    "route": "Hallgren's algorithm (J. ACM 2007 version): compute the regulator and the distance of I by period finding over ℝ on a discretized reduced-ideal distance function, followed by classical continued-fraction recovery and checking."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (the input is read directly; no data-dependent structure needed beyond the algorithm's own factor base, charged to the run)",
+      "case": "(iii) not triggered",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": {
+      "expression": "O(1) to O(poly(n)) for probabilistic variants",
+      "evidence": "own derivation"
+     },
+     "cost_per_run": {
+      "expression": "2^{O(√(n log n))} = L_d[1/2] under GRH; unconditional O(2^{n/4} poly(n))",
+      "unit": "classical word operations (arithmetic-model bounds, polylog overhead)",
+      "conditions": "GRH for the subexponential bound and for output correctness",
+      "evidence": "S3 §V.E (citing [49,223]); S7 (Vollmer, L(1/2,3/√8+o(1)) for the regulator, snippet only); S6 §1, §2.1 (GRH dependence)",
+      "direction": "upper bound, selected implementations"
+     },
+     "postprocessing": {
+      "expression": "poly(n) (linear algebra and regulator/distance extraction are included in the subexponential bound)",
+      "evidence": "S6 §2.1–3.3"
+     },
+     "total": {
+      "expression": "U_C = L_d[1/2] (GRH) or O(d^{1/4} poly(n)); no lower bound L_C or L_bk available",
+      "evidence": "S3, S6, S7"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "O(n) data loading of d and I; instance-dependent compilation of a poly(n)-gate, poly(n)-width circuit: O(G polylog G), absorbed",
+      "case": "(iii) for data loading, (ii) for compilation; instance-independent compilation of the reversible ideal-arithmetic circuits is (i), reported up front",
+      "evidence": "own derivation from S3 §V.C, S4 §6–7"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = poly(n) (per-run success 1/poly(log d) in Hallgren; ≥ 2^-37 in Schmidt's variant, so O(1) runs there)",
+      "evidence": "S4 abstract; S5 Thm. 4"
+     },
+     "cost_per_run": {
+      "preparation": "O(n) operations to write d and I into basis-encoded registers plus Hadamards on the poly(n)-qubit argument register",
+      "primitive": "Coherent evaluation of the discretized distance/reduced-ideal function (reduced-ideal multiplication, squaring and reduction at poly(n) precision) plus a QFT: poly(n) gates. Charged by implementation; no oracle queries.",
+      "measurement": "Measurement of the Fourier register, O(poly(n)) single-qubit measurements",
+      "unit": "logical gates and measurements on O(1) qubits from a fixed universal set",
+      "evidence": "S3 §V.C–V.D; S4 §6–7; S5 §3–5"
+     },
+     "postprocessing": {
+      "expression": "poly(n): continued-fraction/approximation recovery of R and of the distance of I, classical verification that the computed distance yields I (Schmidt Alg. 4, step 5)",
+      "evidence": "S3 §V.D; S5 §5"
+     },
+     "total": {
+      "expression": "U_Q = poly(n) end-to-end logical work; exponent not stated in the consulted sources",
+      "evidence": "S1/S2 (title/abstract claim), S3 §V.A–V.E, S5 Thm. 4"
+     },
+     "shared_dependencies": "The reduced-ideal arithmetic is counted once inside the primitive (coherent evaluation); classical verification uses the same arithmetic but is charged separately in post-processing at its actual frequency. Gate set/topology changes add at most polylog factors (width poly(n)), leaving the superpolynomial hypothesis-qualified type unchanged."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup for the PIP in real quadratic orders",
+     "comparator": "All admissible classical algorithms (premise: factoring ∉ classical polynomial time); best documented: L_d[1/2] under GRH",
+     "L_C": "None unconditional; under the premise, superpolynomial in n on infinitely many n (via factoring → Pell → PIP reductions)",
+     "U_C": "2^{O(√(n log n))} under GRH; O(2^{n/4} poly(n)) unconditional (S3 §V.E)",
+     "L_Q": "Ω(n) (reading the explicit input)",
+     "U_Q": "poly(n) (S1/S2, S3 §V.C–V.E, S5 Thm. 4)",
+     "inequality_for_S": "Under the premise: S_E2E ≥ L_C/U_Q = n^{ω(1)}/poly(n) on a subsequence; unconditionally only S_E2E ≤ U_C/L_Q = L_d[1/2]/Ω(n), which is not informative.",
+     "propositions_used": "Evidence-to-claim matrix (L_C with U_Q under a named hypothesis); Proposition 1 (interface ceiling, uninformative here)",
+     "scope": "All classical algorithms, conditional on factoring hardness; worst case over admissible (d, I)",
+     "assumptions": "(a) Integer factoring has no classical polynomial-time (BPP) algorithm; the published reductions factoring → Pell (Buchmann–Williams, cited) and Pell → PIP (Hallgren; Childs–van Dam §V.E); the correctness of Hallgren's polynomial run-time (see Schmidt's gap remark) or, alternatively, Schmidt's Monte Carlo algorithm",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "None informative",
+     "type": "Superpolynomial (hypothesis-qualified, limsup convention); certified query-model and end-to-end types Not determined",
+     "g": "1 (hypothesis-qualified, along a subsequence)",
+     "k": null,
+     "justification": "The quantum route has a poly(n) upper bound on end-to-end logical work because the period function is classically computable in poly(log d) time and evaluated reversibly. No classical lower bound exists. Under the factoring premise transferred through published reductions, every classical algorithm is superpolynomial on infinitely many input lengths, giving g = 1 in the limsup sense. Without the premise only upper bounds exist on both sides, so the unconditional comparison is Indeterminate."
+    },
+    {
+     "claim": "Best-known-classical certificate",
+     "comparator": "Buchmann/Vollmer subexponential algorithms",
+     "L_C": null,
+     "U_C": "L_d[1/2] (GRH)",
+     "L_Q": null,
+     "U_Q": "poly(n)",
+     "inequality_for_S": "Not available: no published tight cost or lower bound L_bk for the best-known algorithm",
+     "propositions_used": "Evidence-to-claim matrix (L_bk with U_Q)",
+     "scope": "Procedure-relative",
+     "assumptions": "GRH for the classical analysis",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Published analyses give upper bounds (and rely on GRH); a lower bound derived here from the algorithm's structure would not qualify, so no best-known certificate is issued."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction/loading (basis encoding of d, I)",
+      "cost": "O(n)",
+      "S_j": "Not determined (classical cost unbounded below only under the premise)"
+     },
+     {
+      "name": "Quantum processing (coherent reduced-ideal distance function + QFT, × poly(n) repetitions)",
+      "cost": "poly(n)",
+      "S_j": "Not determined; superpolynomial under the factoring premise"
+     },
+     {
+      "name": "Extraction (measurement of the Fourier register)",
+      "cost": "poly(n)",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Classical post-processing (continued fractions, verification)",
+      "cost": "poly(n)",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "Quantum processing: coherent evaluation of the reduced-ideal distance function at poly(n) precision, repeated poly(n) times (exponent unstated); compared with the classical L_d[1/2] (GRH) upper bound",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting; the hypothesis dependence (factoring hardness) and the GRH dependence of the classical comparator are reported as cautions"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S0",
+     "reference": "Quantum Algorithm Zoo, entry 'Principal Ideal' (and 'Pell's Equation')",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Algebraic and Number Theoretic section, 'Principal Ideal'",
+     "supports": "Nominal claim and label 'Superpolynomial'; references [49], [131], [329]",
+     "status": "consulted"
+    },
+    {
+     "id": "S1",
+     "reference": "S. Hallgren, Polynomial-time quantum algorithms for Pell's equation and the principal ideal problem, J. ACM 54(1), 2007",
+     "identifier": "doi:10.1145/1206035.1206039",
+     "locator": "Abstract (seen only as a search-result snippet: 'Factoring integers reduces to finding integral solutions of Pell's equation, but a reduction in the other direction is not known'; PIP 'at least as hard as solving Pell's equation')",
+     "supports": "Defining algorithm; poly-time quantum PIP; published reduction chain",
+     "status": "provided/cited; publisher page returned 403; full text not consulted"
+    },
+    {
+     "id": "S1b",
+     "reference": "S. Hallgren, same title, STOC 2002, pp. 653–658",
+     "identifier": "https://www.cse.psu.edu/~sjh26/pell.pdf",
+     "locator": null,
+     "supports": "Original version",
+     "status": "PDF fetched but not parseable; not consulted in substance"
+    },
+    {
+     "id": "S2",
+     "reference": "R. Jozsa, Notes on Hallgren's efficient quantum algorithm for solving Pell's equation",
+     "identifier": "arXiv:quant-ph/0302134",
+     "locator": "Abstract; §1, §5, §6.2, §6.4, §7",
+     "supports": "Regulator to n digits in poly(log d, n) time with success probability 1/poly(log d); ρ and ρ^{-1} computable in poly(log D) time; best classical subexponential",
+     "status": "consulted (ar5iv HTML, first part)"
+    },
+    {
+     "id": "S3",
+     "reference": "A. M. Childs and W. van Dam, Quantum algorithms for algebraic problems, Rev. Mod. Phys. 82, 1 (2010)",
+     "identifier": "arXiv:0812.0380",
+     "locator": "§V.A–V.E, §V.G",
+     "supports": "Task definitions (⌊R⌉, PIP output ⌊log α⌉); periodic function computable in poly(log d); period to within additive error 1; factoring → Pell (citing Buchmann–Williams [51]) → PIP; classical 2^{O(√(log d log log d))} under GRH [49,223], O(d^{1/4} poly log d) unconditional",
+     "status": "consulted (ar5iv HTML); bibliography entries [49,223] not seen"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Schmidt, Quantum algorithms for many-to-one functions to solve the regulator and the principal ideal problem, 2009",
+     "identifier": "arXiv:0912.4807",
+     "locator": "§1; §3.1 footnote 3; §4 Thms 1–2; §5 Thms 3–4, Alg. 4 step 5; §6",
+     "supports": "Fewer-qubit Monte Carlo PIP route (≥ 2^-37 success, ≤ 3 log Δ + 2 log ln Δ + N qubits); classical verification of distances; claim of a gap in Hallgren's run-time proof; classical subexponential under GRH",
+     "status": "consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S5",
+     "reference": "J.-F. Biasse and F. Song, Efficient quantum algorithms for computing class groups and solving the principal ideal problem in arbitrary degree number fields, SODA 2016, pp. 893–902",
+     "identifier": "doi:10.1137/1.9781611974331.ch64",
+     "locator": null,
+     "supports": "Arbitrary-degree extension (candidate variant)",
+     "status": "cited only; paywalled; follow-up arXiv:2510.02280 seen in search results only"
+    },
+    {
+     "id": "S6",
+     "reference": "J.-F. Biasse and M. J. Jacobson Jr., Practical improvements to class group and regulator computation of real quadratic fields (ANTS IX, 2010)",
+     "identifier": "arXiv:1005.0205",
+     "locator": "§1, §2.1, §5",
+     "supports": "Buchmann's algorithm is subexponential; its complexity and output correctness depend on GRH; extension to principal ideal testing",
+     "status": "consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S7",
+     "reference": "U. Vollmer, An accelerated Buchmann algorithm for regulator computation in real quadratic fields, ANTS-V (2002)",
+     "identifier": "doi:10.1007/3-540-45455-1_12",
+     "locator": "Abstract (search snippet)",
+     "supports": "Probabilistic regulator algorithm in time L(1/2, 3/√8 + o(1))",
+     "status": "seen in search results only"
+    },
+    {
+     "id": "S8",
+     "reference": "J. Buchmann and H. C. Williams, key exchange based on real quadratic fields (cited as [51] in S3)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Reduction from factoring to Pell's equation; PIP-based key exchange",
+     "status": "cited by S3; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum gate count",
+     "reason": "Neither the consulted sources nor the Zoo state the polynomial degree of Hallgren's or Schmidt's gate complexity",
+     "evidence_needed": "An explicit logical gate/qubit count as a function of n and the precision (e.g., from the J. ACM theorem statements or a resource-estimation study)"
+    },
+    {
+     "field": "Classical lower bound / L_bk",
+     "reason": "Only GRH-conditional upper bounds exist for the best-known classical algorithms",
+     "evidence_needed": "A published tight cost of the Buchmann/Vollmer algorithm (for a procedure-relative certificate), or an unconditional classical lower bound (for an established advantage)"
+    },
+    {
+     "field": "Reduction details",
+     "reason": "The factoring → Pell reduction (Buchmann–Williams) was not consulted; whether it is randomized or uses further assumptions is not verified",
+     "evidence_needed": "The text of the reduction in Buchmann–Williams or the Hallgren J. ACM introduction"
+    },
+    {
+     "field": "Defining-paper theorem locators",
+     "reason": "The J. ACM/STOC full texts could not be parsed",
+     "evidence_needed": "The theorem numbers and exact precision/success statements from Hallgren (2007)"
+    },
+    {
+     "field": "Proof-gap status",
+     "reason": "Schmidt asserts a remaining gap in Hallgren's polynomial run-time proof for the quadratic case",
+     "evidence_needed": "A published response or correction confirming polynomial run time, or reliance on Schmidt's route"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z04-1",
+   "field": "Route",
+   "change": "Replace Hallgren's route by Schmidt's many-to-one Monte Carlo algorithm (arXiv:0912.4807, Thm. 4)",
+   "expected_effect": "Width drops by at least 2 log Δ qubits and constant per-run success (≥ 2^-37) is explicit; it addresses the precision gap Schmidt attributes to Hallgren's proof; the polynomial end-to-end cost and the hypothesis-qualified verdict are likely unchanged"
+  },
+  {
+   "based_on": "Z04-1",
+   "field": "Instances",
+   "change": "Number fields of arbitrary degree (Biasse–Song, SODA 2016), with the degree growing with the input size",
+   "expected_effect": "The quantum cost stays polynomial in the degree and log of the discriminant (possibly GRH-dependent for class-group steps); the classical comparator becomes Biasse–Fieker-type subexponential methods; the premise and comparator need re-verification"
+  },
+  {
+   "based_on": "Z04-1",
+   "field": "Comparator",
+   "change": "Use the unconditional classical bound O(d^{1/4} poly log d) instead of the GRH-conditional L[1/2] bound",
+   "expected_effect": "The classical upper bound becomes exponential in n; still no lower bound, so the verdict would still rest on the factoring premise"
+  },
+  {
+   "based_on": "Z04-1",
+   "field": "Output",
+   "change": "Require the generator α (or Pell solution x1, y1) written explicitly in binary instead of ⌊log α⌉",
+   "expected_effect": "Output length can be 2^{Θ(n)} bits (S3 §V.A), so L_out is exponential for every procedure and an interface ceiling of O(1) relative to classical methods that write the same output could apply; a compact-representation output keeps poly(n)"
+  },
+  {
+   "based_on": "Z04-1",
+   "field": "Accuracy",
+   "change": "Require log α (or R) to m = poly(n) bits of precision instead of additive error < 1",
+   "expected_effect": "Quantum cost grows polynomially in m (Jozsa: poly(log d, n) digits); classical refinement from an integer approximation is also polynomial, so the verdict is likely unchanged"
+  },
+  {
+   "based_on": "Z04-1",
+   "field": "Resource",
+   "change": "Physical time or fault-tolerant resource estimates for cryptographic sizes (Buchmann–Williams parameters)",
+   "expected_effect": "Requires gate counts, error-correction overhead and hardware assumptions not available in the consulted sources; a finite-size crossover cannot currently be stated"
+  }
+ ]
+}

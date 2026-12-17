@@ -1,0 +1,357 @@
+{
+ "written_assessment": "Z11-1 — Donis-Vela–Garcia-Escartin quantum primality test with order finding (Quantum Algorithm Zoo entry \"Primality Proving\"). Verdict: Outside comparison scope. The contract tested here is the one behind the nominal claim. Given an n-bit integer N, return a proof of its primality. The claim is that the quantum route, with an expected cost of O(n²(log n)³ log log n) logical operations, beats the essentially quartic classical primality provers in end-to-end logical work. Those provers are the random-time AKS variants of Bernstein and Cheng and, heuristically, fastECPP (Morain). The available sources do not establish a matched task contract. Classical primality proving delivers a proof. AKS is deterministic. Bernstein's algorithm, for prime n, finds and verifies a proof in random time (lg n)^{4+o(1)} (abstract as reproduced by the Prime Pages reference database). Cheng's and ECPP's certificates can be checked deterministically by a classical computer. In contrast, the quantum route (arXiv:1711.02616, Algorithm 1) draws random bases a and screens them classically with gcd(a, N) and a^{(N−1)/2} ≡ −1 (mod N). It then calls Shor-type order finding and declares N prime when ord(a) = N−1 is reported, returning a as a \"quantum certificate of primality\". The authors state that this witness can be checked only on a quantum computer and that \"we loose the classical certificate of primality\". Whether ord(a) = N−1 actually holds rests on a probabilistic quantum subroutine. The source gives no zero-error guarantee for the \"prime\" answer. It also offers no costed conversion of the quantum witness into a classical proof. Such a conversion would need the factorization of N−1 and recursive proofs for its prime factors, which is in essence the different Chau–Lo route. Without that conversion, the output and reliability fields of the two sides are incompatible: a classical proof with certainty or zero error on one side, a bounded-error decision with a quantum-checkable witness on the other. Under the methodology this places record 1 outside comparison scope. Neither speedup type is determined. The verdict follows from the contract mismatch, not from an interface or overhead mechanism, so no limiting mechanism is assigned.\n\nFor reference, the cost accounts are as follows; they do not support a verdict. On the quantum side there is no oracle: the input is an explicit n-bit integer, so everything is charged as gates and classical word operations. In the source's analysis, one order-finding call costs O(log n) repetitions of a circuit dominated by controlled modular exponentiation. Each circuit is O(n) modular multiplications, giving O(n³) gates with schoolbook circuits or O(n² log n log log n) with the Zalka/Schönhage–Strassen circuits the paper cites. Finding a primitive root takes an expected O(log log N) = O(log n) bases, by the bound φ(N−1)/(N−1) > 1/(3 log log(N−1)) (Eq. 6). Multiplying these gives the source's totals of O(n³(log n)²) and O(n²(log n)³ log log n), both expected-cost upper bounds. The following costs are absorbed: circuit generation for each (a, N) pair (case (ii)), the classical gcd and Euler screen, and the continued-fraction post-processing. On the classical side, the only available bounds are upper bounds: (lg n)^{4+o(1)} expected for Bernstein, a heuristic Õ(log⁴ n) for Cheng and a heuristic Õ((log N)⁴) for fastECPP. None of the consulted sources gives a lower bound on the best-known prover. So even with a matched contract, the ratio of upper bounds would leave the comparison Indeterminate. The Zoo's \"Polynomial\" label (n^{4+o(1)} against n^{2+o(1)}, i.e. g = 1/2, a quadratic speedup) would need such an L_bk before it could become a best-known certificate. There are further caveats. The primary source benchmarks only against AKS (\"sixth power\") and does not discuss ECPP or the essentially quartic variants. Its stated number of attempts is internally inconsistent (log log N in the abstract, 3 log n in the body). The O(n²(log n)³) refinement attributed to Greathouse via the Harvey–van der Hoeven multiplication algorithm is a personal communication, with no documented quantum-circuit construction behind it.\n\nSome neighbouring contracts would be comparable, but they are not assessed here; they are listed as candidate variants. The first is a bounded-error primality decision, which matches the actual output of the quantum route. There the most competitive classical method is the Miller–Rabin test, already invoked by the source as \"comparable\" in complexity. With O(n·M(n)) = O(n² log n) word-level work using Harvey–van der Hoeven multiplication, it is expected to beat the quantum route by a polylogarithmic factor (classical competition). The second is the factoring-based Chau–Lo route (O(n³ log n log log n)), which yields a Pocklington–Lehmer-type classical certificate at the top level. Assessing it would require a costed recursive certificate and a lower bound for the classical prover. The third restricts the instances to special-form primes (Mersenne or Proth). There Lucas–Lehmer and Proth tests give classical Õ(n²) proofs. The datum that would most sharpen record 1 is a documented, costed procedure that turns the quantum witness into a proof meeting the classical reliability standard. Such a procedure would make a comparison under the nominal contract possible.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z11-1",
+    "Algorithm": "Donis-Vela–Garcia-Escartin quantum primality test with order finding (Algorithm 1 of arXiv:1711.02616; Quantum Inf. Comput. 18(13-14):1143-1151, 2018)",
+    "Family": "Algebraic and number theoretic algorithms (Quantum Algorithm Zoo: Primality Proving)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an n-bit integer N, return a proof of its primality (primality proving), as stated by the Zoo entry and the source's comparison with classical tests that 'prove primality with certainty'.",
+    "Input access": "Explicit n-bit integer N in classical memory on both sides. No oracle. The quantum coprocessor receives N and the base a through controller-issued gates that build the modular-exponentiation circuit.",
+    "Output and accuracy": "Nominal contract: the decision 'prime' together with a proof whose correctness is certain (deterministic, zero-error Las Vegas, or a classically checkable certificate). Quantum route output: the decision 'prime' plus a base a claimed to have ord(a) = N−1, checkable only by quantum order finding, or 'composite' with a witness, or 'composite with high probability' after the attempt limit. The source gives no zero-error guarantee for the 'prime' output.",
+    "Quantum primitive / cost": "Shor-type order finding on random bases that pass the classical screen a^((N−1)/2) ≡ −1 (mod N). Expected cost O(n^3 (log n)^2) gates with schoolbook quantum multiplication, or O(n^2 (log n)^3 log log n) with Zalka/Schönhage–Strassen circuits (source abstract; Eq. 6). Charged as gates; there is no oracle.",
+    "Classical comparator / cost": "Best documented classical primality provers: Bernstein's random-time AKS variant, a Las Vegas algorithm that for prime n finds and verifies a proof in expected (lg n)^{4+o(1)} bit operations (upper bound, selected algorithm). Cheng's ECPP+AKS method gives a heuristic Õ(log^4 n) with an O(log n)-length certificate verifiable in deterministic O(log^4 n). fastECPP (Morain) has heuristic Õ((log N)^4). No published lower bound on these algorithms was found.",
+    "Verdict": "Outside comparison scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Claim scope: the quantum route of arXiv:1711.02616 against the best-known classical primality provers, in end-to-end logical work (gates plus word operations), as an expected cost on worst-case prime inputs. Conditions: explicit n-bit input; nominal output is a proof of primality. Evidence: the source states that the certificate is verifiable only on a quantum computer and that the classical certificate is lost, and gives no costed conversion to a classical proof. The outputs and reliabilities are therefore not matched.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The Zoo labels the speedup Polynomial (essentially quartic classical against O(n^2 (log n)^3 log log n) quantum, implicitly g = 1/2, quadratic). This does not survive under the nominal contract: the quantum route delivers a bounded-error decision with a quantum-checkable witness rather than a proof, so the contract is mismatched. Even under a matched contract only upper bounds are available on both sides, which would leave the comparison Indeterminate. The primary source compares only with AKS (sixth power), not with the essentially quartic variants or ECPP. Source of discrepancy: contract or model.",
+    "Scientific cautions": "(1) The correctness of 'ord(a) = N−1' rests on probabilistic quantum order finding. The source gives no error analysis for a spurious report of N−1, and the witness cannot be checked classically without factoring N−1. (2) The attempt count is stated inconsistently: about log log N in the abstract, 3 log n and 3 log log(N−1) in the body. (3) The O(log n) order-finding repetitions might be reduced by post-processing (source ref. 18); this is not applied in the stated bound. (4) The O(n^2 (log n)^3) refinement via Harvey–van der Hoeven multiplication rests on a personal communication (Zoo ref. 399), with no documented reversible-circuit construction. (5) The classical comparators' bounds are upper bounds, partly heuristic (Cheng, fastECPP). (6) For a bounded-error decision, classical Miller–Rabin with fast multiplication (O(n^2 log n)) is faster than the quantum route; this is a candidate variant and is not assessed here. (7) Notation: the Zoo's n is the bit length; N in the source is the integer, not the methodology's size parameter.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "None established for this contract (no matched contract).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (logical gates plus classical word operations), expected cost on worst-case prime inputs. No oracle model exists, so no query-model type is defined by the sources.",
+    "Type evidence": "None. The outputs and reliabilities are not matched, and both sides offer only upper bounds (quantum O(n^2 (log n)^3 log log n) expected; classical (lg n)^{4+o(1)} expected). The nominal g = 1/2 (k = 2) is a ratio of upper bounds and certifies nothing.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Algebraic and number-theoretic problems: decision with certificate",
+    "subfamily": "Primality proving (certificate of primality for an explicit n-bit integer)"
+   },
+   "nominal_claim": {
+    "statement": "Given an n-bit number, return a proof of its primality. The fastest classical algorithms (AKS variants [393,394], ECPP [395] heuristically) are essentially quartic. Donis-Vela–Garcia-Escartin [396] runs in O(n^2 (log n)^3 log log n), improving on Chau–Lo [397] at O(n^3 log n log log n). With Harvey–van der Hoeven multiplication these may become O(n^3 log n) and O(n^2 (log n)^3) respectively [398,399].",
+    "source": "Quantum Algorithm Zoo, entry 'Primality Proving' (as provided in the input)",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Time complexity (bit or gate operations), asymptotic; not specified further"
+   },
+   "contract": {
+    "task": "Primality proving: for an n-bit integer N, output 'prime' together with a proof that N is prime.",
+    "claim_under_test": "The quantum route proves primality with expected O(n^2 (log n)^3 log log n) logical work, polynomially less than the essentially quartic best-known classical primality provers.",
+    "input": {
+     "classical": "Explicit n-bit integer N in word-RAM memory (word size O(log n)).",
+     "quantum": "The same explicit integer. The controller builds the modular-exponentiation circuit for (a, N); no oracle or QRAM."
+    },
+    "output": "The decision 'prime' together with a proof of primality: deterministic correctness, zero-error (Las Vegas) correctness, or a classically verifiable certificate. Composite inputs may be rejected or answered with failure.",
+    "accuracy": "Exact (decision problem).",
+    "reliability": "Certainty for the 'prime' output (proof). Expected running time is the cost statistic for randomized (Las Vegas) provers.",
+    "instances": {
+     "N": "n = bit length of the integer N (the declared size). The integer N is the instance, not the size parameter.",
+     "family": "All n-bit integers, worst case over prime inputs.",
+     "parameters_and_scaling": "n grows; there is no accuracy parameter; reliability is fixed at certainty; word size w = O(log n). The quantum route's attempt count O(log log N) = O(log n) and its order-finding repetitions O(log n) grow with n."
+    },
+    "workload": "M = 1: one integer, one proof.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (classical word operations plus logical gates and measurements)",
+     "statistic": "Expected cost on the worst-case (prime) input"
+    },
+    "comparator": "Best documented classical primality provers: Bernstein 2007 (Las Vegas, (lg n)^{4+o(1)} expected), Cheng 2007 (heuristic Õ(log^4 n), certificate verifiable in O(log^4 n)), fastECPP (heuristic Õ((log N)^4), Morain 2007). Deterministic AKS (Lenstra–Pomerance version, about Õ(n^6)) was considered and is less competitive.",
+    "route": "Algorithm 1 of arXiv:1711.02616: random base a, gcd check, Euler screen a^((N−1)/2) ≡ −1, quantum order finding, declare prime if ord(a) = N−1. Modular exponentiation with schoolbook or Zalka/Schönhage–Strassen quantum multiplication."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable (no instance-dependent construction)",
+      "unit": "word operations",
+      "evidence": "S3"
+     },
+     "number_of_runs": {
+      "expression": "1 Las Vegas run (random running time)",
+      "evidence": "S3"
+     },
+     "cost_per_run": {
+      "expression": "(lg n)^{4+o(1)} expected (Bernstein). Heuristic Õ(n^4) for Cheng and fastECPP.",
+      "unit": "bit operations; word operations differ by at most a polylogarithmic factor, so the exponent is unchanged",
+      "direction": "upper bound for the selected algorithm; no lower bound found",
+      "conditions": "prime input; expectation over internal randomness",
+      "evidence": "S3 (via secondary abstract S9), S4, S5"
+     },
+     "postprocessing": {
+      "expression": "0 (the proof is found and verified within the run)",
+      "evidence": "S3"
+     },
+     "total": {
+      "expression": "U_C = n^{4+o(1)} expected; L_C and L_bk unknown",
+      "evidence": "S3, S4, S5"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Generation of the controlled modular-exponentiation circuit for each base a and N. Instance-dependent, case (ii): O(G polylog G) for G gates, absorbed by execution.",
+      "case": "(ii)",
+      "evidence": "own derivation from S1 route description"
+     },
+     "number_of_runs": {
+      "expression": "Expected O(log log N) = O(log n) bases reach order finding (per-trial success φ(N−1)/(N−1) > 1/(3 log log(N−1)), Eq. 6), each with O(log n) order-finding circuit repetitions. Expected R_Q = O((log n)^2) circuit runs.",
+      "evidence": "S1 (Eq. 6, complexity paragraph)"
+     },
+     "cost_per_run": {
+      "preparation": "Register initialization and Hadamards on O(n) qubits: O(n) gates. N and a are loaded as classical constants in the circuit; no data-loading oracle.",
+      "primitive": "Controlled modular exponentiation: O(n) modular multiplications, O(n^3) gates with quadratic quantum multipliers, or O(n^2 log n log log n) with Zalka/Schönhage–Strassen circuits. Inverse QFT: O(n^2) exact or O(n log n) approximate.",
+      "measurement": "O(n) qubit measurements per run.",
+      "oracle_charging": "No oracle; all operations are charged as gates.",
+      "evidence": "S1 (complexity analysis, refs. 24–27 therein)"
+     },
+     "postprocessing": {
+      "expression": "Per base: gcd O(n^2) (or Õ(n)), classical Euler screen O(n·M(n)), continued fractions Õ(n) to O(n^2). Per base this is at most O(n^3) schoolbook or Õ(n^2) with fast multiplication, never dominant.",
+      "evidence": "S1 (states gcd O(n^2) is not the bottleneck); own derivation"
+     },
+     "total": {
+      "expression": "U_Q = O(n^3 (log n)^2) schoolbook; O(n^2 (log n)^3 log log n) with fast multiplication. Expected cost on prime inputs; output is a bounded-error decision with a quantum-checkable witness, not a proof.",
+      "evidence": "S1 abstract",
+      "shared_dependencies": "Modular exponentiation in the classical Euler screen is charged to post; quantum modular exponentiation is charged to prim. The screening exponentiation is not counted twice."
+     }
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end logical-work speedup (Polynomial, nominally quadratic) for primality proving",
+     "comparator": "Bernstein 2007 random-time AKS variant (also Cheng 2007 and fastECPP, heuristic)",
+     "L_C": null,
+     "U_C": "(lg n)^{4+o(1)} expected (selected algorithm, upper bound)",
+     "L_Q": null,
+     "U_Q": "O(n^2 (log n)^3 log log n) expected (route-specific upper bound, for a different output and reliability)",
+     "inequality_for_S": "None applicable: there is no matched contract, and only upper bounds exist on both sides.",
+     "propositions_used": [],
+     "scope": "Quantum route of S1 against the best-known classical provers",
+     "assumptions": "Explicit input; expected cost; fast multiplication circuits as cited in S1",
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The classical comparators output a proof that is certain (deterministic, Las Vegas, or with a classically checkable certificate). The quantum route outputs a bounded-error decision whose witness a with ord(a) = N−1 can be checked only by a quantum order-finding run (S1 states that the classical certificate is lost). The sources give no costed conversion, so outputs and reliability are mismatched. Even with a matched contract, the ratio of two upper bounds would not certify a speedup (Indeterminate)."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "Not applicable (no oracle model)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "None",
+     "propositions_used": [],
+     "scope": "No designated oracle in the sources",
+     "assumptions": "Explicit integer input",
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The task has an explicit n-bit input and no designated oracle, so no query-model comparison is defined by the sources."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation per base)",
+      "cost": "O(G polylog G), absorbed by execution",
+      "S_j": null
+     },
+     {
+      "name": "Classical screening (gcd, Euler test) and continued fractions",
+      "cost": "Õ(n^2) per base with fast multiplication",
+      "S_j": null
+     },
+     {
+      "name": "Quantum processing (controlled modular exponentiation in order finding)",
+      "cost": "O(n^2 log n log log n) per run × O((log n)^2) expected runs = O(n^2 (log n)^3 log log n)",
+      "S_j": null
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(n) per run",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "Quantum processing: controlled modular exponentiation inside order finding, O(n^2 (log n)^3 log log n) expected in total. The ratio S_j is not defined because no matched classical cost exists for the contract.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Contract mismatch (output and reliability): a quantum-checkable witness and bounded-error decision against a classical proof; no limiting mechanism is assigned",
+     "Potential classical competition under a bounded-error decision contract (Miller–Rabin), recorded as a candidate variant only"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Donis-Vela and J. C. Garcia-Escartin, A quantum primality test with order finding, Quantum Inf. Comput. 18(13-14):1143-1151 (2018)",
+     "identifier": "arXiv:1711.02616",
+     "locator": "Abstract; Algorithm 1; Eq. 6 (φ(N−1)/(N−1) > 1/(3 log log(N−1))); Theorems 7 and 10; complexity paragraph; statement that the classical certificate is lost",
+     "supports": "Quantum route, cost upper bounds, certificate type, comparison only with AKS and Miller–Rabin",
+     "status": "Consulted (arXiv abstract page and HTML full text v1)"
+    },
+    {
+     "id": "S2",
+     "reference": "H. F. Chau and H.-K. Lo, Primality test via quantum factorization, Int. J. Mod. Phys. C 8(2):131-138 (1997)",
+     "identifier": "arXiv:quant-ph/9508005",
+     "locator": "Abstract",
+     "supports": "Factoring-based quantum Pocklington–Lehmer route, O(log^3 N log log N log log log N) elementary qubit operations",
+     "status": "Consulted (abstract only; the PDF text could not be extracted)"
+    },
+    {
+     "id": "S3",
+     "reference": "D. J. Bernstein, Proving primality in essentially quartic random time, Math. Comp. 76:389-403 (2007)",
+     "identifier": "Math. Comp. 76 (2007) 389-403",
+     "locator": "Abstract",
+     "supports": "Classical Las Vegas prover: for prime n, finds and verifies a proof in random time (lg n)^{4+o(1)}",
+     "status": "Provided as citation; the primary text was not accessible (AMS 403, cr.yp.to fetch error). Abstract seen only through secondary source S9."
+    },
+    {
+     "id": "S4",
+     "reference": "Q. Cheng, Primality proving via one round in ECPP and one iteration in AKS, J. Cryptology 20(3):375-387 (2007)",
+     "identifier": "doi:10.1007/s00145-006-0406-9; arXiv:math/0301179",
+     "locator": "Abstract",
+     "supports": "Random prover with heuristic Õ(log^4 n) time and an O(log n)-length certificate verifiable in deterministic O(log^4 n)",
+     "status": "Abstract seen through a search-result summary; the publisher page redirected to authentication; full text not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "F. Morain, Implementing the asymptotically fast version of the elliptic curve primality proving algorithm, Math. Comp. 76:493-505 (2007)",
+     "identifier": "arXiv:math/0502097",
+     "locator": "Abstract",
+     "supports": "ECPP running time cannot be proven rigorously; heuristic Õ((log N)^5) for standard ECPP and Õ((log N)^4) for the fast version",
+     "status": "Consulted (arXiv abstract)"
+    },
+    {
+     "id": "S6",
+     "reference": "D. Harvey and J. van der Hoeven, Integer multiplication in time O(n log n), Ann. of Math. 193(2):563-617 (2021)",
+     "identifier": "hal-02070778",
+     "locator": "Main theorem",
+     "supports": "M(n) = O(n log n) classical multiplication (used in the Zoo refinement and in the candidate Miller–Rabin bound)",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "C. Greathouse, personal communication (2019), Zoo ref. 399",
+     "identifier": null,
+     "locator": null,
+     "supports": "Possible O(n^2 (log n)^3) refinement of the S1 route",
+     "status": "Unavailable"
+    },
+    {
+     "id": "S8",
+     "reference": "Quantum Algorithm Zoo, entry 'Primality Proving'",
+     "identifier": "quantumalgorithmzoo.org",
+     "locator": "Entry 'Primality Proving'",
+     "supports": "Nominal claim and speedup label",
+     "status": "Provided in the input text; not fetched"
+    },
+    {
+     "id": "S9",
+     "reference": "Prime Pages reference database entry Bernstein2003; C. Pomerance (with S. Konyagin) primality update notes (math.dartmouth.edu/~carlp/primeupdate.pdf)",
+     "identifier": "https://t5k.org/references/refs.cgi/Bernstein2003",
+     "locator": "Search-result summaries",
+     "supports": "Secondary confirmation of Bernstein's (lg n)^{4+o(1)} random-time proof-finding claim and the expected O((log n)^{4+ε}) random AKS variant",
+     "status": "Seen through search snippets (secondary)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Output and reliability conversion",
+     "reason": "The source returns a quantum-checkable witness and gives no zero-error guarantee for the 'prime' output.",
+     "evidence_needed": "A costed procedure converting the witness into a classical proof (for example, factoring N−1 and recursive certificates), or a proof that the route's 'prime' output is error-free, with its cost."
+    },
+    {
+     "field": "L_bk / L_C",
+     "reason": "Only upper bounds (partly heuristic) exist for the best-known classical provers.",
+     "evidence_needed": "A published tight cost or lower bound for Bernstein's or Cheng's prover, or a task-wide classical lower bound for primality proving."
+    },
+    {
+     "field": "L_Q",
+     "reason": "No quantum lower bound, route-specific or task-wide, is stated.",
+     "evidence_needed": "A lower bound on the gate cost of the evaluated order-finding route, or on all quantum procedures under the contract."
+    },
+    {
+     "field": "Quantum error analysis of 'ord(a) = N−1'",
+     "reason": "The probability that order finding spuriously reports N−1 is not analysed in S1.",
+     "evidence_needed": "An error bound for the order-finding output under the route's post-processing."
+    },
+    {
+     "field": "Attempt count",
+     "reason": "S1 gives inconsistent attempt limits (log log N, 3 log n, 3 log log(N−1)).",
+     "evidence_needed": "A consistent analysis of the attempt limit and the resulting failure probability."
+    },
+    {
+     "field": "Fast quantum multiplication refinement",
+     "reason": "The O(n^2 (log n)^3) bound rests on a personal communication.",
+     "evidence_needed": "A reversible-circuit implementation of Harvey–van der Hoeven-type multiplication with a gate count."
+    },
+    {
+     "field": "Full text of S2, S3 and S4",
+     "reason": "Not accessible during this run.",
+     "evidence_needed": "Consultation of the primary texts to confirm locators, reliability notions and cost statistics."
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z11-1",
+   "field": "Output, Reliability, Comparator",
+   "change": "Bounded-error primality decision (error probability at most δ < 1/2, prime/composite bit), matching what the quantum route actually delivers. The comparator becomes the Miller–Rabin test (cited in S1 as of 'comparable' complexity).",
+   "expected_effect": "Classical U_C = O(n·M(n)) = O(n^2 log n) per constant number of rounds with Harvey–van der Hoeven multiplication, below the quantum route's O(n^2 (log n)^3 log log n). With a route-specific L_Q = Ω(n^2) from modular exponentiation, the expected result is at most a polylogarithmic route-specific ceiling (classical competition)."
+  },
+  {
+   "based_on": "Z11-1",
+   "field": "Route",
+   "change": "Chau–Lo factoring-based route: Shor factoring of N−1 followed by a Pocklington–Lehmer/Lucas test, giving a classically checkable top-level certificate. Cost O(n^3 log n log log n), or O(n^3 log n) with fast multiplication per the Zoo.",
+   "expected_effect": "Output closer to a classical proof, but recursive certificates for the prime factors of N−1 must be costed. Against Bernstein's (lg n)^{4+o(1)} upper bound, only upper bounds exist, so the comparison is likely Indeterminate without L_bk."
+  },
+  {
+   "based_on": "Z11-1",
+   "field": "Output",
+   "change": "Require a classically verifiable certificate (for example, a Pratt certificate built with quantum factoring), with the comparator's certificate verification (Cheng/ECPP, deterministic O(log^4 n)) included in the account.",
+   "expected_effect": "Adds recursive factoring and verification costs to the quantum side; the speedup exponent may shrink, and certificate-verification cost could dominate."
+  },
+  {
+   "based_on": "Z11-1",
+   "field": "Instances",
+   "change": "Restrict to special-form primes (Mersenne, Proth, or N−1 smooth).",
+   "expected_effect": "Classical Lucas–Lehmer, Proth or Pocklington tests prove primality in O(n·M(n)) = Õ(n^2), removing any polynomial advantage (classical competition)."
+  },
+  {
+   "based_on": "Z11-1",
+   "field": "Comparator",
+   "change": "Use the heuristic fastECPP Õ((log N)^4) or Cheng's heuristic Õ(log^4 n) as the comparator.",
+   "expected_effect": "The heuristic running times would put any favorable comparison under an unproven classical-side premise; they cannot supply L_bk."
+  },
+  {
+   "based_on": "Z11-1",
+   "field": "Route",
+   "change": "Donis-Vela–Garcia-Escartin route with a constant number of order-finding repetitions (post-processing, S1 ref. 18) and quantum circuits for O(n log n) multiplication.",
+   "expected_effect": "Quantum upper bound could drop toward O(n^2 (log n)^2) or O(n^2 (log n)^3) (Zoo ref. 399). The contract mismatch is unchanged."
+  },
+  {
+   "based_on": "Z11-1",
+   "field": "Resource",
+   "change": "Physical time under fault-tolerant execution (code distance, magic-state distillation, reaction time).",
+   "expected_effect": "Adds polylogarithmic or larger fault-tolerance overheads and constants. Crossover sizes would require hardware data that is not available in the sources."
+  }
+ ]
+}

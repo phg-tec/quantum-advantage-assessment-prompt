@@ -1,0 +1,12 @@
+study_id,development_id,same_algorithm,reason
+Z17,Z15,no,"Same entry name (Quantum Cryptanalysis), different headline algorithm: Shor's factoring applied to RSA in the study, the Childs-Jao-Soukharev isogeny algorithm in development."
+Z17,Z01,yes,"Shor's factoring algorithm (arXiv:quant-ph/9508027) is the headline algorithm of the development entry Factoring; the study entry applies it to RSA key recovery."
+Z17,Z02,no,"Shares the Shor 1997 paper, but the development entry Discrete-log assessed the discrete-logarithm algorithm, not factoring."
+Z71,Z67,no,"Same entry name (Probabilistic Sampling), different headline algorithm: BosonSampling (Aaronson-Arkhipov) in the study, Shepherd-Bremner IQP sampling in development."
+Z88,Z82,no,"Shared surnames only: Chen-de Wolf quantum Frank-Wolfe for Lasso in the study, the Chen-Gilyen-de Wolf noisy power method in development."
+Z90,Z71,no,"Shared surnames only: QSVT top-principal-component sampler in the study, Jordan's gradient-estimation algorithm in development."
+Z91,Z77,no,"Shared surnames only: the Rebentrost-Mohseni-Lloyd quantum support vector machine in the study, Lloyd-Mohseni-Rebentrost cluster assignment in development."
+Z14,Z12,no,"Same entry name (Verifying Matrix Products) and a shared citation (arXiv:quant-ph/0409035), different headline algorithm: the Ambainis-Buhrman-Hoyer-Karpinski-Kurur recursive amplitude amplification in the study, the Buhrman-Spalek quantum-walk verifier in development. Overrides the automatic identifier match."
+Z14,Z19,no,"Shared surnames only (Hoyer, Grover): the development entry assessed the Ettinger-Hoyer-Knill hidden-subgroup algorithm."
+Z14,Z50,no,"Shared surnames only (Hoyer, Grover): the development entry assessed quantum-search matrix products over semirings."
+Z14,Z53,no,"Shared surnames only (Ambainis, Grover): the development entry assessed the Ambainis-Spalek maximum-flow algorithm."

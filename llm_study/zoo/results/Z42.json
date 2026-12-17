@@ -1,0 +1,276 @@
+{
+ "written_assessment": "Record Z42-1. Itakura's simultaneous Szegedy quantum walk for commutativity testing of a matrix set (Algorithm 6, Section 3.2.3 of arXiv:quant-ph/0509206). LLM assessment pending human review.\n\nVerdict: Established advantage, polynomial, in the bounded-error query model. The task is to decide whether k matrices of size n×n all commute pairwise. Access is an entry oracle (x, i, j) -> (A_x)_ij, and the regime is the one the source states for the headline bound, k^(2/3) <= n <= k^(3/2). The comparator is every bounded-error classical (randomized) query algorithm. The quantum walk runs over r-subsets of the matrices and s-subsets of row/column indices and stores s rows and s columns of each selected matrix. Setup costs O(rsn) queries and each update costs O(rn + sn) queries. Checking costs zero queries, because the source notes that the relevant commutator entries can be computed from stored submatrices. The marked fraction is about (rs/(kn))^2 and the spectral gap is min{1/r, 1/s}. With r = s = k^(2/5) n^(2/5), the source obtains U_Q = O(k^(4/5) n^(9/5)) queries (Sec. 3.2.3). I re-derived this optimisation from the stated cost expression rsn + (kn/(rs)) sqrt(max{r,s}) (rn + sn), and it checks out.\n\nThe classical bound comes from Chapter 3 of the source, which reduces unordered search over the kn^2 entries to this problem. All-ones matrices commute, and setting any one entry of one matrix to 0 makes that matrix fail to commute with every other matrix. I checked this step: for J' = J - e_ij, [J', J] = J e_ij - e_ij J, which is nonzero for n >= 2. Randomized search over N items needs Omega(N) queries, so L_C = Omega(kn^2) holds for every bounded-error classical algorithm. Reading all entries gives a matching U_C = O(kn^2). The query speedup is therefore S_queries >= L_C/U_Q = Omega(k^(1/5) n^(1/5)), which diverges. Within this regime the headline bound beats the source's other two routes: O(k n^(5/3)) (Grover search over pairs, best for k < n^(2/3)) and O(k^(2/3) n^2) (best for k > n^(3/2)).\n\nThe source also gives a quantum adversary lower bound, L_Q = Omega(k^(1/2) n) (Sec. 3.3.3, Ch. 4). Combined with U_C = O(kn^2), this caps the query speedup at O(k^(1/2) n) = O((kn^2)^(1/2)). Write k = Theta(n^a) with 2/3 <= a <= 3/2. Then the classical-cost-relative exponent satisfies (a+1)/(5(a+2)) <= g <= 1/2. The lower end lies between 1/8 and 1/7 (2/15 at k = n), so the degree 1/(1-g) lies between about 8/7 and 2. Every value in this interval is polynomial, so the query-model type is Polynomial. The exact exponent is not determined, because the source itself calls the gap between its upper and lower bounds wide (Ch. 4). The nominal Zoo claim, O(k^(4/5) n^(9/5)) quantum queries against Omega(kn^2) classical queries with a Polynomial label, survives as a query-model statement. However, the catalogue leaves out the regime condition k^(2/3) <= n <= k^(3/2). The upper bound also comes from an unrefereed Master's essay with no numbered theorem for it. The underlying framework is Szegedy's quantum-walk hitting-time theorem, which I did not consult directly.\n\nEnd-to-end, the comparison is Indeterminate. The source does not specify the oracle implementation, the ring or bit size of the entries, the gate cost of the walk data structure, or the gate cost of the \"zero-query\" check. That check has to detect a nonzero commutator entry among about r^2 s^2 candidates, each an n-term inner product, and incremental maintenance is not analysed. The walk register holds about rsn = (kn)^(4/5) n stored entries, which is a polynomially wide quantum memory, so routing and topology would also have to be declared. With the oracle charged only as a query, no end-to-end type can be assigned. With the data supplied explicitly in classical memory, Proposition 2 applies through the source's own common-witness instance: every single-entry flip of the all-ones instance changes the answer. That gives a shared reading floor of (1-2δ)kn^2. My own derivation gives a classical algorithm in O(kn^2) arithmetic operations: take two random linear combinations of the matrices and apply Freivalds' test, with a Schwartz–Zippel argument over a sufficiently large field. Together these give a bounded ceiling. This explicit-data contract is a different input contract, so it is listed as a candidate variant and not assessed. The query advantage is therefore limited by no mechanism in its own model. Its extension to end-to-end work depends on the per-query oracle cost and on the data-structure gate cost, both of which are missing. Sources consulted: the arXiv abstract page and the ar5iv HTML rendering of Itakura's essay, plus the Quantum Algorithm Zoo entry. Szegedy (2004), Ambainis (2000) and Freivalds (1979) were seen only as citations.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z42-1",
+    "Algorithm": "Itakura's simultaneous Szegedy quantum walk for commutativity testing of a matrix set (Algorithm 6, Sec. 3.2.3, arXiv:quant-ph/0509206), O(k^(4/5) n^(9/5)) queries",
+    "Family": "Matrix Commutativity (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Decide whether k given n×n matrices all commute pairwise.",
+    "Input access": "Entry oracle (x,i,j) -> (A_x)_ij, coherent for the quantum algorithm and classical query access for the comparator. The oracle implementation, the entry ring and the entry bit size are not specified.",
+    "Output and accuracy": "A single decision bit (commutative / non-commutative), exact, bounded error (success probability >= 2/3, amplifiable by constant repetition).",
+    "Quantum primitive / cost": "Szegedy-walk detection on the product of a Johnson graph over r-subsets of matrices and a Johnson graph over s-subsets of row/column indices. Setup O(rsn), update O(rn+sn), checking 0 queries. With r = s = (kn)^(2/5): O(k^(4/5) n^(9/5)) queries for k^(2/3) <= n <= k^(3/2). Gate and time cost not analysed.",
+    "Classical comparator / cost": "All bounded-error randomized classical query algorithms: Theta(kn^2) queries. The lower bound comes from the source's reduction of unordered search over kn^2 items (all-ones instance with one flipped entry); the upper bound comes from reading every entry.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Bounded-error query complexity in the entry-oracle model, regime k^(2/3) <= n <= k^(3/2), against all classical randomized query algorithms. S_queries = Omega(k^(1/5) n^(1/5)) and O(k^(1/2) n). The end-to-end comparison is Indeterminate because the oracle implementation and the gate cost of the walk are unspecified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The nominal polynomial query speedup survives as a certified query-model type. The catalogue omits the regime k^(2/3) <= n <= k^(3/2) attached to the headline bound; outside that regime the source's other routes O(kn^(5/3)) or O(k^(2/3) n^2) apply. The claim is query-only: no gate-level or end-to-end statement is supported.",
+    "Scientific cautions": "The upper bound comes from an unrefereed MMath essay and is stated in the text without a numbered theorem; it relies on Szegedy's hitting-time theorem, which was not consulted. The classical Omega(kn^2) bound is argued informally in the source, and the auditor checked the key commutator step. The exact exponent is open: the source's own quantum lower bound is Omega(k^(1/2) n). The zero-query checking step hides nontrivial gate work. The walk memory has width about (kn)^(4/5) n entries, so routing and topology would matter for gate cost. With explicitly stored data, Proposition 2 would give a shared Omega(kn^2) floor, and an O(kn^2) randomized classical algorithm exists (auditor's own derivation), which bounds any end-to-end speedup.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Query model: S <= U_C/L_Q = O(kn^2/(k^(1/2) n)) = O(k^(1/2) n), i.e. g <= 1/2. End-to-end: no ceiling established for the oracle contract. For an explicit-data variant, a bounded ceiling is expected (Proposition 2 together with an O(kn^2) classical algorithm).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Bounded-error query complexity (oracle calls to the entry oracle), worst-case input",
+    "Type evidence": "For k = Theta(n^a) with 2/3 <= a <= 3/2: g lies in [(a+1)/(5(a+2)), 1/2], with the lower end in [1/8, 1/7] (2/15 at a = 1). The degree k = 1/(1-g) lies in about [8/7, 2]. Bounds used: L_C = Omega(kn^2) [S1 Ch. 3], U_Q = O(k^(4/5) n^(9/5)) [S1 Sec. 3.2.3], L_Q = Omega(k^(1/2) n) [S1 Sec. 3.3.3], U_C = O(kn^2) (trivial).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "Instances are restricted to the regime k^(2/3) <= n <= k^(3/2), which the source itself states for the headline O(k^(4/5) n^(9/5)) bound."
+   },
+   "taxonomy": {
+    "task_family": "Decision problems on oracle-given matrices (property testing / verification, query model)",
+    "subfamily": "Matrix commutativity testing (quantum walk, multi-parameter)"
+   },
+   "nominal_claim": {
+    "statement": "Given oracle access to k n×n matrices, deciding whether all commute takes O(k^(4/5) n^(9/5)) quantum queries, whereas classically Omega(kn^2) queries are required.",
+    "source": "Quantum Algorithm Zoo, entry 'Matrix Commutativity', citing Itakura [54] (arXiv:quant-ph/0509206)",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Queries"
+   },
+   "contract": {
+    "task": "Decide whether A_1,...,A_k (n×n) satisfy A_x A_y = A_y A_x for all x,y.",
+    "claim_under_test": "O(k^(4/5) n^(9/5)) bounded-error quantum queries versus Omega(kn^2) classical queries, as asymptotic growth.",
+    "input": {
+     "classical": "Query access to the oracle (x,i,j) -> (A_x)_ij; one query per entry read.",
+     "quantum": "Coherent (unitary) access to the same entry oracle. The oracle implementation is not specified, so oracle calls are counted as queries."
+    },
+    "output": "A single decision bit.",
+    "accuracy": "Exact decision; no approximation.",
+    "reliability": "Bounded error, success probability >= 2/3 (the source uses the 3/4 convention in its adversary section; constant repetitions amplify).",
+    "instances": {
+     "N": "Input size kn^2 entries (the problem is parameterised by k and n)",
+     "family": "All k-tuples of n×n matrices over a ring (unspecified; the source's hard instances use 0/1 and constant entries), with k^(2/3) <= n <= k^(3/2)",
+     "parameters_and_scaling": "k and n both grow, polynomially related within the stated regime. Error δ is fixed constant. Entry bit size b is not specified and does not enter query counts. Output length is 1 bit. M = 1."
+    },
+    "workload": "One decision on one input (M = 1), with O(1) repetitions for amplification.",
+    "resource": {
+     "measure": "Queries to the entry oracle (main); end-to-end logical work also assessed",
+     "statistic": "Worst-case input, bounded-error (worst-case query count)"
+    },
+    "comparator": "All bounded-error classical randomized query algorithms (task-wide lower bound Omega(kn^2); the trivial read-all algorithm is tight)",
+    "route": "Itakura Algorithm 6: simultaneous Szegedy walk with r = s = k^(2/5) n^(2/5)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None ((i)/(iii) not applicable in the query model). End-to-end: the cost of implementing the oracle is unspecified.",
+     "number_of_runs": "1 (deterministic read-all), or O(1) for a randomized variant",
+     "cost_per_run": "kn^2 queries [U_C, trivial]. Arithmetic: naïvely O(k^2 n^omega) to compute all pairwise products; the auditor's own derivation gives O(kn^2) operations over a large enough field by taking random linear combinations A = sum c_x A_x and B = sum d_y A_y and running Freivalds' check on AB v = BA v (Schwartz–Zippel on the bilinear form).",
+     "postprocessing": "0 (decision output directly)",
+     "total": "Queries: Theta(kn^2) (L_C from S1 Ch. 3 search reduction, randomized; U_C trivial). End-to-end: kn^2 × (oracle cost, unspecified) + O(kn^2) arithmetic (own derivation, polylog word overhead for b-bit entries)."
+    },
+    "quantum": {
+     "construction": "(i) The instance-independent walk circuit for given (k,n) is reported up front and not analysed. (iii) The oracle realisation for the data is unspecified (unknown, not zero).",
+     "number_of_runs": "O(1) for constant success probability",
+     "cost_per_run": "Preparation (setup): O(rsn) = O(k^(4/5) n^(9/5)) queries to load s rows and s columns of r matrices into the walk data register. Primitive: about (kn/(rs)) sqrt(max{r,s}) walk steps × O(rn+sn) queries per update = O(k^(4/5) n^(9/5)) queries. Checking: 0 queries, but its gate cost (detecting a nonzero commutator entry on stored submatrices) is not analysed. Reflection, data-structure and arithmetic gates are not analysed. Measurement: one decision bit, O(1).",
+     "postprocessing": "O(1) majority vote",
+     "total": "U_Q = O(k^(4/5) n^(9/5)) queries [S1 Sec. 3.2.3], with oracle calls charged as queries. End-to-end: not determined; it requires the per-query oracle cost, the walk data-structure gate cost on a memory of about rsn·b qubits, and the check gate cost.",
+     "shared_dependencies": "Setup and update queries are counted once each; the zero-query check reuses stored data. Amplification repetitions multiply the whole run once. No oracle call is counted in both preparation and primitive."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial reduction in bounded-error query complexity for matrix-set commutativity",
+     "comparator": "All classical randomized query algorithms",
+     "L_C": "Omega(kn^2) queries (source Ch. 3, reduction from unordered search; valid for all bounded-error randomized classical algorithms; auditor checked that [J - e_ij, J] != 0 for n >= 2)",
+     "U_C": "O(kn^2) queries (read all entries; trivial)",
+     "L_Q": "Omega(k^(1/2) n) queries (source Sec. 3.3.3, Ambainis adversary method; all quantum query algorithms)",
+     "U_Q": "O(k^(4/5) n^(9/5)) queries for k^(2/3) <= n <= k^(3/2) (source Sec. 3.2.3)",
+     "inequality_for_S": "Omega(k^(1/5) n^(1/5)) = L_C/U_Q <= S_queries <= U_C/L_Q = O(k^(1/2) n)",
+     "propositions_used": [
+      "Evidence-to-claim matrix: L_C/U_Q <= S <= U_C/L_Q"
+     ],
+     "scope": "Task-wide in the entry-oracle query model (classical lower bound holds for the entire admissible classical class)",
+     "assumptions": "Correctness of Itakura's Szegedy-walk analysis (unrefereed essay); Szegedy's detection theorem as cited",
+     "verdict": "Established advantage",
+     "ceiling": "O(k^(1/2) n) = O((kn^2)^(1/2))",
+     "type": "Polynomial",
+     "g": "In [(a+1)/(5(a+2)), 1/2] for k = Theta(n^a), 2/3 <= a <= 3/2; lower end in [1/8, 1/7]",
+     "k": "Between about 8/7 and 2 (15/13 lower end at k = n)",
+     "justification": "The task-wide classical randomized lower bound Omega(kn^2) and the quantum upper bound O(k^(4/5) n^(9/5)) give a lower ratio that grows polynomially in the classical cost. The source's quantum lower bound limits g to at most 1/2. Since 0 < g < 1 throughout, the type is polynomial, with the exact exponent unresolved."
+    },
+    {
+     "claim": "End-to-end logical work advantage",
+     "comparator": "Classical algorithm with the same oracle charged at implementation cost, or explicit-data classical algorithm",
+     "L_C": "kn^2 × (per-query oracle cost), unknown",
+     "U_C": "kn^2 × (oracle cost) + O(kn^2) arithmetic (own derivation)",
+     "L_Q": null,
+     "U_Q": "O(k^(4/5) n^(9/5)) × (oracle cost) + unanalysed data-structure, reflection and check gates",
+     "inequality_for_S": "Not derivable: costs are partially specified",
+     "propositions_used": [
+      "Partially specified costs -> Indeterminate"
+     ],
+     "scope": "Evaluated route",
+     "assumptions": "Oracle implementation unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": "None established for the oracle contract",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Oracle implementation, entry bit size and the gate cost of the walk data structure and check are not given. The query advantage therefore cannot be converted into logical work, and the end-to-end comparison stays Indeterminate."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Setup (loading s rows/columns of r matrices into the walk register)",
+      "cost": "O(rsn) = O(k^(4/5) n^(9/5)) queries",
+      "S_j": "Omega(k^(1/5) n^(1/5)) against kn^2"
+     },
+     {
+      "name": "Walk updates (quantum processing)",
+      "cost": "O((kn/(rs)) sqrt(max{r,s}) (rn+sn)) = O(k^(4/5) n^(9/5)) queries",
+      "S_j": "Omega(k^(1/5) n^(1/5)) against kn^2"
+     },
+     {
+      "name": "Checking",
+      "cost": "0 queries; gate cost unanalysed",
+      "S_j": "Not classified (gate cost unknown)"
+     },
+     {
+      "name": "Measurement and amplification",
+      "cost": "O(1)",
+      "S_j": "Theta(kn^2)"
+     },
+     {
+      "name": "Oracle implementation per query (end-to-end only)",
+      "cost": "Unspecified",
+      "S_j": "Not classified"
+     }
+    ],
+    "dominant_component": "In the query model, setup and walk updates are balanced at the optimum r = s = (kn)^(2/5), each O(k^(4/5) n^(9/5)) queries against the classical kn^2. End-to-end: not determined, since the oracle-implementation and data-structure costs are unknown.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism for the query-model advantage",
+     "The end-to-end extension depends on per-query oracle access cost (interface) and on data-structure/check gate costs (quantum overhead), both unspecified",
+     "Under an explicit-data input (candidate variant), the shared reading floor of Proposition 2 would bound the speedup"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Y. K. Itakura, Quantum algorithm for commutativity testing of a matrix set, MMath essay, University of Waterloo, 2005",
+     "identifier": "arXiv:quant-ph/0509206",
+     "locator": "Abstract; Sec. 1.1; Ch. 3 opening (classical Omega(kn^2) and quantum Omega(sqrt(kn^2)) via search reduction); Sec. 3.1 (k = 2, O(n^(5/3))); Sec. 3.2.1-3.2.3 (Algorithms 4-6, costs, r = s = k^(2/5) n^(2/5), regime k^(2/3) <= n <= k^(3/2)); Sec. 3.3.3 and Ch. 4 (Omega(k^(1/2) n) lower bound, open gap)",
+     "result": "U_Q, L_C, L_Q, regime",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML rendering; the PDF binary could not be parsed)"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Matrix Commutativity'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Matrix Commutativity', reference [54]",
+     "result": "Nominal claim (Polynomial)",
+     "status": "Consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "M. Szegedy, Quantum speed-up of Markov chain based algorithms, FOCS 2004",
+     "identifier": null,
+     "locator": "Hitting-time / detection theorem as used in S1 Sec. 2.1",
+     "result": "Walk cost formula underlying U_Q",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Ambainis, Quantum lower bounds by quantum arguments, STOC 2000",
+     "identifier": null,
+     "locator": "Adversary theorem as used in S1 Sec. 2.4.1",
+     "result": "L_Q technique",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "R. Freivalds, Fast probabilistic algorithms, MFCS 1979",
+     "identifier": null,
+     "locator": "Random-vector verification",
+     "result": "Ingredient of the auditor's own O(kn^2) classical explicit-data algorithm (candidate variant only)",
+     "status": "Cited in S1 Sec. 2.5.1; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "F. Magniez, A. Nayak, Quantum complexity of testing group commutativity",
+     "identifier": "arXiv:quant-ph/0506265",
+     "locator": "Abstract (seen in search results)",
+     "result": "Related black-box group commutativity problem; not a comparator for this contract",
+     "status": "Seen in search results only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation",
+     "reason": "The source works purely in the query model",
+     "evidence_needed": "A concrete entry-oracle realisation (circuit or QRAM model) with per-query gate cost, plus the classical cost of the same access"
+    },
+    {
+     "field": "Gate cost of walk data structure and check",
+     "reason": "Checking is costed at zero queries; the gates needed to maintain about rsn stored entries and detect a nonzero commutator entry are not analysed",
+     "evidence_needed": "A gate-level/time analysis of Algorithm 6 (data-structure updates, reflection, check), including memory width and topology"
+    },
+    {
+     "field": "Tight exponent",
+     "reason": "There is a gap between Omega(k^(1/2) n) and O(k^(4/5) n^(9/5))",
+     "evidence_needed": "An improved quantum upper bound or a tighter quantum lower bound"
+    },
+    {
+     "field": "Peer-reviewed verification",
+     "reason": "The upper bound is stated in an unrefereed essay without a numbered theorem",
+     "evidence_needed": "An independent proof or published version of the simultaneous-walk analysis"
+    },
+    {
+     "field": "Entry ring and bit size",
+     "reason": "Not specified",
+     "evidence_needed": "A declared ring/field and bit length b, needed for end-to-end arithmetic costs"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z42-1",
+   "field": "Input",
+   "change": "Explicit k n^2 b-bit entries stored in classical memory, replacing the coherent entry oracle",
+   "expected_effect": "Proposition 2 applies through the source's own common-witness instance (all-ones matrices; flipping any entry changes the answer), giving L_in = (1-2δ)kn^2 reads for every procedure. The classical U_C is O(kn^2) operations (random linear combinations plus Freivalds, own derivation). Expected result: a bounded end-to-end ceiling, with the shared interface bottleneck as limiting cost."
+  },
+  {
+   "based_on": "Z42-1",
+   "field": "Resource",
+   "change": "Gate complexity / end-to-end logical work with a specified oracle (for example an active lookup or a QRAM architecture assumption)",
+   "expected_effect": "Each query is multiplied by its implementation cost. The walk's data-structure and check gates over a memory of about (kn)^(4/5) n entries are added, and routing may cost a polynomial factor. The query-model polynomial type may shrink or vanish."
+  },
+  {
+   "based_on": "Z42-1",
+   "field": "Instances",
+   "change": "Regimes k < n^(2/3) or k > n^(3/2) (including fixed k, for example k = 2 with O(n^(5/3)))",
+   "expected_effect": "The source's other routes apply, O(kn^(5/3)) or O(k^(2/3) n^2), against the classical Theta(kn^2). These still give polynomial query speedups but with different exponents g (for example g = 1/6 for fixed k)."
+  },
+  {
+   "based_on": "Z42-1",
+   "field": "Output",
+   "change": "Return a non-commuting pair and entry (witness), replacing the decision bit",
+   "expected_effect": "Requires walk finding instead of detection (for example the MNRS framework). The query cost is expected to change by at most low-order factors; the classical cost stays Theta(kn^2)."
+  }
+ ]
+}

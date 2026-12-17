@@ -1,0 +1,333 @@
+{
+ "written_assessment": "Z45-1 — Liu's quantum curvelet-transform algorithm for finding the center of a radial function (Algorithm 2 of arXiv:0810.4968v2, STOC 2009). Verdict: Indeterminate. The task is to find the center of a radial function to within distance μ, with constant success probability. The comparator is the class of classical query algorithms, which Liu bounds below by Ω̃(n log(R/μ)) queries. The resource is query complexity. End to end, the comparison is not determined. The Quantum Algorithm Zoo calls the entry \"Polynomial\" and says the algorithm uses \"a constant number of quantum queries independent of d\". The primary source does not establish that query count on a discrete machine. Liu proves constant success probability only for the continuous idealisation of the algorithm (Theorem 6, §7.2): a state in L²(ℝⁿ) and an exact continuous curvelet transform, which no finite-gate computation on the reference machine can run. For the discretised algorithm, the paper states that constant success with two queries (one per pass, i = 1, 2) is a conjecture. It also says \"We do not have a rigorous analysis of the effects caused by discretization\" (§6–7, Appendices E.1 and F). The conjecture is about whether the algorithm itself is correct. It is neither a standard complexity hypothesis nor an interface or hardware assumption, so it cannot carry an \"Advantage under a named hypothesis\" verdict. What is missing is the quantum upper bound U_Q in the declared model, which makes the verdict Indeterminate. The iterated variant (Algorithm 3, O(lg lg(R/μ)·lg lg lg(R/μ)) queries under the weaker thickness condition (16)) is conjectured in the same way and is listed as a candidate variant.\n\nThe contract is as follows. Access is through a standard oracle x ↦ f(x) on a grid G = (σℤ)ⁿ ∩ [−L, L)ⁿ, with σ = δ/400 and L = 2nR. The function f: ℝⁿ → S has arbitrary labels, n ≥ 4, and |c| ≤ R. It is constant on concentric shells of thickness δ and takes different values on different shells. The output is a classical point within μ of c. The declared size is the dimension n, and R/μ is explicit (the Zoo's fixed-precision setting is the special case where R/μ is constant). Two conditions make the quantum route harder as n grows. First, Algorithm 2 needs δ ≤ μ²/(192(n−1)²R(761+Q₁/n)), where Q₁ is an unspecified constant, so the shells must thin as n²R/μ². Second, the data register has width q = n⌈log₂(2L/σ)⌉ = O(n log(nR/μ)). This width is linear in n, not polylogarithmic, so the appendix proposition does not absorb routing overhead and the topology would have to be declared. On the classical side, §7.3 claims, with a decision-tree sketch, that any classical algorithm needs Ω̃(n log(R/μ)) queries. The labels are arbitrary, so the k-th query has at most k distinguishable outcomes, while (R/μ)ⁿ outputs must be separated. The formal statement is in Appendix F.3, which could not be read in the accessible rendering. The sketch covers deterministic decision trees. An extension to randomized algorithms by Yao's principle is plausible but is the analyst's own outline, not a verified source result. No classical upper bound U_C is documented. If Liu's conjecture were proven, the ratio L_C/U_Q = Ω̃(n log(R/μ))/O(1) would diverge, giving g_queries = 1. Under the methodology's convention that is a Superpolynomial query-model type, not the Zoo's \"Polynomial\". The difference in labels comes from the contract and model: the Zoo measures the speedup against d, while the methodology measures it against classical cost.\n\nEnd to end, the oracle f has no specified implementation, so the result stays in the query model. Liu claims a running time of poly(n, log R, log 1/μ) \"when the grid is chosen properly\" (§7.4). He also says this claim is non-rigorous. For the fast quantum curvelet transform (QFT, window operation 𝒳, inverse QFT; §6.2 and Appendix E.2), efficiency is shown only for indicator or product-form windows; smooth overlapping windows can need 2^Θ(n) terms. Two structural lower bounds apply in any finite implementation. Every quantum procedure must act on an O(n log(nR/μ))-qubit register and write an n-coordinate answer, which costs Ω(n log(R/μ)/w) operations, where w is the word size in bits. Every classical query must specify n coordinates. Together these suggest that the query separation in n would shrink to at most a polynomial gap end to end. However, without U_C, a rigorous discrete U_Q and an oracle cost model, neither a ceiling nor a type can be certified. Because no comparison is decided, there is no limiting mechanism to assign. The costs most likely to control the outcome are the unproven discretization behaviour, the instance restriction on δ (unfavorable scaling) and the cost of synthesising the curvelet windows (quantum overhead). Four pieces of evidence would settle the assessment:\n- a rigorous error analysis of discretised Algorithm 2 or 3, which would supply U_Q;\n- the formal randomized form of the classical lower bound in Appendix F.3;\n- a documented classical upper bound;\n- an oracle implementation, for the end-to-end account.\n\nA related but different task, sphere-center finding over finite fields from random samples (Li and Li, arXiv:2401.14932), has a proven constant-versus-Ω(n) sample separation. It has its own contract and is listed as a candidate variant, not used as evidence here. This record is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z45-1",
+    "Algorithm": "Quantum curvelet-transform algorithm for finding the center of a radial function (Liu, Algorithm 2, arXiv:0810.4968v2 / STOC 2009)",
+    "Family": "Oracular problems (Quantum Algorithm Zoo entry 'Center of Radial Function')",
+    "Record class": "Documented",
+    "In 100-case sample": "Not documented",
+    "Task": "Given oracle access to a radial function f: R^n -> S (arbitrary label set) centred at an unknown c with |c| <= R, constant on concentric shells of thickness delta with distinct values on distinct shells, output a point within distance mu of c.",
+    "Input access": "Standard oracle x -> f(x) on the grid G = (sigma Z)^n ∩ [-L, L)^n with sigma = delta/400 and L = 2nR. Quantum: coherent superposition queries |x>|0> -> |x>|f(x)>. Classical: point queries. Oracle implementation not specified.",
+    "Output and accuracy": "Classical point c' in R^n with ||c' - c|| <= mu; constant success probability; R/mu explicit (fixed in the Zoo's simplification).",
+    "Quantum primitive / cost": "Two passes: prepare a uniform superposition over a ball of radius nR (Aharonov-Ta-Shma / Grover-Rudolph), make one oracle query, measure f, apply the fast quantum curvelet transform (QFT, window operation, inverse QFT), measure scale, location and direction; then classically intersect the two lines. Two queries in total. Constant success is proven only in the continuous model (Thm 6) and conjectured for the discrete algorithm. Claimed time poly(n, log R, log 1/mu), non-rigorous; oracle cost not charged.",
+    "Classical comparator / cost": "Any classical query algorithm. Lower bound Omega~(n log(R/mu)) queries (S1 §7.3, decision-tree sketch; formal statement in App. F.3, not consulted; deterministic in the sketch). No classical upper bound documented.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model with a standard oracle on the discretised grid; instance family with n >= 4, |c| <= R and shell thickness delta <= mu^2/(192 (n-1)^2 R (761 + Q1/n)); constant success probability. Missing: a rigorous discrete quantum upper bound (only a conjecture exists; proven only in the idealised continuous model), the randomized form of the classical lower bound, and any classical upper bound. End-to-end comparison not determined because the oracle implementation is unspecified.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The Zoo states that a constant number of queries suffices and labels the speedup Polynomial. In the source, O(1) queries is a conjecture for the discrete algorithm; only the continuous idealisation is proven (Thm 6). The classical bound in the source is Omega~(n log(R/mu)), with a deterministic decision-tree sketch, not simply Omega(d). If the conjecture were proven, constant versus Omega~(n) queries gives g_queries = 1, which is a Superpolynomial query-model type under the methodology, not Polynomial. Source of the discrepancy: contract or model.",
+    "Scientific cautions": "(1) The discretisation conjecture is about whether the algorithm is correct; it is not an interface or complexity premise. (2) Shell thickness must shrink as mu^2/(n^2 R), which restricts the instance family as n grows. (3) Register width O(n log(nR/mu)) is not polylogarithmic, so routing and topology overhead is not covered by the gate-set proposition. (4) The curvelet window operation is efficient only for indicator or product-form windows; smooth overlapping windows can need 2^Theta(n) terms (S1 §6.2, App. E.2). (5) The randomized classical lower bound via Yao's principle is the analyst's outline, not a verified source result. (6) End to end, both sides pay at least Omega(n) per query or for output writing, so any end-to-end separation would be much smaller than the query separation. (7) Appendices E.2, F.2 and F.3 could not be read.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "Source: arXiv:0810.4968 (record identifiers unassigned)",
+    "Speedup ceiling": "None established. No admissible classical upper bound U_C is documented and the only quantum lower bound is the trivial one query. End to end, any procedure needs Omega(n log(nR/mu)/w) operations for register width and output writing, which would give a ceiling only when paired with a classical U_C.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle query complexity (standard oracle on the discretised grid), worst-case input, constant success probability",
+    "Type evidence": "L_C = Omega~(n log(R/mu)) queries (deterministic; S1 §7.3). U_Q = O(1) queries only conjectured for the discrete model; proven for the continuous idealisation (S1 Thm 6). If proven, g_queries = 1. Not certified.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Oracle property identification (geometric structure); provisional, taxonomy supplement not supplied",
+    "subfamily": "Center of symmetry of a radial function in R^n"
+   },
+   "nominal_claim": {
+    "statement": "Liu gives a quantum algorithm, based on a curvelet transform, that finds the center of a spherically symmetric function using a constant number of quantum queries independent of d. This is a polynomial speedup over the classical lower bound of Omega(d) queries. It works when f fluctuates on sufficiently small scales and is shown in an idealised continuous model; nonrigorous arguments suggest discretisation effects are small.",
+    "source": "Quantum Algorithm Zoo, entry 'Center of Radial Function', citing [110] Liu, STOC 2009 (arXiv:0810.4968)",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Queries"
+   },
+   "contract": {
+    "task": "Locate the center c of a radial function f on R^n to accuracy mu.",
+    "claim_under_test": "O(1) quantum queries, independent of n, versus Omega~(n log(R/mu)) classical queries.",
+    "input": {
+     "classical": "Point-query access to f on grid G; labels in an arbitrary set S, so only label equality is informative.",
+     "quantum": "Coherent standard oracle |x>|0> -> |x>|f(x)> on grid G, with sigma = delta/400 and L = 2nR; oracle implementation unspecified."
+    },
+    "output": "Classical point c' with ||c' - c|| <= mu (n coordinates).",
+    "accuracy": "Euclidean distance at most mu.",
+    "reliability": "Constant success probability.",
+    "instances": {
+     "N": "n, the dimension of the domain",
+     "family": "Radial f with |c| <= R, constant on shells of thickness delta with distinct values per shell, n >= 4.",
+     "parameters_and_scaling": "n grows; R and mu fixed or explicit (R/mu constant in the Zoo's simplification). Algorithm 2 needs delta <= mu^2/(192 (n-1)^2 R (761 + Q1/n)), so delta shrinks as 1/n^2. Grid spacing sigma = delta/400. Register width q = n ceil(log2(2L/sigma)) = O(n log(nR/mu)). Q1 is an unspecified constant."
+    },
+    "workload": "M = 1; one center-finding instance.",
+    "resource": {
+     "measure": "Oracle queries (primary); end-to-end logical work (secondary, not determined)",
+     "statistic": "Worst-case instance, constant success probability"
+    },
+    "comparator": "All classical query algorithms (lower bound from S1 §7.3 / App. F.3); no specific classical upper-bound algorithm documented.",
+    "route": "Algorithm 2 of S1 (two-pass quantum curvelet transform with line intersection)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0; the oracle is supplied (case (iii) not applicable)",
+      "unit": "operations",
+      "conditions": "Oracle given",
+      "evidence": "Contract"
+     },
+     "number_of_runs": {
+      "expression": "1",
+      "evidence": "Contract"
+     },
+     "cost_per_run": {
+      "expression": "At least Omega~(n log(R/mu)) oracle queries; upper bound not documented. Own derivation: each query must specify n grid coordinates, so at least Omega(n log(L/sigma)/w) word operations per query if queries are charged by their input description.",
+      "unit": "queries; word operations",
+      "conditions": "Deterministic decision trees (S1 §7.3 sketch); randomized form not verified",
+      "evidence": "S1 §7.3 (source claim); per-query cost is own derivation"
+     },
+     "postprocessing": {
+      "expression": "Not documented",
+      "evidence": null
+     },
+     "total": {
+      "expression": "L_C = Omega~(n log(R/mu)) queries; U_C missing",
+      "unit": "queries",
+      "evidence": "S1 §7.3"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Grid and curvelet parameters (lambda, eta, s_max) computed classically; circuit generation poly(n, log M), case (ii); curvelet-window synthesis may be exponential in n for smooth windows (exception to case (ii))",
+      "unit": "operations",
+      "conditions": "Indicator or product-form windows for efficiency",
+      "evidence": "S1 §6.2, App. E.2 (via the accessible rendering)"
+     },
+     "number_of_runs": {
+      "expression": "2 passes (i = 1, 2), each with one query; O(1) repetitions for constant success (conjectured in the discrete model)",
+      "evidence": "S1 §7.2 Algorithm 2; Thm 6 for the continuous model"
+     },
+     "cost_per_run": {
+      "preparation": "Uniform superposition over grid points in a ball of radius nR on q = O(n log(nR/mu)) qubits; claimed efficient (Aharonov-Ta-Shma / Grover-Rudolph); no explicit gate count",
+      "primitive": "1 oracle query, charged as a query because its implementation is unspecified, plus the fast quantum curvelet transform (QFT, window operation, inverse QFT), claimed poly(n, log M)",
+      "measurement": "Measure the f-value register, then scale a, location b and direction theta; single shot per pass",
+      "oracle_charging": "Query model only"
+     },
+     "postprocessing": {
+      "expression": "Check a <= eta and |theta1 . theta2| <= 3/4; compute the point on line 1 closest to line 2: O(n) arithmetic operations",
+      "unit": "word operations",
+      "evidence": "S1 §7.2"
+     },
+     "total": {
+      "expression": "U_Q = 2 queries, conjectured for the discrete model (proven only in the continuous model); logical work poly(n, log R, log 1/mu) claimed non-rigorously, excluding oracle cost",
+      "unit": "queries; gates",
+      "evidence": "S1 §7.2, §7.4, Thm 6"
+     },
+     "shared_dependencies": "The oracle-implementation cost is unspecified on both sides and is not double-counted; the n-coordinate output write is common to both sides."
+    }
+   },
+   "comparisons": [
+    {
+     "resource": "Oracle queries",
+     "claim": "O(1) quantum queries versus Omega~(n log(R/mu)) classical queries",
+     "comparator": "All classical query algorithms",
+     "L_C": "Omega~(n log(R/mu)) queries; deterministic (S1 §7.3 sketch, formal App. F.3 not consulted); randomized via Yao is an own outline only",
+     "U_C": null,
+     "L_Q": "1 query (trivial; own)",
+     "U_Q": "2 queries conjectured for the discrete algorithm; proven only for the continuous idealisation (S1 Thm 6)",
+     "inequality_for_S": "If U_Q were proven: S >= L_C/U_Q = Omega~(n log(R/mu))",
+     "propositions_used": [
+      "Evidence-to-claim matrix: a lower-bound/upper-bound pair is needed for certification"
+     ],
+     "scope": "Query model, standard oracle on the discretised grid, instance family with delta <= mu^2/(c n^2 R)",
+     "assumptions": "Arbitrary labels; constant success probability",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": "Would be 1 if the conjecture were proven",
+     "k": null,
+     "justification": "The only quantum upper bound in a model executable by finite gates is a conjecture: the source proves constant success only for the continuous model and states that discretisation effects are not rigorously analysed. Without U_Q, the ratio L_C/U_Q cannot be formed, so the claim is undecided."
+    },
+    {
+     "resource": "End-to-end logical work",
+     "claim": "Not claimed explicitly; Zoo label 'Polynomial'",
+     "comparator": "All classical algorithms with a charged oracle",
+     "L_C": "Own derivation: Omega~(n log(R/mu)) queries times Omega(n log(L/sigma)/w) per query for writing the query point",
+     "U_C": null,
+     "L_Q": "Own derivation: Omega(n log(nR/mu)/w) for register initialisation and output writing",
+     "U_Q": "poly(n, log R, log 1/mu) claimed non-rigorously (S1 §7.4), excluding oracle cost",
+     "inequality_for_S": "None decidable",
+     "propositions_used": [
+      "Output bound (Omega(B/w) writes)"
+     ],
+     "scope": "Requires an oracle implementation",
+     "assumptions": "Oracle cost unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The oracle implementation, a rigorous quantum gate count and a classical upper bound are all missing, so neither a type nor a ceiling can be certified end to end."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation, curvelet-window synthesis)",
+      "cost": "poly(n, log M) for indicator or product windows; possibly 2^Theta(n) for smooth windows",
+      "S_j": null
+     },
+     {
+      "name": "Loading (ball superposition)",
+      "cost": "Claimed efficient; no explicit count",
+      "S_j": null
+     },
+     {
+      "name": "Oracle queries",
+      "cost": "2 queries, implementation cost unknown",
+      "S_j": null
+     },
+     {
+      "name": "Quantum processing (QCT)",
+      "cost": "poly(n, log M) claimed",
+      "S_j": null
+     },
+     {
+      "name": "Extraction",
+      "cost": "O(n log M) single-shot measurements per pass",
+      "S_j": null
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(n) arithmetic operations",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "Not determined. The candidates are the oracle implementation and curvelet-window synthesis; the decisive gap is the unproven correctness of the discrete algorithm.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Unfavorable scaling (shell thickness must shrink as mu^2/(n^2 R); register width O(n log(nR/mu)))",
+     "Quantum overhead (curvelet-window synthesis possibly exponential in n for smooth windows)",
+     "Interface (oracle implementation unspecified)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Y.-K. Liu, Quantum algorithms using the curvelet transform, Proc. 41st ACM STOC (2009) 391-400",
+     "identifier": "arXiv:0810.4968 (v2, 25 Mar 2009)",
+     "locator": "Abstract; §6.2; §7.2 (Algorithm 2, Thm 6); §7.3 (classical lower bound claim); §7.4 (Algorithm 3, Thm 7, condition (16)); Apps. E, F",
+     "result": "Algorithm, conjectured O(1) queries, continuous-model proofs, classical lower bound Omega~(n log(R/mu)), statement that discretisation is not rigorously analysed",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML rendering; the rendering was truncated in Appendix C, so Apps. E.2, F.2 and F.3 were not read; the PDF could not be parsed)"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Center of Radial Function'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Oracular problems section, entry 'Center of Radial Function'",
+     "result": "Nominal claim and 'Polynomial' label",
+     "status": "Consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "G. Li and L. Li, Unbounded quantum-classical separation in sample complexity for sphere center finding",
+     "identifier": "arXiv:2401.14932",
+     "locator": "Abstract",
+     "result": "A related finite-field, sample-access task with a proven constant-versus-dimension separation; different contract",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "D. Aharonov and A. Ta-Shma, adiabatic quantum state generation (cited in S1 as [2])",
+     "identifier": null,
+     "locator": null,
+     "result": "Preparation of the ball superposition",
+     "status": "Cited only"
+    },
+    {
+     "id": "S5",
+     "reference": "L. Grover and T. Rudolph, creating superpositions corresponding to efficiently integrable distributions (cited in S1 as [17])",
+     "identifier": null,
+     "locator": null,
+     "result": "Preparation of the ball superposition",
+     "status": "Cited only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "U_Q (discrete query and gate upper bound)",
+     "reason": "The source conjectures constant success for the discretised algorithm and proves it only in the continuous model",
+     "evidence_needed": "A rigorous discretisation error analysis of Algorithm 2 or Algorithm 3"
+    },
+    {
+     "field": "L_C for randomized algorithms",
+     "reason": "The body sketch covers deterministic decision trees; Appendix F.3 was not accessible",
+     "evidence_needed": "The formal statement of S1 App. F.3, or a published randomized lower bound"
+    },
+    {
+     "field": "U_C",
+     "reason": "No classical algorithm with a cost analysis is documented",
+     "evidence_needed": "A classical center-finding algorithm with an analysed query and work cost"
+    },
+    {
+     "field": "Oracle implementation and end-to-end cost",
+     "reason": "f is an abstract oracle with arbitrary labels",
+     "evidence_needed": "A circuit or RAM implementation of f with its cost on both sides"
+    },
+    {
+     "field": "Curvelet-window synthesis cost",
+     "reason": "Efficient only for restricted windows; no explicit gate count",
+     "evidence_needed": "An explicit gate complexity of the QCT for the windows used in the proofs"
+    },
+    {
+     "field": "Constant Q1 in the delta condition",
+     "reason": "Unspecified in the source",
+     "evidence_needed": "An explicit value or bound for Q1"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z45-1",
+   "field": "Route",
+   "change": "Algorithm 3 (iterated curvelet rounds) with O(lg lg(2R/mu) · lg lg lg(2R/mu)) queries under the weaker thickness condition (16)",
+   "expected_effect": "Removes the 1/R scaling of delta; query cost still conjectural in the discrete model; g_queries would still be 1 versus Omega~(n log(R/mu)) if proven."
+  },
+  {
+   "based_on": "Z45-1",
+   "field": "Resource",
+   "change": "End-to-end logical work with an explicit oracle, e.g. f(x) = g(|x - c|^2) computed by an arithmetic circuit",
+   "expected_effect": "Each query costs at least Omega(n) on both sides, and quantum register and output costs are Omega(n log(nR/mu)), so the query separation would shrink to at most a polynomial end-to-end gap."
+  },
+  {
+   "based_on": "Z45-1",
+   "field": "Instances",
+   "change": "Shells of fixed thickness relative to R (delta not shrinking as mu^2/(n^2 R))",
+   "expected_effect": "The curvelet guarantees (Thms 4 and 6) no longer cover the regime; the constant-query claim is expected to fail or need more queries."
+  },
+  {
+   "based_on": "Z45-1",
+   "field": "Accuracy",
+   "change": "mu = R/poly(n) instead of fixed precision",
+   "expected_effect": "The classical bound grows to Omega~(n log n); delta and sigma shrink further and register width grows to O(n log n); the query separation is preserved if the conjecture holds."
+  },
+  {
+   "based_on": "Z45-1",
+   "field": "Input",
+   "change": "Finite-field sphere-center finding from random samples (Li and Li, arXiv:2401.14932)",
+   "expected_effect": "A different contract with a proven constant-versus-dimension sample separation; could support a verdict in the sample model."
+  },
+  {
+   "based_on": "Z45-1",
+   "field": "Output",
+   "change": "Ball-center finding from one quantum sample over the ball (S1 Algorithm 1, Thm 5)",
+   "expected_effect": "Sample-based contract with a single-shot measurement; continuous-model success probability Omega(nu^3); different interface and comparator."
+  }
+ ]
+}

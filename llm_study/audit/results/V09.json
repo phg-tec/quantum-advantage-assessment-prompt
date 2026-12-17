@@ -1,0 +1,328 @@
+{
+ "written_assessment": "V09-1. Quantum singular value transformation (QSVT) pseudoinverse and matrix powers (Gilyén, Su, Low and Wiebe, STOC 2019, arXiv:1806.01838): audit-restricted source contract (LLM assessment, pending human review).\n\nVerdict: Advantage under a named hypothesis, premise of type (a), a standard complexity hypothesis: BQP ⊄ BPP. The verdict covers end-to-end logical work on the reference machine. The task is to estimate ⟨x|M|x⟩ to a fixed additive error ε with success probability at least 2/3. Here x = A⁺b/‖A⁺b‖. A is an N×N matrix with O(1) nonzero entries per row, ‖A‖ ≤ 1, and nonzero singular values in [1/κ, 1], with κ = poly(log N). Its entries and nonzero positions are computed by classical circuits of size poly(log N). The vector b is prepared by a circuit of size poly(log N), and M is an efficiently implementable observable such as a single-qubit projector. The comparator is the best documented classical method for this access model. Two methods were found:\n- Conjugate gradient, with a cost of O(N·s·κ·log(1/ε)) for general A and O(N·s·√κ·log(1/ε)) for positive-definite A, as given by Harrow, Hassidim and Lloyd (HHL; arXiv:0811.3171, Sec. III). These figures are upper bounds for one chosen implementation.\n- The sparse dequantization of QSVT by Gharibian and Le Gall (GLG; arXiv:2111.09079, Theorem 4.1). It costs O*(s^{2d}/ε²), where d is the polynomial degree. For the pseudoinverse d = O(κ·log(κ/ε)), so the cost is s^{O(κ·log(κ/ε))}. This substitution is my own derivation.\n\nGSLW give the algorithm with a block-encoding (a unitary whose top-left block is A/α) as input and a block-encoding or state as output. Their abstract claims \"exponential improvements\" (in precision, compared with earlier quantum algorithms) and presents QSVT as a way of \"harnessing\" the exponential parallelism of quantum evolution. Because the paper implies an advantage over classical computation, record 1 applies rule 1(d). It replaces quantum access with classical access to the same entry functions (sparse-row oracles), and it replaces the quantum-state output with a constant-precision expectation-value readout. The source leaves the access model and the κ regime open, and both decide the comparison. The record therefore fixes them, which makes it an audit-restricted source-linked contract.\n\nThe quantum route has six charged parts:\n1. Block-encoding of A from sparse access: an (s, n+3, ε)-block-encoding with O(1) oracle calls and O(n + polylog(s/ε)) gates per use. This is GSLW Lemma 48, as restated in secondary sources; the original text could not be extracted.\n2. The QSVT polynomial approximating 1/x: O(sκ·log(sκ/ε)) uses of the block-encoding. This is GSLW Sec. 3.7 / Theorem 41 and Corollary 69; those locators were confirmed only through a citing paper.\n3. Postselection on an amplitude of at least 1/(2κ), handled by O(κ) rounds of amplitude amplification. This is my own derivation from the 2κ normalisation.\n4. O(1/ε²) measurement shots, or O(1/ε) with amplitude estimation.\n5. O(1/ε²) classical averaging after the runs.\n6. Up-front computation of the phase factors in poly(d) classical time, from GSLW Corollary 10. This depends only on (κ, ε), so it is case (i).\n\nWith each oracle call charged at its poly(log N) circuit cost, U_Q = O(ε⁻²·κ·[sκ·log(sκ/ε)·(G_O + n + polylog) + T_b]) = poly(log N) logical operations. Here G_O is the cost of one oracle call and T_b the cost of preparing b. This bound holds end to end because the oracles are efficiently computable functions, not stored data. No Ω(N) input-reading floor applies, since Propositions 2 and 3 need explicitly stored data.\n\nOn the classical side, HHL (Appendix A, Theorem 4, part 3) prove that a classical poly(κ, log N) algorithm for this matrix-inversion task would imply BPP = BQP. Their hard instances are O(1)-sparse, have κ = poly(n) with n = log N, and use constant precision. Invertible matrices are admissible instances of the pseudoinverse contract, so the hardness covers this family. GLG (Sec. 1.1) confirm that sparse inversion is BQP-complete even at constant precision. No unconditional classical lower bound, query-model separation or tight best-known lower bound (L_bk) was found. Conjugate gradient and the GLG bound are only upper bounds. For this reason the end-to-end and query-model speedup types stay \"Not determined\". The type that holds under the hypothesis is superpolynomial: polylog(N) quantum work against classical work that is not polynomial in log N, in the limsup sense.\n\nThe result depends on the regime. When κ = O(1), the GLG bound becomes polylogarithmic in N and the advantage disappears; this is an instance of classical competition. Explicitly stored data, low-rank inputs with sampling access (Chia et al., arXiv:1910.06151) and full classical output are different contracts; they are listed as candidate variants and were not assessed. The dominant quantum cost is the QSVT primitive: O(sκ²·log(sκ/ε)/ε²) oracle-implemented block-encoding uses. Because the advantage is supported, the limiting mechanism is \"None\". Against the nominal claim:\n- The exponential improvement over earlier quantum algorithms concerns precision and is not a classical comparison.\n- The implied exponential advantage over classical computation survives only under the BQP ⊄ BPP hypothesis and only within the restricted contract.\n\nTwo items would sharpen the result: a documented unconditional classical query lower bound for oracle-defined sparse inversion, and verification of the exact statements of GSLW Theorem 41 and Lemma 48.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V09-1",
+    "Algorithm": "Quantum singular value transformation for matrix powers and Moore-Penrose pseudoinverse (Gilyén, Su, Low, Wiebe 2019)",
+    "Family": "Quantum singular value transformation / quantum linear systems",
+    "Record class": "Documented",
+    "In 100-case sample": "Not documented",
+    "Task": "Estimate the expectation value <x|M|x> of x = A^+ b/||A^+ b||, for a sparse matrix A specified by efficiently computable entries and an efficiently preparable b (classical readout fixed under rule 1(d))",
+    "Input access": "Classical: query access to the sparse-row oracles (positions and values of nonzero entries) computed by classical circuits of size poly(log N), plus a description of how to prepare b. Quantum: the same oracles compiled reversibly into a block-encoding (GSLW Lemma 48) and a circuit of size poly(log N) that prepares |b>",
+    "Output and accuracy": "Classical estimate of <x|M|x> with additive error epsilon (a fixed constant), for an efficiently implementable M with ||M|| <= 1, success probability >= 2/3",
+    "Quantum primitive / cost": "Sparse-access block-encoding (O(1) oracle calls and O(n+polylog) gates per use) inside a QSVT polynomial approximating 1/x with O(s kappa log(s kappa/eps)) uses; O(kappa) amplitude-amplification rounds; O(1/eps^2) shots. Total O(eps^-2 kappa [s kappa log(s kappa/eps)(G_O+n+polylog)+T_b]) = poly(log N) logical operations",
+    "Classical comparator / cost": "Best documented: conjugate gradient, O(N s kappa log(1/eps)) in general and O(N s sqrt(kappa) log(1/eps)) for positive-definite A (HHL Sec. III), an upper bound; GLG sparse QSVT dequantization, O*(s^{2d}/eps^2) with d = O(kappa log(kappa/eps)) (GLG Thm 4.1, substitution derived for this audit), an upper bound. No unconditional lower bound; a poly(kappa, log N) classical algorithm would imply BPP = BQP (HHL App. A, Thm 4.3)",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the reference machine. Instances: O(1)-sparse A with kappa = poly(log N), constant eps, delta = 1/3. Premise (a), a standard complexity hypothesis: BQP is not contained in BPP (HHL Thm 4 part 3: a classical poly(kappa, log N) matrix-inversion algorithm would imply BPP = BQP). Comparator scope: all classical algorithms, conditional on the hypothesis; procedure-relative against conjugate gradient and GLG only through upper bounds (no L_bk)",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The source claims exponential improvements in precision (log(1/eps) instead of poly(1/eps)) over earlier quantum algorithms, which is not a classical comparison. The classical advantage it implies ('harnessing exponential parallelism') survives only under the hypothesis BQP not contained in BPP. It also requires efficiently computable sparse-access oracles, kappa growing as poly(log N) and an expectation-value readout. The discrepancy comes from the contract or model: access model, output conversion and kappa regime",
+    "Scientific cautions": "(1) GSLW Theorem 41, Corollary 69 and Lemma 48 were not text-verified: the PDF could not be extracted and ar5iv rendered only Sections 1 to 3.5. The complexities are recalled and corroborated by citing papers. (2) The O(kappa) amplification factor is an own derivation from the 2kappa normalisation; variable-time amplitude amplification (CKS17; Chakraborty-Gilyén-Jeffery Lemma 30) reduces it to nearly linear in kappa without changing the verdict. (3) For kappa = O(1) and s = O(1), GLG gives polylog(N) classical cost and the advantage vanishes. (4) Explicit data, QRAM or sampling access, and full-vector output are different contracts (see candidate variants). (5) The hypothesis-qualified type follows the limsup convention; no certified query-model or end-to-end type. (6) The specialisation from pseudoinverse to inverse instances is inclusion of the HHL family in the admissible class, not a constructed reduction. (7) Matrix powers other than the inverse (H^c, c != -1) have no documented hardness and are not covered by this verdict",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1806.01838; doi:10.1145/3313276.3316366",
+    "Speedup ceiling": "None certified: no task-wide quantum lower bound under the oracle (implicit) input. HHL Thm 4 part 1 gives only a conditional quantum floor (kappa^{1-delta} polylog N would imply BQP = PSPACE)",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (classical word operations plus logical gates) on the reference machine, with oracle calls charged at their poly(log N) circuit cost; the hypothesis-qualified type refers to this model",
+    "Type evidence": "Quantum upper bound poly(log N) (GSLW Thm 41/Lemma 48 plus own amplification and readout accounting). Classical: not poly(log N) under BQP not contained in BPP (HHL Thm 4.3), so g = 1 in the limsup sense under the hypothesis. No unconditional L_C or L_bk; the query-model and end-to-end types are not determined",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Fixes the source's free block-encoding access to O(1)-sparse oracles with poly(log N)-size entry circuits and kappa = poly(log N), and replaces the state output with a constant-precision expectation-value readout per rule 1(d)."
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra and matrix functions",
+    "subfamily": "Linear systems / pseudoinverse with expectation-value readout"
+   },
+   "nominal_claim": {
+    "statement": "QSVT gives 'exponential improvements for quantum matrix arithmetics', including implementing the Moore-Penrose pseudoinverse with exponential precision; the paper presents QSVT as harnessing the exponential parallelism of quantum evolution",
+    "source": "GSLW 2019, title and abstract (arXiv:1806.01838)",
+    "claimed_type": "Exponential (in precision, relative to earlier quantum algorithms); classical advantage implied but not quantified in consulted text",
+    "claimed_resource": "Uses of block-encoding (query model)"
+   },
+   "contract": {
+    "task": "Given sparse access to A (||A|| <= 1, nonzero singular values in [1/kappa, 1]), a preparation of b and an observable M, output an estimate of <x|M|x> for x = A^+ b/||A^+ b||",
+    "claim_under_test": "The GSLW QSVT pseudoinverse route solves the task in poly(log N) end-to-end logical work, superpolynomially below classical work",
+    "input": {
+     "classical": "Query access to the row-position and entry functions of A (classical circuits of size poly(log N)) and to the description of b",
+     "quantum": "Reversible implementations of the same oracles combined into an (s, n+3, eps')-block-encoding; a b-preparation circuit of cost T_b = poly(log N)"
+    },
+    "output": "Classical scalar estimate of <x|M|x>",
+    "accuracy": "Additive error eps (fixed constant, e.g. 1/100 as in HHL App. A)",
+    "reliability": "Success probability >= 2/3",
+    "instances": {
+     "N": "Matrix dimension (n = ceil(log2 N) data qubits)",
+     "family": "O(1)-sparse (more generally s-sparse) A with efficiently computable entries, b in the range of A, efficiently preparable",
+     "parameters_and_scaling": "s = O(1); kappa = poly(log N) (the HHL hardness family has kappa = poly(n)); eps fixed; delta = 1/3; output length O(1) words; M = 1 task"
+    },
+    "workload": "One task on one input (M = 1)",
+    "resource": {
+     "measure": "End-to-end logical work (also reported in the query model)",
+     "statistic": "Worst case over admissible instances"
+    },
+    "comparator": "Best documented classical method: conjugate gradient (HHL Sec. III) or the GLG sparse dequantization (Thm 4.1); hypothesis-relative comparison against all classical algorithms (HHL Thm 4.3)",
+    "route": "GSLW Lemma 48 block-encoding -> QSVT pseudoinverse (Thm 41 / Cor 69) -> amplitude amplification -> repeated measurement of M"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None beyond reading the oracle descriptions, size poly(log N) (case iii, negligible)",
+     "number_of_runs": "1 (conjugate gradient, deterministic); O(1) for GLG at constant failure probability",
+     "cost_per_run": "Conjugate gradient: O(N s kappa log(1/eps)) word operations plus O(N s) to evaluate x^T M x [S3 Sec. III; upper bound for that implementation]. GLG: O*(s^{2d}/eps^2) with d = O(kappa log(kappa/eps)) [S4 Thm 4.1; substitution is an own derivation]",
+     "postprocessing": "O(1) for conjugate gradient; included in O* for GLG",
+     "total": "U_C = min{O(N s kappa log(1/eps)), s^{O(kappa log(kappa/eps))}/eps^2}, up to polylog factors. With s = O(1) and kappa = poly(log N) the first term (Otilde(N)) dominates the minimum once kappa log kappa grows faster than log N. No unconditional L_C; conditional: not poly(kappa, log N) unless BPP = BQP [S3 Thm 4.3]"
+    },
+    "quantum": {
+     "construction": "QSP/QSVT phase factors for a degree-d = O(s kappa log(s kappa/eps)) approximation of 1/x, computed classically in poly(d) time [S1 Cor. 10]. This depends only on (kappa, eps, s), so it is case (i), reported up front (poly(log N)). Oracle circuits are compiled reversibly from poly(log N)-size classical circuits, case (ii), absorbed",
+     "number_of_runs": "R_Q = O(1/eps^2) shots (O(1/eps) with amplitude estimation); constant for fixed eps",
+     "cost_per_run": {
+      "preparation": "T_b per state preparation, repeated O(kappa) times inside amplitude amplification: O(kappa T_b)",
+      "primitive": "O(kappa) amplification rounds x O(s kappa log(s kappa/eps)) block-encoding uses x [O(1) oracle calls x G_O + O(n + polylog(s/eps)) gates] [S1 Thm 41/Cor 69, Lemma 48 as restated in S2/S8; amplification factor is an own derivation]. Oracle calls are charged at their implementation cost G_O = poly(log N)",
+      "measurement": "O(1) single-qubit or efficient-observable measurement per run"
+     },
+     "postprocessing": "O(1/eps^2) classical word operations for averaging",
+     "total": "U_Q = O(eps^-2 [kappa^2 s log(s kappa/eps)(G_O + n + polylog(s/eps)) + kappa T_b] + eps^-2) = poly(log N) logical operations for s = O(1), kappa = poly(log N), eps constant. Shared dependencies: G_O and T_b are counted only inside the per-run terms; phase-factor computation only up front"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end advantage for estimating <x|M|x>, x proportional to A^+ b",
+     "comparator": "All classical algorithms (hypothesis-relative); conjugate gradient and GLG as best documented upper bounds",
+     "L_C": "No unconditional bound. Conditional: not poly(kappa, log N) unless BPP = BQP [S3 App. A Thm 4 part 3]",
+     "U_C": "min{O(N s kappa log(1/eps)), O*(s^{O(kappa log(kappa/eps))}/eps^2)} [S3 Sec. III; S4 Thm 4.1]",
+     "L_Q": "Conditional: no kappa^{1-delta} polylog N quantum algorithm unless BQP = PSPACE [S3 Thm 4 part 1]; no unconditional end-to-end floor",
+     "U_Q": "poly(log N) [S1 plus own accounting]",
+     "inequality_for_S": "Under BQP not contained in BPP, C_C^E2E is not polynomial in log N on the hard family while U_Q = poly(log N), so S_E2E is superpolynomial along a subsequence (limsup). Unconditionally only U_C/U_Q is available, which certifies nothing",
+     "propositions_used": "Evidence-to-claim matrix (upper guarantees alone give Indeterminate unless a named premise is used); Propositions 2 and 3 not applicable (oracle input)",
+     "scope": "O(1)-sparse, efficiently computable A; kappa = poly(log N); constant eps; delta = 1/3",
+     "assumptions": "Named premise (a): BQP not contained in BPP. Oracles and b-preparation implementable with poly(log N) gates",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "None certified",
+     "type": "Superpolynomial (hypothesis-qualified; certified end-to-end type Not determined)",
+     "g": "1 in the limsup sense under the hypothesis; not certified",
+     "k": null,
+     "justification": "The HHL hard instances (O(1)-sparse, kappa = poly(n), constant precision) are admissible invertible instances of the pseudoinverse contract, and the GSLW route solves them with poly(log N) logical work. A classical poly(log N) solution would collapse BPP and BQP (HHL Thm 4.3). Without that premise only upper bounds exist on both sides, which would give Indeterminate."
+    },
+    {
+     "claim": "Query-model separation (oracle calls to the sparse-access oracles)",
+     "comparator": "Classical randomized query algorithms with the same sparse-row oracles",
+     "L_C": "Not found in the consulted corpus",
+     "U_C": "O(N s) queries suffice to read A entirely (trivial)",
+     "L_Q": "Not established",
+     "U_Q": "O(s kappa^2 log(s kappa/eps)/eps^2) oracle calls",
+     "inequality_for_S": "Not certifiable without L_C",
+     "propositions_used": "None",
+     "scope": "Query model",
+     "assumptions": "None",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "No documented unconditional classical query lower bound for oracle-defined sparse inversion was consulted, so the query-model type stays Not determined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Up-front phase-factor computation (case i)",
+      "cost": "poly(s kappa log(1/eps)) classical operations, reported separately",
+      "S_j": "Not part of the per-instance account"
+     },
+     {
+      "name": "State loading of b",
+      "cost": "O(kappa T_b / eps^2)",
+      "S_j": "C_C/(kappa T_b/eps^2); superpolynomial under the hypothesis"
+     },
+     {
+      "name": "QSVT primitive including oracle implementation",
+      "cost": "O(s kappa^2 log(s kappa/eps)(G_O + n + polylog)/eps^2)",
+      "S_j": "Dominant; C_C divided by this cost is superpolynomial under the hypothesis, while against the best-known Otilde(N s kappa) upper bound the ratio is about N/polylog N"
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(1/eps^2)",
+      "S_j": "Large"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(1/eps^2)",
+      "S_j": "Large"
+     }
+    ],
+    "dominant_component": "QSVT primitive with oracle-implemented block-encoding uses, O(s kappa^2 log(s kappa/eps)(G_O + n)/eps^2) logical operations, compared with classical cost that is not poly(log N) (hypothesis) or Otilde(N s kappa) (best documented upper bound)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting within the contract",
+     "Classical competition (GLG) and unfavorable scaling outside the regime kappa = poly(log N): for kappa = O(1) the classical cost becomes polylogarithmic"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Gilyén, Y. Su, G. H. Low, N. Wiebe, Quantum singular value transformation and beyond: exponential improvements for quantum matrix arithmetics, STOC 2019, 193-204",
+     "identifier": "doi:10.1145/3313276.3316366; arXiv:1806.01838",
+     "locator": "Abstract; Sec. 1 and Table 1; Cor. 10 (phase factors); Sec. 3.7 / Thm 41 (pseudoinverse); Cor. 69 (negative powers); Lemma 48 (sparse-access block-encoding)",
+     "result": "Quantum upper bounds on the route; nominal claim",
+     "status": "Provided and consulted: arXiv abstract page and ar5iv render up to Sec. 3.5 (abstract, introduction, Cor. 10). PDF not text-extractable; Thm 41, Cor. 69 and Lemma 48 not verified in the original text"
+    },
+    {
+     "id": "S2",
+     "reference": "arXiv:2609.35660 (An Optimal Quantum Linear Systems Algorithm), search snippet citing '[GSLW19, Theorem 41 and Corollary 69]' for block-encoding inversion with O(B log(1/delta)) uses",
+     "identifier": "arXiv:2609.35660",
+     "locator": "Search snippet only",
+     "result": "Corroborates the locators of GSLW Theorem 41 and Corollary 69",
+     "status": "Seen in search results only"
+    },
+    {
+     "id": "S3",
+     "reference": "A. W. Harrow, A. Hassidim, S. Lloyd, Quantum algorithm for linear systems of equations, Phys. Rev. Lett. 103, 150502 (2009)",
+     "identifier": "arXiv:0811.3171; doi:10.1103/PhysRevLett.103.150502",
+     "locator": "Sec. III (classical conjugate-gradient costs; reduction, O(1)-sparse, kappa = O(T)); Appendix A Thm 4 parts 1 and 3; eps fixed at 1/100",
+     "result": "Classical upper bounds; BQP-completeness; conditional classical hardness and conditional quantum kappa-optimality",
+     "status": "Consulted (ar5iv)"
+    },
+    {
+     "id": "S4",
+     "reference": "S. Gharibian, F. Le Gall, Dequantizing the quantum singular value transformation: hardness and applications to quantum chemistry and the quantum PCP conjecture, STOC 2022; SIAM J. Comput. 52(4):1009-1038 (2023)",
+     "identifier": "arXiv:2111.09079",
+     "locator": "Thm 1.3 / Thm 4.1: O*(s^{2d}/eps^2) with probability 1-1/poly(N), query access to A and u, sampling access to v; Sec. 1.1: sparse inversion BQP-complete even at constant precision",
+     "result": "Classical comparator for low-degree / constant-kappa regime; confirmation of hardness",
+     "status": "Consulted (arXiv HTML v5)"
+    },
+    {
+     "id": "S5",
+     "reference": "N.-H. Chia, A. Gilyén, T. Li, H.-H. Lin, E. Tang, C. Wang, Sampling-based sublinear low-rank matrix arithmetic framework for dequantizing quantum machine learning",
+     "identifier": "arXiv:1910.06151",
+     "locator": "Abstract",
+     "result": "Dequantized SVT under l2-sampling access to low-rank matrices; no exponential speedup in the QRAM data-structure input model",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S6",
+     "reference": "S. Chakraborty, A. Gilyén, S. Jeffery, The power of block-encoded matrix powers, ICALP 2019",
+     "identifier": "arXiv:1804.01973",
+     "locator": "Lemma 9 (negative powers, (2kappa^c, a, eps)-block-encoding); Lemma 30 (variable-time version)",
+     "result": "Negative-power block-encodings; nearly linear-in-kappa route",
+     "status": "Seen in search results and secondary summary only"
+    },
+    {
+     "id": "S7",
+     "reference": "E. Tang, K. Tian, A CS guide to the quantum singular value transformation",
+     "identifier": "arXiv:2302.14324",
+     "locator": "Remark 11",
+     "result": "Inversion via an odd polynomial approximating kappa/x on [1/kappa, 1]",
+     "status": "Partially consulted (HTML, first half)"
+    },
+    {
+     "id": "S8",
+     "reference": "Secondary restatement of GSLW Lemma 48 ((s, n+3, eps)-block-encoding, O(1) queries, O(n + polylog(1/eps)) gates)",
+     "identifier": null,
+     "locator": "Search snippet",
+     "result": "Gate and query cost of the sparse-access block-encoding",
+     "status": "Seen in search results only"
+    },
+    {
+     "id": "S9",
+     "reference": "A. M. Childs, R. Kothari, R. D. Somma, Quantum linear systems algorithm with exponentially improved dependence on precision, SIAM J. Comput. 2017",
+     "identifier": "arXiv:1511.02306",
+     "locator": null,
+     "result": "Improved HHL cited in GSLW Table 1; variable-time amplitude amplification",
+     "status": "Cited only, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum upper bound locators",
+     "reason": "The GSLW PDF could not be text-extracted and ar5iv truncated at Sec. 3.5",
+     "evidence_needed": "Verbatim statements of GSLW Thm 41, Cor. 69 and Lemma 48 (normalisation, error conditions, uses of U)"
+    },
+    {
+     "field": "Classical query-model lower bound",
+     "reason": "No unconditional classical lower bound for oracle-defined sparse inversion in the consulted corpus",
+     "evidence_needed": "A documented oracle separation (randomized query lower bound) for the sparse-access inversion task"
+    },
+    {
+     "field": "L_bk for conjugate gradient or GLG",
+     "reason": "Only published upper bounds are available",
+     "evidence_needed": "A published tight-cost analysis of the best-known classical method on this family"
+    },
+    {
+     "field": "Explicit classical comparison in GSLW for the pseudoinverse",
+     "reason": "The consulted text implies but does not quantify a classical comparison",
+     "evidence_needed": "The GSLW passages (if any) comparing the pseudoinverse with classical algorithms or discussing dequantization"
+    },
+    {
+     "field": "GLG applicability to normalised expectation values",
+     "reason": "GLG Thm 4.1 estimates u^dagger P(A) v; the conversion to <x|M|x>/||x||^2 is an own derivation",
+     "evidence_needed": "A cost derivation of the normalised quadratic form under GLG access assumptions"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V09-1",
+   "field": "Input",
+   "change": "A (N s entries) and b (N entries) stored explicitly in classical memory, loaded by active lookup or QRAM",
+   "expected_effect": "Proposition 2/3 input floor of Omega(N) reads (if common-witness sensitivity holds) against classical conjugate gradient Otilde(N s kappa): speedup ceiling O(s kappa polylog N), excluding superpolynomial advantage; likely a negative tier at the polylogarithmic or parameter-restricted level"
+  },
+  {
+   "based_on": "V09-1",
+   "field": "Input",
+   "change": "QRAM / l2-sampling data-structure access with low-rank or bounded ||A||_F/sigma_min instances",
+   "expected_effect": "Dequantized classical comparators (Chia et al. arXiv:1910.06151; Tang) with dimension-independent polynomial cost; at most a polynomial gap (classical competition)"
+  },
+  {
+   "based_on": "V09-1",
+   "field": "Instances",
+   "change": "kappa = O(1), s = O(1)",
+   "expected_effect": "GLG Thm 4.1 gives classical O*(s^{O(kappa log(kappa/eps))}/eps^2) = polylog(N); bounded or polylogarithmic ceiling (classical competition / unfavorable scaling)"
+  },
+  {
+   "based_on": "V09-1",
+   "field": "Instances",
+   "change": "kappa = N^a for a > 0",
+   "expected_effect": "Quantum Otilde(s kappa^2) (or Otilde(s kappa) with VTAA) against classical Otilde(N s kappa); at most a polynomial gap, possibly none for the kappa^2 route when a >= 1"
+  },
+  {
+   "based_on": "V09-1",
+   "field": "Output",
+   "change": "Full classical vector x instead of a scalar expectation value",
+   "expected_effect": "Tomography readout Omega(N) samples per accuracy target; output floor Omega(N) against classical Otilde(N s kappa); no superpolynomial advantage"
+  },
+  {
+   "based_on": "V09-1",
+   "field": "Accuracy",
+   "change": "eps = 1/poly(log N) or 1/poly(N)",
+   "expected_effect": "Quantum readout cost grows as 1/eps (amplitude estimation); GLG becomes inapplicable; the hardness persists but the polynomial factors change"
+  },
+  {
+   "based_on": "V09-1",
+   "field": "Output",
+   "change": "Positive or non-unit negative matrix powers H^c (GSLW positive/negative-power corollaries) instead of the pseudoinverse",
+   "expected_effect": "BQP-hardness is not documented for c != -1; the comparison would likely be Indeterminate absent a hardness result; low-degree cases are dequantizable by GLG"
+  },
+  {
+   "based_on": "V09-1",
+   "field": "Resource",
+   "change": "Query model with oracle-defined sparse matrices",
+   "expected_effect": "An unconditional query separation would follow if a documented oracle version of the BQP-completeness reduction exists; otherwise Indeterminate"
+  },
+  {
+   "based_on": "V09-1",
+   "field": "Route",
+   "change": "Optimal QLSA (variable-time amplitude amplification, CKS17 / Chakraborty-Gilyén-Jeffery Lemma 30, or discrete-adiabatic O(kappa log(1/eps)))",
+   "expected_effect": "Reduces the kappa^2 factor to nearly linear in kappa; the hypothesis-qualified verdict is expected to be unchanged"
+  }
+ ]
+}

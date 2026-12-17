@@ -1,0 +1,336 @@
+{
+ "written_assessment": "V08-1: Quantum linear-regression prediction (Schuld, Sinayskiy and Petruccione, PRA 94, 022342 (2016), arXiv:1601.07823). This is an LLM assessment and has not yet had human review.\n\nVerdict: No claimed advantage within scope, negative tier (i) route-specific. The task is least-squares prediction. From M training inputs in R^N (the data matrix X, M×N), the targets y and a new input x̃, the procedure must return the scalar ỹ = x̃ᵀX⁺y as a classical number. The error must be at most ε‖x̃‖‖X⁺y‖, which is additive error ε on the normalised prediction, and the success probability must be at least 2/3. The condition number κ, the rank R and ε are fixed while N and M grow. The comparator is an explicit-data iterative least-squares solver: conjugate gradients on the normal equations (CGLS/LSQR), followed by one inner product. The verdict holds for end-to-end logical work on the reference machine.\n\nThe source states the task in Sec. II (Eqs. 1–3) and the quantum route in Sec. III. The route takes copies of amplitude-encoded states |ψ_X⟩, |y⟩ and |x̃⟩. It applies phase estimation to the density-matrix exponentiation of ρ_{XᵀX}, inverts the singular values with a post-selected ancilla rotation, and uses an interference circuit so that the prediction appears in off-diagonal elements of an ancilla, which are read by σx/σy measurements (Sec. III.D). Sec. IV estimates the runtime at O(log N κ² ε⁻³), using amplitude amplification to reduce the post-selection repetitions to O(κ²). The source names the result an \"exponential speedup\" over a classical polynomial cost O(N^d), with 2 ≤ d ≤ 3. That estimate leaves out state preparation, which the paper calls \"an outstanding challenge\". It also leaves ε undefined and gives no number of readout repetitions or estimation of the normalisation factor. Because the source assumes the data arrive as quantum states and still claims an advantage over classical computation, rule 1(d) applies. The contract therefore adds two audit promises: classical explicit input data and a classical scalar readout at a stated accuracy.\n\nCost accounts. Under that interface, the route has to compute state-loading parameters for |ψ_X⟩ from MN explicitly stored entries. Rule 4(iii) gives this construction a lower bound of Ω(MN). Each of the O(κ²ε⁻³) copies then needs a preparation call costing O(MN) gates with an active-circuit loader, or polylogarithmic access under an unproven QRAM assumption. The readout adds repetitions that the source does not quantify. On the classical side, CGLS costs O(MN) arithmetic per iteration and needs O(κ log(κ/ε)) iterations to reach the minimum-norm solution with relative error ε. That gives U_C = O(MN κ log(κ/ε)), which is O(MN) for fixed κ and ε. This is an upper bound for a selected implementation, derived here from standard numerical linear algebra; the textbook locators were not checked. The quotient gives S_E2E ≤ U_C/L_Q^route = O(κ log(κ/ε)) = O(1), so no growing speedup is possible for the evaluated route. With active loading the quantum upper bound has an extra factor MN·κ²ε⁻³ in front of the readout repetitions, so the ratio falls below one. The dominant component is construction and data loading, and the limiting mechanism is a route-specific interface bottleneck.\n\nScope of the negative verdict. It cannot be raised to tier (ii). For every hybrid procedure, the only lower bound derived here is Ω(N) reads, from Proposition 3 and a randomized-query argument. The hard instance is M = 1 or rank 1, X = e_jᵀ and x̃ = e_{j'}, where the normalised prediction is the bit [j = j']. That lower bound leaves a task-wide ceiling of O(M κ log(κ/ε)), so it does not show that reading all MN entries is a shared cost. In the query model the source gives only a quantum upper bound in a model that assumes state copies, and no classical lower bound in a matched sampling-access model. The query-model and end-to-end speedup types therefore stay Not determined.\n\nClassical comparator and nominal claim. The strongest documented classical methods under the matching sampling-access interface are the quantum-inspired low-rank regression and singular-value-transformation algorithms. These are Gilyén–Lloyd–Tang, arXiv:1811.04909, Thm 2; Chia et al., arXiv:1910.06151, with Lemma 4.12 for inner-product estimation; and Gilyén–Song–Tang, arXiv:2009.07268. Their cost has only polylogarithmic dependence on dimension, with polynomial dependence on ‖X‖_F/σ, κ and 1/ε. That points to an \"exponential\" separation that disappears under a matched input model, but this is recorded as a candidate variant and not assessed. The nominal exponential speedup does not survive as an end-to-end type under the classical-data contract. The gap comes from the interface cost of state preparation, which the source left out, together with a classical baseline O(N^d) that is weaker than linear-time iterative solvers.\n\nData that would sharpen the result:\n- a lower bound of Ω(MN) for every procedure, which would allow tier (ii);\n- a definition of ε and readout repetitions in the source;\n- a priced QRAM architecture.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V08-1",
+    "Algorithm": "Quantum linear regression for prediction (Schuld, Sinayskiy, Petruccione 2016): density-matrix-exponentiation phase estimation on rho_{X^T X}, singular-value inversion by post-selected ancilla rotation, interference readout of the prediction",
+    "Family": "Quantum machine learning / linear regression",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Least-squares prediction: given training data X (M x N), targets y in R^M and a new input x̃ in R^N, output the scalar ỹ = x̃^T X^+ y",
+    "Input access": "Audit promise (rule 1(d)): X, y, x̃ stored explicitly in classical memory, O(log N)-bit words; the source assumes copies of amplitude-encoded quantum states |psi_X>, |y>, |x̃> with no state-preparation cost charged",
+    "Output and accuracy": "Classical scalar ŷ with |ŷ - ỹ| <= ε ||x̃|| ||X^+ y|| (additive ε on the normalised prediction), success probability >= 2/3; audit promise because the source leaves ε undefined",
+    "Quantum primitive / cost": "Source: O(log N κ^2 ε^-3) excluding state preparation and readout repetitions (Sec. IV). Reference-machine route with classical data: construction Ω(MN) (case iii), O(κ^2 ε^-3) state copies each costing O(MN) gates with active loading (polylog only under a QRAM hypothesis), plus unspecified readout repetitions",
+    "Classical comparator / cost": "CGLS/LSQR on the normal equations, then one inner product: U_C = O(MN κ log(κ/ε)) arithmetic, O(MN) for fixed κ and ε (own derivation from standard results; a selected-implementation upper bound). Dense QR/SVD O(MN min(M,N)) also admissible. Quantum-inspired sampling algorithms (GLT18, CGLLTW20, GST22) apply after an O(MN) data-structure build",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "End-to-end logical work on the reference machine for the evaluated route (amplitude-encoding loading of explicit data plus the SSP16 circuit), κ, R, ε fixed while N and M grow; worst-case cost, success probability 2/3. Route ceiling S_E2E <= U_C/L_Q^route = O(κ log(κ/ε)) = O(1). Task-wide: L_in = Ω(N) for every hybrid procedure (Prop. 3, own derivation) gives only a ceiling of O(M κ log(κ/ε))",
+    "Limiting mechanism": "Route-specific interface bottleneck",
+    "Nominal-claim discrepancy": "The source's 'exponential speedup' (O(log N κ^2 ε^-3) against classical O(N^d), 2<=d<=3) survives neither as a query-model type nor as an end-to-end type. It assumes the data are supplied as quantum states with free preparation, leaves ε and the readout repetitions undefined, and uses a classical baseline O(N^d) that is weaker than O(MN κ log(1/ε)) iterative solvers. Under classical data the route is bounded by O(1) for fixed κ and ε",
+    "Scientific cautions": "(1) The source does not define ε or the readout repetitions needed to estimate the off-diagonal ancilla elements and the normalisation factor c/(2 sqrt(p(1))); the accuracy notion is an audit promise. (2) The κ used by the source may refer to the normalised ρ_{X^T X} (implying R <= κ); the classical κ here is σ_max/σ_min(X), and the ceiling stays bounded for either convention when κ is fixed. (3) The Ω(N) all-procedure bound and the CGLS upper bound are own derivations; the textbook locators (Golub & Van Loan) were not checked. (4) The finite-precision CG behaviour is assumed to need at most polylogarithmic word overhead. (5) Under a QRAM/sampling-access input, dequantized algorithms reduce any gap to a polynomial in κ, ‖X‖_F/σ and 1/ε (candidate variant, not assessed). (6) Tier (ii) would require an all-procedure Ω(MN) lower bound, which is not established; normalised-error instances that reveal one hidden spike gave only Ω(N).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1103/PhysRevA.94.022342; arXiv:1601.07823",
+    "Speedup ceiling": "Route-specific: S_E2E = O(κ log(κ/ε)) = O(1) for fixed κ and ε, and o(1) with active-circuit loading. Task-wide (all hybrid procedures): S_E2E = O(M κ log(κ/ε)) from L_in = Ω(N)",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on a word-RAM plus quantum coprocessor; query model = copies of the amplitude-encoded states (source)",
+    "Type evidence": "Only an O(1) route ceiling (U_C/L_Q^route) exists, and O(1) alone does not certify Θ(1). There is no classical lower bound in the source's state-copy model, so no query-model type is certified. g is not defined",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Classical explicit input data and a classical scalar readout with additive normalised error ε are fixed as audit promises (rule 1(d)), with κ, rank R and ε held fixed while N and M grow."
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra / regression (scalar functional of a linear-system solution)",
+    "subfamily": "Least-squares prediction x̃^T X^+ y (classical scalar output)"
+   },
+   "nominal_claim": {
+    "statement": "Runtime O(log N κ^2 ε^-3), logarithmic in the input dimension and independent of the training-set size, provided the data are given as quantum information; described as an exponential speedup over the classical polynomial cost O(N^d), 2<=d<=3",
+    "source": "Schuld, Sinayskiy, Petruccione, PRA 94, 022342 (2016), arXiv:1601.07823, Abstract, Sec. II, Sec. IV, Sec. V",
+    "claimed_type": "Superpolynomial (exponential)",
+    "claimed_resource": "Runtime (gate count) excluding state preparation"
+   },
+   "contract": {
+    "task": "Compute ỹ = x̃^T X^+ y for least-squares linear regression",
+    "claim_under_test": "An exponential (superpolynomial) end-to-end speedup in N for the prediction over the best classical method",
+    "input": {
+     "classical": "X (M x N), y (M), x̃ (N) stored explicitly as words in RAM",
+     "quantum": "Same explicit memory; the coprocessor receives data only through controller-issued operations, and amplitude-encoding states must be prepared from memory (source assumes free copies of |psi_X>, |y>, |x̃>)"
+    },
+    "output": "Classical scalar estimate ŷ of x̃^T X^+ y (the readout of the ancilla's off-diagonal elements is the justified conversion from the quantum route)",
+    "accuracy": "|ŷ - ỹ| <= ε ||x̃|| ||X^+ y|| (audit promise; the source does not define ε)",
+    "reliability": "Success probability >= 2/3",
+    "instances": {
+     "N": "Input dimension (number of features); M training points vary independently",
+     "family": "Real data matrices whose X^T X is dominated by R nonzero singular values with condition number κ (low rank or low-rank approximable)",
+     "parameters_and_scaling": "N, M grow; κ, R, ε fixed (O(1)); δ = 1/3; word size O(log(MN)); output length O(1)"
+    },
+    "workload": "M' = 1 prediction for one dataset; build and all repetitions charged",
+    "resource": {
+     "measure": "End-to-end logical work (also recorded: source query/copy model)",
+     "statistic": "Worst case over admissible instances"
+    },
+    "comparator": "CGLS/LSQR iterative least squares on explicit data plus one inner product (selected implementation; own derivation). Quantum-inspired sampling algorithms considered as alternatives",
+    "route": "SSP16 circuit with amplitude-encoding state preparation from explicit memory (active-circuit loader); QRAM per-copy access considered only as an unproven assumption"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Rule 1(d) audit promises: classical input data and classical readout"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (data already in RAM)",
+      "case": "none",
+      "unit": "word operations",
+      "evidence": "Contract"
+     },
+     "number_of_runs": "1 (deterministic)",
+     "cost_per_run": {
+      "expression": "O(MN) per CGLS iteration (two matrix-vector products) x O(κ log(κ/ε)) iterations + O(N) for x̃^T w",
+      "unit": "word-RAM arithmetic operations",
+      "conditions": "Minimum-norm least-squares convergence from a zero start; finite precision with at most polylogarithmic overhead (assumption)",
+      "evidence": "Own derivation from standard CG/CGLS convergence (S5, cited by S1; locator not verified)"
+     },
+     "postprocessing": "0",
+     "total": "U_C = O(MN κ log(κ/ε)) = O(MN) for fixed κ and ε; alternative deterministic dense QR/SVD O(MN min(M,N))"
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Ω(MN) to read X and compute the amplitude-loading parameters (plus O(M+N) for y, x̃); instance-independent compilation of the SSP16 circuit is case (i)",
+      "case": "(iii)",
+      "unit": "word operations",
+      "evidence": "Rule 4(iii); S1 Sec. III.A (states |psi_X> = sum x_j^(m)|j>|m>)"
+     },
+     "number_of_runs": "O(κ^2) post-selection attempts with amplitude amplification (S1 Sec. IV), times an unspecified number of readout repetitions R_meas for the σx/σy estimate to accuracy ε",
+     "cost_per_run": {
+      "preparation": "Each run consumes O(ε^-3) copies of ρ_{X^T X} for density-matrix exponentiation (S1 Sec. IV citing Lloyd et al.). Each copy costs O(MN) gates with an active-circuit loader, or polylog(MN) per copy only under an unproven QRAM hypothesis",
+      "primitive": "Phase estimation and controlled rotation: O(log N) gates per copy step (S1), with copies charged at the preparation cost",
+      "measurement": "σx, σy measurement of the ancilla; repetitions for precision ε not specified (Ω(1/ε) coherent or O(1/ε^2) shot-based would be typical, not documented)",
+      "oracle_charging": "Copies are charged at their state-preparation implementation cost; the source's query/copy count is recorded separately"
+     },
+     "postprocessing": "O(R_meas) classical averaging and rescaling by the known normalisation factors",
+     "total": "L_Q^route = Ω(MN) (construction). Active-loader upper bound U_Q^route = O(MN κ^2 ε^-3 R_meas log N), with R_meas unspecified. Source copy-model estimate O(log N κ^2 ε^-3) excluding preparation"
+    },
+    "shared_dependencies": "The O(MN) read of X is counted once in the quantum construction and not again per copy for parameter computation; the per-copy loader gates are charged separately as preparation. On the classical side, reading X is inside the CGLS iterations"
+   },
+   "comparisons": [
+    {
+     "claim": "Exponential end-to-end speedup for the prediction with classical data",
+     "comparator": "CGLS/LSQR on explicit data (selected implementation, own derivation)",
+     "L_C": "Ω(N) for every classical procedure (own derivation: Prop. 3 instance with M=1, X = e_j^T, x̃ = e_{j'}, prediction [j=j'], R_δ = Ω(N))",
+     "U_C": "O(MN κ log(κ/ε)) (upper, selected implementation)",
+     "L_Q": "Route: Ω(MN) (construction of amplitude loading from explicit data). All procedures: Ω(N) (Prop. 3 transfer)",
+     "U_Q": "Route: O(MN κ^2 ε^-3 R_meas log N) with active loading; R_meas unspecified",
+     "inequality_for_S": "S_E2E <= U_C / L_Q^route = O(κ log(κ/ε)); task-wide S_E2E <= U_C / L_in = O(M κ log(κ/ε))",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling)",
+      "Proposition 3 (classical-access transfer, own derivation of R_δ = Ω(N))",
+      "Rule 4(iii) data-dependent construction"
+     ],
+     "scope": "Evaluated route only for the bounded ceiling; κ, R, ε fixed",
+     "assumptions": [
+      "Explicit classical data (audit promise)",
+      "Accuracy ε||x̃|| ||w|| (audit promise)",
+      "Finite-precision CGLS with polylog overhead"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1) route-specific; O(M) task-wide",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The route must read all MN entries to compute the loading parameters, so C_Q^route = Ω(MN), while a classical iterative solver delivers the prediction in O(MN κ log(κ/ε)). For fixed κ and ε the ratio is O(1), which excludes any growing speedup for this route. No all-procedure Ω(MN) bound is available, so the negative result is tier (i)."
+    },
+    {
+     "claim": "Logarithmic-in-N cost in the source's state-copy query model",
+     "comparator": "No classical method under the same state-copy interface; the matched classical analogue would be sampling-and-query access (dequantized algorithms, S2–S4)",
+     "L_C": null,
+     "U_C": "Under SQ access: polylog(MN) poly(||X||_F/σ, κ, 1/ε) for low-rank regression plus inner-product estimation (S2 Thm 2; S3 Lemma 4.12; S4); not assessed for this contract",
+     "L_Q": null,
+     "U_Q": "O(log N κ^2 ε^-3) copies/gates (S1 Sec. IV, ε undefined)",
+     "inequality_for_S": "Upper guarantees only",
+     "propositions_used": [],
+     "scope": "Query/copy model of the source",
+     "assumptions": [
+      "Free copies of amplitude-encoded states"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source gives only a quantum upper bound in a model with no classical counterpart and no classical lower bound. Upper guarantees alone leave the query-model type Not determined; the matched SQ-access comparison is listed as a candidate variant."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (amplitude-loading parameters from explicit X)",
+      "cost": "Θ(MN)",
+      "S_j": "O(κ log(κ/ε)) = O(1)"
+     },
+     {
+      "name": "Preparation (state copies)",
+      "cost": "O(MN) x O(κ^2 ε^-3) x R_meas with active loading; polylog per copy only under QRAM hypothesis",
+      "S_j": "O(log(κ/ε)/(κ ε^-3 R_meas)) -> o(1) relative to fixed constants (active loading)"
+     },
+     {
+      "name": "Quantum processing (phase estimation, rotation, amplitude amplification)",
+      "cost": "O(log N κ^2 ε^-3 R_meas)",
+      "S_j": "Θ(MN / log N) for fixed parameters"
+     },
+     {
+      "name": "Measurement / readout",
+      "cost": "R_meas unspecified (unknown, not zero)",
+      "S_j": null
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(R_meas)",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "Construction and preparation from explicit data: Θ(MN) (construction alone), compared with C_C = O(MN κ log(κ/ε))",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Route-specific interface bottleneck (state loading from explicit data)",
+     "Interface (readout repetitions unspecified)",
+     "Classical competition (iterative solvers; dequantized algorithms under sampling access)",
+     "Unfavorable scaling if ε decreases with N (ε^-3 vs log(1/ε))"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "M. Schuld, I. Sinayskiy, F. Petruccione, Prediction by linear regression on a quantum computer, Phys. Rev. A 94, 022342 (2016)",
+     "identifier": "doi:10.1103/PhysRevA.94.022342; arXiv:1601.07823",
+     "locator": "Sec. II Eqs. 1-3 (task, classical O(N^d)); Sec. III.A Eqs. 4-6 (amplitude encoding, preparation excluded); Sec. III.B-D (phase estimation, Eq. 9 rotation, Eq. 10 readout); Sec. IV (O(log N κ^2 ε^-3), p(1) <= Rκ^-4, exponential speedup); Sec. V",
+     "result": "Quantum route, its costs and the nominal claim",
+     "status": "Provided and consulted (ar5iv full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Gilyén, S. Lloyd, E. Tang, Quantum-inspired low-rank stochastic regression with logarithmic dependence on the dimension",
+     "identifier": "arXiv:1811.04909",
+     "locator": "Theorem 2: Õ(κ^16 k^6 ||A||_F^6 / ε^6) under length-square sampling access; output query/sample access to x with ||x - A^+ b|| <= ε||A^+ b||",
+     "result": "Dequantized low-rank regression comparator (sampling-access model)",
+     "status": "Consulted (abstract and ar5iv text)"
+    },
+    {
+     "id": "S3",
+     "reference": "N.-H. Chia, A. Gilyén, T. Li, H.-H. Lin, E. Tang, C. Wang, Sampling-based sublinear low-rank matrix arithmetic framework for dequantizing quantum machine learning",
+     "identifier": "arXiv:1910.06151",
+     "locator": "Def. 3.2, 3.4 (SQ access); Lemma 4.12 (inner product estimation, O(φ||u||^2||v||^2 ε^-2 log(1/δ)(sq_φ(u)+q(v)))); Fig. 1 matrix-inversion runtimes; Sec. 6.5 not read",
+     "result": "SQ-access framework and inner-product estimation for a dequantized prediction",
+     "status": "Consulted (partial ar5iv text)"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Gilyén, Z. Song, E. Tang, An improved quantum-inspired algorithm for linear regression",
+     "identifier": "arXiv:2009.07268",
+     "locator": "Abstract: Õ(||A||_F^6 ||A||^6/(σ^12 ε^4)) sampling, Õ(||A||_F^6 ||A||^2/(σ^8 ε^4)) entry estimation",
+     "result": "Strongest consulted dequantized regression bound",
+     "status": "Consulted (abstract page)"
+    },
+    {
+     "id": "S5",
+     "reference": "G. H. Golub, C. F. Van Loan, Matrix Computations (cited by S1); standard CG/CGLS/LSQR convergence",
+     "identifier": null,
+     "locator": null,
+     "result": "Classical iterative least-squares upper bound O(MN κ log(κ/ε)) (own derivation from standard results)",
+     "status": "Cited, not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "S. Lloyd, M. Mohseni, P. Rebentrost, Quantum principal component analysis, Nature Physics 10, 631 (2014)",
+     "identifier": "doi:10.1038/nphys3029",
+     "locator": null,
+     "result": "O(ε^-3) copies for density-matrix exponentiation (as cited by S1)",
+     "status": "Cited by S1, not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "N. Wiebe, D. Braun, S. Lloyd, Quantum algorithm for data fitting, PRL 109, 050505 (2012)",
+     "identifier": "doi:10.1103/PhysRevLett.109.050505",
+     "locator": null,
+     "result": "Earlier quantum least-squares fitting route that S1 compares against",
+     "status": "Cited by S1, not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "V. Giovannetti, S. Lloyd, L. Maccone, Quantum random access memory, PRL 100, 160501 (2008)",
+     "identifier": "doi:10.1103/PhysRevLett.100.160501",
+     "locator": null,
+     "result": "QRAM as a possible state-preparation route (unproven architecture assumption)",
+     "status": "Cited by S1, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Accuracy",
+     "reason": "The source does not define ε (phase-estimation versus prediction error, additive versus relative)",
+     "evidence_needed": "An explicit error propagation from phase estimation and density-matrix exponentiation to the prediction"
+    },
+    {
+     "field": "Quantum measurement cost",
+     "reason": "The source does not state the readout repetitions for the σx/σy estimate or for the normalisation factor c/(2 sqrt(p(1)))",
+     "evidence_needed": "A repetition count (or an amplitude-estimation construction) for additive accuracy ε"
+    },
+    {
+     "field": "Quantum preparation cost",
+     "reason": "State preparation is excluded by the source",
+     "evidence_needed": "A priced loader or QRAM architecture with construction and per-access costs"
+    },
+    {
+     "field": "All-procedure lower bound",
+     "reason": "Only Ω(N) has been derived for every hybrid procedure, not Ω(MN)",
+     "evidence_needed": "A randomized-query lower bound Ω(MN) for the normalised prediction task on low-rank, well-conditioned instances (would give tier (ii))"
+    },
+    {
+     "field": "Classical comparator locator",
+     "reason": "The CGLS convergence bound is an own derivation from textbook results that were not consulted",
+     "evidence_needed": "A verified theorem locator (e.g., Golub & Van Loan, Paige & Saunders LSQR) including finite-precision behaviour"
+    },
+    {
+     "field": "Definition of κ",
+     "reason": "It is unclear whether the source's κ refers to X or to the normalised ρ_{X^T X}",
+     "evidence_needed": "The source's definition of κ, and the relation between R and κ"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V08-1",
+   "field": "Input; Comparator",
+   "change": "Replace classical explicit memory with the source's QRAM/state-preparation access on the quantum side and matched ℓ2 sampling-and-query (SQ) access on the classical side; use dequantized comparators (GLT18 Thm 2, CGLLTW20 Lemma 4.12, GST22)",
+   "expected_effect": "Both costs become polylogarithmic in M and N; the gap reduces to a polynomial in κ, ||X||_F/σ and 1/ε, removing the exponential separation in N (dequantization, classical competition)"
+  },
+  {
+   "based_on": "V08-1",
+   "field": "Instances",
+   "change": "Let ε decrease with N (e.g., ε = 1/poly(N)) or κ grow with N",
+   "expected_effect": "The quantum cost grows as κ^2 ε^-3 against classical κ log(1/ε) per pass, which makes the ratio worse for the quantum route (unfavorable scaling)"
+  },
+  {
+   "based_on": "V08-1",
+   "field": "Output",
+   "change": "Require the full classical parameter vector w = X^+ y instead of a scalar prediction",
+   "expected_effect": "Quantum readout needs tomography, with at least Ω(N) output writes and more repetitions, while classical solvers already produce w in O(MN κ log(1/ε)); an interface bottleneck (output)"
+  },
+  {
+   "based_on": "V08-1",
+   "field": "Route",
+   "change": "Charge per-copy loading under an explicit QRAM architecture (polylog access after an O(MN) build) instead of an active-circuit loader",
+   "expected_effect": "Per-copy preparation becomes polylogarithmic, but the Θ(MN) construction remains, so the route ceiling stays O(κ log(κ/ε)); the result depends on the QRAM hardware hypothesis"
+  },
+  {
+   "based_on": "V08-1",
+   "field": "Workload",
+   "change": "Many predictions (M' >> 1) reusing one constructed data structure",
+   "expected_effect": "Amortizes the Θ(MN) build, but classical precomputation of w also amortizes (O(N) per prediction afterwards), so no growing advantage is expected"
+  },
+  {
+   "based_on": "V08-1",
+   "field": "Comparator",
+   "change": "Use randomized sketching or input-sparsity-time least-squares solvers for overdetermined, sparse X",
+   "expected_effect": "Classical cost O(nnz(X) + poly(R, κ, 1/ε)), which tightens the ceiling for sparse data"
+  }
+ ]
+}

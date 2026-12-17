@@ -1,0 +1,372 @@
+{
+ "written_assessment": "Z76-1: Brandão–Svore quantum SDP solver (FOCS 2017, arXiv:1609.05537). LLM assessment pending human review.\n\nVerdict: Conditional advantage, in the query model only. The task is to estimate the optimal value of a normalized semidefinite program (‖C‖, ‖A_j‖ ≤ 1, b_j ≥ 1, multiplicative accuracy δ, failure probability o(1)). Access is through a sparse-row oracle to C and A_1..A_m, and the classical side has the same entry oracle. The audit fixes s, R, r and δ as constants and lets n and m grow. Under these conditions an advantage over every classical algorithm is supported in oracle queries, and in oracle-unit gate count, when the problem is unbalanced: m = O(n^a) for a fixed a < 1, or the symmetric case. In the extreme case m = O(1), the speedup is exactly quadratic. The bounds are as follows. The quantum upper bound is Õ(√(nm) s² R^32 δ^-18) (Corollary 5/17 as rendered from arXiv:1609.05537; van Apeldoorn et al. cite it in arXiv:1705.01843). Brandão and Svore also give a classical lower bound Ω(n+m) and a quantum lower bound Ω(√n+√m) for constant s, R and δ (Sec. 2.3), both by reduction from unstructured search. The best documented classical upper bound for general SDPs at constant γ = Rr/δ is the Arora–Kale multiplicative-weights method, Õ(nms γ^4 + ns γ^7), as cited in both papers. The interior-point bound of Lee, Sidford and Wong, Õ(m(m²+n^ω+mns) log(1/δ)), is less favourable at constant accuracy.\n\nFor m = O(1), the classical cost is Θ̃(n): it lies between the Ω(n) query lower bound and the Õ(n) Arora–Kale upper bound. The quantum cost is Θ̃(√n): it lies between the Ω(√n) search lower bound and the Õ(√n) upper bound. Hence S = Θ̃(√n), g = 1/2 and k = 2. For m = n^a with 0 < a < 1, L_C/U_Q = Ω̃(n^{(1−a)/2}) grows polynomially, which gives g ≥ (1−a)/(2(1+a)) > 0, but g is not pinned down.\n\nIn the balanced regime m = Θ(n), which is what the nominal claim of a square-root speedup \"in both n and m\" requires, the evidence does not support a decision. The documented classical lower bound Ω(n+m) gives only L_C/U_Q = Θ̃(1). Arora–Kale's Õ(nms) is a published upper bound, not a tight cost or lower bound of that algorithm, so it cannot serve as a best-known certificate. No classical Ω(nm) query lower bound for constant parameters is documented. Van Apeldoorn et al. (Cor. 31) show a quantum lower bound Ω(√max{n,m}·min{n,m}^{3/2}) for LP families in which R and r grow as Θ(min{n,m}²). This means that when m ≈ n and the parameters are allowed to grow, any quantum solver scales as mn, the same as classical solvers. In the LP (diagonal, s = 1) subfamily with constant γ, sublinear classical zero-sum-game solvers (Grigoriadis–Khachiyan; cited from background knowledge, not consulted) already run in roughly (n+m) time. This suggests that in the balanced case the quantum √(nm) bound may beat no classical method on that subfamily. It is listed as a candidate variant and was not assessed.\n\nEnd to end, the result is Not determined. The source charges the oracle P_A at unit cost and gives no implementation. If the matrices are stored explicitly (roughly nms words), an active-lookup oracle costs O(nms) per call. A QRAM needs its own architecture assumption. Under the classical-access transfer (Proposition 3), any hybrid procedure that receives data only through controller reads needs at least R_δ(f) = Ω(n+m) reads. In the m = O(1) regime this would remove the separation. That case is listed as a candidate variant, not assessed.\n\nNo limiting mechanism is assigned, because the verdict is a supported advantage. The costs that restrict it are reported in the diagnosis: the unspecified oracle (an interface cost specific to the quantum route) and the very poor polynomial dependence on R and 1/δ. That dependence implies unfavourable scaling whenever the accuracy has to tighten with the problem size, because the interior-point method depends only on log(1/δ).\n\nThe Zoo's label \"Polynomial (with some exceptions)\" survives as a query-model polynomial type only under the unbalanced-regime condition. It does not survive end to end. It is not established for the balanced square-root claim, because the documented classical baseline is only Ω(n+m). The Zoo's other statements were not assessed here: the improved Õ(√m log m · poly(log n, r, 1/ε)) bound and the superpolynomial speedup with quantum-state input from Brandão et al. (arXiv:1710.02581), and the dequantization caveat of Chia et al. They are listed as candidate variants. The data that would sharpen the result are:\n- a classical query lower bound Ω(nm) (or a tight cost of Arora–Kale) for constant s, R, r and δ;\n- an oracle implementation cost for P_A;\n- direct verification of the Sec. 2.3 reductions in the published FOCS version.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z76-1",
+    "Algorithm": "Brandão–Svore quantum SDP solver (quantum Gibbs sampling + matrix multiplicative weights with Grover search over constraints), FOCS 2017, arXiv:1609.05537",
+    "Family": "Optimization, Numerics, & Machine Learning (Quantum Algorithm Zoo section; historical label)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Approximate the optimal value of a normalized SDP max tr(CX) s.t. tr(A_j X) <= b_j, X >= 0 (‖C‖,‖A_j‖<=1, A_1=I, b_1=R, b_j>=1) to multiplicative accuracy δ via a decision/binary search (output 'Larger' or a dual-feasible y = L·p with b·y <= (1+δ)α).",
+    "Input access": "Sparse-row oracle P_A: given (j,k,l), returns the column index and value of the l-th nonzero in row k of A_j (A_{m+1}=C). Quantum: coherent oracle at unit cost; classical: the same oracle queried classically. Oracle implementation unspecified.",
+    "Output and accuracy": "Classical scalar estimate of OPT within multiplicative δ (from binary search on α); success probability 1 − O(exp(−log^ξ(nm))). The comparison uses the scalar output; samples from p are auxiliary.",
+    "Quantum primitive / cost": "U_Q = Õ(√(nm) s² R^32 δ^-18) oracle queries and same-order gates (Cor. 5/17 of [S1], quoted by [S2]); quantum lower bound L_Q = Ω(√n+√m) for constant s,R,δ (Sec. 2.3 [S1]).",
+    "Classical comparator / cost": "Best documented: Arora–Kale MMW, Õ(nms γ^4 + ns γ^7), γ=Rr/δ (upper, selected implementation; cited in [S1],[S2]); Lee–Sidford–Wong cutting plane Õ(m(m²+n^ω+mns) log(1/δ)) (upper). Classical lower bound L_C = Ω(n+m) queries for constant s,R (all classical procedures; search reduction, Sec. 2.3 [S1]).",
+    "Verdict": "Conditional advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Comparison against all classical algorithms in the sparse-oracle query model (oracle calls at unit cost), with s, R, r, δ fixed constants. Supported regime: unbalanced instances, m = O(n^a) with fixed a < 1 (or symmetrically n = O(m^a)). With m = O(1) the speedup is exactly quadratic (S = Θ̃(√n)). Balanced regime m = Θ(n): Indeterminate. End-to-end: not determined (oracle implementation missing).",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The source claims an unconditional square-root speedup over any classical method in both n and m; the Zoo labels the family 'Polynomial (with some exceptions)'. The documented classical lower bound is only Ω(n+m), so a growing certified speedup exists only when n and m are polynomially unbalanced. The 'both n and m' (balanced) claim rests on the Arora–Kale upper bound (classical baseline) and is uncertified. The claim survives as a query-model polynomial type under a regime condition, not end to end.",
+    "Scientific cautions": "(1) Oracle P_A is charged at unit cost; for explicitly stored matrices, an active lookup costs O(nms) per call and Proposition 3 gives every hybrid procedure Ω(n+m) reads, which would erase the m=O(1) separation. (2) The dependence on R and 1/δ (R^32 δ^-18) is far worse than classical (γ^4–γ^7 for Arora–Kale, log(1/δ) for interior point); any regime with δ→0 or R,r growing erodes the advantage. (3) [S2] Cor. 31: for LP families with R,r = Θ(min(n,m)²), every quantum solver needs Ω(√max·min^{3/2}) queries, i.e. Ω(nm) at m≈n. (4) For the LP subfamily with constant γ, classical sublinear zero-sum-game solvers (Grigoriadis–Khachiyan 1995, not consulted) run in about (n+m) time, which suggests no balanced-regime speedup there. (5) The Ω(n+m) classical bound and the Ω(√n+√m) quantum bound are informal reductions without theorem numbers; they were checked only through an HTML rendering of an arXiv version reporting R^32 δ^-18, and the FOCS v5 exponents were not verified. An elementary own check: with m=1, C diagonal 0/1, OPT = λ_max(C) = OR of n bits, giving classical Ω(n) and quantum Ω(√n).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1609.05537; DOI 10.1109/FOCS.2017.45 (FOCS 2017 pp. 415-426; DOI as commonly listed, not verified); comparators/context arXiv:1705.01843, arXiv:1710.02581, arXiv:1804.05058, arXiv:1910.06151",
+    "Speedup ceiling": "Regime m=O(1), s,R,r,δ const: S <= U_C/L_Q = Õ(n)/Ω(√n) = Õ(√n), tight with the lower ratio. Balanced m=Θ(n): S <= Õ(n² s)/Ω(√n) = Õ(n^{1.5}) (non-informative). No end-to-end ceiling derived.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query model: sparse-row oracle P_A at unit cost (quantum coherent and classical), queries plus same-order gates; worst-case cost on the worst-case instance with constant failure probability.",
+    "Type evidence": "m=O(1): L_C=Ω(n) [S1 Sec.2.3], U_C=Õ(n) Arora–Kale [S1,S2]; L_Q=Ω(√n) [S1 Sec.2.3], U_Q=Õ(√n) [S1 Cor.5]. So C_C=Θ̃(n), S=Θ̃(√n), g=1/2, k=2 (quadratic). For m=n^a with 0<a<1: S >= Ω̃(n^{(1−a)/2}) and C_C <= Õ(n^{1+a}), giving g in [(1−a)/(2(1+a)), (1+2a)/(2(1+a))], hence Polynomial. Balanced: not determined.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "s, R, r and δ are fixed constants (the regime of the source's optimality and lower-bound statements), n and m grow, and the classical side has the same sparse entry oracle as the quantum side."
+   },
+   "taxonomy": {
+    "task_family": "Optimization",
+    "subfamily": "Convex optimization — semidefinite programming (optimal-value estimation, sparse-oracle input)"
+   },
+   "nominal_claim": {
+    "statement": "Quantum Algorithm Zoo 'Semidefinite Programming': quantum algorithms solve SDPs to ±ε in time O(√m log m · poly(log n, r, 1/ε)), a quadratic speedup over the fastest classical algorithms when r is small compared to n; superpolynomial with quantum-state input [383], limited by dequantization [421]. Source [313]: 'square-root unconditional speed-up over any classical method for solving SDPs both in n and m'.",
+    "source": "Quantum Algorithm Zoo entry 'Semidefinite Programming'; Brandão & Svore, arXiv:1609.05537 abstract",
+    "claimed_type": "Polynomial (with some exceptions); quadratic in n and m",
+    "claimed_resource": "Running time (queries to sparse oracle plus gates)"
+   },
+   "contract": {
+    "task": "Estimate OPT of a normalized SDP (n×n Hermitian C, A_1..A_m, ‖·‖<=1, b_j>=1, A_1=I, b_1=R) to multiplicative accuracy δ.",
+    "claim_under_test": "Quadratic (square-root) speedup in n and m over every classical algorithm, for constant s, R, r, δ, in queries/time.",
+    "input": {
+     "classical": "Classical queries to the sparse-row oracle P_A (index of the l-th nonzero and its value) for C and the A_j.",
+     "quantum": "Coherent queries to P_A at unit cost; implementation unspecified by the source."
+    },
+    "output": "Scalar estimate of OPT (decision 'Larger' or a dual-feasible y=L·p certifying b·y <= (1+δ)α, combined by binary search).",
+    "accuracy": "Multiplicative δ on OPT (additive ε after Lemma 2 rescaling by r), δ constant.",
+    "reliability": "Success probability 1 − O(exp(−log^ξ(nm))); constant success probability suffices for the comparison.",
+    "instances": {
+     "N": "n (matrix dimension) and m (number of constraints), both growing; total oracle-addressable size ~ nms",
+     "family": "Normalized SDPs with row sparsity s, primal trace bound R, dual ℓ1 bound r",
+     "parameters_and_scaling": "s, R, r, δ fixed constants; n and m vary; the n–m relation decides the verdict (m=O(n^a), a<1 supported; m=Θ(n) undecided); b=O(log) bits per entry; q=O(log n + log m) data qubits plus ancillas; output length O(1) words."
+    },
+    "workload": "M = 1: one SDP instance, including the binary search over α and Gibbs-sampling repetitions.",
+    "resource": {
+     "measure": "Oracle queries (unit cost) and same-order logical gates; end-to-end work not determined",
+     "statistic": "Worst case over instances, constant failure probability"
+    },
+    "comparator": "All classical algorithms in the same query model (lower bound Ω(n+m)); best documented upper bound Arora–Kale Õ(nms γ^4 + ns γ^7).",
+    "route": "Brandão–Svore: MMW with a quantum Gibbs sampler (Poulin–Wocjan), amplitude amplification/Grover search over m constraints, and sample-based trace estimation; Corollary 5/17."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1).",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "(i) none: input is accessed through the oracle; no per-instance build",
+      "evidence": "S1, S2"
+     },
+     "number_of_runs": {
+      "expression": "R_C = O(log(1/δ_fail)) repetitions of a randomized MMW (Arora–Kale uses randomized sketching); O(1) for constant failure probability",
+      "evidence": "S2 Sec. 1.2 (cost quoted as Õ)"
+     },
+     "cost_per_run": {
+      "expression": "Õ(nms γ^4 + ns γ^7), γ = Rr/δ; Õ(nms) for constant parameters; Õ(n s) for m=O(1)",
+      "unit": "classical word operations (queries <= operations)",
+      "conditions": "sparse-row access; constant failure probability",
+      "evidence": "S1 Sec. 1 (Arora–Kale citation), S2 eq. (3); upper bound of a selected implementation"
+     },
+     "postprocessing": {
+      "expression": "included in the Õ bound (binary search over α)",
+      "evidence": "S2"
+     },
+     "total": {
+      "expression": "U_C = Õ(nms γ^4 + ns γ^7); L_C = Ω(n+m) queries for constant s,R (all classical procedures). Alternative upper bound: Õ(m(m²+n^ω+mns) log(1/δ)) (Lee–Sidford–Wong).",
+      "unit": "queries / word operations",
+      "evidence": "S1 Sec. 2.3 (lower bound, source result); S1, S2 (upper bounds, source results)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Not charged: P_A assumed available at unit cost; implementation cost unknown (not zero)",
+      "case": "(iii) data-dependent oracle synthesis or QRAM loading would apply if the data are explicit; unspecified",
+      "evidence": "S1 Sec. 1.2"
+     },
+     "number_of_runs": {
+      "expression": "poly(R/δ) MMW iterations × Gibbs-state preparations and Grover searches, with O(log) binary-search steps; folded into the Õ bound",
+      "evidence": "S1 Theorem 4/14"
+     },
+     "cost_per_run": {
+      "preparation": "Gibbs states ρ ∝ exp(−Σ_t H_t) of O(poly(R/δ))-sparse Hamiltonians via the Poulin–Wocjan sampler, Õ(√n · s² · poly(R/δ)) per state (G_h̄ factor in Thm 4)",
+      "primitive": "Amplitude amplification / Grover search over the m constraints to find a violated constraint, Õ(√m) Gibbs-state preparations per search (G_M factor)",
+      "measurement": "Sample-based estimates of tr(A_j ρ) and of the normalization L, poly(R/δ) repetitions (T_Meas term Õ(R^13/δ^5 T_Meas))",
+      "oracle_charging": "Oracle calls charged as unit-cost queries (query model); gate count of the same order excluding the oracle implementation"
+     },
+     "postprocessing": {
+      "expression": "Classical bookkeeping of the O(T)-sparse dual vector and the binary search on α: poly(R/δ)·polylog(nm)",
+      "evidence": "S1, S2"
+     },
+     "total": {
+      "expression": "U_Q = Õ(√(nm) s² R^32 δ^-18) queries and same-order gates; L_Q = Ω(√n+√m) queries for constant s,R,δ",
+      "unit": "oracle queries (+ gates)",
+      "evidence": "S1 Corollary 5/17 and Sec. 2.3; restated in S2"
+     }
+    },
+    "shared_dependencies": "Both sides access the same sparse oracle; the classical lower bound and the quantum lower bound use the same search-embedding family. The binary search over α is charged once inside each total. Gibbs-sampling repetitions are inside U_Q and are not separately added."
+   },
+   "comparisons": [
+    {
+     "claim": "Query-model speedup in n and m for constant s,R,r,δ",
+     "comparator": "All classical algorithms with sparse-oracle access (L_C); Arora–Kale (U_C)",
+     "L_C": "Ω(n+m) queries (all classical procedures; S1 Sec. 2.3; source result)",
+     "U_C": "Õ(nms) for constant γ (Arora–Kale; source-cited upper bound)",
+     "L_Q": "Ω(√n+√m) queries (all quantum procedures; S1 Sec. 2.3)",
+     "U_Q": "Õ(√(nm) s² R^32 δ^-18) = Õ(√(nm)) for constant parameters (S1 Cor. 5)",
+     "inequality_for_S": "(n+m)/Õ(√(nm)) <= S <= Õ(nms)/Ω(√n+√m)",
+     "propositions_used": "Evidence-to-claim matrix (L_C/U_Q lower ratio; U_C/L_Q ceiling)",
+     "scope": "Query model, unit-cost oracle, worst case, constant failure probability",
+     "assumptions": "s,R,r,δ constant; m = O(n^a), a<1 (or symmetric)",
+     "verdict": "Conditional advantage",
+     "ceiling": "Õ(√n) for m=O(1); Õ(n^{1/2+a}) for m=n^a",
+     "type": "Polynomial",
+     "g": "1/2 for m=O(1); interval [(1−a)/(2(1+a)), (1+2a)/(2(1+a))] for m=n^a, 0<a<1",
+     "k": "2 for m=O(1)",
+     "justification": "The lower ratio (n+m)/√(nm) = Θ(n^{(1−a)/2}) diverges whenever a<1, and L_C is valid for every classical procedure in the oracle model, so the certified improvement is task-wide within the regime. For m=O(1), U_C/L_Q matches L_C/U_Q up to polylog factors, so S=Θ̃(√n) against C_C=Θ̃(n), giving g=1/2."
+    },
+    {
+     "claim": "Square-root speedup in both n and m (balanced regime m=Θ(n))",
+     "comparator": "Arora–Kale Õ(n² s) (upper only); classical lower bound Ω(n)",
+     "L_C": "Ω(n)",
+     "U_C": "Õ(n² s)",
+     "L_Q": "Ω(√n)",
+     "U_Q": "Õ(n s²)",
+     "inequality_for_S": "Ω̃(1) <= S <= Õ(n^{1.5})",
+     "propositions_used": "Evidence-to-claim matrix",
+     "scope": "Query model",
+     "assumptions": "s,R,r,δ constant",
+     "verdict": "Indeterminate",
+     "ceiling": "Õ(n^{1.5}) (non-informative)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Only upper guarantees are available on the classical side beyond Ω(n+m). Arora–Kale's cost is a published upper bound, not a tight cost or lower bound for L_bk. A classical Ω(nm) query lower bound, or a tight Arora–Kale cost, is required."
+    },
+    {
+     "claim": "End-to-end work on the reference machine",
+     "comparator": "Same as above",
+     "L_C": "Ω(n+m) reads (with explicit data)",
+     "U_C": "Õ(nms)",
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not available: oracle implementation cost unknown",
+     "propositions_used": "Proposition 3 (classical-access transfer) would apply under explicit storage",
+     "scope": "Reference machine, logical work",
+     "assumptions": "None stated by the source on the oracle implementation",
+     "verdict": "Indeterminate",
+     "ceiling": "Under explicit storage with controller-issued loading, every hybrid procedure needs Ω(n+m) reads; for m=O(1) this would give a bounded ceiling (candidate variant, not assessed)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source charges P_A at unit cost. Without an implementation (structured circuit, QRAM with stated costs, or active lookup at O(nms) per call), no end-to-end quantum upper bound exists."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle implementation / data access (P_A)",
+      "cost": "Unknown; per-call cost × Õ(√(nm) s² poly(R/δ)) calls; O(nms) per call for an active lookup on explicit data",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Quantum processing (Gibbs sampling + amplitude amplification)",
+      "cost": "Õ(√(nm) s² R^32 δ^-18) gates excluding the oracle",
+      "S_j": "Θ̃(√n) for m=O(1) (vs C_C=Θ̃(n))"
+     },
+     {
+      "name": "Measurement / trace estimation repetitions",
+      "cost": "poly(R/δ) factor, constant in the regime",
+      "S_j": "Absorbed in the processing component for constant parameters"
+     },
+     {
+      "name": "Classical control / binary search / dual-vector bookkeeping",
+      "cost": "poly(R/δ)·polylog(nm)",
+      "S_j": "Θ̃(n) or larger (not limiting)"
+     }
+    ],
+    "dominant_component": "Quantum processing in the query model (Õ(√n) for m=O(1), compared with C_C = Θ̃(n)); end to end, the unspecified oracle implementation may dominate",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None for the supported query-model advantage",
+     "Interface (route-specific): unit-cost oracle P_A with no implementation; an end-to-end restriction",
+     "Unfavorable scaling: R^32 δ^-18 dependence if δ or R,r vary with n",
+     "Classical competition (candidate): sublinear classical solvers for the LP / zero-sum subfamily in the balanced regime"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "F. G. S. L. Brandão and K. M. Svore, Quantum Speed-ups for Solving Semidefinite Programs, FOCS 2017, 415-426",
+     "identifier": "arXiv:1609.05537",
+     "locator": "Abstract; Sec. 1.2 (oracle P_A); Theorem 4/14; Corollary 5/17; Sec. 2.3 (lower bounds, reductions from search); Lemma 2 (δ/r rescaling)",
+     "supports": "Quantum upper bound Õ(√(nm)s²R^32δ^-18); quantum Ω(√n+√m) and classical Ω(n+m) lower bounds; citations of Arora–Kale and Lee–Sidford–Wong costs",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML rendering; the PDF could not be decoded; the FOCS v5 exponents were not verified)"
+    },
+    {
+     "id": "S2",
+     "reference": "J. van Apeldoorn, A. Gilyén, S. Gribling, R. de Wolf, Quantum SDP-Solvers: Better upper and lower bounds, Quantum 4:230 (2020)",
+     "identifier": "arXiv:1705.01843",
+     "locator": "Sec. 1.2 eq. (3) (Arora–Kale Õ(nmsγ^4+nsγ^7)); Theorem 1 (Õ(√(nm)s²γ^8)); Sec. 4, Theorem 30 and Corollary 31 (Ω(√max{n,m}·min{n,m}^{3/2}) with R,r=Θ(min²))",
+     "supports": "Classical comparator costs; improved quantum route; quantum lower bound for non-constant parameters; open status of Ω(√(mn)) at constant parameters",
+     "status": "Provided and consulted (arXiv abstract, HTML v4, Quantum journal page)"
+    },
+    {
+     "id": "S3",
+     "reference": "F. G. S. L. Brandão, A. Kalev, T. Li, C. Y.-Y. Lin, K. M. Svore, X. Wu, Quantum SDP Solvers: Large Speed-ups, Optimality, and Applications to Quantum Learning, ICALP 2019",
+     "identifier": "arXiv:1710.02581",
+     "locator": "Abstract",
+     "supports": "Õ(s²(√m ε^-10 + √n ε^-12)) in the oracle model; Õ(√m + poly(r))·poly(log m, log n, B, 1/ε) in the quantum-state input model (candidate variants)",
+     "status": "Provided and consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "J. van Apeldoorn and A. Gilyén, Improvements in Quantum SDP-Solving with Applications, ICALP 2019",
+     "identifier": "arXiv:1804.05058",
+     "locator": "Abstract",
+     "supports": "Õ((√m+√nγ)sγ^4) in the sparse model; quantum-state input model bounds and lower bounds Ω̃(√m B/ε)",
+     "status": "Not in the provided list; consulted (abstract only)"
+    },
+    {
+     "id": "S5",
+     "reference": "N.-H. Chia, A. Gilyén, T. Li, H.-H. Lin, E. Tang, C. Wang, Sampling-based sublinear low-rank matrix arithmetic framework for dequantizing quantum machine learning, J. ACM 69(5) 2022",
+     "identifier": "arXiv:1910.06151",
+     "locator": null,
+     "supports": "Dequantization of low-rank quantum SDP solvers under sampling access (candidate variant)",
+     "status": "Provided, not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "D. Poulin and P. Wocjan, Sampling from the thermal quantum Gibbs state and evaluating partition functions with a quantum computer, PRL 103:220502 (2009)",
+     "identifier": "arXiv:0905.2199",
+     "locator": null,
+     "supports": "Gibbs-sampling subroutine (√n-type dependence) used in Corollary 5",
+     "status": "Provided, not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "A. N. Chowdhury and R. D. Somma, Quantum algorithms for Gibbs sampling and hitting-time estimation, QIC 17(1-2):41-64 (2017)",
+     "identifier": "arXiv:1603.02940",
+     "locator": null,
+     "supports": "Alternative Gibbs sampler",
+     "status": "Provided, not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "D. Garber and E. Hazan, Sublinear time algorithms for approximate semidefinite programming, Math. Programming 158 (2016) 329-361; arXiv:1208.5211",
+     "identifier": "arXiv:1208.5211",
+     "locator": "Abstract (search-result summary)",
+     "supports": "Classical sublinear SDP solver O(m log m/ε² + n² log m log n/ε^2.5) under Frobenius-norm normalization (different contract; candidate comparator)",
+     "status": "Not provided; seen via a web-search summary only"
+    },
+    {
+     "id": "S9",
+     "reference": "M. D. Grigoriadis and L. G. Khachiyan, A sublinear-time randomized approximation algorithm for matrix games, Operations Research Letters 18(2):53-58 (1995)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Classical Õ((n+m)/ε²) solver for zero-sum games / LP subfamily (candidate comparator)",
+     "status": "Not provided, not consulted (background knowledge)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound (balanced regime)",
+     "reason": "Only Ω(n+m) is documented for constant s,R,r,δ; [S2] states that even quantum Ω(√(mn)) at constant parameters is open",
+     "evidence_needed": "A classical query lower bound Ω(nm)·poly-independent for constant parameters, or a published tight cost (L_bk) of the Arora–Kale method"
+    },
+    {
+     "field": "Oracle implementation cost (end-to-end)",
+     "reason": "P_A is charged at unit cost; no circuit, QRAM or loading cost is given",
+     "evidence_needed": "Gate or work cost of P_A for the declared input (structured matrices, QRAM with stated architecture, or active lookup over nms entries)"
+    },
+    {
+     "field": "Exact exponents in the published FOCS version",
+     "reason": "The PDF could not be decoded; exponents were taken from the ar5iv rendering and [S2]'s citation (R^32 δ^-18)",
+     "evidence_needed": "Corollary statement of the FOCS v5 / arXiv v5 text"
+    },
+    {
+     "field": "Precise statement of the Ω(n+m) classical and Ω(√n+√m) quantum lower bounds",
+     "reason": "Stated informally in Sec. 2.3 without theorem numbers; the parameter regime (m fixed while n grows) was not verified",
+     "evidence_needed": "Full proof text of Sec. 2.3 of [S1]"
+    },
+    {
+     "field": "Best classical comparator for the balanced regime",
+     "reason": "Sublinear classical methods (Grigoriadis–Khachiyan for LP/zero-sum games; Garber–Hazan for Frobenius-normalized SDP) were not checked against this normalization and accuracy",
+     "evidence_needed": "Cost analysis of a sublinear classical SDP/LP solver under operator-norm normalization with constant γ in the sparse-oracle model"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z76-1",
+   "field": "Route",
+   "change": "Replace the Brandão–Svore route with van Apeldoorn et al. Õ(√(nm)s²γ^8) [arXiv:1705.01843] or van Apeldoorn–Gilyén Õ((√m+√nγ)sγ^4) [arXiv:1804.05058]",
+   "expected_effect": "Better dependence on R, r, 1/ε and, for vAG, an additive √m+√n structure; in the balanced regime the quantum cost becomes Õ(√n), which against the documented L_C=Ω(n+m) gives a diverging lower ratio for constant parameters (the verdict could change to a separation in the balanced regime in the query model)"
+  },
+  {
+   "based_on": "Z76-1",
+   "field": "Input",
+   "change": "Quantum-state input model (matrices given as quantum states / block encodings), Brandão et al. Õ(√m + poly(r))·poly(log m, log n, B, 1/ε) [arXiv:1710.02581], with a classical readout of the optimal value and classical input data on the classical side",
+   "expected_effect": "Nominally superpolynomial in n against classical methods that read the data, but the classical comparator must be given matching sampling access; dequantized low-rank SDP solvers [arXiv:1910.06151] reach poly(r, B, 1/ε)·polylog(n) under sampling access, so classical competition is expected to reduce the speedup to polynomial"
+  },
+  {
+   "based_on": "Z76-1",
+   "field": "Input",
+   "change": "Matrices stored explicitly in classical memory (sparse row lists, ~nms words), with the quantum oracle loaded through controller-issued operations",
+   "expected_effect": "Proposition 3 transfers the classical query lower bound Ω(n+m) to every hybrid procedure; for m=O(1), the quantum cost becomes Ω(n), matching the classical Õ(n): a bounded or polylogarithmic ceiling is expected (shared interface bottleneck)"
+  },
+  {
+   "based_on": "Z76-1",
+   "field": "Instances",
+   "change": "Balanced regime m≈n with R, r growing as Θ(min(n,m)²) (LP family of [arXiv:1705.01843] Cor. 31)",
+   "expected_effect": "Every quantum solver needs Ω(nm) queries, matching the classical input-reading scale; a polylogarithmic or bounded ceiling relative to a classical LP solver of cost Õ(nm·polylog) is expected if such a classical bound is documented"
+  },
+  {
+   "based_on": "Z76-1",
+   "field": "Comparator",
+   "change": "For the LP / zero-sum-game subfamily (s=1, diagonal matrices) with constant γ, use the classical sublinear Grigoriadis–Khachiyan solver Õ((n+m)/ε²)",
+   "expected_effect": "With n≈m, the classical cost Õ(n) is below the quantum Õ(√(nm)) = Õ(n) bound of this route: no speedup is expected for this route in the balanced regime (classical competition)"
+  },
+  {
+   "based_on": "Z76-1",
+   "field": "Comparator",
+   "change": "Garber–Hazan sublinear SDP solver O(m log m/ε² + n² log m log n/ε^2.5) [arXiv:1208.5211] under Frobenius-norm normalization",
+   "expected_effect": "A different normalization and input model; if it can be adapted to operator-norm, sparse-oracle instances, it may narrow the balanced-regime comparison"
+  },
+  {
+   "based_on": "Z76-1",
+   "field": "Accuracy",
+   "change": "δ decreasing with problem size, e.g. δ = 1/poly(n)",
+   "expected_effect": "The quantum cost grows as δ^-18 (BS) or γ^4–γ^8 (improved routes), while interior-point classical methods depend on log(1/δ): unfavorable scaling is expected to remove the speedup"
+  },
+  {
+   "based_on": "Z76-1",
+   "field": "Output",
+   "change": "Require an explicit classical primal solution X (n×n) or a full dual vector y instead of the optimal value",
+   "expected_effect": "Output bounds of Ω(n) or Ω(n²) word writes (or Ω(m) for a dense y) and readout tomography costs would bound the quantum route; the source only outputs sparse y and samples from p"
+  }
+ ]
+}

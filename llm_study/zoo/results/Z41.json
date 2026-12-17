@@ -1,0 +1,311 @@
+{
+ "written_assessment": "Z41-1: Magniez–Santha–Szegedy quantum-walk algorithm for Graph Collision (SIAM J. Comput. 37(2):413–424, 2007; arXiv:quant-ph/0310134, Section 4.2, Theorem 3). This is an LLM assessment pending human review.\n\nVerdict: Established advantage, polynomial in the query model. The task is to decide whether some edge of a known, undirected n-vertex graph G has both endpoints labelled 1, given oracle access to the labelling x ∈ {0,1}^n. The result is the worst case over all n-vertex graphs and labellings, with bounded error. It is measured against every bounded-error randomized classical query algorithm.\n\n- **Quantum upper bound.** Theorem 3 of the source [S1] gives Õ(n^{2/3}) queries with positive constant success probability. It instantiates Ambainis's generic walk (Theorem 2, Section 4.1) with subset size r = n^{2/3}, setup cost r, update cost 1 and checking cost 0. The checking cost is 0 because G is known, so testing a subset for a colliding edge needs no queries. The total is O(r + (n/r)√r) = O(n^{2/3}). The Õ comes from reducing general to unique collision (Corollary 2). O(1) repetitions raise the success probability to 2/3.\n- **Classical lower bound.** On the star graph with its centre labelled 1, the problem embeds OR on n−1 bits. Bounded-error randomized query complexity of OR is Θ(n), so L_C = Ω(n) on every bounded-error classical procedure (own derivation from the standard OR bound; the Zoo states Θ(n) [S7]). Querying all n labels and checking G for free gives the matching U_C = n.\n- **Ratio range.** The same embedding with the BBBV search bound gives L_Q = Ω(√n) for every quantum algorithm [S2, Section 1]. Hence Ω̃(n^{1/3}) ≤ S_query ≤ O(√n). The classical cost is Θ(n), so the task-level exponent satisfies g ∈ [1/3, 1/2], a degree k between 3/2 and 2. The MSS route itself costs Θ̃(n^{2/3}): its setup alone uses r = n^{2/3} queries. So it attains g = 1/3 exactly.\n\nWhy this is established in queries: the classical lower bound covers the whole admissible class, and the oracle labelling model defines the task. The task-wide ceiling O(√n) excludes a superpolynomial query separation. The exact quantum query complexity on general graphs is still open.\n\n- A preprint by Cornelissen, Gilani, Kintali, Le Gall, Patro and Zhou (arXiv:2611.05356, November 2026, not peer-reviewed [S6]) claims Õ(n^{11/17}) queries and an Ω(√(n log n)) lower bound. If confirmed, this would refute the Zoo's statement that n^{2/3} \"remains the best upper bound\". It would narrow the task range to g ∈ [6/17, 1/2) without changing the polynomial type.\n- Ambainis et al. [S2, Section 5, Definition 5] describe an explicit circulant-like graph on which, before 2026, no known algorithm beat n^{2/3} substantially.\n- For special graph classes, cited sources give Õ(√n)-type bounds: few non-edges [S5], small independence number [S4], small α* or Erdős–Rényi graphs [S3], and small treewidth [S2]. These graphs still contain Θ(n)-hard classical substructures (a star or a matching). So g approaches 1/2 there; these are restricted-instance variants, not record 1.\n\nEnd to end, the comparison is not determined. In the query model the graph G is free, and the walk's checking step costs no queries. On the reference machine, every walk step must:\n\n- update a history-independent data structure on an r = n^{2/3}-element subset;\n- read adjacency information of G coherently to maintain the collision count;\n- implement each label query.\n\nThe source gives no gate or time account. It reports only O(n) qubits for its walk-based triangle algorithm. This polynomial width means topology and routing overhead must also be declared. The classical end-to-end cost depends on how G is supplied: O(n + m) word operations with adjacency lists, or O(n²/w) with a packed adjacency matrix.\n\nIf G and the labels were explicit data in classical memory, Proposition 2 would apply. With all labels 1 and G empty, changing any single potential edge flips the answer, so every procedure would pay a shared interface cost of reading G. That plausibly gives a bounded ceiling. The variant is listed as a candidate, not assessed.\n\nThe limiting mechanism for the supported query advantage is \"None\". The query components (setup and walk updates) are both Θ(n^{2/3}) against the classical Θ(n). The nominal Zoo label \"Polynomial\" survives as a query-model type. The Zoo has three concrete discrepancies:\n\n- it attributes the algorithm to \"Magniez, Nayak, Szegedy\" instead of Magniez, Santha and Szegedy (its own reference [70]);\n- it writes O(N^{2/3}) where Theorem 3 states Õ(n^{2/3});\n- its \"best upper bound\" statement is contested by the 2026 preprint.\n\nThe end-to-end extension needs:\n\n- a gate-level implementation of the label oracle and of coherent access to G;\n- the cost of the quantum data structure and QRAM assumption used by the walk;\n- the matching classical word-RAM cost under the same input interface for G.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z41-1",
+    "Algorithm": "Magniez–Santha–Szegedy quantum-walk algorithm for Graph Collision (Ambainis-type Johnson-graph walk, r = n^{2/3}); SIAM J. Comput. 37(2):413–424 (2007), arXiv:quant-ph/0310134, Sec. 4.2, Theorem 3",
+    "Family": "Graph Collision (Quantum Algorithm Zoo, oracular algorithms)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given a known undirected graph G on n vertices and oracle access to a vertex labelling x ∈ {0,1}^n, decide whether some edge (u,v) of G has x_u = x_v = 1 (MSS also return such a pair, or reject).",
+    "Input access": "G is known to the algorithm at no query cost. The labelling is accessed through a membership oracle: classical queries i ↦ x_i, quantum queries |i,b⟩ ↦ |i, b⊕x_i⟩. N = n is the number of vertices.",
+    "Output and accuracy": "Decision bit (collision exists or not); exact decision with bounded error.",
+    "Quantum primitive / cost": "Ambainis generic quantum walk on the Johnson graph over r-subsets, r = n^{2/3}: setup r queries, update 1 query, checking 0 queries. Cost O(r + (n/r)√r) = Õ(n^{2/3}) queries with positive constant success probability (MSS Thm 2 and Thm 3); O(1) repetitions reach 2/3. Gate and time cost not specified; O(n) qubits reported for the walk-based triangle algorithm.",
+    "Classical comparator / cost": "Every bounded-error randomized classical query algorithm. Lower bound Ω(n), from embedding OR_{n-1} on the star graph (standard randomized OR lower bound; Zoo states Θ(n)). Upper bound n queries (read all labels, check G for free). Tight Θ(n), worst case over n-vertex graphs.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle (query) model, task-wide. The classical lower bound covers all bounded-error randomized query algorithms; worst case over all n-vertex graphs and labellings; bounded error 2/3. Ω̃(n^{1/3}) ≤ S_query ≤ O(√n), so the task-level g ∈ [1/3, 1/2]. The MSS route attains g = 1/3 (k = 3/2).",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Polynomial label survives as a query-model type; the end-to-end type is not determined. The Zoo names 'Magniez, Nayak, Szegedy', but its reference [70] and the algorithm are by Magniez, Santha and Szegedy. The Zoo writes O(N^{2/3}); MSS Theorem 3 states Õ(n^{2/3}). The Zoo calls n^{2/3} the best general-graph bound; a 2026 preprint (arXiv:2611.05356) claims Õ(n^{11/17}).",
+    "Scientific cautions": "The exact quantum query complexity of graph collision on general graphs is open; the gap was Ω(√n) vs O(n^{2/3}) up to 2026, and the unreviewed preprint claims Ω(√(n log n)) and Õ(n^{11/17}). The query model treats G as free and charges zero for the walk's checking step. Gate-level implementation needs coherent access to G, a history-independent quantum data structure on n^{2/3} elements (QRAM-type assumptions) and polynomial width. Topology and routing can therefore add polynomial factors; the appendix proposition does not apply. The classical end-to-end cost depends on G's encoding. With G and labels explicit, a shared interface ceiling is expected.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:quant-ph/0310134; arXiv:1305.1021; arXiv:1204.1527; arXiv:1205.1534; arXiv:1112.5855; arXiv:2611.05356",
+    "Speedup ceiling": "Query model, task-wide: S_query = O(√n), from L_Q = Ω(√n) for every quantum algorithm and U_C = n; Õ(√(n/log n)) if the 2026 preprint's Ω(√(n log n)) holds. End-to-end: no ceiling established.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Worst-case bounded-error query complexity (number of label-oracle calls); G free.",
+    "Type evidence": "L_C/U_Q = Ω(n)/Õ(n^{2/3}) = Ω̃(n^{1/3}) and U_C/L_Q = n/Ω(√n) = O(√n). With C_C = Θ(n), g ∈ [1/3, 1/2] and k ∈ [3/2, 2] at task level. For the MSS route, C_Q = Θ̃(n^{2/3}) (setup alone needs r = n^{2/3} queries), so g = 1/3 and k = 3/2.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Oracle (query-model) decision problems",
+    "subfamily": "Graph property of an oracle-supplied vertex labelling (graph collision / independent-set test)"
+   },
+   "nominal_claim": {
+    "statement": "Classical query complexity Θ(n); quantum lower bound Ω(√n) via star-graph embedding of Grover search; O(N^{2/3})-query quantum algorithm for general graphs by 'Magniez, Nayak, Szegedy' [70], 'the best upper bound on quantum query complexity for this problem on general graphs'; better bounds for special graph classes.",
+    "source": "Quantum Algorithm Zoo, entry 'Graph Collision', citing [70] Magniez–Santha–Szegedy SIAM J. Comput. 37(2) 2007",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Query complexity"
+   },
+   "contract": {
+    "task": "Decide whether the vertices labelled 1 form a non-independent set in the known graph G (Graph Collision, MSS Sec. 4.2).",
+    "claim_under_test": "Quantum query complexity O(n^{2/3}) (Õ in the source) against classical Θ(n) on general graphs: a polynomial query speedup.",
+    "input": {
+     "classical": "G known for free; classical label queries i ↦ x_i, unit cost each.",
+     "quantum": "G known for free (hard-wired into the algorithm); coherent label oracle O_x|i,b⟩ = |i, b⊕x_i⟩, unit cost per call."
+    },
+    "output": "One decision bit (MSS also allow returning a colliding pair).",
+    "accuracy": "Exact decision.",
+    "reliability": "Bounded error; success probability ≥ 2/3 after O(1) repetitions of the constant-success algorithm.",
+    "instances": {
+     "N": "n = number of vertices of G",
+     "family": "All undirected graphs G on n vertices and all labellings x ∈ {0,1}^n; worst case.",
+     "parameters_and_scaling": "n grows. Edge count m, independence number, treewidth and other graph parameters are unrestricted (worst case over graphs). ε = 0 (exact), δ = 1/3 fixed. Output length is one bit. M = 1."
+    },
+    "workload": "One decision on one (G, x), M = 1.",
+    "resource": {
+     "measure": "Queries to the label oracle (query complexity)",
+     "statistic": "Worst case over instances, bounded error"
+    },
+    "comparator": "All bounded-error randomized classical query algorithms (Θ(n) tight).",
+    "route": "MSS Theorem 3: Ambainis Johnson-graph walk with r = n^{2/3}, plus the reduction from general to unique collision (Corollary 2)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None in the query model; G is given and instance-independent with respect to queries (case (i) not needed). Evidence: contract.",
+     "number_of_runs": "1 (deterministic query-all procedure)",
+     "cost_per_run": "n label queries (upper bound). Every bounded-error randomized algorithm needs Ω(n) on the star-graph instance (OR_{n-1} embedding). Unit: queries. Evidence: S7 statement plus own derivation from the standard OR randomized lower bound [S9].",
+     "postprocessing": "Checking G for a 1-1 edge is free in the query model. On a word-RAM it costs O(n + m) with adjacency lists or O(n²/w) with a packed adjacency matrix (own derivation; not part of the query contract).",
+     "total": "Θ(n) queries, worst case (tight)."
+    },
+    "quantum": {
+     "construction": "Instance-independent walk circuit for given n and G (case (i)); not charged in the query model. A gate-level construction would require a circuit encoding G's adjacency (case (iii)); cost not specified.",
+     "number_of_runs": "O(1) repetitions to amplify constant success probability to 2/3; Õ factor from the reduction to the unique-collision case (MSS Corollary 2).",
+     "cost_per_run": "Preparation: uniform superposition over r-subsets plus setup of the labels in the subset, s(r) = r = n^{2/3} queries. Primitive: (n/r)^{k/2} = n/r phase-estimation/search rounds, each with √r walk steps of u(r) = 1 query, and checking c(r) = 0 queries because G is known; total O((n/r)·√r) = O(n^{2/3}) queries. Measurement: measure the subset register and read the decision; 0 additional queries beyond the O(1)-query verification. Oracle calls are charged as queries; their gate-level implementation is unspecified. Evidence: S1 Thm 2 (Sec. 4.1), Thm 3 (Sec. 4.2).",
+     "postprocessing": "O(1) classical majority or verification; negligible in queries.",
+     "total": "Õ(n^{2/3}) queries (Θ̃(n^{2/3}) for this route, since setup alone needs n^{2/3}). Gate count, qubit count for graph collision alone, and data-structure/QRAM cost not specified; MSS report O(n) qubits for the triangle walk."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial query speedup for graph collision on general graphs",
+     "comparator": "All bounded-error randomized classical query algorithms",
+     "L_C": "Ω(n) queries, worst case, valid for every bounded-error classical algorithm (star-graph OR embedding; own derivation from the standard bound [S9])",
+     "U_C": "n queries",
+     "L_Q": "Ω(√n) for every quantum algorithm (star-graph embedding plus the BBBV search lower bound [S2 Sec. 1, S10]); preprint claims Ω(√(n log n)) [S6]",
+     "U_Q": "Õ(n^{2/3}) [S1 Thm 3]",
+     "inequality_for_S": "Ω̃(n^{1/3}) = L_C/U_Q ≤ S_query ≤ U_C/L_Q = O(√n)",
+     "propositions_used": "Evidence-to-claim matrix (L_C with U_Q; U_C with L_Q); query-model lower bounds for OR",
+     "scope": "Task-wide in the oracle query model, worst case over n-vertex graphs",
+     "assumptions": "G known for free; unit-cost label oracle; bounded error",
+     "verdict": "Established advantage",
+     "ceiling": "O(√n) queries (task-wide)",
+     "type": "Polynomial",
+     "g": "Task level in [1/3, 1/2]; MSS route = 1/3",
+     "k": "Task level in [3/2, 2]; MSS route = 3/2",
+     "justification": "The classical lower bound Ω(n) holds for every bounded-error randomized query algorithm on the star-graph instance, and the MSS upper bound Õ(n^{2/3}) holds for every graph. So the worst-case ratio diverges at least as n^{1/3} up to logarithms. The quantum lower bound Ω(√n) caps it at O(√n). Both exponents give 0 < g < 1."
+    },
+    {
+     "claim": "End-to-end (word-RAM plus coprocessor logical work) speedup",
+     "comparator": "Classical word-RAM: query all labels, then check G",
+     "L_C": "Ω(n) (labels must be read, by Proposition 3 transfer of the OR bound if labels are explicit)",
+     "U_C": "O(n + m) or O(n²/w), depending on G's encoding (own derivation)",
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not available",
+     "propositions_used": "Propositions 1–3 would apply under an explicit-data contract (candidate variant)",
+     "scope": "Not assessed beyond identifying missing costs",
+     "assumptions": "Oracle implementation and coherent access to G unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source provides only query counts. Gate costs of the label oracle, of coherent adjacency access to G, and of the history-independent data structure on n^{2/3} elements are not given. With polynomial width, routing overhead is also undeclared. An end-to-end type cannot be assigned."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Setup (preparation of subset superposition with labels)",
+      "cost": "n^{2/3} queries",
+      "S_j": "Θ(n^{1/3})"
+     },
+     {
+      "name": "Walk updates within search rounds (primitive)",
+      "cost": "O((n/r)√r) = O(n^{2/3}) queries",
+      "S_j": "Θ(n^{1/3})"
+     },
+     {
+      "name": "Checking (primitive)",
+      "cost": "0 queries (G known)",
+      "S_j": "omitted (identically zero in queries)"
+     },
+     {
+      "name": "Repetitions/reduction overhead",
+      "cost": "O(1) × polylog factor (Õ)",
+      "S_j": "absorbed multiplicatively"
+     },
+     {
+      "name": "Gate-level oracle, G access and data-structure implementation",
+      "cost": "not specified",
+      "S_j": "not determined"
+     }
+    ],
+    "dominant_component": "Setup and walk updates, comparable at Θ(n^{2/3}) queries each, against the classical Θ(n) queries",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None for the query-model advantage",
+     "Interface and quantum overhead (oracle implementation, coherent access to G, quantum data structure/QRAM, routing at polynomial width) leave the end-to-end extension undetermined"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "F. Magniez, M. Santha, M. Szegedy, Quantum algorithms for the triangle problem, SIAM J. Comput. 37(2):413–424 (2007)",
+     "identifier": "arXiv:quant-ph/0310134 (v3)",
+     "locator": "Sec. 4.1 Theorem 2 (Ambainis generic algorithm cost); Sec. 4.2 Theorem 3 and proof (Graph Collision Õ(n^{2/3}), r = n^{2/3}, s = r, u = 1, c = 0); Introduction (O(n) qubits for walk algorithm)",
+     "result": "Quantum upper bound and route",
+     "status": "Consulted (ar5iv HTML rendering of arXiv v3)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Ambainis, K. Balodis, J. Iraids, R. Ozols, J. Smotrovs, Parameterized quantum query complexity of graph collision, Workshop on Quantum and Classical Complexity 2013",
+     "identifier": "arXiv:1305.1021",
+     "locator": "Sec. 1 (definition; n^{2/3} still best for unrestricted graphs; trivial Ω(√n) via star graph); Sec. 5 Definition 5 (potentially difficult graph CS(n)); abstract (O(√n t^{1/6}), O(√n + √α**))",
+     "result": "Problem definition, quantum lower bound, status of upper bound",
+     "status": "Consulted (abstract and ar5iv HTML)"
+    },
+    {
+     "id": "S3",
+     "reference": "D. Gavinsky, T. Ito, A quantum query algorithm for the graph collision problem",
+     "identifier": "arXiv:1204.1527",
+     "locator": "Abstract",
+     "result": "O(√n + √α*(G)); O(√(n log n)) on most Erdős–Rényi graphs",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Belovs, Learning-graph-based quantum algorithm for k-distinctness, FOCS 2012",
+     "identifier": "arXiv:1205.1534",
+     "locator": "Abstract",
+     "result": "O(√n α^{1/6}) graph collision",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S5",
+     "reference": "S. Jeffery, R. Kothari, F. Magniez, Improving quantum query complexity of Boolean matrix multiplication using graph collision, ICALP 2012",
+     "identifier": "arXiv:1112.5855",
+     "locator": "Abstract",
+     "result": "Graph-collision-based BMM algorithm; the Õ(√n + √l) non-edge bound is not stated in the abstract and was not verified",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S6",
+     "reference": "A. Cornelissen, A. S. Gilani, S. Kintali, F. Le Gall, S. Patro, X. Zhou, Breaking the quantum barriers for Graph Collision (preprint, Nov 2026)",
+     "identifier": "arXiv:2611.05356",
+     "locator": "Abstract",
+     "result": "Claimed Õ(n^{11/17}) upper bound and Ω(√(n log n)) lower bound; not peer-reviewed",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S7",
+     "reference": "Quantum Algorithm Zoo, entry 'Graph Collision'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Graph Collision'",
+     "result": "Nominal claim; classical Θ(n) statement",
+     "status": "Consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "A. Ambainis, Quantum walk algorithm for element distinctness (cited as [Amb04] in S1)",
+     "identifier": null,
+     "locator": null,
+     "result": "Generic walk framework used in S1 Thm 2",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "Standard bounded-error randomized query lower bound Ω(m) for OR_m (e.g., surveyed in Buhrman & de Wolf, complexity measures and decision tree complexity)",
+     "identifier": null,
+     "locator": null,
+     "result": "Classical lower bound via star-graph embedding",
+     "status": "Not consulted; standard result"
+    },
+    {
+     "id": "S10",
+     "reference": "Bennett, Bernstein, Brassard, Vazirani, quantum search lower bound Ω(√m)",
+     "identifier": null,
+     "locator": null,
+     "result": "Quantum lower bound via embedding",
+     "status": "Not consulted; standard result, invoked through S2"
+    },
+    {
+     "id": "S11",
+     "reference": "S. Jeffery, R. Kothari, F. Magniez, Nested quantum walks with quantum data structures (SODA 2013)",
+     "identifier": "arXiv:1210.1199",
+     "locator": "Abstract",
+     "result": "Quantum data structures for walks; no general-graph graph-collision time bound found in the abstract",
+     "status": "Consulted (abstract only)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end quantum cost",
+     "reason": "The source gives query counts only; the label-oracle implementation, coherent access to G, and the cost of the history-independent data structure/QRAM for n^{2/3}-element subsets are not specified",
+     "evidence_needed": "Gate-level or word-RAM-plus-coprocessor cost of the MSS walk under a declared encoding of G and of the labels, with a topology declaration given the polynomial width"
+    },
+    {
+     "field": "Classical end-to-end cost under the same G interface",
+     "reason": "The query model treats G as free",
+     "evidence_needed": "Declared encoding of G (adjacency list, matrix or circuit) and the matching classical word-RAM cost"
+    },
+    {
+     "field": "Exact quantum query complexity",
+     "reason": "Gap between Ω(√n) (or the preprint's Ω(√(n log n))) and Õ(n^{2/3}) (or the preprint's Õ(n^{11/17}))",
+     "evidence_needed": "Tight quantum lower and upper bounds; peer review of arXiv:2611.05356"
+    },
+    {
+     "field": "DOI and bibliographic locators of the journal version of S1",
+     "reason": "Not verified during this run",
+     "evidence_needed": "Publisher record for SIAM J. Comput. 37(2):413–424"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z41-1",
+   "field": "Input",
+   "change": "G (adjacency matrix or lists) and the labelling supplied as explicit data in classical memory, with no free knowledge of G",
+   "expected_effect": "Proposition 2 applies with witness (empty G, all labels 1): changing any potential edge flips the answer, so every procedure reads Ω(n²/w) words (matrix) or Ω(m) (lists). Classical O(n²/w) or O(n + m) matches, giving a shared-interface bounded or polylogarithmic ceiling."
+  },
+  {
+   "based_on": "Z41-1",
+   "field": "Resource",
+   "change": "Gate complexity / end-to-end logical work, with labels computed by a polylog-size circuit and G given by an efficient adjacency circuit or QRAM",
+   "expected_effect": "The quantum cost adds data-structure, adjacency-access and routing costs per walk step; QRAM assumptions would become named premises. The classical cost may exceed n because of edge checking. The type is undetermined until costed."
+  },
+  {
+   "based_on": "Z41-1",
+   "field": "Route",
+   "change": "Cornelissen et al. Õ(n^{11/17}) algorithm (arXiv:2611.05356)",
+   "expected_effect": "The query-model exponent rises from g = 1/3 to g ≥ 6/17 for that route, if the preprint is confirmed; the type stays polynomial."
+  },
+  {
+   "based_on": "Z41-1",
+   "field": "Instances",
+   "change": "Restricted graph classes: Erdős–Rényi with fixed p, bounded treewidth, few non-edges, small independence number or small α*",
+   "expected_effect": "Quantum Õ(√n)-type bounds [S2–S5] against classical Θ(n) (star or matching substructures keep OR-hardness) push g towards 1/2 (near-quadratic)."
+  },
+  {
+   "based_on": "Z41-1",
+   "field": "Output",
+   "change": "Search version: output a colliding edge, as in MSS Sec. 4.2",
+   "expected_effect": "Same query bounds up to logarithmic factors; classical Θ(n) unchanged."
+  }
+ ]
+}

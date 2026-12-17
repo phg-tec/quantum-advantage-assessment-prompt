@@ -1,0 +1,517 @@
+{
+ "written_assessment": "V60-1 — Ambainis element-distinctness algorithm, source contract (coherent-oracle query model). Verdict: Established advantage in the query model. The result covers deciding, with bounded error, whether N values x_1,…,x_N ∈ [M] (M ≥ N) contain a pair i ≠ j with x_i = x_j, accessed through the coherent oracle |i,a,z⟩ → |i,(a+x_i) mod M,z⟩. It holds against every classical randomized query algorithm. Ambainis's quantum-walk algorithm uses U_Q = O(N^{2/3}) queries ([S1], Theorem 3 with k = 2, §2.1 and §3). The source states the classical bound Ω(N) queries ([S1], §1.1). The same bound follows independently from the sensitivity of the function at an all-distinct input: setting any single item equal to another one flips the answer, so the bounded-error randomized query complexity is Θ(N). Ambainis also records that sorting gives a matching classical O(N)-query upper bound ([S1], §1, §1.1). The quantum algorithm is optimal among all quantum algorithms. The Ω(N^{2/3}) lower bound of Aaronson and Shi ([S3], cited in [S1]) and its small-range extension to every M ≥ N ([S2]) give L_Q = Ω(N^{2/3}). The query-model speedup is therefore tight at S_queries = Θ(N^{1/3}), with g = 1/3 relative to the classical cost Θ(N) and degree k = 3/2. The claim is task-wide in the oracle model, because L_C holds for every classical randomized algorithm.\n\nThe end-to-end comparison on the reference machine is not decided. For time complexity, Ambainis's claim of O(N^{2/3} log^c(N+M)) steps rests on two assumptions ([S1], §6.2). First, each oracle call has unit cost. Second, the circuit model is extended with random-access gates |i,b,z⟩ → |i,z_i,z_1…b…z_m⟩ on a quantum memory of r = Θ(N^{2/3}) registers, with O(r log^3(N+M)) qubits for the hash table and skip list. The paper states that these gates are 'necessary in our case': without them, data-structure updates cost Ω(r) quantum time instead of O(log N) ([S1], §6.2). On the reference machine, neither the oracle nor the random-access gate has a declared implementation. An end-to-end account therefore needs either a structured oracle with a polylogarithmic circuit plus a costed random-access-gate implementation, or a named architecture assumption (QRAM). The classical side in the same model needs N oracle calls and O(N) word operations with hashing or radix sort (own derivation, [S6]). In the comparison model it needs O(N log N) by sorting ([S1], §1.1). Under the unproven hardware premise of unit-cost random-access gates and unit-cost oracle calls, the logical-work ratio would be Θ̃(N^{1/3}). That premise is recorded here and is not certified.\n\nThe nominal claim of the source is O(N^{2/3}) queries, improving on Buhrman et al.'s O(N^{3/4}) and matching the lower bound ([S1], abstract). It survives exactly as a polynomial query-model type. No discrepancy arises in that resource. The cost that limits an end-to-end extension is quantum-specific: per-query oracle implementation and random access to a polynomial-size quantum memory. It is reported as a caution and does not change the query-model verdict. To sharpen the end-to-end result, the evidence needed is an explicit oracle construction, or a matched explicit-data interface as in V60-2, together with a gate-level cost for the random-access gates on the declared topology.\n\nV60-2 — Controlled variant of V60-1 (changed fields: Input, Output). The task is to detect duplicates in N entries stored explicitly as words in classical word-RAM memory. The coprocessor gets information only through controller-issued operations after memory reads, and the output is a classical duplicate-existence bit. Verdict: No claimed advantage within scope, tier (ii) universal. Both bounds hold in end-to-end logical work and in memory reads, for every hybrid procedure with this interface. Common-witness sensitivity holds at the instance x = (1,2,…,N), which is admissible since M ≥ N. Changing only item i to the value of another item creates a duplicate, so no output is correct for both instances. Proposition 2 then gives L_in = (1−2δ)N memory reads in worst-case expected work for every procedure with success probability at least 1−δ. Proposition 3 gives the same conclusion: the classical randomized query complexity R_δ(ED) = Θ(N) transfers to reads. The output is one bit, so L_out = O(1) and does not bind. On the classical side, explicit entries of O(log N) bits (M = N^{O(1)}) can be checked deterministically. LSD radix sort in base N makes O(1) counting-sort passes, followed by a linear scan of adjacent entries, for U_C = O(N) word operations. Universal hashing gives O(N) expected (own derivation from [S6]). Proposition 1 therefore yields S_E2E ≤ U_C/max{L_in, L_out} = O(1) along the whole declared family, with no parameter held fixed beyond the word-entry interface.\n\nThe cost that controls the result is shared input loading. Any quantum route, including Ambainis's walk, must read all N entries before the coprocessor can hold enough information. The classical comparator pays the same Θ(N) reads and finishes within a constant factor of that cost. The Θ(N^{2/3}) query count of V60-1 becomes irrelevant once the oracle has to be built from controller reads. Two routes illustrate this. Loading the N words once into a random-access quantum memory costs Θ(N) reads plus O(N log M) gates. Even if the subsequent Õ(N^{2/3}) walk steps had polylogarithmic cost per step (an unproven hardware assumption on random-access gates), the total would be Θ(N), giving S_E2E = Θ(1). Implementing each coherent query instead as an active lookup over the N-word table costs O(N) word-controlled operations per call, giving Ω(N^{5/3}) and S_E2E → 0 for that route. In memory reads, the quantum route that reads each entry once matches the classical N reads, so the read-count ratio is bounded (Θ(1)). The end-to-end type of the Ambainis route itself stays not determined, because the random-access-gate cost is unspecified. The task-wide ceiling O(1) holds regardless.\n\nRelative to V60-1, the verdict changes because the Input field changes. The coherent oracle that supplied the x_i directly is replaced by classical memory reads under controller control. This activates Propositions 2 and 3, which do not apply to a preloaded coherent-oracle contract. The nominal O(N^{2/3})-versus-Ω(N) query speedup does not survive in this contract. The source of the discrepancy is the interface cost (loading N explicit entries), which is shared by both procedures. The Output change, a classical bit written by the controller, has no cost effect, since V60-1 already outputs a decision bit. Both records rest on [S1] for the quantum costs and on the cited lower bounds [S2], [S3]. [S1] was consulted through the arXiv/ar5iv full text (v9). [S2] was checked only at the abstract/metadata level. [S3], [S4] and [S5] were seen only as citations.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V60-1",
+    "Algorithm": "Ambainis quantum-walk algorithm for element distinctness (k = 2 case of k-distinctness), SIAM J. Comput. 37(1):210-239 (2007), arXiv quant-ph/0311001",
+    "Family": "Oracular / quantum walk search",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Decide whether x_1..x_N in [M] (M >= N) contain i != j with x_i = x_j",
+    "Input access": "Coherent oracle O|i,a,z> = |i,(a+x_i) mod M,z> (quantum); classical oracle returning x_i on query i (classical)",
+    "Output and accuracy": "Decision bit; bounded error, correct with probability >= 1-epsilon for fixed epsilon < 1/2",
+    "Quantum primitive / cost": "Quantum walk on Johnson graph with r = N^{2/3}-subsets; U_Q = O(N^{2/3}) queries [S1, Thm 3]; time O(N^{2/3} log^c(N+M)) only in circuit model with unit-cost random-access gates and unit-cost oracle [S1, §6.2]",
+    "Classical comparator / cost": "All classical randomized query algorithms: Theta(N) queries (Omega(N) lower bound [S1, §1.1] and sensitivity argument; O(N) by sorting/hashing); time O(N log N) by sorting [S1, §1.1], O(N) on word-RAM via radix sort or hashing (own derivation, [S6])",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle/query model, task-wide: quantum U_Q = O(N^{2/3}) vs. classical randomized L_C = Omega(N) valid for every classical procedure; S_queries = Theta(N^{1/3}) tight (L_Q = Omega(N^{2/3}) [S2,S3]); g = 1/3, k = 3/2; bounded error; instances M >= N",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "None in the query model: the source's O(N^{2/3}) vs Omega(N) query claim survives as a polynomial (k = 3/2) query-model type. The end-to-end/time extension relies on unit-cost random-access quantum memory gates and unit-cost oracle calls, which are not certified on the reference machine.",
+    "Scientific cautions": "The time bound O(N^{2/3} log^c(N+M)) assumes random-access gates acting on a quantum memory of O(r log^3(N+M)) qubits with r = N^{2/3}; the source states these are necessary, and without them updates cost Omega(r). The oracle implementation is unspecified; for explicitly stored data, loading costs Theta(N) and removes the advantage (see V60-2). For structured oracles with polylog-size circuits the query advantage could transfer up to the random-access-gate cost. Polynomial width growth (r registers) means topology/routing can add polynomial factors.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Queries: S_queries = O(N^{1/3}) for every quantum algorithm (L_Q = Omega(N^{2/3}) [S2,S3], U_C = O(N)); end-to-end: not established",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle queries (bounded-error, worst-case) to x_i via the source oracle",
+    "Type evidence": "L_C = Omega(N) randomized classical queries [S1 §1.1; sensitivity N at all-distinct input], U_C = O(N); U_Q = O(N^{2/3}) [S1 Thm 3], L_Q = Omega(N^{2/3}) [S3; S2 for M >= N]; S = Theta(N^{1/3}), g = log S / log C_C = 1/3, k = 1/(1-g) = 3/2",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None (audit promise: M >= N so the instance family is non-trivial; values fit O(1) words, M = N^{O(1)}, for the classical word-RAM comparator)"
+   },
+   "taxonomy": {
+    "task_family": "Decision problems on unstructured/oracle data (search and property detection)",
+    "subfamily": "Element distinctness / collision detection"
+   },
+   "nominal_claim": {
+    "statement": "Quantum algorithm for element distinctness using O(N^{2/3}) queries, improving on O(N^{3/4}) (Buhrman et al.) and matching the Omega(N^{2/3}) lower bound; classical algorithms need Omega(N) queries.",
+    "source": "S1 (abstract, §1, §1.1); field 7 of the INPUT not specified",
+    "claimed_type": "Polynomial (N^{2/3} vs N queries)",
+    "claimed_resource": "Queries (query complexity); time O(N^{2/3} log^c(N+M)) under random-access gate model"
+   },
+   "contract": {
+    "task": "Element distinctness: decide existence of i != j with x_i = x_j",
+    "claim_under_test": "Quantum O(N^{2/3}) queries vs. classical Omega(N) queries",
+    "input": {
+     "classical": "Oracle returning x_i for query i (unit cost per query)",
+     "quantum": "Coherent oracle O|i,a,z> = |i,(a+x_i) mod M,z>"
+    },
+    "output": "Single decision bit",
+    "accuracy": "Exact decision (bounded-error)",
+    "reliability": "Success probability >= 1-epsilon, fixed epsilon < 1/2 (amplifiable by O(log 1/delta) repetitions)",
+    "instances": {
+     "N": "Number of items",
+     "family": "All x in [M]^N with M >= N",
+     "parameters_and_scaling": "M >= N (M = N^{O(1)} for word-size entries); epsilon fixed; r = N^{2/3} memory of the walk; output length 1 bit"
+    },
+    "workload": "M_tasks = 1, one instance",
+    "resource": {
+     "measure": "Oracle queries",
+     "statistic": "Worst case over inputs, bounded-error"
+    },
+    "comparator": "All classical randomized query algorithms (Theta(N)); time comparators: sorting O(N log N), word-RAM radix sort/hashing O(N)",
+    "route": "Ambainis quantum walk (Algorithm 1/2, Theorem 3, k = 2)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable (oracle supplied)",
+      "evidence": "Contract"
+     },
+     "number_of_runs": "1 (randomized/deterministic query algorithm)",
+     "cost_per_run": {
+      "expression": "N queries + O(N) word operations (hashing expected or radix sort deterministic with M = N^{O(1)}); O(N log N) comparisons by sorting",
+      "unit": "queries; word operations",
+      "conditions": "unit-cost oracle",
+      "evidence": "S1 §1.1 (queries, sorting); own derivation from S6 (radix sort)"
+     },
+     "postprocessing": "0 (decision produced directly)",
+     "total": "Theta(N) queries (tight: L_C = Omega(N) for all randomized classical procedures); O(N) word-RAM time",
+     "shared_dependencies": "Both sides access the same x_i through an oracle; oracle implementation is charged as one query on both sides"
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Instance-independent circuit for the walk (case (i)); hash-function/skip-list parameters chosen at random, O(polylog N) (case (ii))",
+      "case": "(i)/(ii)",
+      "evidence": "S1 §6.2"
+     },
+     "number_of_runs": "O(1) for fixed error; O(log 1/delta) for error delta",
+     "cost_per_run": {
+      "preparation": "Uniform superposition over r-subsets with queried values: O(r) = O(N^{2/3}) queries",
+      "primitive": "O((N/r)^{1/2}) phases each with O(r^{1/2}) walk steps of O(1) queries: O(N^{2/3}) queries total; data-structure operations O(log^c(N+M)) per step only with random-access gates",
+      "measurement": "Measure subset register and check for a collision: O(1) extra queries, O(log N) gates",
+      "oracle_charging": "Charged as queries (oracle implementation unspecified)",
+      "evidence": "S1 Thm 3, Thm 4 (O(max(N/sqrt r, r))), §6.2"
+     },
+     "postprocessing": "O(1) classical check",
+     "total": "U_Q = O(N^{2/3}) queries; time O(N^{2/3} log^c(N+M)) under unit-cost random-access gates and oracle (unverified hardware/model assumption); L_Q = Omega(N^{2/3}) for every quantum algorithm [S2,S3]"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial query reduction",
+     "comparator": "All classical randomized query algorithms",
+     "L_C": "Omega(N) queries (S1 §1.1; sensitivity argument)",
+     "U_C": "O(N) queries",
+     "L_Q": "Omega(N^{2/3}) queries for all quantum algorithms (S3; S2 for M >= N)",
+     "U_Q": "O(N^{2/3}) queries (S1 Thm 3)",
+     "inequality_for_S": "L_C/U_Q = Omega(N^{1/3}) <= S_queries <= U_C/L_Q = O(N^{1/3})",
+     "propositions_used": [
+      "Evidence-to-claim matrix: L_C and U_Q; U_C and L_Q"
+     ],
+     "scope": "Oracle/query model; task-wide over classical randomized algorithms",
+     "assumptions": "Bounded error; M >= N",
+     "verdict": "Established advantage",
+     "ceiling": "O(N^{1/3})",
+     "type": "Polynomial",
+     "g": "1/3",
+     "k": "3/2",
+     "justification": "The classical lower bound covers every randomized query algorithm and the quantum upper bound is O(N^{2/3}); the ratio diverges as N^{1/3}, and the matching quantum lower bound makes this tight. g = log N^{1/3} / log N = 1/3."
+    },
+    {
+     "claim": "End-to-end logical work on reference machine",
+     "comparator": "Word-RAM classical O(N) (radix sort/hashing) or O(N log N) sorting",
+     "L_C": "Omega(N) (query lower bound transfers if every oracle call costs >= 1)",
+     "U_C": "O(N) word operations plus N oracle calls",
+     "L_Q": "Omega(N^{2/3}) oracle calls",
+     "U_Q": "O(N^{2/3} log^c(N+M)) only if random-access gates and oracle calls are unit cost; otherwise not specified",
+     "inequality_for_S": "Not decidable without oracle and random-access-gate implementation costs",
+     "propositions_used": [
+      "Step 4 oracle charging rule"
+     ],
+     "scope": "Route-specific",
+     "assumptions": "Unit-cost random-access gates (hardware assumption, kind (b)) not established",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source's time claim depends on an unspecified oracle implementation and on random-access gates over a polynomial-size quantum memory, which it says are necessary; neither is costed on the reference machine, so the end-to-end comparison stays in the query model."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Initialization (r queries)",
+      "cost": "O(N^{2/3}) queries",
+      "S_j": "Theta(N^{1/3})"
+     },
+     {
+      "name": "Walk steps and checking (queries)",
+      "cost": "O(N^{2/3}) queries",
+      "S_j": "Theta(N^{1/3})"
+     },
+     {
+      "name": "Data-structure operations between queries",
+      "cost": "O(N^{2/3} log^c(N+M)) with random-access gates; Omega(r) per update otherwise (S1 §6.2)",
+      "S_j": "Not determined in queries (not charged); end-to-end not determined"
+     },
+     {
+      "name": "Measurement / final check",
+      "cost": "O(1) queries",
+      "S_j": "Theta(N)"
+     }
+    ],
+    "dominant_component": "Query component of the walk (initialization and walk steps), O(N^{2/3}) queries vs classical Theta(N)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None in the query model",
+     "Quantum overhead (random-access gates, per-step data-structure maintenance) and route-specific interface (oracle implementation) restrict end-to-end extension"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Ambainis, Quantum Walk Algorithm for Element Distinctness, SIAM J. Comput. 37(1):210-239 (2007); arXiv quant-ph/0311001 (v9)",
+     "identifier": "doi:10.1137/s0097539705447311; arXiv:quant-ph/0311001",
+     "locator": "Abstract; §1, §1.1 (classical Omega(N) queries, sorting O(N log N) time, Aaronson-Shi lower bound); §2.1 (problem and oracle definition, bounded error); Thm 3, Thm 4; §6.1 (comparison model O(N^{k/(k+1)} log N)); §6.2 (random-access gates, O(log^4) data-structure time); §7 (open problems)",
+     "supports": "Quantum query upper bound, time model, classical bounds stated",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Ambainis, Polynomial degree and lower bounds in quantum complexity: Collision and element distinctness with small range, Theory of Computing 1:37-46 (2005)",
+     "identifier": "doi:10.4086/toc.2005.v001a003; arXiv:quant-ph/0305179",
+     "locator": "Abstract (Omega(N^{2/3}) for element distinctness with small range, all M >= N)",
+     "supports": "L_Q = Omega(N^{2/3}) for M >= N",
+     "status": "Consulted at abstract/metadata level via web search"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Aaronson and Y. Shi, Quantum lower bounds for the collision and the element distinctness problems, J. ACM 51(4) (2004)",
+     "identifier": null,
+     "locator": "Cited in S1 §1 as Omega(N^{2/3}) quantum lower bound",
+     "supports": "L_Q = Omega(N^{2/3}) (large range)",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "S4",
+     "reference": "S. Kutin, Quantum lower bound for the collision problem with small range, Theory of Computing 1:29-36 (2005)",
+     "identifier": null,
+     "locator": "Mentioned in S2 abstract",
+     "supports": "Small-range collision lower bound (context)",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "S5",
+     "reference": "H. Buhrman et al., quantum algorithms for element distinctness, O(N^{3/4}) queries",
+     "identifier": null,
+     "locator": "Cited in S1 abstract/§1 and §6.1",
+     "supports": "Earlier quantum route; comparison-model technique",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "S6",
+     "reference": "Standard word-RAM algorithms: LSD radix sort (e.g., Cormen, Leiserson, Rivest, Stein, Introduction to Algorithms, §8.3) and universal hashing",
+     "identifier": null,
+     "locator": "Radix sort of N keys of O(log N) bits in O(N) time with base N",
+     "supports": "Classical U_C = O(N) on word-RAM (own derivation)",
+     "status": "Not consulted; standard textbook result used for own derivation"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation",
+     "reason": "Source charges oracle calls as unit queries",
+     "evidence_needed": "Circuit for the oracle (structured function with polylog circuit, or explicit-data interface with its loading cost)"
+    },
+    {
+     "field": "Random-access gate cost",
+     "reason": "Time bound requires random-access gates on an r = N^{2/3}-register quantum memory, declared necessary by the source",
+     "evidence_needed": "Gate-level or architecture cost of random-access gates on a declared topology"
+    },
+    {
+     "field": "Nominal catalogue claim",
+     "reason": "INPUT field 7 not specified",
+     "evidence_needed": "Catalogue entry, if any; source abstract used instead"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V60-2",
+    "Algorithm": "Ambainis quantum-walk algorithm for element distinctness applied to explicit classical RAM data",
+    "Family": "Oracular / quantum walk search",
+    "Record class": "Controlled variant",
+    "In 100-case sample": null,
+    "Task": "Detect duplicates among N entries stored in classical word-RAM memory",
+    "Input access": "Controller-only reads of N word-RAM entries (each O(log N) bits, M = N^{O(1)}); coprocessor receives data only via controller-issued operations",
+    "Output and accuracy": "Duplicate-existence bit written classically; bounded error >= 1-delta, delta < 1/2",
+    "Quantum primitive / cost": "Load N entries (Theta(N) reads, O(N log M) gates) then walk with O(N^{2/3}) coherent lookups; total >= (1-2 delta)N for any route; Theta(N) if random-access gates are polylog-cost (unverified), Omega(N^{5/3}) with active O(N)-per-call lookups",
+    "Classical comparator / cost": "Deterministic LSD radix sort in base N + linear scan: O(N) word operations (own derivation, S6); universal hashing O(N) expected",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(ii) universal",
+    "Logical scope": "Every hybrid procedure with controller-only access to explicitly stored word entries; worst-case expected end-to-end logical work and memory reads; S_E2E = O(1)",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "The nominal O(N^{2/3}) vs Omega(N) query speedup does not survive: loading N explicit entries costs Theta(N) for every procedure, which already matches the classical O(N) cost (interface cost).",
+    "Scientific cautions": "Ceiling relies on entries being single words (M = N^{O(1)}); for multi-word entries the bound is stated in input words and remains linear via hashing. The Ambainis route's own end-to-end type depends on unspecified random-access-gate cost; the task-wide O(1) ceiling holds regardless. Propositions 2-3 do not apply to a preloaded QRAM/coherent oracle contract (V60-1).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "S_E2E = O(1) for every procedure with this interface (U_C = O(N), L_in = (1-2 delta)N)",
+    "Query-model speedup type": "Bounded",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Memory reads (query-model analogue) and end-to-end logical work on the reference machine",
+    "Type evidence": "Reads: every hybrid procedure performs >= R_delta(ED) = Omega(N) reads (Prop. 3) and >= (1-2 delta)N in expectation (Prop. 2); classical uses N reads; a quantum route reading each entry once uses N reads, so S_reads = Theta(1). End-to-end: ceiling O(1); route cost not determined (random-access-gate cost unspecified)",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Changed fields Input (coherent oracle replaced by controller-only reads of N explicit word-RAM entries) and Output (classical duplicate-existence bit, no cost change)."
+   },
+   "taxonomy": {
+    "task_family": "Decision problems on explicit classical data",
+    "subfamily": "Element distinctness / duplicate detection"
+   },
+   "nominal_claim": {
+    "statement": "Quantum algorithm for element distinctness using O(N^{2/3}) queries; classical requires Omega(N) queries.",
+    "source": "S1 (abstract, §1.1)",
+    "claimed_type": "Polynomial (queries)",
+    "claimed_resource": "Queries"
+   },
+   "contract": {
+    "task": "Detect duplicates in classical RAM data",
+    "claim_under_test": "Whether the O(N^{2/3}) query advantage yields an end-to-end advantage when data are explicit classical words",
+    "input": {
+     "classical": "N explicit word-RAM entries read by the controller",
+     "quantum": "Same memory; coprocessor receives information only via controller-issued operations after reads (no preloaded QRAM)"
+    },
+    "output": "Duplicate-existence bit (classical)",
+    "accuracy": "Exact decision",
+    "reliability": "Success probability >= 1-delta, delta < 1/2 (as V60-1)",
+    "instances": {
+     "N": "Number of entries",
+     "family": "All x in [M]^N, M >= N, M = N^{O(1)} (one word per entry)",
+     "parameters_and_scaling": "b = O(log N) bits per entry, n = Nb; delta fixed; output length 1 bit"
+    },
+    "workload": "M_tasks = 1",
+    "resource": {
+     "measure": "Memory reads (kept query-model resource) and end-to-end logical work",
+     "statistic": "Worst-case expected cost"
+    },
+    "comparator": "Radix sort + scan (deterministic O(N)) or hashing (expected O(N)) on word-RAM",
+    "route": "Ambainis quantum walk with data loaded from classical memory (QRAM-loaded or active-lookup oracle)"
+   },
+   "variant": {
+    "variant_of": "V60-1",
+    "changed_fields": [
+     "Input",
+     "Output"
+    ],
+    "change": "Coherent oracle replaced by controller-only reads of N explicit word-RAM entries; output stated as classical duplicate-existence bit (same decision as V60-1)",
+    "cost_effect": "Every procedure must read Omega(N) entries; quantum loading/lookup now charged, raising C_Q to Omega(N) and matching classical O(N)",
+    "proposition_or_mechanism": "Propositions 1, 2 and 3 (explicit-data and classical-access transfer lower bounds); shared-interface bottleneck"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (data already in memory)",
+      "case": "Not applicable",
+      "evidence": "Contract"
+     },
+     "number_of_runs": "1",
+     "cost_per_run": {
+      "expression": "N reads + O(N) word operations (O(1) counting-sort passes base N, then adjacent scan)",
+      "unit": "word-RAM operations",
+      "conditions": "M = N^{O(1)}, O(N) extra memory",
+      "evidence": "Own derivation from S6"
+     },
+     "postprocessing": "0",
+     "total": "U_C = O(N) deterministic; L_C = Omega(N) (Prop. 2)"
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Loading N entries into quantum memory: Theta(N) reads + O(N log M) gates",
+      "case": "(iii) data-dependent construction",
+      "evidence": "Step 4 accounting; Prop. 2"
+     },
+     "number_of_runs": "O(1) for fixed delta; loaded memory reused across runs if retained",
+     "cost_per_run": {
+      "preparation": "Initial r-subset superposition: O(N^{2/3}) coherent lookups",
+      "primitive": "O(N^{2/3}) walk steps with lookups and data-structure updates; per-lookup cost polylog only under random-access-gate assumption, O(N) per call with active lookup",
+      "measurement": "O(log N) gates and O(1) lookups to check the found pair",
+      "oracle_charging": "Charged by implementation (memory reads and lookup gates)",
+      "evidence": "S1 Thm 3, §6.2; step 4 active-lookup baseline"
+     },
+     "postprocessing": "O(1)",
+     "total": "L_Q = (1-2 delta)N for every procedure (Prop. 2); route U_Q = Theta(N) + O~(N^{2/3}) under polylog random-access gates (unverified), Omega(N^{5/3}) with active lookup"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end speedup for duplicate detection on explicit data",
+     "comparator": "Radix sort + scan, O(N)",
+     "L_C": "(1-2 delta)N reads",
+     "U_C": "O(N) word operations",
+     "L_Q": "max{L_in, L_out} = (1-2 delta)N for every hybrid procedure (Prop. 2, Prop. 3)",
+     "U_Q": "Theta(N) under random-access-gate assumption; otherwise unspecified",
+     "inequality_for_S": "S_E2E <= U_C / max{L_in, L_out} = O(N)/((1-2 delta)N) = O(1)",
+     "propositions_used": [
+      "Proposition 1",
+      "Proposition 2",
+      "Proposition 3"
+     ],
+     "scope": "Every procedure with controller-only access to explicit word entries; whole declared family",
+     "assumptions": "Common-witness instance x = (1,...,N) admissible since M >= N; coprocessor state independent of unread items",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1)",
+     "type": "Not determined",
+     "g": "0 at most (no growing speedup)",
+     "k": null,
+     "justification": "At x = (1,...,N), changing any single item to another item's value creates a duplicate, giving common-witness sensitivity; Prop. 2 forces (1-2 delta)N reads on every procedure, and the classical word-RAM algorithm runs in O(N), so the ratio is bounded on the entire family."
+    },
+    {
+     "claim": "Memory-read (query-model analogue) speedup",
+     "comparator": "Classical: N reads",
+     "L_C": "R_delta(ED) = Omega(N)",
+     "U_C": "N reads",
+     "L_Q": "Omega(N) reads for every hybrid procedure (Prop. 3)",
+     "U_Q": "N reads (load each entry once)",
+     "inequality_for_S": "Theta(1) <= S_reads <= O(1)",
+     "propositions_used": [
+      "Proposition 3"
+     ],
+     "scope": "Every hybrid procedure; route reading each entry once",
+     "assumptions": "Controller-only access",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1)",
+     "type": "Bounded",
+     "g": "0",
+     "k": null,
+     "justification": "Randomized query complexity Theta(N) transfers to reads for every hybrid procedure; classical and a load-once quantum route both use Theta(N) reads."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Data loading (construction/preparation)",
+      "cost": "Theta(N) reads + O(N log M) gates",
+      "S_j": "Theta(1)"
+     },
+     {
+      "name": "Quantum walk processing",
+      "cost": "O~(N^{2/3}) under random-access gates; Omega(N^{5/3}) with active lookup",
+      "S_j": "Omega(N^{1/3}) or O(N^{-2/3}) depending on route"
+     },
+     {
+      "name": "Measurement and classical check",
+      "cost": "O(log N)",
+      "S_j": "Omega(N/log N)"
+     }
+    ],
+    "dominant_component": "Data loading: Theta(N) reads vs classical O(N) total (under random-access-gate assumption; otherwise the active-lookup walk dominates and S -> 0)",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (input loading)",
+     "Route-specific per-query access cost (active lookup) for routes without QRAM"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Ambainis, Quantum Walk Algorithm for Element Distinctness, SIAM J. Comput. 37(1):210-239 (2007); arXiv quant-ph/0311001",
+     "identifier": "doi:10.1137/s0097539705447311",
+     "locator": "Thm 3; §1.1; §6.2",
+     "supports": "Quantum route costs and classical query bound",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Ambainis, Theory of Computing 1:37-46 (2005)",
+     "identifier": "doi:10.4086/toc.2005.v001a003",
+     "locator": "Abstract",
+     "supports": "Quantum lower bound context (not needed for the ceiling)",
+     "status": "Consulted at abstract level"
+    },
+    {
+     "id": "S6",
+     "reference": "Standard radix sort / universal hashing (e.g., CLRS §8.3)",
+     "identifier": null,
+     "locator": "Radix sort lemma",
+     "supports": "U_C = O(N)",
+     "status": "Not consulted; own derivation"
+    },
+    {
+     "id": "M",
+     "reference": "Methodology paper, Propositions 1-3",
+     "identifier": null,
+     "locator": "Section III",
+     "supports": "Interface ceiling, explicit-data and classical-access transfer lower bounds",
+     "status": "Referenced via the prompt; paper not attached"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Random-access-gate implementation cost",
+     "reason": "Determines whether the Ambainis route attains S = Theta(1) or S -> 0",
+     "evidence_needed": "Gate-level cost of random-access gates / QRAM on declared topology"
+    },
+    {
+     "field": "Published source for O(N) classical word-RAM bound",
+     "reason": "Bound derived from standard textbook results, not from the provided corpus",
+     "evidence_needed": "Citation with locator for radix sort or hashing-based duplicate detection"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V60-1",
+   "field": "Input",
+   "change": "Comparison oracle (x_i < x_j?) instead of value oracle",
+   "expected_effect": "Quantum O(N^{2/3} log N) comparisons [S1 §6.1] vs classical Theta(N log N) comparisons (sorting; algebraic decision-tree lower bound, not verified here); query-model polynomial advantage expected to persist"
+  },
+  {
+   "based_on": "V60-1",
+   "field": "Route",
+   "change": "Circuit model without random-access gates (active lookup / sequential memory)",
+   "expected_effect": "Data-structure updates cost Omega(r) per step [S1 §6.2]; time rises to roughly N^{4/3} polylog, worse than classical O(N) word-RAM time"
+  },
+  {
+   "based_on": "V60-1",
+   "field": "Resource",
+   "change": "Time-space tradeoff with memory limited to r items",
+   "expected_effect": "Quantum O(N/sqrt r) queries [S1 Thm 4, §7] vs classical comparison branching programs Omega(N^{2-o(1)}/S) (Yao, cited in S1); polynomial gap that depends on r"
+  },
+  {
+   "based_on": "V60-1",
+   "field": "Input",
+   "change": "Oracle given by a structured function with polylog-size circuit (e.g., collision/claw finding for a hash function)",
+   "expected_effect": "Query advantage could transfer to gate counts up to the random-access-gate cost; end-to-end type would depend on the QRAM assumption"
+  },
+  {
+   "based_on": "V60-2",
+   "field": "Input",
+   "change": "Data preloaded in passive QRAM (loading outside the per-instance account)",
+   "expected_effect": "Propositions 2-3 no longer apply; Õ(N^{2/3}) vs O(N) under an unproven hardware assumption (named-hypothesis type (b))"
+  },
+  {
+   "based_on": "V60-1",
+   "field": "Instances",
+   "change": "k-distinctness with k > 2",
+   "expected_effect": "Quantum O(N^{k/(k+1)}) queries [S1 Thm 3] vs classical Theta(N); optimality of the quantum bound is open in S1 §7"
+  }
+ ]
+}

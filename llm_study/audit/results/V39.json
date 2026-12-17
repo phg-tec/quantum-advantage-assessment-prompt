@@ -1,0 +1,310 @@
+{
+ "written_assessment": "V39-1: Variational Quantum Eigensolver (Peruzzo et al., Nat. Commun. 5, 4213 (2014)), source contract, ground-state energy estimation. Verdict: Indeterminate, in end-to-end logical work on the reference machine. The task is to estimate the ground-state energy of an n-qubit Hamiltonian H = Σ_i h_i P_i. H is supplied classically as M = poly(n) weighted Pauli strings, for example a Jordan–Wigner-mapped molecular electronic Hamiltonian in a fixed basis. The output is a classical scalar. The audit fixes the accuracy at an absolute additive ε equal to chemical accuracy (about 1.6 mHa), held constant as n grows, with success probability at least 2/3. Chemical accuracy is the paper's own demonstrated target. The comparator is the most competitive documented classical method for this accuracy. The paper names exact diagonalization or full configuration interaction (FCI) as \"the only known exact solution\". That gives a guaranteed classical upper bound U_C = O(2^{3n}·poly(n)) by dense diagonalization, or a Lanczos/FCI cost of order 2^n per iteration with iteration counts that depend on the spectral gap. The best-known approximate classical methods are CCSD(T), DMRG, selected CI and AFQMC. They have no cost analysis that guarantees chemical accuracy across the family, so under the methodology the missing evidence is itself an admissible comparator. Nothing on the classical side supplies a lower bound L_C or a best-known certificate L_bk. The paper calls UCC \"the gold standard\" only for the non-unitary coupled-cluster method, without a scaling guarantee.\n\nThe quantum route repeats three steps: prepare a parametrized unitary-coupled-cluster (UCC) ansatz state, estimate ⟨H⟩ by measuring Pauli terms (quantum expectation estimation, QEE), and update the parameters classically with Nelder–Mead. The paper gives the QEE cost as O(|h_max|² M p^-2) repetitions at precision p per element, with coherence time O(1) per measurement (Results, QEE). An own derivation gives O(M²|h_max|²ε^-2) shots per energy evaluation at total precision ε. Each shot costs G_UCC + O(n) gates, where G_UCC is polynomial in n for a Trotterized UCC circuit. Construction is a polynomial-size Jordan–Wigner mapping plus per-iteration regeneration of the circuit parameters. The source gives no bound on either of two quantities: the number T of optimizer iterations, or the distance between the minimum over the ansatz and the true ground energy. The paper reports only empirical behaviour: about 100 measured points per Nelder–Mead run on a 2-qubit, 4×4 Hamiltonian (He–H+), with more than 96% of data points within chemical accuracy. It also notes that Nelder–Mead \"can fail\" in general. Independent results point the same way without settling the question. Training variational quantum algorithms is NP-hard in the worst case (Bittel–Kliesch, PRL 127, 120502). Barren plateaus are known for random ansätze (McClean et al. 2018, cited but not consulted). Electronic structure in a fixed basis is QMA-complete (O'Gorman et al., PRX Quantum 3, 020322). Under QMA ⊄ BQP, that last result makes it unlikely that any polynomial-time quantum procedure meets the contract on worst-case instances. So the quantum upper bound U_Q at the contract's accuracy is missing. Combined with the missing L_C, the matrix S ≥ L_C/U_Q cannot be applied, and neither can a ceiling U_C/L_Q. The only interface floors, input reading and an O(1)-word output, are negligible next to U_C, so they give no useful ceiling.\n\nThere is no designated oracle, so no query-model type is defined. Both type fields stay Not determined. No comparison is decided, so the limiting mechanism is Not applicable. The cost that blocks the account is specific to the quantum route: the iteration count T times per-iteration sampling of O(M²|h_max|²ε^-2) shots, plus the unbounded ansatz error. The nominal claims are \"exponential speedup over exact diagonalization\" (Introduction) and \"exponential advantage over known classical techniques\" for UCC (Discussion). Neither survives as a query-model or end-to-end type. The first compares one estimation of an expectation value for a given preparable state with a classical algorithm that solves the exact eigenvalue problem, so the outputs do not match. The second rests on the unproven premise that UCC states are hard to simulate classically. Neither accounts for the optimizer or for ansatz error. In addition, Lee et al. (Nat. Commun. 14, 1952 (2023)) find no evidence for a generic exponential quantum advantage in ground-state chemistry once state preparation and the scaling of classical heuristics are taken into account. Three pieces of evidence would sharpen the verdict: a bound on T(n, ε) and on the ansatz error for a defined instance family (giving U_Q), a cost analysis at chemical accuracy for the best classical heuristics, or a lower bound on classical cost valid on that family. The sub-task of estimating an expectation value and the comparison of coherence time against phase estimation are listed as candidate variants and were not given verdicts. This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V39-1",
+    "Algorithm": "Variational Quantum Eigensolver (VQE / 'quantum variational eigensolver' with quantum expectation estimation, UCC ansatz, Nelder–Mead optimizer), Peruzzo et al. 2014",
+    "Family": "Variational hybrid quantum–classical algorithms",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Estimate the ground-state energy E0 of an n-qubit Hamiltonian H = Σ_{i=1..M} h_i P_i (Pauli strings, M = poly(n)), e.g. a Jordan–Wigner-mapped molecular electronic Hamiltonian in a fixed basis.",
+    "Input access": "Explicit classical description of H (M coefficients and Pauli strings) in classical memory on both sides; the quantum side receives the coefficients and ansatz parameters only through controller-issued gates and uses them to choose measurement bases and weight the measured averages. No coherent oracle or QRAM is used.",
+    "Output and accuracy": "Classical scalar estimate Ê of E0 with |Ê − E0| ≤ ε, ε = chemical accuracy (≈1.6 mHa, absolute, fixed as n grows), success probability ≥ 2/3.",
+    "Quantum primitive / cost": "Per energy evaluation: S = O(M²|h_max|² ε^-2) shots (own derivation from the source's O(|h_max|² M p^-2) per-element bound), each costing G_UCC(n) + O(n) gates and measurements; T optimizer iterations (Nelder–Mead), each also regenerating the circuit parameters. T and the ansatz error min_θ⟨H⟩_θ − E0 are unbounded in the source, so no U_Q exists at the contract's accuracy.",
+    "Classical comparator / cost": "Exact diagonalization / FCI (named in the source as the only known exact method): U_C = O(2^{3n} poly(n)) by dense diagonalization (upper bound, selected implementation), or Lanczos with ~2^n·M work per iteration and a gap-dependent number of iterations. The best-known approximate heuristics (CCSD(T), DMRG, selected CI, AFQMC) have no guaranteed cost at chemical accuracy across the family, so the admissible best-known comparator is missing evidence. No L_C or L_bk.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the word-RAM + coprocessor reference machine. Specific route: VQE with UCC ansatz, term-wise QEE, Nelder–Mead. Instance family: Hamiltonians with poly(n) Pauli terms and polynomially bounded coefficients, fixed absolute ε, δ = 1/3, worst-case statistic over the family. Comparison scope: exact classical methods (upper bound only) and best-known heuristics (no cost analysis at this accuracy). Evidence: S1 (Results QEE, Methods), S2–S6.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The source claims an 'exponential speedup over exact diagonalization' (Introduction) and an 'exponential advantage over known classical techniques' with the UCC ansatz (Discussion). Neither survives as a query-model or end-to-end type. The first compares a single expectation-value estimate for a given efficiently preparable state with an exact eigenvalue solver, so the outputs do not match. Neither claim charges the optimizer iterations or bounds the ansatz error, so U_Q at the claimed accuracy is missing. The comparator is exact diagonalization rather than the best-known heuristics, and Lee et al. 2023 report no evidence for a generic exponential advantage in ground-state chemistry. The UCC-hardness statement is an unproven premise about classical simulability, not a proven bound.",
+    "Scientific cautions": "(1) VQE returns a variational upper bound min_θ⟨H⟩_θ ≥ E0. Its gap to E0 depends on the expressivity of the ansatz and is not bounded in the source. (2) Optimizer convergence is not guaranteed: the source notes that Nelder–Mead 'can fail'. Bittel–Kliesch prove worst-case NP-hardness of VQA training, and barren plateaus are known for random ansätze (S5, not consulted). (3) Electronic structure in a fixed basis is QMA-complete (S4), so under QMA ⊄ BQP no polynomial quantum procedure is expected to meet the contract on worst-case instances. This is a hypothesis-based caution, not a bound used here. (4) Demonstration scale: 2 qubits (4×4 Hamiltonian, He–H+), about 100 measured points per optimization run, 79 Hamiltonians in about 158 h. This gives no finite-size crossover data. (5) With absolute chemical accuracy fixed while molecules grow, the shot count scales as ε^-2 times the growth in M²|h_max|². Measurement grouping or importance sampling (not in the source) could reduce the M² factor. (6) Hardware noise and error mitigation are not costed. (7) The source's coherence-time advantage over phase estimation is a quantum-vs-quantum comparison and does not bear on the classical comparison.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1038/ncomms5213; arXiv:1304.3061",
+    "Speedup ceiling": "No useful ceiling established. No lower bound L_Q holds for all procedures beyond trivial input/output floors, and common-witness sensitivity for Proposition 2 is not established. Against U_C = O(2^{3n} poly n), these floors exclude nothing relevant.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (reference machine). Query model undefined: no designated oracle.",
+    "Type evidence": "There is no U_Q at the contract's accuracy (T and ansatz error are unbounded) and no L_C or L_bk, so S_E2E has neither a lower nor an upper bound beyond trivial ones, and g is undefined.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The source leaves precision p free and the instance family generic; the audit fixes absolute ε = chemical accuracy (constant in n), success probability ≥ 2/3, and instances with M = poly(n) Pauli terms and polynomially bounded |h_max|, with n qubits (spin orbitals) as the size parameter."
+   },
+   "taxonomy": {
+    "task_family": "Hamiltonian eigenvalue / ground-state energy estimation",
+    "subfamily": "Variational (heuristic) ground-state energy estimation with classical scalar output"
+   },
+   "nominal_claim": {
+    "statement": "Reconfigurable QPU 'efficiently calculates the expectation value of a Hamiltonian', giving 'an exponential speedup over exact diagonalization, the only known exact solution to the problem on a traditional computer'. The UCC ansatz is 'a concrete example where our approach provides an exponential advantage over known classical techniques'. The approach 'drastically reduces the coherence time requirements' compared with phase estimation.",
+    "source": "S1: Peruzzo et al. 2014, Introduction (third paragraph) and Discussion (second paragraph); Abstract",
+    "claimed_type": "Exponential (superpolynomial)",
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Ground-state energy estimation for an n-qubit Hamiltonian given as a weighted sum of M = poly(n) Pauli strings",
+    "claim_under_test": "VQE estimates E0 with exponentially less end-to-end work than the best applicable classical method (nominally exact diagonalization)",
+    "input": {
+     "classical": "Explicit list of M coefficients h_i (b-bit words) and Pauli strings (n symbols each) in RAM. Input size O(M(n + b)) bits. Molecular case: integrals O(n^4), mapped by Jordan–Wigner.",
+     "quantum": "Same explicit classical data. The controller issues ansatz gates with parameters θ, plus basis-change rotations for each Pauli term to be measured. No quantum data access."
+    },
+    "output": "Classical scalar energy estimate",
+    "accuracy": "Absolute additive error ε ≤ chemical accuracy (≈1.6 mHa ≈ 4.2 kJ/mol; the definition is not stated in the consulted text), fixed in n",
+    "reliability": "Success probability ≥ 2/3 (δ = 1/3)",
+    "instances": {
+     "N": "n = number of qubits (spin orbitals). Hilbert-space dimension 2^n.",
+     "family": "Hamiltonians with poly(n) Pauli terms; motivating case molecular electronic Hamiltonians in a fixed basis (the demonstration was He–H+ in a minimal basis, n = 2)",
+     "parameters_and_scaling": "M = poly(n) (O(n^4) for molecular Hamiltonians), varies with n. |h_max| is at most polynomial in n, with dependence left explicit. ε fixed. δ fixed. Number of ansatz parameters d = poly(n) for UCC (e.g. O(n^4) for UCCSD), varies with n. Optimizer iteration count T(n, ε) is unspecified and remains explicit. Output length O(1) words."
+    },
+    "workload": "M = 1 task (one Hamiltonian). Repetitions are the shots and optimizer iterations needed to meet ε and δ.",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations + logical gates/measurements). Query complexity not defined.",
+     "statistic": "Worst case over the instance family, expected cost for randomized parts"
+    },
+    "comparator": "Most competitive documented classical method at chemical accuracy. Guaranteed: exact diagonalization/FCI (upper bound). Best-known heuristics (CCSD(T), DMRG, selected CI, AFQMC): no guaranteed cost analysis at this accuracy across the family.",
+    "route": "VQE: UCC ansatz state preparation (Trotterized), term-wise Pauli measurement (QEE), classical Nelder–Mead optimization with restarts"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "Build sparse Hamiltonian representation from M Pauli terms: O(M n) word ops (case (iii), data-dependent, linear in input)",
+      "unit": "word operations",
+      "conditions": "Explicit input",
+      "evidence": "Own derivation"
+     },
+     "number_of_runs": "R_C = 1 (deterministic exact diagonalization)",
+     "cost_per_run": {
+      "expression": "Dense diagonalization O(2^{3n}) arithmetic ops on O(n + log(|h_max|/ε))-bit words; alternatively Lanczos with O(M 2^n) per iteration times a gap-dependent number of iterations; FCI restricted to the particle-number sector of dimension C(n, η)",
+      "unit": "word operations",
+      "conditions": "Arithmetic-model bound transferred to the reference machine with polylog precision overhead",
+      "evidence": "S1 names exact diagonalization as the only known exact classical solution. Cost expressions are an own derivation from standard dense linear algebra and are upper bounds for a selected implementation."
+     },
+     "postprocessing": "0",
+     "total": "U_C = O(2^{3n} poly(n)) (upper bound, selected implementation). No L_C. Heuristic methods (CCSD(T), DMRG, etc.): polynomial cost per run but no guaranteed accuracy across the family, so no admissible cost at the contract."
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Jordan–Wigner mapping and Pauli decomposition: O(M n) = poly(n) word ops (case (iii)). UCC circuit template generation: O(G_UCC) per iteration, because parameters change every iteration (the regenerate-per-iteration exception to case (ii), but polynomial)",
+      "unit": "word operations",
+      "conditions": "Explicit Hamiltonian data",
+      "evidence": "Own derivation. S1 Methods: the CPU computes the chip phases at each iteration."
+     },
+     "number_of_runs": "R_Q = T × S, where T = optimizer iterations (unbounded in the source; about 100 measured points per run empirically at n = 2) and S = shots per energy evaluation = O(M²|h_max|² ε^-2) (own derivation from S1's O(|h_max|² M p^-2) repetitions for per-element precision p, using independent term-wise estimation and Chebyshev/median amplification)",
+     "cost_per_run": {
+      "preparation": "G_UCC(n) gates to prepare |ψ(θ)⟩. Polynomial in n for a Trotterized UCC circuit (e.g. O(n^5) per Trotter step for UCCSD under Jordan–Wigner, own estimate/assumption). The Trotter error contribution is not analysed in the source.",
+      "primitive": "No separate primitive beyond the ansatz. Oracle calls are not applicable (no oracle); all gates are charged at implementation level.",
+      "measurement": "O(n) single-qubit basis rotations and n measurements per shot"
+     },
+     "postprocessing": "Per iteration: O(S n) word ops to aggregate outcomes into ⟨H⟩ and O(d) for the Nelder–Mead update. Total O(T(S n + d)).",
+     "total": "C_Q = poly(n) + T·[S·(G_UCC + O(n)) + O(S n + d + G_UCC)], with S = O(M²|h_max|²ε^-2). This is a valid upper bound on the work of the route for T iterations, but no bound on T or on the ansatz error ensures that the output meets ε, so U_Q at the contract is missing.",
+     "shared_dependencies": "Input reading O(M n) appears on both sides and is charged once per side. Circuit-parameter regeneration is charged to construction per iteration, not again to the primitive. Shot aggregation is charged to postprocessing only."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Exponential end-to-end speedup for ground-state energy at chemical accuracy",
+     "comparator": "Exact diagonalization/FCI (upper bound) and best-known heuristics (no cost at contract accuracy)",
+     "L_C": null,
+     "U_C": "O(2^{3n} poly n), upper bound, selected implementation (own derivation, S1 names the method)",
+     "L_Q": "Trivial input/output floors only. No lower bound valid for every procedure is established.",
+     "U_Q": null,
+     "inequality_for_S": "None applicable: S ≥ L_C/U_Q needs both L_C and U_Q, and S ≤ U_C/L_Q is vacuous with trivial L_Q.",
+     "propositions_used": [
+      "Evidence-to-claim matrix (upper guarantees alone or partially specified costs → Indeterminate)",
+      "Proposition 1 (considered; no nontrivial L_in/L_out)"
+     ],
+     "scope": "Specific VQE route; instances with poly(n) Pauli terms; fixed ε; worst case",
+     "assumptions": [
+      "Explicit classical Hamiltonian input on both sides",
+      "Absolute chemical accuracy fixed in n",
+      "No noise or error-mitigation costs charged"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "None established",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The quantum route has no proven upper bound at the required accuracy: the iteration count and the ansatz error are unbounded (S1 reports only empirical Nelder–Mead behaviour at n = 2). On the classical side there is no lower bound and no best-known certificate. With neither L_C nor U_Q, the speedup ratio cannot be bounded in either direction. The end-to-end comparison is therefore Indeterminate."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "Not applicable (no designated oracle)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not defined",
+     "propositions_used": [],
+     "scope": "No oracle model is defined in the source",
+     "assumptions": [],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source defines no oracle, so there is no query-complexity comparison. The type stays Not determined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (Jordan–Wigner mapping, per-iteration parameter regeneration)",
+      "cost": "poly(n) + T·O(G_UCC)",
+      "S_j": "Not determined (T unbounded)"
+     },
+     {
+      "name": "Loading/ansatz preparation across all shots",
+      "cost": "T·S·G_UCC, S = O(M²|h_max|²ε^-2)",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Measurement/extraction (readout repetitions)",
+      "cost": "T·S·O(n)",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Classical postprocessing and optimizer",
+      "cost": "T·O(S n + d)",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "Ansatz preparation across all shots and iterations, T·S·G_UCC, for any fixed T. Not comparable with C_C because T and the accuracy guarantee are missing.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "The blocking cost is route-specific: optimizer iteration count and ansatz error (no accuracy guarantee) and readout repetitions S ∝ ε^-2.",
+     "Classical competition from heuristics (CCSD(T), DMRG, selected CI) is reported in S2 but has no cost analysis at the contract's accuracy.",
+     "Worst-case QMA-completeness (S4) suggests no efficient procedure exists on either side for worst-case instances."
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Peruzzo, J. McClean, P. Shadbolt, M.-H. Yung, X.-Q. Zhou, P. J. Love, A. Aspuru-Guzik, J. L. O'Brien, 'A variational eigenvalue solver on a photonic quantum processor', Nat. Commun. 5, 4213 (2014)",
+     "identifier": "doi:10.1038/ncomms5213; arXiv:1304.3061; PMC4124861",
+     "locator": "Abstract; Introduction (third paragraph: 'exponential speedup over exact diagonalization'); Results, QEE (O(|h_max|² M p^-2) repetitions, O(1) coherence time, 'quadratically worse' in precision than QPE); Results, QVE (UCC ansatz, Rayleigh–Ritz); Discussion (second paragraph: 'exponential advantage over known classical techniques', 40–50 qubits); Methods (Nelder–Mead, about 100 points per run, 79 Hamiltonians in about 158 h)",
+     "result": "Defines the algorithm, the nominal claims, the measurement-cost scaling and the empirical demonstration (2 qubits, He–H+, more than 96% of data within chemical accuracy)",
+     "status": "Provided and consulted (arXiv abstract page and PMC full text; the Nature page redirected to an authentication step and the PDF was not machine-readable)"
+    },
+    {
+     "id": "S2",
+     "reference": "S. Lee, J. Lee, H. Zhai, Y. Tong, et al., G. K.-L. Chan, 'Evaluating the evidence for exponential quantum advantage in ground-state quantum chemistry', Nat. Commun. 14, 1952 (2023)",
+     "identifier": "doi:10.1038/s41467-023-37587-6; arXiv:2208.02199",
+     "locator": "Abstract/conclusion (verified via search summary only)",
+     "result": "No evidence found for generic exponential quantum advantage in ground-state energy estimation across chemical space; classical heuristics are competitive; polynomial speedups remain plausible",
+     "status": "Not provided; consulted via search-result summary only (full text not fetched)"
+    },
+    {
+     "id": "S3",
+     "reference": "L. Bittel, M. Kliesch, 'Training variational quantum algorithms is NP-hard', Phys. Rev. Lett. 127, 120502 (2021)",
+     "identifier": "doi:10.1103/PhysRevLett.127.120502; arXiv:2101.07267",
+     "locator": "Abstract (via search summary)",
+     "result": "Classical optimization in VQAs is NP-hard in the worst case, even for logarithmically many qubits or free fermions",
+     "status": "Not provided; consulted via search-result summary only"
+    },
+    {
+     "id": "S4",
+     "reference": "B. O'Gorman, S. Irani, J. Whitfield, B. Fefferman, 'Intractability of electronic structure in a fixed basis', PRX Quantum 3, 020322 (2022)",
+     "identifier": "doi:10.1103/PRXQuantum.3.020322; arXiv:2103.08215",
+     "locator": "Abstract (via search summary)",
+     "result": "Electronic structure in a fixed single-particle basis with fixed electron number is QMA-complete; the Hartree–Fock energy is NP-complete",
+     "status": "Not provided; consulted via search-result summary only"
+    },
+    {
+     "id": "S5",
+     "reference": "J. R. McClean, S. Boixo, V. N. Smelyanskiy, R. Babbush, H. Neven, 'Barren plateaus in quantum neural network training landscapes', Nat. Commun. 9, 4812 (2018)",
+     "identifier": "doi:10.1038/s41467-018-07090-4",
+     "locator": null,
+     "result": "Exponentially vanishing gradients for sufficiently random parametrized circuits (route-specific caution)",
+     "status": "Cited from background knowledge; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "J. Kempe, A. Kitaev, O. Regev, 'The complexity of the local Hamiltonian problem', SIAM J. Comput. 35(5), 1070–1097 (2006)",
+     "identifier": null,
+     "locator": null,
+     "result": "2-local Hamiltonian ground-energy estimation is QMA-complete",
+     "status": "Cited from background knowledge; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "U_Q (quantum upper bound at the contract's accuracy)",
+     "reason": "Neither the number of optimizer iterations T(n, ε) nor the gap between the UCC variational minimum and E0 is bounded in S1",
+     "evidence_needed": "A convergence bound for the optimizer and an ansatz-error bound (or a guaranteed-overlap instance family) for a defined Hamiltonian family"
+    },
+    {
+     "field": "L_C or L_bk (classical lower bound / best-known certificate)",
+     "reason": "No unconditional classical lower bound exists. Best-known heuristics (CCSD(T), DMRG, selected CI, AFQMC) lack tight cost analyses at chemical accuracy across the family.",
+     "evidence_needed": "A published tight cost of the best-known classical method at fixed absolute chemical accuracy on the same family, or a lower bound valid for the admissible class"
+    },
+    {
+     "field": "Shot-count constant and grouping",
+     "reason": "S1 gives only the per-element scaling O(|h_max|² M p^-2). The total-energy-precision shot count used here is an own derivation.",
+     "evidence_needed": "A measurement-cost analysis at chemical accuracy (term grouping, variance bounds) for molecular Hamiltonians"
+    },
+    {
+     "field": "G_UCC and Trotter error",
+     "reason": "S1 asserts efficient preparation of UCC states but gives no gate count or Trotter error budget",
+     "evidence_needed": "A gate-count and error analysis of the UCC circuit at the stated accuracy"
+    },
+    {
+     "field": "Noise and error-mitigation cost",
+     "reason": "The demonstration was on a noisy photonic device; mitigation overhead is not costed",
+     "evidence_needed": "A logical-level cost or a fault-tolerance overhead model"
+    },
+    {
+     "field": "Definition of chemical accuracy",
+     "reason": "Not stated in the consulted text",
+     "evidence_needed": "The supplementary material of S1"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V39-1",
+   "field": "Output",
+   "change": "Replace ground-state energy with estimation of ⟨ψ(θ)|H|ψ(θ)⟩ for a given UCC parameter vector θ (the QEE subroutine that carries S1's 'exponential speedup over exact diagonalization' statement), with classical comparator = classical simulation of the same circuit (state vector, tensor networks).",
+   "expected_effect": "The quantum side gains a polynomial upper bound U_Q = O(M²|h_max|²ε^-2 (G_UCC + n)). The classical best-known cost is exponential for general circuits. The comparison would likely rest on a named complexity premise: BQP-hardness of estimating expectation values of polynomial-size circuits, or classical hardness of UCC states specifically (unproven)."
+  },
+  {
+   "based_on": "V39-1",
+   "field": "Comparator",
+   "change": "Replace exact diagonalization with the best-known classical heuristics (CCSD(T), DMRG, selected CI, AFQMC) analysed empirically in Lee et al. 2023",
+   "expected_effect": "Classical cost becomes polynomial on many molecular families where these heuristics reach chemical accuracy. This would narrow or remove any exponential gap (classical competition)."
+  },
+  {
+   "based_on": "V39-1",
+   "field": "Instances",
+   "change": "Restrict to Hamiltonian families with a guaranteed ansatz error ≤ ε/2 and a provably convergent optimizer (or with guaranteed initial-state overlap)",
+   "expected_effect": "Would supply U_Q = poly(n)·ε^-2·T for the route and enable a comparison. A verdict would still require a classical lower bound or a best-known certificate."
+  },
+  {
+   "based_on": "V39-1",
+   "field": "Route",
+   "change": "Replace the VQE optimizer loop with quantum phase estimation from a prepared reference state with overlap γ",
+   "expected_effect": "U_Q = poly(n)·ε^-1·γ^-2 (or γ^-1 with amplitude amplification), giving a proven upper bound conditional on γ. The source itself notes that QPE needs more coherent depth but has ε^-1 rather than ε^-2 precision scaling."
+  },
+  {
+   "based_on": "V39-1",
+   "field": "Accuracy",
+   "change": "Let absolute ε scale with system size (e.g. ε fixed per atom, so the total tolerance grows with n), or require ε = 1/poly(n)",
+   "expected_effect": "The shot count S ∝ ε^-2 changes polynomially. Under ε = 1/poly(n), readout repetitions grow and the comparison becomes more parameter-sensitive (unfavorable scaling)."
+  },
+  {
+   "based_on": "V39-1",
+   "field": "Resource",
+   "change": "Measure coherence time / circuit depth per run (S1's claimed advantage over QPE) instead of end-to-end work",
+   "expected_effect": "This is a quantum-versus-quantum comparison (QEE needs O(1) coherence per measurement against O(1/p) for QPE). It is outside the classical comparison scope unless a classical comparator is defined for the depth-restricted model."
+  }
+ ]
+}

@@ -1,0 +1,315 @@
+{
+ "written_assessment": "V80-1: Quantum spectral method of Childs and Liu for time-dependent linear ODEs (source contract with a classical readout interface; LLM assessment pending human review)\n\nVerdict: Advantage under a named hypothesis, of type (a), a standard complexity hypothesis: BQP ⊄ BPP. The task is the initial value problem dx/dt = A(t)x + f(t) on [0, T] with x(t) ∈ C^d. A(t) is s-sparse and analytic in t, and has a uniformly bounded eigenvector condition number κ_V. Its eigenvalues satisfy Re λ ≤ 0. Each side receives a classical description: poly(log d)-size circuits for the entries of A(t) and for γ and f(t). The resource is end-to-end logical work on the reference machine, taken as the worst case over the instance family. The comparator is the best documented classical method: deterministic time-marching or spectral (Chebyshev) integration on the full d-dimensional vector, followed by an explicit evaluation of the observable. The source (Childs and Liu, CMP 375, 1427 (2020); arXiv:1901.00961, consulted through ar5iv) defines the output as a quantum state that is ε-close in ℓ2 to x(T)/‖x(T)‖ and is flagged on success with probability Ω(1). Theorem 1 (§8) bounds the query complexity by O(κ_V s‖A‖T q · polylog(κ_V s‖A‖g′T/(εg))). The gate complexity is larger by a factor poly(log(κ_V d s‖A‖g′T/ε)), and the oracles O_A, O_x and O_f are charged as queries. The source's explicit improvement is quantum against quantum: precision dependence improves from poly(1/ε) (Berry 2014) to poly(log 1/ε) for time-dependent coefficients. The comparison with classical computation is only implied: the poly(log d) cost, and the statement in §1 that such outputs \"appear capable of producing useful information that cannot be efficiently computed classically.\" Under rule 1(d), record 1 therefore fixes the minimal classical interface as audit promises:\n- classical input descriptions in place of the coherent oracles;\n- a classical readout ⟨x(T)|O|x(T)⟩/‖x(T)‖² for an efficiently measurable observable O with ‖O‖ ≤ 1, to additive error ε_o with failure probability δ.\n\nRecord 1 also restricts the regime: s, κ_V, ‖A‖T, q, g′/g and 1/ε_o are all at most poly(log d). These are parameters the source leaves free, and they decide the comparison.\n\nWith these interfaces, the quantum account is as follows. Construction compiles the oracle circuits from their poly(log d)-size descriptions (case ii), and Lemma 6 prepares the right-hand-side state with O(mn) gates and queries. Each run costs Theorem 1's query count times the per-query oracle implementation cost G_A + G_x + G_f = poly(log d), plus the QLSA (quantum linear-system algorithm) gate overhead and an O(polylog d) measurement of O. The ℓ2 state error contributes at most 2ε_s to the observable. Taking ε_s = ε_o/4 and using sampling gives R_Q = O(ε_o^-2 log(1/δ)) runs, or O(ε_o^-1) with amplitude estimation. In the restricted regime the total is poly(log d). The classical side must handle vectors of length d. Explicit integration costs Õ(s·d·‖A‖T) word operations, up to polylogarithmic precision factors. This bound is an own derivation from standard methods, not a published L_bk, and no unconditional classical lower bound exists for this explicit-description model. The favorable comparison rests on hardness. The source states (§1) that Hamiltonian simulation is the special case with A anti-Hermitian and f = 0. In that case κ_V = 1 and q = 1, and rescaling time so that ‖A‖ ≤ 1 bounds g′ by ‖γ‖ (own check). Childs (PRL 102, 180501 (2009); abstract consulted) shows that a continuous-time quantum walk on a low-degree graph can encode any quantum computation. A classical poly(log d)-time readout algorithm for the restricted family would therefore decide BQP languages in BPP. The supported statement is a limsup, hypothesis-qualified superpolynomial separation in end-to-end work. The query-model and end-to-end types stay \"Not determined\", because no classical lower bound certifies them. The limiting-mechanism label is None.\n\nSeveral costs limit the scope of this conclusion:\n- **Readout repetitions.** The output interface charges O(ε_o^-2) repetitions, or O(ε_o^-1) with coherent amplitude estimation. These swamp the source's distinctive poly(log 1/ε) state precision, so the precision gain does not survive as an end-to-end advantage for observable estimation.\n- **Instance parameters.** q, κ_V and ‖A‖T enter linearly. The source argues (§8) that the dependence on q cannot be removed substantially unless BQP = PP. Strongly dissipative instances with exponentially large q therefore leave the restricted regime. In that case the quantum cost can exceed the classical poly(d) cost, which is an unfavorable-scaling mechanism.\n- **Explicit-data input.** If A, γ and f were supplied as explicit arrays rather than succinct circuits, Propositions 2 and 3 would charge Ω(d) reads to every procedure. The comparison would then fall to at most a polylogarithmic ceiling.\n- **State-preparation norms.** Lemma 6 assumes that ‖γ‖ and ‖f(t_l)‖ are known. The family is therefore restricted to inputs whose norms and preparation circuits are efficiently computable.\n\nFurther evidence would sharpen the record: a published classical cost analysis for time-dependent sparse ODE observable estimation, an explicit oracle-implementation account, and a reduction that covers the dissipative, non-normal part of the family rather than only its unitary special case. These items are listed as missing data and candidate variants.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V80-1",
+    "Algorithm": "Quantum spectral method for linear differential equations (Childs & Liu 2020): Chebyshev-spectral discretization in time, the global linear system solved with the high-precision QLSA (quantum linear-system algorithm), and amplitude amplification of the success flag; initial value problem with time-dependent A(t), f(t) (Theorem 1)",
+    "Family": "Differential equations / quantum linear-systems applications",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Solve dx/dt = A(t)x + f(t), x(0) = γ, on [0, T], with x ∈ C^d, and return an estimate of ⟨x(T)|O|x(T)⟩/‖x(T)‖² for an efficiently measurable observable O (‖O‖ ≤ 1). This is the classical readout interface fixed as an audit promise for the source's quantum-state output.",
+    "Input access": "Classical description of poly(log d)-size circuits computing the locations and values of the nonzero entries of the s-sparse A(t), and the entries and norms of γ and f(t). The quantum side compiles these into the oracles O_A, O_x and O_f; the classical side evaluates them as subroutines.",
+    "Output and accuracy": "A classical estimate of the observable to additive error ε_o with failure probability δ. The quantum route uses the Theorem 1 state, which is ε_s-close in ℓ2 to x(T)/‖x(T)‖, with ε_s = ε_o/4, followed by sampling or amplitude estimation.",
+    "Quantum primitive / cost": "Theorem 1 bounds the queries per state by O(κ_V s‖A‖T q · polylog(κ_V s‖A‖g′T/(ε_s g))), including amplification to Ω(1) success. The gate count adds a factor poly(log(κ_V d s‖A‖g′T/ε_s)), plus the per-query oracle implementation cost poly(log d). Readout needs O(ε_o^-2 log 1/δ) repetitions, or O(ε_o^-1) with amplitude estimation. In the restricted regime the total is poly(log d).",
+    "Classical comparator / cost": "Best documented: deterministic explicit time-marching or Chebyshev spectral integration on the full d-dimensional vector, then direct evaluation of the observable. U_C = Õ(s d ‖A‖T · polylog(κ_V q/ε_o)) word operations; this is an own derivation from standard methods (upper bound for a selected implementation). No published L_bk and no unconditional lower bound.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work, worst case over the instance family. The restricted family has s, κ_V, ‖A‖T, q, g′/g and 1/ε_o at most poly(log d), and succinct (circuit) descriptions of A, γ and f. The premise is (a) BQP ⊄ BPP. Hardness transfers through the source-stated special case (A anti-Hermitian, f = 0 is Hamiltonian simulation) and the published universality of continuous-time quantum walk on low-degree graphs (Childs 2009). This is a limsup, hypothesis-qualified statement against all classical polynomial-time procedures in log d.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The source's explicit claim is quantum against quantum: complexity poly(log d, log 1/ε) and an exponential improvement in ε-dependence over Berry 2014 for time-dependent ODEs. The advantage over classical computation is only implied. Under a classical readout, the poly(log 1/ε) state precision does not survive end to end, because readout costs Ω(1/ε_o) to Ω(1/ε_o²). The exponential dependence on dimension survives only under BQP ⊄ BPP and only in the polylogarithmic-parameter regime. Sources of the discrepancy: contract (output interface) and varying parameters (q, κ_V, ‖A‖T).",
+    "Scientific cautions": "(1) The cost is linear in q; §8 argues that removing this dependence would imply BQP = PP, so dissipative instances with large q leave the regime. (2) κ_V and g′ enter. g′ is a maximum over all derivative orders and is finite only after rescaling so that ‖A‖ ≤ 1 per unit time (own check). (3) Lemma 6 assumes that ‖γ‖ and ‖f(t_l)‖ are known; computing them for general data could cost Ω(d). (4) The hardness reduction covers only the unitary special case; no hardness is shown for the non-normal or dissipative part of the family. (5) With explicit-array input, Ω(d) loading applies to every procedure (Propositions 2 and 3). (6) The paper's text is inconsistent about the amplification step count (O(q/√n) against O(q/n)), which does not affect the polylog regime. (7) The classical upper bound is an own derivation and does not certify L_bk.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1007/s00220-020-03699-z; arXiv:1901.00961",
+    "Speedup ceiling": "No nontrivial ceiling is established. A trivial ceiling is S_E2E ≤ U_C/L_Q = Õ(s d ‖A‖T)/Ω(‖A‖T) = Õ(s d) for the anti-Hermitian subclass, using the quantum no-fast-forwarding lower bound Ω(T) cited by the source (query model).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (word-RAM plus quantum coprocessor), worst case over instances; hypothesis-qualified",
+    "Type evidence": "Under BQP ⊄ BPP, no classical algorithm runs in poly(log d) time on the restricted family, while U_Q = poly(log d); this gives a superpolynomial separation in the limsup sense only. No classical lower bound exists, so g is not certified; the query and end-to-end types remain Not determined.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The source's quantum-state output and coherent oracles are replaced by a classical observable readout (additive ε_o) and succinct classical circuit descriptions, and the parameters s, κ_V, ‖A‖T, q, g′/g and 1/ε_o are fixed to poly(log d)."
+   },
+   "taxonomy": {
+    "task_family": "Differential equations (linear-algebra-based solvers; quantum-state output with classical readout)",
+    "subfamily": "Linear ODE initial value problem with time-dependent coefficients; observable estimation"
+   },
+   "nominal_claim": {
+    "statement": "Quantum algorithm for time-dependent initial and boundary value problems with complexity poly(log d, log(1/ε)); improves the ε-dependence for time-dependent linear ODEs from poly(1/ε) (Berry 2014) to poly(log 1/ε). The introduction states that such outputs 'appear capable of producing useful information that cannot be efficiently computed classically'.",
+    "source": "Childs & Liu, CMP 375, 1427–1457 (2020), abstract, §1, Theorem 1 (§8), §10",
+    "claimed_type": "Exponential improvement in precision dependence over prior quantum algorithms; implied exponential dimension advantage (poly log d) over classical, with no explicit classical speedup type",
+    "claimed_resource": "Query complexity, with gate complexity larger by a polylogarithmic factor"
+   },
+   "contract": {
+    "task": "Initial value problem dx/dt = A(t)x + f(t), x(0) = γ, t ∈ [0, T]; estimate ⟨x(T)|O|x(T)⟩/‖x(T)‖²",
+    "claim_under_test": "Quantum end-to-end logical work poly(log d) against classical poly(d) for observable readout of the normalized solution",
+    "input": {
+     "classical": "Succinct circuits computing the nonzero entries of A(t) (s per row or column), the entries of γ and f(t), and their norms; evaluated as subroutines",
+     "quantum": "The same descriptions, compiled into the oracles O_A(t), O_x and O_f(t) of Problem 1; the cost of each oracle call is charged at its circuit implementation, poly(log d)"
+    },
+    "output": "Classical real number estimating the normalized observable (readout conversion from the source's quantum state, as an audit promise)",
+    "accuracy": "Additive error ε_o in the observable, with ‖O‖ ≤ 1; the quantum state error is ε_s ≤ ε_o/4 in ℓ2",
+    "reliability": "Success probability at least 1 − δ, with δ a fixed constant below 1/2 or boosted by O(log 1/δ) repetitions",
+    "instances": {
+     "N": "d (system dimension); log d = number of data qubits",
+     "family": "A(t) is s-sparse, entries C^∞ (analytic, as needed for spectral convergence) in t, diagonalizable as A = VΛV^{-1}, Re λ_i(t) ≤ 0, max_t κ(V(t)) = κ_V; γ and f have efficiently computable norms and preparation circuits",
+     "parameters_and_scaling": "s, κ_V, ‖A‖T, q = max_t‖x(t)‖/‖x(T)‖, g′/g and 1/ε_o are all at most poly(log d) (audit restriction); m = O(‖A‖T) time intervals; truncation order n = O(log Ω/log log Ω) = polylog; QLSA condition number κ_L = O(κ_V (m+p) n^{3.5}) (Lemma 4); M = 1"
+    },
+    "workload": "One instance, one observable (M = 1); R_Q readout repetitions included",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations plus logical gates and measurements)",
+     "statistic": "Worst case over admissible instances (expected cost for the randomized quantum route)"
+    },
+    "comparator": "Best documented classical: deterministic time-marching or Chebyshev spectral integration of the full vector, then evaluation of the observable (cited classical spectral-method literature; cost bound derived in this assessment)",
+    "route": "Childs–Liu spectral method (Theorem 1) with the CKS 2017 high-precision QLSA, amplitude amplification of the success flag, and a readout of O by sampling or amplitude estimation"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Rule 1(d): minimal classical interface fixed as an audit promise"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii) is trivial here: the classical side uses the succinct descriptions directly; allocating d words of memory costs O(d)",
+     "number_of_runs": "R_C = 1 (deterministic)",
+     "cost_per_run": "Õ(s d ‖A‖T · polylog(1/ε_o)) word operations: O(‖A‖T) subintervals with polylog Chebyshev or Taylor order, each needing O(polylog) sparse matrix-vector products costing O(s d · G_A) where G_A = poly(log d); word length O(log(κ_V q d/ε_o)). Own derivation from standard methods [S5]; upper bound for a selected implementation",
+     "postprocessing": "O(s_O d) to evaluate ⟨x|O|x⟩/‖x‖² for a sparse O",
+     "total": "U_C = Õ(s d ‖A‖T) · poly(log d, log 1/ε_o) = poly(d) in the restricted regime; no published lower bound (L_C and L_bk missing)"
+    },
+    "quantum": {
+     "construction": "Case (ii): compile O_A, O_x and O_f from poly(log d)-size descriptions in nearly linear time, absorbed. Case (iii): the norms ‖γ‖ and ‖f(t_l)‖ required by Lemma 6 are assumed efficiently computable (audit promise); otherwise they could cost Ω(d)",
+     "number_of_runs": "R_Q = O(ε_o^-2 log 1/δ) by sampling, or O(ε_o^-1 log 1/δ) with amplitude estimation on the flagged unitary",
+     "cost_per_run": {
+      "preparation": "Lemma 6: O(mn) gates and queries to O_x and O_f to prepare the right-hand-side state |B⟩, with each query costing poly(log d)",
+      "primitive": "QLSA on the linear system L of dimension (m+p+1)d(n+1): O(κ_V s‖A‖T q · polylog(κ_V s‖A‖g′T/(ε_s g))) queries to O_A, including the amplification by O(q) (Theorem 1), times the oracle implementation cost poly(log d), plus a gate overhead factor poly(log(κ_V d s‖A‖g′T/ε_s)). Oracle calls are charged at their implementation cost",
+      "measurement": "Measure the time and Chebyshev registers to obtain the success flag (already amplified), then measure O on the data register: poly(log d) gates for a Pauli or computational-basis observable"
+     },
+     "postprocessing": "O(R_Q) classical operations to average the outcomes",
+     "total": "U_Q = O(ε_o^-2 log(1/δ) · κ_V s ‖A‖T q · poly(log d, log(1/ε_o), log g′/g)) = poly(log d) in the restricted regime; shared dependencies: the oracle cost poly(log d) is counted once per query, and the amplification is inside Theorem 1, not repeated in R_Q"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end logical work: quantum poly(log d) against classical for observable readout",
+     "comparator": "All classical polynomial-time procedures (under the hypothesis); best documented: full-vector integration Õ(s d ‖A‖T)",
+     "L_C": null,
+     "U_C": "Õ(s d ‖A‖T) · polylog (own derivation, upper bound, selected implementation)",
+     "L_Q": "Ω(‖A‖T) queries for the anti-Hermitian subclass (no-fast-forwarding, cited by the source as [6]; query model)",
+     "U_Q": "O(ε_o^-2 κ_V s‖A‖T q · poly(log d, log 1/ε_o)) = poly(log d)",
+     "inequality_for_S": "No certified lower ratio; under BQP ⊄ BPP, every classical algorithm has cost superpolynomial in log d on infinitely many instances of the restricted family, while U_Q = poly(log d)",
+     "propositions_used": [
+      "Evidence matrix: upper bounds alone give Indeterminate unless a named premise is used",
+      "Named hypothesis (a): BQP ⊄ BPP, via the source-stated Hamiltonian-simulation special case and the universality of quantum walk (Childs 2009)"
+     ],
+     "scope": "Restricted family with polylogarithmic parameters and succinct input; worst case; limsup",
+     "assumptions": [
+      "BQP ⊄ BPP",
+      "Efficiently computable oracle circuits and state-preparation norms",
+      "Efficiently measurable O"
+     ],
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "Trivial Õ(s d) only",
+     "type": "Superpolynomial (hypothesis-qualified; certified type Not determined)",
+     "g": null,
+     "k": null,
+     "justification": "The restricted family contains sparse Hamiltonian simulation with κ_V = q = 1 and f = 0 (source §1). Childs 2009 encodes any quantum circuit into a quantum walk on a low-degree graph, so estimating an output observable to 1/poly(log d) accuracy is BQP-hard. A classical poly(log d) algorithm would put BQP in BPP. The quantum route achieves poly(log d) by Theorem 1 plus readout repetitions. No unconditional classical lower bound exists, so the result stays hypothesis-qualified."
+    },
+    {
+     "claim": "Query model (oracle calls to O_A, O_x, O_f)",
+     "comparator": "Not defined in record 1: the classical side receives succinct descriptions, not a black box",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": "Ω(‖A‖T) (no-fast-forwarding, anti-Hermitian subclass)",
+     "U_Q": "O(ε_o^-2 κ_V s‖A‖T q polylog(...)) queries",
+     "inequality_for_S": "Not applicable",
+     "propositions_used": [],
+     "scope": "Source query model",
+     "assumptions": [
+      "Black-box oracles"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source gives quantum query bounds only. A classical query lower bound for a black-box version would need a separate contract (see candidate variants, e.g. glued-trees instances)."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (oracle compilation, norm computation)",
+      "cost": "poly(log d) under the audit promise",
+      "S_j": "poly(d)/poly(log d)"
+     },
+     {
+      "name": "State preparation (Lemma 6), all runs",
+      "cost": "O(R_Q · mn · poly(log d))",
+      "S_j": "superpolynomial in log d (hypothesis-qualified)"
+     },
+     {
+      "name": "QLSA primitive including oracle implementation and amplification, all runs",
+      "cost": "O(R_Q · κ_V s‖A‖T q · poly(log d, log 1/ε_s))",
+      "S_j": "superpolynomial in log d (hypothesis-qualified)"
+     },
+     {
+      "name": "Readout measurement and repetitions",
+      "cost": "R_Q = O(ε_o^-2), multiplying the per-run cost",
+      "S_j": "enters as a multiplicative factor; polylogarithmic in the restricted regime"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(R_Q)",
+      "S_j": "poly(d)/poly(log d)"
+     }
+    ],
+    "dominant_component": "QLSA primitive (κ_V s‖A‖T q · polylog queries times poly(log d) per oracle call) multiplied by R_Q readout repetitions; compared with the classical Õ(s d ‖A‖T)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None for the supported hypothesis-qualified advantage",
+     "Readout repetitions (route-specific interface) erase the poly(log 1/ε) precision gain end to end",
+     "Unfavorable scaling if q, κ_V or ‖A‖T grow polynomially in d",
+     "Shared-interface bottleneck if the input is supplied as explicit arrays (candidate variant)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. M. Childs, J.-P. Liu, Quantum spectral methods for differential equations, Commun. Math. Phys. 375(2), 1427–1457 (2020)",
+     "identifier": "doi:10.1007/s00220-020-03699-z; arXiv:1901.00961",
+     "locator": "Problem 1 (§3); Lemma 4 (§5, κ_L bound); Lemma 5 (§6, success probability); Lemma 6 (§7, state preparation O(mn)); Theorem 1 and Corollary 1 (§8); Theorem 2 (§9, BVP); §1 (Hamiltonian simulation special case, classical remark); §10 (comparisons, open problems)",
+     "result": "Quantum query and gate bounds, assumptions, output definition, nominal claim",
+     "status": "Provided and consulted (arXiv abstract page and full text via ar5iv; the Springer page was not accessible)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. M. Childs, Universal computation by quantum walk, Phys. Rev. Lett. 102, 180501 (2009)",
+     "identifier": "doi:10.1103/PhysRevLett.102.180501; arXiv:0806.1972",
+     "locator": "Abstract",
+     "result": "Continuous-time quantum walk on a low-degree graph (a sparse 0/1 Hamiltonian) can implement any quantum computation; supports the BQP-hardness of the anti-Hermitian special case",
+     "status": "Consulted (abstract only; degree bound and details of the reduction not verified)"
+    },
+    {
+     "id": "S3",
+     "reference": "D. W. Berry, High-order quantum algorithm for solving linear differential equations, J. Phys. A 47, 105301 (2014)",
+     "identifier": "arXiv:1010.2745",
+     "locator": "As cited in S1 §1, §10",
+     "result": "Prior quantum algorithm with poly(1/ε) dependence",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "S4",
+     "reference": "D. W. Berry, A. M. Childs, A. Ostrander, G. Wang, Quantum algorithm for linear differential equations with exponentially improved dependence on precision, Commun. Math. Phys. 356, 1057 (2017)",
+     "identifier": "arXiv:1701.03684",
+     "locator": "As cited in S1 §1",
+     "result": "poly(log 1/ε) for time-independent ODEs",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "S5",
+     "reference": "Classical spectral-method literature cited by S1 (e.g., Gottlieb–Orszag; spectral convergence theory)",
+     "identifier": null,
+     "locator": "S1 §1–§2",
+     "result": "Exponential convergence of spectral methods for smooth solutions; basis for the classical upper bound derived in this assessment",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "S6",
+     "reference": "A. M. Childs, R. Kothari, R. D. Somma, Quantum algorithm for systems of linear equations with exponentially improved dependence on precision, SIAM J. Comput. 46, 1920 (2017)",
+     "identifier": "arXiv:1511.02306",
+     "locator": "As used in S1 §8",
+     "result": "High-precision QLSA used by the route",
+     "status": "Seen cited only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical L_C / L_bk",
+     "reason": "No unconditional or procedure-specific published classical lower bound for this contract",
+     "evidence_needed": "A published cost analysis of the best classical method (tight cost) for time-dependent sparse ODE observable estimation, or an unconditional lower bound in a query version of the contract"
+    },
+    {
+     "field": "Hardness for the non-normal or dissipative part of the family",
+     "reason": "The reduction covers only the unitary special case",
+     "evidence_needed": "A published BQP-hardness or classical-hardness result for dissipative linear ODEs with q, κ_V at most polylog"
+    },
+    {
+     "field": "Oracle implementation cost",
+     "reason": "S1 charges O_A, O_x and O_f as black-box queries",
+     "evidence_needed": "Explicit gate counts for the oracle circuits and for computing the norms ‖γ‖ and ‖f(t_l)‖ for the admissible family"
+    },
+    {
+     "field": "Amplification step count",
+     "reason": "S1 is internally inconsistent (O(q/√n) against O(q/n))",
+     "evidence_needed": "Corrected statement from the authors or a reanalysis"
+    },
+    {
+     "field": "Details of the reduction in S2",
+     "reason": "Only the abstract was consulted",
+     "evidence_needed": "Full text: degree bound, evolution time, and output-probability gap of the encoding"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V80-1",
+   "field": "Comparator",
+   "change": "Replace the classical comparator with the prior quantum algorithms Berry 2014 (finite difference, poly(1/ε)) and Berry et al. 2017 (time-independent, poly(log 1/ε)); this is the source's explicit quantum-versus-quantum claim",
+   "expected_effect": "Exponential improvement in ε-dependence relative to Berry 2014 for the quantum-state output in queries; not a quantum-versus-classical advantage"
+  },
+  {
+   "based_on": "V80-1",
+   "field": "Output",
+   "change": "Keep the source's literal output (a quantum state ε-close in ℓ2) with no classical readout",
+   "expected_effect": "No matched classical task without a conversion; the precision gain poly(log 1/ε) holds in queries, but the comparison with classical computation is not defined"
+  },
+  {
+   "based_on": "V80-1",
+   "field": "Output",
+   "change": "Require the full classical vector x(T) (d entries)",
+   "expected_effect": "Output bound Ω(d) for every procedure, plus tomography cost Ω(d/ε²) for the quantum route; bounded or polylogarithmic ceiling, no advantage"
+  },
+  {
+   "based_on": "V80-1",
+   "field": "Input",
+   "change": "Supply A(t), γ and f as explicit arrays in classical memory (d·s words) rather than as succinct circuits",
+   "expected_effect": "Propositions 2 and 3 give L_in = Ω(d) reads for every procedure if common-witness sensitivity holds; with U_C = Õ(s d ‖A‖T) this gives at most a polylogarithmic ceiling (shared-interface bottleneck)"
+  },
+  {
+   "based_on": "V80-1",
+   "field": "Input",
+   "change": "Black-box query model for O_A with a computational-basis sample or decision output on glued-trees-type sparse graphs (anti-Hermitian A, f = 0)",
+   "expected_effect": "An unconditional exponential query separation may follow from the known classical query lower bound for glued trees (Childs et al. 2003; not consulted here), in the query model only"
+  },
+  {
+   "based_on": "V80-1",
+   "field": "Instances",
+   "change": "Allow q, κ_V or ‖A‖T to grow polynomially in d (e.g., strongly dissipative systems with exponentially decaying ‖x(T)‖)",
+   "expected_effect": "The quantum cost grows linearly in q·κ_V·‖A‖T and can reach or exceed the classical poly(d) cost (unfavorable scaling); §8 of S1 argues that removing the q-dependence would imply BQP = PP"
+  },
+  {
+   "based_on": "V80-1",
+   "field": "Accuracy",
+   "change": "Readout error ε_o = 1/poly(d) instead of 1/poly(log d)",
+   "expected_effect": "R_Q = Ω(1/ε_o) repetitions, even with amplitude estimation, become polynomial in d and erode the separation (readout interface)"
+  },
+  {
+   "based_on": "V80-1",
+   "field": "Instances",
+   "change": "Boundary value problem (Theorem 2): αx(0) + βx(T) = γ, output at t*",
+   "expected_effect": "Query cost scales as ‖A‖⁴T⁴ instead of ‖A‖T; the restricted regime still gives poly(log d), with a hardness transfer not yet established"
+  },
+  {
+   "based_on": "V80-1",
+   "field": "Route",
+   "change": "Use later quantum ODE algorithms with improved T and q dependence (e.g., linear-combination-of-Hamiltonian-simulation or improved spectral/Dyson approaches; not consulted)",
+   "expected_effect": "Lower polynomial factors in ‖A‖T and q on the quantum side; the hypothesis-qualified verdict is unchanged in the polylog regime and the competitive regime may widen"
+  }
+ ]
+}

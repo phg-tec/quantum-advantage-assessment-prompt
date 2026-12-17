@@ -1,0 +1,295 @@
+{
+ "written_assessment": "Z49-1: Arvind–Das–Mukhopadhyay quantum algorithm for the additive basis representation of a black-box finite ring (COCOON 2006, doi:10.1007/11809678_15), the first result described in the Quantum Algorithm Zoo entry \"Finite Rings and Ideals\". This is an LLM assessment pending human review.\n\nVerdict: Indeterminate. The task is to compute a basis representation of a finite ring R, not necessarily commutative, which is given as a black box. The input is a set of generators, unique encodings of the elements, and oracles for addition and multiplication. The output is an exact basis representation. It has two parts. The first is additive generators b_1,…,b_t with orders d_i such that (R,+) ≅ ⊕ Z_{d_i} b_i, with t = O(log|R|). The second is the structure constants of the multiplication in that basis. The reliability target is bounded error. The comparison is against the best documented classical black-box method and stays in the oracle (query) model.\n\nThe quantum side has a documented upper bound. The ADM06 abstract and the description in Wocjan–Jordan–Ahmadi–Brennan (arXiv:0908.0022, §1–§3) give an algorithm that runs in time and makes queries polynomial in log|R|. It treats (R,+) as a finite abelian black-box group and uses the Cheung–Mosca/Watrous decomposition via the abelian hidden subgroup problem. Further hidden-subgroup calls express the products b_i·b_j in the basis, and classical Smith/Hermite-normal-form linear algebra finishes the computation. Oracle calls are charged as queries. The source does not specify how the oracles are implemented, so no gate-level or end-to-end account can be formed.\n\nThe classical side has only upper bounds. The Zoo says known classical algorithms scale as poly(|R|). WJAB §3 cites [ZMR09] for \"order |R| queries\". However, the consulted ZMR09 paper (arXiv:0805.0514) concerns a different contract: recovering a full operation table when addition is known (Prop. 16: n + (log₂ n)² queries). It is not a lower bound for basis computation when both oracles are black boxes. Generic abelian-group structure algorithms (Sutherland 2007 thesis, abstract consulted) would give an o(|R|^{1/2}) upper bound on group operations for the additive part. For special subfamilies, Boneh–Lipton (CRYPTO 1996, abstract consulted) give subexponential classical algorithms for exposing black-box field elements, which shows that the multiplication oracle gives classical algorithms real power. For the same reason, exponential lower bounds for pure black-box groups do not transfer to black-box rings without a new argument.\n\nNo consulted source gives a classical lower bound for this task in the black-box ring model. Neither a task-wide L_C nor a published tight cost for a specified best-known algorithm is available. WJAB only state that the problems \"appear to be hard classically\" and that \"no polynomial time classical algorithm … is known\". This leaves two upper bounds: U_Q = poly(log|R|) queries and a classical U_C of poly(|R|), possibly Õ(|R|^{1/2}). Under the evidence-to-claim matrix, that combination is Indeterminate, and the case for a \"best-known\" certificate also fails because the most competitive classical methods have no cost analysis for this contract.\n\nThe Zoo label \"Superpolynomial\" therefore survives only as a reported gap between upper bounds. It is not certified, either as a query-model type or end to end. The difference comes from the classical baseline: no necessary-cost bound is available. No named complexity hypothesis carries the claim. The factoring and graph-isomorphism reductions cited by WJAB (via Kayal–Saxena) concern ring automorphism and isomorphism problems, not basis computation. No speedup ceiling beyond the trivial one is established, because no quantum lower bound or tight classical upper bound is available. The limiting mechanism is not decided.\n\nThree pieces of evidence would sharpen the verdict:\n- the full ADM06 theorem, including the exact polynomial, the encoding assumptions and the success probability;\n- a randomized classical query lower bound for basis representation of black-box rings, which would make it possible to certify a query-model type;\n- for an end-to-end statement, a declared implementation of the addition and multiplication oracles, together with a matching classical white-box analysis.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z49-1",
+    "Algorithm": "Arvind–Das–Mukhopadhyay quantum algorithm for the additive basis representation (additive generators plus multiplication structure constants) of a black-box finite ring, via abelian hidden-subgroup / Cheung–Mosca decomposition of (R,+) [ADM06, COCOON 2006, doi:10.1007/11809678_15]; generalized to ideals by Wocjan–Jordan–Ahmadi–Brennan [arXiv:0908.0022]",
+    "Family": "Algebraic and number theoretic (Quantum Algorithm Zoo entry 'Finite Rings and Ideals')",
+    "Record class": "Documented",
+    "In 100-case sample": "not documented",
+    "Task": "Given a finite ring R (not necessarily commutative) as a black box, compute an additive basis representation: elements b_1..b_t with additive orders d_i such that (R,+) ≅ ⊕ Z_{d_i} b_i, and structure constants a_ijk with b_i b_j = Σ_k a_ijk b_k.",
+    "Input access": "Generators of R, unique encodings of the ring elements as n-bit strings, and oracles for addition and multiplication. The classical side gets classical oracle access; the quantum side gets reversible coherent versions of the same oracles. Oracle implementation is not specified.",
+    "Output and accuracy": "Exact classical basis representation of size poly(log|R|) words; bounded-error (Monte Carlo) success probability, amplifiable.",
+    "Quantum primitive / cost": "Abelian HSP (Cheung–Mosca/Watrous) decomposition of (R,+), plus HSP-based expression of the basis products in the basis, plus classical normal-form linear algebra. U_Q = poly(log|R|) queries and quantum time, excluding the oracle implementation (ADM06 abstract; WJAB §1–§3).",
+    "Classical comparator / cost": "Best documented classical methods give upper bounds only. Exhaustive additive closure costs O(k|R|) oracle calls (own derivation, consistent with the Zoo's poly(|R|)). Generic abelian-group structure algorithms give o(|R|^{1/2}) for the additive part (Sutherland thesis abstract; transfer to rings is own inference). Black-box fields have subexponential algorithms (Boneh–Lipton). No documented classical lower bound exists in the black-box ring model.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Black-box ring model with unique encoding, oracle (query) model, worst-case bounded-error cost. The comparison stays in the query model because oracle implementations are unspecified. The quantum side has only an upper bound poly(log|R|) and the classical side only upper bounds poly(|R|) (possibly Õ(|R|^{1/2})); no L_C and no published tight cost of a best-known classical algorithm are available.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The Zoo's 'Superpolynomial' speedup is not certified as a query-model type or end to end. It is a gap between upper bounds that rests on the absence of known polynomial classical algorithms (classical baseline), with no classical lower bound and no named complexity hypothesis. The Zoo's 'poly(|R|)' classical cost is not supported by a lower bound. The cited ZMR09 |R|-query figure belongs to a different task: table recovery with known addition.",
+    "Scientific cautions": "The ADM06 full text could not be accessed; only bibliographic data and the abstract-level description (via search summaries and WJAB) were verified. Black-box group lower bounds (e.g. Babai-type exponential bounds) do not transfer to rings, because the multiplication oracle helps classically: Boneh–Lipton give subexponential classical recovery for black-box prime fields. A classical method with subexponential cost for general black-box rings would still leave a superpolynomial gap, but none is documented. The factoring and graph-isomorphism reductions cited by WJAB concern ring automorphism and isomorphism problems, not this task. An end-to-end statement requires oracle implementations; white-box classical access to such implementations could enable non-generic classical algorithms. The Zoo's page range '126-145' differs from the bibliographic record '126-135'.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "None established beyond the trivial bound S ≤ U_C/L_Q with U_C = poly(|R|) and L_Q = Ω(log|R|) (output length). No quantum lower bound valid for all procedures and no tight classical upper bound give an informative ceiling.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle queries to the black-box addition and multiplication oracles (query model); end-to-end gate count undefined because the oracle implementation is unspecified.",
+    "Type evidence": "Upper bounds only: U_Q = poly(log|R|) [S1,S2], U_C = poly(|R|) [S4, own derivation], possibly Õ(|R|^{1/2}) [S5, own inference]. No L_C or L_bk, so g cannot be bounded from below.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Algebraic structure computation in black-box algebraic models",
+    "subfamily": "Basis representation of black-box finite rings (abelian HSP-based)"
+   },
+   "nominal_claim": {
+    "statement": "On a quantum computer one can find in poly(log |R|) time a set of additive generators of a black-box finite ring with polylogarithmically many generators, allowing efficient computation of a multiplication tensor; known classical algorithms for these problems scale as poly(|R|).",
+    "source": "Quantum Algorithm Zoo, entry 'Finite Rings and Ideals', citing [119] Arvind–Das–Mukhopadhyay 2006",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "time (poly(log|R|) quantum vs poly(|R|) known classical), in the black-box ring model"
+   },
+   "contract": {
+    "task": "Compute an additive basis representation (cyclic decomposition of (R,+) and multiplication structure constants) of a black-box finite ring R.",
+    "claim_under_test": "Quantum poly(log|R|) cost versus classical poly(|R|) cost: a superpolynomial speedup in the black-box (query) model.",
+    "input": {
+     "classical": "Generators r_1..r_k (k polynomial in log|R|), uniquely encoded n-bit strings, and classical oracles for ring addition and multiplication (black-box ring model). Oracle implementation unspecified.",
+     "quantum": "The same generators plus reversible coherent oracles for addition and multiplication on encodings (unique encoding required for HSP coset states)."
+    },
+    "output": "Explicit classical list of basis elements b_i with orders d_i and structure constants a_ijk: poly(log|R|) words.",
+    "accuracy": "Exact.",
+    "reliability": "Bounded error (success probability ≥ 2/3, amplifiable by repetition and verification); the exact statistic in ADM06 is not verified.",
+    "instances": {
+     "N": "|R| (ring order); the input description size is about n + k·n bits with n ≥ log2|R|",
+     "family": "All finite rings with unique polynomial-length encodings, given as black boxes",
+     "parameters_and_scaling": "n = Θ(log|R|) is assumed polynomially related to log|R|; k (number of generators) is poly(log|R|); t = O(log|R|) basis elements; accuracy exact; δ fixed constant; M = 1."
+    },
+    "workload": "One ring instance (M = 1).",
+    "resource": {
+     "measure": "Oracle queries (query model); quantum gate count excluding oracles is also poly(log|R|). End-to-end work undefined without an oracle implementation.",
+     "statistic": "Worst case over admissible rings, bounded-error"
+    },
+    "comparator": "Best documented classical black-box method: exhaustive additive closure, O(k|R|), as the cited poly(|R|) baseline. More competitive generic abelian-group structure methods (Sutherland 2007) and special-case black-box field methods (Boneh–Lipton 1996) are noted; no classical lower bound is documented.",
+    "route": "ADM06 algorithm: random sampling of generators, Cheung–Mosca abelian HSP decomposition of (R,+), HSP-based computation of the products in the basis, and classical normal-form postprocessing (as described in WJAB §1–§3 and the ADM06 abstract)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (i)/none: no instance-dependent construction; the black box is supplied.",
+     "number_of_runs": "1 (deterministic enumeration) [own derivation]",
+     "cost_per_run": "Exhaustive additive closure (BFS over sums of generators with a hash table on unique encodings): O(k|R|) addition-oracle calls and O(k|R|·n/w) word operations. Expressing the products b_i b_j in the basis is done by table lookup in the enumerated group. Upper bound only, own derivation consistent with the Zoo's 'poly(|R|)'. Generic group structure algorithms could reduce the additive part to o(|R|^{1/2}) group operations [S5, abstract only; transfer to rings with the multiplication oracle is own inference].",
+     "postprocessing": "Smith normal form on poly(log|R|)-size relation matrices: poly(log|R|) [S2 §5 cites polynomial-time Hermite normal form methods].",
+     "total": "U_C = O(k|R|) oracle calls (upper bound); no lower bound L_C documented."
+    },
+    "quantum": {
+     "construction": "Case (i): instance-independent circuit templates (QFT over Z_c^k, HSP routines). Oracle synthesis is not part of the contract (black box supplied).",
+     "number_of_runs": "poly(log|R|) HSP samples per subgroup computation, with a constant number of repetitions for bounded error [S1,S2; exact counts not verified]",
+     "cost_per_run": "Preparation: uniform superposition over Z_c^k index registers, poly(log|R|) gates. Primitive: evaluation of the hidden homomorphism (a_1..a_k) ↦ Σ a_i r_i by repeated doubling, with O(k log c) addition-oracle queries per run, charged as queries, plus a QFT of poly(log|R|) gates. Measurement: computational-basis measurement of the Fourier register. Structure constants: O(t^2) multiplication-oracle calls, plus HSP-based expression of each product in the basis.",
+     "postprocessing": "Classical linear algebra (normal forms, solving for subgroup generators): poly(log|R|) [S2 §2–§5].",
+     "total": "U_Q = poly(log|R|) oracle queries plus poly(log|R|) gates excluding oracle implementation [S1 abstract; S2 abstract, §2–§3]. The oracle implementation cost is unknown, not zero."
+    },
+    "shared_dependencies": "Both procedures depend on the same unspecified oracle implementation; charging each oracle call once as a query avoids double counting. Normal-form postprocessing is common to both and polynomial in log|R|."
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial speedup in oracle queries for basis representation of black-box rings",
+     "comparator": "Best documented classical black-box method (exhaustive closure, poly(|R|)); generic group structure algorithms noted",
+     "L_C": null,
+     "U_C": "O(k|R|) oracle calls (own derivation; Zoo statement poly(|R|)); possibly Õ(|R|^{1/2}) (own inference from S5, not verified for rings)",
+     "L_Q": "Ω(log|R|) (output length, trivial)",
+     "U_Q": "poly(log|R|) queries [S1, S2]",
+     "inequality_for_S": "None decisive. Only upper bounds on both sides; the trivial ceiling S ≤ U_C/L_Q = poly(|R|) is uninformative.",
+     "propositions_used": [
+      "Evidence-to-claim matrix: two upper guarantees alone give Indeterminate"
+     ],
+     "scope": "Black-box ring query model, worst case, bounded error",
+     "assumptions": [
+      "Unique encoding",
+      "Coherent oracle access for the quantum route",
+      "Polynomially many generators"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "None informative",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The quantum upper bound poly(log|R|) is documented. No consulted source gives a classical lower bound for basis computation in the black-box ring model, and no published tight cost of a specified best-known classical algorithm exists. ZMR09's linear bound concerns table recovery with known addition, a different contract. Black-box group lower bounds do not transfer because multiplication oracles help classically (Boneh–Lipton). Hence no lower ratio L_C/U_Q can be formed."
+    },
+    {
+     "claim": "End-to-end (gate-level / logical work) superpolynomial speedup",
+     "comparator": "Same",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "poly(log|R|)·(cost of oracle implementation), unknown",
+     "inequality_for_S": "Not formable",
+     "propositions_used": [],
+     "scope": "Not defined: oracle implementation unspecified",
+     "assumptions": [
+      "The oracle implementation would have to be declared"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source contract is a black-box model. Without implemented oracles, neither side's reference-machine cost is defined, and white-box access could change the classical comparator. The result therefore stays in the query model."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Quantum processing (abelian HSP decomposition of (R,+))",
+      "cost": "poly(log|R|) queries and gates",
+      "S_j": "Not determined (C_C lacks a lower bound)"
+     },
+     {
+      "name": "Structure-constant computation (multiplication queries plus HSP discrete-log-type expressions)",
+      "cost": "poly(log|R|) queries and gates",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Classical postprocessing (normal forms)",
+      "cost": "poly(log|R|)",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Oracle implementation (loading/access)",
+      "cost": "unknown (not specified by the source)",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "Not determined: in the query model all components are poly(log|R|); the end-to-end account is blocked by the unspecified oracle implementation.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism decided; the missing datum is a classical necessary-cost (lower) bound in the black-box ring model.",
+     "Potential classical competition: generic group algorithms and Boneh–Lipton-type black-box field methods narrow the classical upper bound but remain superpolynomial in log|R| as far as documented."
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "V. Arvind, B. Das, P. Mukhopadhyay, The complexity of black-box ring problems, COCOON 2006, LNCS 4112",
+     "identifier": "doi:10.1007/11809678_15",
+     "locator": "Abstract (via bibliographic records and search summaries); full text not accessible (Springer redirect, IMSc slides 403)",
+     "result": "Polynomial-time quantum algorithm computing a basis representation of a black-box ring; applications to other ring problems",
+     "status": "Provided (Zoo [119]); consulted at abstract/metadata level only"
+    },
+    {
+     "id": "S2",
+     "reference": "P. Wocjan, S. P. Jordan, H. Ahmadi, J. P. Brennan, Efficient quantum processing of ideals in finite rings",
+     "identifier": "arXiv:0908.0022 (v2, 2023)",
+     "locator": "Abstract; §1 (model: injective encoding, f_+, f_×; classical-hardness remarks; KS05 reductions); §2 (iteration bounds); §3 (abelian HSP, '[ZMR09] order |R| queries'); §4–§5",
+     "result": "Describes and generalizes the ADM06 algorithm to ideals in poly(log|R|) quantum time; states no polynomial-time classical algorithm is known; no classical lower bound",
+     "status": "Provided (Zoo [118]); consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S3",
+     "reference": "V. Arvind, P. Mukhopadhyay, Quantum query complexity of multilinear identity testing, STACS 2009",
+     "identifier": "arXiv:0807.1412; ECCC TR08-086",
+     "locator": "ECCC abstract",
+     "result": "Quantum query upper bound O(m(1+α)^{m/2} k^{m/(m+1)}) vs classical randomized 4^m·m·k and deterministic k^m queries; no lower bound (different task, Zoo [120])",
+     "status": "Provided; consulted (abstract)"
+    },
+    {
+     "id": "S4",
+     "reference": "J. Zumbrägel et al., Efficient recovering of operation tables of black box groups and rings",
+     "identifier": "arXiv:0805.0514 (cited as [ZMR09] in S2)",
+     "locator": "Prop. 10, Prop. 16, Cor. 9, Cor. 15",
+     "result": "Query bounds for recovering operation tables with known set/addition: a different contract from basis computation with black-box addition",
+     "status": "Not provided; consulted (ar5iv)"
+    },
+    {
+     "id": "S5",
+     "reference": "A. V. Sutherland, Order computations in generic groups, PhD thesis, MIT 2007",
+     "identifier": "hdl:1721.1/38881",
+     "locator": "Thesis abstract",
+     "result": "Generic order computation in o(N^{1/2}); abelian group structure typically with O(N^{δ/4}) additional operations after λ(G) is known; Ω(N^{1/2}) conjecture disproved",
+     "status": "Not provided; consulted (abstract page)"
+    },
+    {
+     "id": "S6",
+     "reference": "D. Boneh, R. J. Lipton, Algorithms for black-box fields and their application to cryptography, CRYPTO 1996, LNCS 1109, pp. 283–297",
+     "identifier": "doi:10.1007/3-540-68697-5_22",
+     "locator": "Abstract (via search summary of the author page)",
+     "result": "Subexponential classical algorithms for exposing black-box finite-field elements; shows that multiplication oracles aid classical algorithms",
+     "status": "Not provided; seen via search summary (abstract level)"
+    },
+    {
+     "id": "S7",
+     "reference": "Quantum Algorithm Zoo, entry 'Finite Rings and Ideals'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text",
+     "result": "Nominal claim: Superpolynomial; classical poly(|R|)",
+     "status": "Provided; consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum cost details",
+     "reason": "The ADM06 full text was not accessible",
+     "evidence_needed": "ADM06 main theorem: exact polynomial in log|R| and n, success probability, encoding and generator assumptions"
+    },
+    {
+     "field": "Classical lower bound L_C",
+     "reason": "No consulted source gives a lower bound for basis representation in the black-box ring model; group lower bounds do not transfer because of the multiplication oracle",
+     "evidence_needed": "A randomized classical query lower bound (superpolynomial in log|R|) for computing an additive basis or the characteristic of black-box rings"
+    },
+    {
+     "field": "Best-known classical cost",
+     "reason": "The Zoo's poly(|R|) baseline lacks a published tight analysis; more competitive generic methods (Sutherland, Buchmann–Schmidt-type) and Boneh–Lipton-type methods have no analysis for this contract",
+     "evidence_needed": "Published cost analysis of the best classical black-box ring basis algorithm"
+    },
+    {
+     "field": "Oracle implementation",
+     "reason": "The black-box addition and multiplication oracles are unspecified",
+     "evidence_needed": "A declared circuit or memory implementation of the oracles and its gate cost, for an end-to-end account, plus a matching classical white-box comparator"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z49-1",
+   "field": "Comparator",
+   "change": "Replace exhaustive closure with generic abelian-group structure algorithms (Sutherland 2007; Buchmann–Schmidt-type BSGS) applied to (R,+), with discrete-log-type expression of the basis products",
+   "expected_effect": "Classical upper bound drops from O(|R|) to about Õ(|R|^{1/2}) or better. The gap of upper bounds is still exponential in log|R|; the verdict still needs a lower bound."
+  },
+  {
+   "based_on": "Z49-1",
+   "field": "Instances",
+   "change": "Restrict to black-box prime fields or rings of known characteristic",
+   "expected_effect": "Boneh–Lipton-type subexponential classical algorithms apply, narrowing the classical upper bound to subexponential in log|R|. The gap stays superpolynomial if there is no polynomial classical method."
+  },
+  {
+   "based_on": "Z49-1",
+   "field": "Input",
+   "change": "Rings given by explicit additive basis and structure constants (Kayal–Saxena model) instead of black boxes",
+   "expected_effect": "Basis representation becomes trivial classically (poly(log|R|)); bounded or no speedup for this task."
+  },
+  {
+   "based_on": "Z49-1",
+   "field": "Input",
+   "change": "Black-box oracles replaced by explicit poly(n)-size circuits implementing ring operations (white-box access)",
+   "expected_effect": "Enables an end-to-end gate-level account (U_Q = poly(log|R|)·circuit size). The classical side could exploit circuit structure, so query lower bounds would no longer apply."
+  },
+  {
+   "based_on": "Z49-1",
+   "field": "Output",
+   "change": "Ring automorphism or isomorphism problems for black-box rings, to which integer factoring reduces (Kayal–Saxena, cited in WJAB §1)",
+   "expected_effect": "A favorable verdict could be recorded under a named complexity hypothesis (hardness of factoring) via a published reduction, if a quantum algorithm for that output is documented."
+  },
+  {
+   "based_on": "Z49-1",
+   "field": "Output",
+   "change": "Ideal problems of WJAB (ideal basis, membership, intersection, quotient, unit inverse, maximality, annihilators)",
+   "expected_effect": "Same query-model structure (poly(log|R|) quantum); classical lower bounds are equally missing, so expected Indeterminate unless such bounds are supplied."
+  },
+  {
+   "based_on": "Z49-1",
+   "field": "Output",
+   "change": "Multilinear identity testing on black-box rings (Arvind–Mukhopadhyay, STACS 2009)",
+   "expected_effect": "Query-model comparison with polynomial-type quantum upper bound O(m(1+α)^{m/2} k^{m/(m+1)}) vs classical 4^m·m·k randomized; no lower bound proven, so likely Indeterminate or a polynomial gap only."
+  }
+ ]
+}

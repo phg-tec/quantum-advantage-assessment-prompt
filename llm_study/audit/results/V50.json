@@ -1,0 +1,287 @@
+{
+ "written_assessment": "V50-1: Shor's quantum order-finding algorithm (source contract). This is an LLM assessment pending human review.\n\n**Verdict: Advantage under a named hypothesis.**\n\n**Task.** The task is modular order finding as Shor defines it in arXiv:quant-ph/9508027, Section 5.\n- Input: two explicitly given integers. One is a modulus N of n = ceil(log2 N) bits. The other is a residue x with gcd(x, N) = 1.\n- Output: the exact multiplicative order r, the least r > 0 with x^r = 1 (mod N).\n- Reliability: a fixed constant success probability.\n- Resource: end-to-end logical work on the reference machine.\n- Comparator: the best documented classical method.\n\n**The premise.** The favourable result depends on one premise of kind (a), a standard complexity hypothesis: integer factoring has no classical randomized polynomial-time algorithm.\n\nThe premise carries over to order finding through a published randomized reduction from factoring to order finding. Shor gives it in Section 5 and cites Miller (1976):\n- Pick a random x, find its order r, and compute gcd(x^{r/2} - 1, N).\n- For odd N that is not a prime power, this succeeds with probability at least 1 - 1/2^{k-1}, where k is the number of distinct odd prime factors of N.\n- A classical polynomial-time order finder would therefore give a polynomial-time factoring algorithm.\n\nUnder this hypothesis the speedup type is Superpolynomial, in the limsup sense, because the hypothesis only excludes polynomial classical algorithms. The certified query-model and end-to-end type fields stay \"Not determined\".\n\n**Cost accounts.** Both sides receive the same explicit 2n-bit input. Reading it costs Theta(n/log n) word reads on either side, so the input interface is not a bottleneck. There is no oracle, so the query model does not apply. Every operation is charged at its gate or instruction cost.\n\nThe quantum route costs are as follows (Shor, Sections 3–5):\n- **Construction.** The controller compiles an instance-dependent reversible circuit for a -> x^a mod N. This is case (ii): polynomial, and absorbed by execution.\n- **Preparation.** It prepares a first register of about 2n qubits, with n^2 <= q < 2n^2 (q is the register's range, a power of 2).\n- **Modular exponentiation.** This costs O(n^3) gates with schoolbook arithmetic and O(n) space. With Schoenhage–Strassen multiplication it costs O(n^2 log n log log n) gates and O(n log n log log n) space.\n- **Fourier transform.** The QFT over q uses about n(2n-1) gates for the exact version. Coppersmith's approximate version is cheaper.\n- **Measurement.** One computational-basis measurement per run.\n- **Postprocessing.** A continued-fraction expansion of c/q and the check x^{r'} = 1 (mod N), both polynomial in n. The check certifies the minimal order: an accepted denominator divides r and is a multiple of r.\n- **Repetitions.** O(log log r) runs suffice for constant success probability. Shor notes this can be cut to an expected constant by also trying small multiples of the candidate or by combining two candidates.\n- **Total.** Shor states the total as O(n^2 log n log log n) quantum steps plus polynomial classical post-processing. Taking his O(log log n) repetition bound literally gives U_Q = O(n^2 log n (log log n)^2) quantum operations plus poly(n) classical work. Either way, U_Q = poly(n) in worst-case expected work.\n- **Gate set and topology.** The circuit width is O(n), which is polylogarithmic in the classical cost. Under the appendix proposition, changes of gate set or topology (including synthesis of the QFT phase rotations) cost only polylog(C_C) factors. They cannot change a superpolynomial type.\n\n**Classical comparator.** The best documented classical method for general N is assembled from published results; this assembly is my own derivation:\n1. Factor N.\n2. Factor p_i - 1 for each prime p_i dividing N. This yields a factorization of lambda(N), the exponent of the multiplicative group mod N, which r divides.\n3. Remove prime factors from lambda(N) using poly(n) modular exponentiations.\n\nThe cost is dominated by the factorizations:\n- **Heuristic cost.** With the number field sieve, the heuristic cost is exp((c+o(1)) n^{1/3} (log n)^{2/3}). Shor quotes this form for factoring in Section 1.\n- **Rigorous cost.** With the Lenstra–Pomerance algorithm (JAMS 1992), the rigorous expected cost is L_N[1/2, 1+o(1)].\n- **Generic methods.** Baby-step giant-step and Sutherland's o(N^{1/2}) generic order algorithms are fully exponential in n and therefore weaker.\n\n**Why the verdict is not a best-known or established certificate.**\n- No classical lower bound on modular order finding is known. Cleve (quant-ph/9911124) states explicitly that proving one would be a major breakthrough. Without L_C, an Established verdict is impossible.\n- The number field sieve's cost is a heuristic estimate, and Lenstra–Pomerance is a rigorous upper bound only. Neither gives the lower bound L_bk on a best-known algorithm that an \"Advantage over best-known classical methods\" certificate requires.\n\nOn the best-known heuristic costs, the ratio would be exp(Theta(n^{1/3} (log n)^{2/3}))/poly(n), which corresponds to g = 1. This figure appears only as a caution, not as a certificate.\n\n**Diagnosis.** No limiting cost is identified. The quantum account is polynomial, and its dominant component is the controlled modular exponentiation.\n\n**Nominal claim.** Shor's claim is \"efficient randomized algorithms\" with running time polynomial in the input size, set against classical methods that are exponential in log N. It survives only under the factoring-hardness hypothesis. It does not survive as a certified query-model or end-to-end type. The gap comes from the classical baseline: there is no classical lower bound, and the best-known classical cost is heuristic.\n\n**What would sharpen the verdict.** Two kinds of evidence would strengthen the result:\n- a superpolynomial classical lower bound, which is not currently available;\n- a rigorous analysis of the best-known classical method with a matching lower bound.\n\nAn oracle (black-box) variant would give a certified query separation (Cleve). It is listed as a candidate variant without a verdict.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V50-1",
+    "Algorithm": "Shor's quantum order-finding algorithm (Shor 1997, SIAM J. Comput. 26(5):1484-1509; arXiv:quant-ph/9508027v2, Section 5)",
+    "Family": "Hidden subgroup / period finding (algebraic and number-theoretic)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an n-bit modulus N and x with gcd(x,N)=1, output the multiplicative order r of x modulo N (least r>0 with x^r = 1 mod N).",
+    "Input access": "Explicit integers N and x (2n bits) in classical memory on both sides. The quantum route compiles a reversible modular-exponentiation circuit from them. No black-box oracle.",
+    "Output and accuracy": "Exact classical integer r (O(n) bits). Exact answer, verifiable by checking x^r = 1 mod N; constant success probability (Las Vegas after verification).",
+    "Quantum primitive / cost": "Superposition over a in [0,q), n^2<=q<2n^2; controlled modular exponentiation (O(n^3) gates schoolbook, or O(n^2 log n log log n) with Schoenhage-Strassen); QFT_q (O(n^2) exact, less with Coppersmith's approximate QFT); measurement; continued fractions. O(log log r) repetitions (expected O(1) with Shor's refinements). U_Q = O(n^2 log n (log log n)^2) quantum operations + poly(n) classical work.",
+    "Classical comparator / cost": "Best documented: factor N and each p_i - 1 to obtain a factored lambda(N), then poly(n) exponentiations (own assembly from published methods). Heuristic cost exp((1.923+o(1)) n^{1/3}(log n)^{2/3}) via the number field sieve (quoted for factoring in Shor Section 1). Rigorous expected cost L_N[1/2, 1+o(1)] via Lenstra-Pomerance 1992. No classical lower bound is known.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the reference machine (word-RAM plus coprocessor), worst-case expected cost over all n-bit moduli N and x coprime to N, constant success probability. Premise (a), a standard complexity hypothesis: integer factoring is not solvable in classical randomized polynomial time. It transfers to order finding via the published randomized reduction factoring -> order finding (Miller 1976, as given in Shor Section 5). The superpolynomial type is limsup-relative.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "Nominal claim: polynomial-time quantum algorithm versus classical methods exponential in log N, i.e. an implied superpolynomial speedup. It survives only under the factoring-hardness hypothesis, and heuristically against the number field sieve. It is not certified in any resource model, because no classical lower bound exists and the best-known classical cost is heuristic. Discrepancy source: classical baseline.",
+    "Scientific cautions": "(1) Shor states his O(n^2 log n log log n) total without making the repetition count explicit; with O(log log r) runs the quantum account gains one log log n factor, which does not affect the type. (2) The number field sieve's L[1/3] cost is a heuristic estimate, so it gives neither L_bk nor a best-known certificate; Lenstra-Pomerance is a rigorous upper bound only. (3) For prime N, or special instances (smooth p-1, small r), classical methods can be polynomial, so hardness is a worst-case statement over composite N. (4) Gate-set and topology overheads are polylog(C_C) under the appendix proposition, since width O(n) is polylog in the classical cost. (5) Fault-tolerant physical time is not assessed. (6) Cleve (quant-ph/9911124) notes that a classical lower bound for modular order finding would be a major breakthrough.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1137/S0097539795293172; arXiv:quant-ph/9508027",
+    "Speedup ceiling": "None established: no quantum lower bound beyond input reading and no matching classical upper bound at polynomial level; S_E2E <= U_C/L_Q with U_C = L_N[1/2,1+o(1)] (rigorous expected) and L_Q = Omega(n/log n) gives only a subexponential ceiling.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (word-RAM instructions plus logical gates and measurements), worst-case expected; the query model is not applicable to this explicit-input contract.",
+    "Type evidence": "Hypothesis-qualified: C_Q = poly(n) (Shor Sections 3-5). Under factoring not in BPP plus the Miller/Shor reduction, C_C exceeds every polynomial in n infinitely often, so log S/log C_C -> 1 along a subsequence (g = 1, limsup). Heuristically, against the number field sieve route, S = exp(Theta(n^{1/3}(log n)^{2/3}))/poly(n), giving g = 1, but this is not certified.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Algebraic and number-theoretic problems (classical output)",
+    "subfamily": "Modular order finding / period finding over Z_N^*"
+   },
+   "nominal_claim": {
+    "statement": "Efficient randomized algorithms for factoring and discrete logarithms on a quantum computer, with running time polynomial in the input size. Order finding is solved in O((log n)^2 log log n log log log n) quantum steps plus polynomial classical post-processing, whereas the best classical (number field sieve) running time exp(c (log n)^{1/3}(log log n)^{2/3}) is superpolynomial in log n.",
+    "source": "Shor 1997 (arXiv:quant-ph/9508027), abstract, Section 1, Section 5; catalogue nominal claim not specified in the INPUT",
+    "claimed_type": "Superpolynomial (implied, against best-known classical methods)",
+    "claimed_resource": "Running time: quantum steps/gates versus classical running time"
+   },
+   "contract": {
+    "task": "Modular order finding: given N and x in Z_N^*, return ord_N(x).",
+    "claim_under_test": "Quantum end-to-end logical work poly(n) versus a superpolynomial classical cost, i.e. a superpolynomial speedup.",
+    "input": {
+     "classical": "N and x as explicit n-bit words in word-RAM memory",
+     "quantum": "Same explicit integers; the controller issues gates of a reversible circuit computing a -> x^a mod N (no oracle, no QRAM)"
+    },
+    "output": "Classical integer r = ord_N(x)",
+    "accuracy": "Exact",
+    "reliability": "Success probability >= 2/3 (any constant; candidate verified by x^r = 1 mod N, so the answer is never wrong once accepted); delta reduced by O(log 1/delta) repetitions",
+    "instances": {
+     "N": "Declared size n = ceil(log2 N) bits of the modulus",
+     "family": "All n-bit moduli N >= 2 and x with gcd(x,N)=1",
+     "parameters_and_scaling": "n grows; epsilon = 0 (exact output); delta fixed; output length O(n) bits; q in [N^2, 2N^2) (2n qubits in the first register); width O(n) qubits; M = 1"
+    },
+    "workload": "One instance (M = 1), with O(log log r) repetitions (expected O(1) with refinements)",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (classical word operations plus logical gates and measurements)",
+     "statistic": "Worst-case expected cost over instances"
+    },
+    "comparator": "Best documented classical method: factorization-based order computation (number field sieve heuristically; Lenstra-Pomerance class-group method rigorously) and generic order algorithms (baby-step giant-step, Sutherland)",
+    "route": "Shor 1997 circuit: reversible modular exponentiation (schoolbook or Schoenhage-Strassen), QFT over q (exact or Coppersmith approximate), measurement, continued fractions, verification"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None; case not applicable (input is explicit)",
+     "number_of_runs": "1 (Las Vegas randomized factorizations, expected cost)",
+     "cost_per_run": "Factor N, then each p_i - 1 (at most O(n) integers of at most n bits), then compute the order from a factored lambda(N) with O(n) modular exponentiations of poly(n) cost. Heuristic: exp((1.923+o(1)) n^{1/3}(log n)^{2/3}) via the number field sieve [S1 Section 1; S6 cited only]. Rigorous expected: O(n) * L_N[1/2,1+o(1)] = L_N[1/2,1+o(1)] [S3]. Generic: O(N^{1/2}) group operations via baby-step giant-step, o(N^{1/2}) via Sutherland [S5]. Own assembly from identified results; upper bounds only.",
+     "postprocessing": "poly(n), included in the per-run cost",
+     "total": "U_C = L_N[1/2, 1+o(1)] expected (rigorous, own derivation from S3); heuristic exp(O(n^{1/3}(log n)^{2/3})); no lower bound L_C beyond Omega(n/log n) input reading."
+    },
+    "quantum": {
+     "construction": "Case (ii): instance-dependent compilation of the modular-exponentiation circuit for (x,N), size G = O(n^3) or O(n^2 log n log log n), compiled in O(G polylog G) and absorbed by execution; the QFT is instance-independent, case (i).",
+     "number_of_runs": "O(log log r) for constant success probability; expected O(1) with Shor's refinements [S1 Section 5]",
+     "cost_per_run": {
+      "preparation": "Hadamards on the 2n-qubit first register plus O(n) ancilla initialization: O(n) gates; reading N and x costs O(n/log n) word reads",
+      "primitive": "Controlled modular exponentiation: O(n^3) gates with O(n) space (schoolbook), or O(n^2 log n log log n) gates with O(n log n log log n) space (Schoenhage-Strassen) [S1 Section 3]; QFT_q: about n(2n-1) gates exact, fewer approximate [S1 Section 4]; synthesis of phase rotations to a finite gate set adds a polylog factor",
+      "measurement": "O(n) single-qubit measurements per run; charged as quantum measurement operations",
+      "oracle_charging": "No oracle; all gates are charged at implementation cost"
+     },
+     "postprocessing": "Per run: continued-fraction expansion of c/q on O(n)-bit integers plus verification x^{r'} mod N: poly(n) (at most O(n^3) bit operations with schoolbook arithmetic).",
+     "total": "U_Q = O(n^2 log n (log log n)^2) quantum operations + poly(n) classical work (or O(n^3 log log n) with schoolbook arithmetic); Shor states O(n^2 log n log log n) quantum steps plus poly(n) post-processing [S1 Section 5]. Unit: reference-machine operations; worst-case expected.",
+     "shared_dependencies": "Input reading (2n bits) is common to both procedures and charged once in each account. Verification exponentiation is charged in quantum postprocessing only. Circuit generation is counted once, in construction, not re-charged per run because the circuit is reused across runs."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup for modular order finding",
+     "comparator": "Best documented classical: factorization-based order computation (number field sieve heuristic; Lenstra-Pomerance rigorous)",
+     "L_C": "Omega(n/log n) (input reading only); no superpolynomial lower bound known [S4 remark]",
+     "U_C": "L_N[1/2,1+o(1)] expected (rigorous, own derivation from S3); heuristic L_N[1/3,1.923+o(1)] [S1 Section 1]",
+     "L_Q": "Omega(n/log n) (input reading)",
+     "U_Q": "O(n^2 log n (log log n)^2) quantum + poly(n) classical [S1 Sections 3-5]",
+     "inequality_for_S": "Only upper guarantees on both sides; S_E2E <= U_C/L_Q is subexponential and uninformative; no certified lower ratio. Under hypothesis H: C_C is superpolynomial in n (limsup), so S is superpolynomial.",
+     "propositions_used": "Evidence-to-claim matrix (upper guarantees only lead to Indeterminate unless a named premise applies); published reduction factoring -> order finding (Miller 1976 via S1 Section 5) transfers hypothesis H",
+     "scope": "All admissible classical algorithms, conditional on H; explicit-input worst-case contract",
+     "assumptions": "H (kind a): integer factoring is not in classical randomized polynomial time (BPP)",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "None at polynomial level",
+     "type": "Superpolynomial (hypothesis-qualified, limsup); certified types Not determined",
+     "g": "1 (limsup, under H)",
+     "k": null,
+     "justification": "Shor gives a poly(n) quantum route with verified output. Any classical randomized poly-time order finder would factor in poly time by the Miller/Shor reduction, so under H classical cost is superpolynomial infinitely often, giving g = 1 in the limsup sense. No unconditional classical lower bound exists, and the best-known cost is heuristic, so neither an Established nor a best-known certificate holds. End-to-end status: quantum implementation costs are fully charged and polynomial; the classical side is open."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "Not applicable (no oracle in the source contract)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable",
+     "propositions_used": "None",
+     "scope": "Explicit-input contract; the black-box variant is listed in candidate_variants",
+     "assumptions": "None",
+     "verdict": "Not applicable for this resource; see candidate variant (Cleve oracle model)",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source task has no designated oracle; modular exponentiation is computed from explicit data, so the comparison is kept in end-to-end logical work."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation for x, N)",
+      "cost": "O(G polylog G), G = poly(n)",
+      "S_j": "C_C/poly(n): superpolynomial under H"
+     },
+     {
+      "name": "Loading (input read, register preparation)",
+      "cost": "O(n) per run",
+      "S_j": "superpolynomial under H"
+     },
+     {
+      "name": "Quantum processing (modular exponentiation plus QFT, all runs)",
+      "cost": "O(n^2 log n (log log n)^2)",
+      "S_j": "superpolynomial under H (dominant component)"
+     },
+     {
+      "name": "Extraction (measurements)",
+      "cost": "O(n log log n)",
+      "S_j": "superpolynomial under H"
+     },
+     {
+      "name": "Classical postprocessing (continued fractions, verification)",
+      "cost": "poly(n)",
+      "S_j": "superpolynomial under H"
+     }
+    ],
+    "dominant_component": "Quantum processing: controlled modular exponentiation, O(n^2 log n log log n) per run, compared with classical L_N[1/2] (rigorous) or L_N[1/3] (heuristic) cost",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting under H. The deciding issue is the absence of a classical lower bound (classical baseline), which keeps the verdict hypothesis-qualified."
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "P. W. Shor, Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer, SIAM J. Comput. 26(5):1484-1509 (1997)",
+     "identifier": "doi:10.1137/S0097539795293172; arXiv:quant-ph/9508027v2",
+     "locator": "Abstract; Section 1 (number field sieve cost); Section 3 (modular exponentiation O(l^3) or O(l^2 log l log log l), space); Section 4 (QFT gate count); Section 5 (order finding, n^2<=q<2n^2, probability >= phi(r)/(3r), O(log log r) repetitions, reduction to O(1), continued fractions, total running time, Miller reduction)",
+     "supports": "Quantum route costs, reduction factoring -> order finding, nominal claim",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML full text, first ~100k characters)"
+    },
+    {
+     "id": "S2",
+     "reference": "G. L. Miller, Riemann's hypothesis and tests for primality, J. Comput. System Sci. 13 (1976) 300-317",
+     "identifier": null,
+     "locator": "As cited in S1 Section 5",
+     "supports": "Reduction of factoring to order finding",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "H. W. Lenstra Jr. and C. Pomerance, A rigorous time bound for factoring integers, J. Amer. Math. Soc. 5(3):483-516 (1992)",
+     "identifier": "doi:10.1090/S0894-0347-1992-1137100-0",
+     "locator": "Abstract (seen via search results)",
+     "supports": "Rigorous expected factoring time L_n[1/2,1+o(1)] (upper bound)",
+     "status": "Consulted at abstract level via search"
+    },
+    {
+     "id": "S4",
+     "reference": "R. Cleve, The query complexity of order-finding (Information and Computation, 2004)",
+     "identifier": "arXiv:quant-ph/9911124",
+     "locator": "Abstract; search summary of the main result (classical Omega(2^{n/3}/sqrt n) versus quantum O(1) queries for black-box permutation order finding) and the remark that no interesting classical lower bound is known for modular order finding",
+     "supports": "Absence of a classical lower bound for the explicit modular contract; black-box candidate variant",
+     "status": "Abstract consulted; exact theorem statement seen only via search summary"
+    },
+    {
+     "id": "S5",
+     "reference": "A. V. Sutherland, Order Computations in Generic Groups, PhD thesis, MIT (2007)",
+     "identifier": "hdl:1721.1/38881",
+     "locator": "Abstract (via search results)",
+     "supports": "Generic order algorithms o(N^{1/2}) (weaker than factorization-based routes)",
+     "status": "Seen via search summary only"
+    },
+    {
+     "id": "S6",
+     "reference": "Number field sieve heuristic analysis (e.g. Buhler, Lenstra, Pomerance 1993)",
+     "identifier": null,
+     "locator": "Running-time form quoted in S1 Section 1",
+     "supports": "Heuristic L[1/3] classical factoring cost",
+     "status": "Not consulted; cost taken from the S1 quotation"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound L_C",
+     "reason": "No superpolynomial classical lower bound is known for modular order finding or factoring (S4 remark)",
+     "evidence_needed": "An unconditional classical lower bound, which would turn the verdict into Established"
+    },
+    {
+     "field": "L_bk for the best-known method",
+     "reason": "The number field sieve cost is a heuristic estimate; Lenstra-Pomerance gives only an upper bound",
+     "evidence_needed": "A rigorous tight analysis of the best-known classical order/factoring algorithm"
+    },
+    {
+     "field": "Explicit reduction order finding -> factoring (for the classical U_C)",
+     "reason": "Assembled as my own derivation (factor N and p_i - 1, then exponentiate); no published locator consulted",
+     "evidence_needed": "Citation with locator (e.g. Bach's work on reductions among number-theoretic problems)"
+    },
+    {
+     "field": "Explicit repetition count in Shor's total",
+     "reason": "S1 does not clearly state whether its O(n^2 log n log log n) total includes the O(log log r) repetitions",
+     "evidence_needed": "Close reading of S1 Section 5 or a later careful analysis"
+    },
+    {
+     "field": "Physical time and fault-tolerant overhead",
+     "reason": "Not part of the logical-work contract",
+     "evidence_needed": "Resource estimates (e.g. fault-tolerant compilations) for a physical-time variant"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V50-1",
+   "field": "Input",
+   "change": "Replace the explicit (N, x) with black-box access to f(a) = P^a(y) for an unknown permutation P (Cleve's order-finding oracle model), assessed in queries",
+   "expected_effect": "Cleve proves a classical bounded-error lower bound exponential in n (Omega(2^{n/3}/sqrt n) for m = 2n) against O(1) quantum queries, which would give a certified superpolynomial query-model separation; end-to-end status would depend on the oracle implementation"
+  },
+  {
+   "based_on": "V50-1",
+   "field": "Comparator",
+   "change": "Use the general number field sieve (heuristic L_N[1/3,(64/9)^{1/3}]) as a specified best-known comparator",
+   "expected_effect": "Heuristic speedup exp(Theta(n^{1/3}(log n)^{2/3}))/poly(n), g = 1; it would not give a best-known certificate unless a rigorous lower or tight cost of that algorithm is published"
+  },
+  {
+   "based_on": "V50-1",
+   "field": "Route",
+   "change": "Use improved quantum routes (e.g. Ekera-style single-run order finding, Regev-type multidimensional variants, windowed or approximate arithmetic)",
+   "expected_effect": "Changes the polynomial factors of U_Q (gates, runs, qubits); the superpolynomial hypothesis-qualified type is unchanged"
+  },
+  {
+   "based_on": "V50-1",
+   "field": "Instances",
+   "change": "Restrict to moduli or elements with smooth group order (e.g. N prime with smooth p-1, or small r)",
+   "expected_effect": "Classical Pollard p-1 / Pohlig-Hellman-type or baby-step methods become polynomial, so the ceiling becomes polynomial or polylogarithmic and the speedup collapses"
+  },
+  {
+   "based_on": "V50-1",
+   "field": "Resource",
+   "change": "Physical elapsed time on fault-tolerant hardware at specific key sizes (e.g. RSA-2048 moduli)",
+   "expected_effect": "Requires error-correction overhead, code distance, cycle times and parallelism assumptions; supports a finite-size crossover statement only with quantitative constants"
+  },
+  {
+   "based_on": "V50-1",
+   "field": "Output",
+   "change": "Return a nontrivial factor of N (factoring task) via the Miller reduction instead of the order",
+   "expected_effect": "Same polynomial quantum cost plus O(log k)-fold repetition; the same factoring-hardness hypothesis applies directly to the task"
+  }
+ ]
+}

@@ -1,0 +1,305 @@
+{
+ "written_assessment": "Z81-1 — Berry's high-order linear-multistep quantum ODE solver (arXiv:1010.2745; J. Phys. A 47, 105301, 2014). LLM assessment, pending human review.\n\nVerdict: Conditional advantage in the source's oracle (query) model, of superpolynomial type, for this task. The task is to solve the sparse linear ODE dx/dt = A x + b over a time Δt with A, b and x_in given by sparse-matrix oracles. The quantum algorithm outputs a state within trace distance ε of x(t)/||x(t)||. Following step 1(d), this record adds a classical readout as an audit promise: one computational-basis sample whose distribution is within total-variation distance ε of |x_j(t)|²/||x(t)||². The classical side gets classical query access to the same entry and sparsity functions. The comparator is every classical algorithm in that oracle model, not only the Zoo's \"O(t poly N)\" methods.\n\nThe quantum upper bound is Berry's Theorem 9 (Eq. 59, consulted on ar5iv). It counts calls to the oracles for A, b and x_in: U_Q = Õ(log N · s^{9/2} (||A||Δt)^{2+2/p} κ_V^5 (||x_in|| + ||b||/||A||)/ε²). It holds under these conditions:\n- A is diagonalizable, A = V D V^{-1} with κ_V = ||V|| ||V^{-1}||, and its eigenvalues lie in the stability sector of an A(α)-stable method of order p that is stable at infinity;\n- the solution does not decay: max_t ||x(t)|| = O(||x(t_0+Δt)||) (Eq. 57);\n- ε = o(||x_in||) (Eq. 58).\n\nMeasuring the time register succeeds with probability Ω(1) (Eq. 69), so one run gives one sample.\n\nBerry states only that classical solvers need at least linear time in N. That is an upper-bound picture, not a lower bound for a sample output. The classical lower bound here is my own derivation from identified results, and it is checkable:\n- Take A = −iH, with H the colour-indexed adjacency matrix of the Childs–Cleve–Deotto–Farhi–Gutmann–Spielman glued-trees graph. Then N = 2^{2n}, s = O(1), ||A|| ≤ 3, κ_V = 1, b = 0, x_in = |ENTRANCE⟩ and the norm is conserved.\n- Purely imaginary eigenvalues need α = π/2, so p ≤ 2 (Berry quotes the second Dahlquist barrier). An A-stable order-2 method that is stable at infinity, such as BDF2, satisfies Theorem 9's hypotheses.\n- With Δt ∈ [0, n⁴] and ε = 1/(8n), Theorem 9 gives U_Q = Õ(n^{15}) = polylog N queries per sample.\n- Theorem 3 of quant-ph/0209131: for a uniformly random time in [0, n⁴], the exact walk finds EXIT with probability > 1/(4n).\n- So any classical sampler meeting the contract on every (instance, Δt) would find EXIT with probability ≥ 1/(8n). Theorem 9 of quant-ph/0209131 says that with at most 2^{n/6} queries this probability is at most 4·2^{-n/6}.\n- Hence L_C = 2^{n/6} = N^{1/12} classical queries on worst-case instances, against polylog N quantum queries. This gives g_queries = 1, a superpolynomial query separation.\n\nThe separation holds only in a parameter regime: s, ||A||Δt, κ_V, 1/ε and the norm ratios must be polylog N, and the solution must not decay. This is why the verdict is Conditional rather than Established. Outside the regime, Berry's polynomial dependence on these parameters erodes the separation. For example, the heat-equation analysis of Linden–Montanaro–Shao finds at most a quadratic speedup.\n\nEnd to end, the comparison is open. Berry counts only oracle calls, gives no gate count, and leaves the oracle implementation unspecified, so the certified type stays in the query model. If the oracles are poly(log N)-size circuits and the HHL-type non-query gate overhead is polylogarithmic (not verified in Berry), the quantum route uses polylog N gates. The classical side then has an explicit circuit, and no unconditional superpolynomial lower bound is possible. The favourable end-to-end result is an Advantage under a named hypothesis of kind (a), BQP ⊄ BPP. The premise transfers through published results:\n- sparse Hamiltonian evolution, the special case A = iH that Berry names, is universal for quantum computation with low-degree 0/1 adjacency matrices (Childs, PRL 102, 180501, 2009);\n- Babbush et al. (PRX 13, 041041) prove BQP-completeness and a 2^{Ω(n)} classical query lower bound for a linear-ODE (coupled-oscillator) problem.\n\nThe end-to-end type field therefore stays Not determined. Since an advantage is supported, the limiting-mechanism label is None. The dominant cost is the quantum primitive: the linear-system solve on the N_t-block multistep matrix, with κ = O(N_t κ_V). It is specific to the quantum route and polylogarithmic in the hard regime.\n\nComparison with the nominal claim:\n- The Zoo's \"Superpolynomial\" survives as a query-model type only in the polylog-parameter regime with non-decaying solutions.\n- End to end, it survives only under BQP ⊄ BPP with efficiently computable oracles.\n- The Zoo's \"t² poly(1/ε) polylog N\" hides the factors (||A||t)^{2/p}, s^{9/2}, κ_V^5, the norm ratio and the 1/ε² exponent of Eq. 59.\n- The Zoo's classical \"O(t poly N)\" is an upper bound for generic solvers, not the necessary-cost bound needed for a certificate.\n- The output is a quantum state, so the comparison only holds with the sample or observable readout fixed here.\n\nData that would sharpen the record:\n- an explicit gate count for Berry's route with a specified oracle implementation;\n- a published statement embedding the glued-trees or BQP-hard instances into the multistep solver's hypotheses.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z81-1",
+    "Algorithm": "Berry's high-order (linear multistep + HHL-type linear-system) quantum algorithm for sparse inhomogeneous linear ODEs, arXiv:1010.2745 (v2, 'improved efficiency'), J. Phys. A: Math. Theor. 47, 105301 (2014)",
+    "Family": "Solving Linear Differential Equations (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given oracles for an s-sparse N×N matrix A (diagonalizable, eigenvalues in an A(α)-stability sector), a sparse vector b and a sparse initial vector x_in, return a classical sample from the computational-basis distribution of x(t0+Δt)/||x(t0+Δt)||. This sample is the readout fixed as an audit promise of the source's quantum-state output.",
+    "Input access": "Quantum: coherent oracles O_A|j,l>|z> = |j,l>|z XOR A[j,l]> and a sparsity oracle O_F|j,l> = |j,f(j,l)>, with analogous oracles for b and x_in and known normalizations (Berry Eqs. 29-30, Lemma 8). Classical: classical query access to the same entry and sparsity functions. The oracle implementation is unspecified in the source.",
+    "Output and accuracy": "One sample from a distribution within total-variation distance ε of |x_j(t)|²/||x(t)||². This follows from Berry's trace-distance-ε state guarantee (Theorem 9). Success probability constant, boosted by repetition.",
+    "Quantum primitive / cost": "High-order A(α)-stable linear multistep discretization encoded as a linear system with N_t time blocks, solved by an HHL-type algorithm with amplitude amplification, then the time register is measured. Cost: Õ(log N · s^{9/2} (||A||Δt)^{2+2/p} κ_V^5 (||x_in|| + ||b||/||A||)/ε²) oracle calls (Theorem 9, Eq. 59). Gate count not given in the source.",
+    "Classical comparator / cost": "Oracle model: every classical algorithm with classical query access. Lower bound L_C = 2^{n/6} = N^{1/12} queries on a glued-trees embedding (own derivation from Childs et al. 2003, Theorems 3 and 9). Upper bound: generic classical time-stepping on the reachable support, O(N s · poly(||A||Δt, κ_V, 1/ε)) operations (own derivation; the Zoo states O(t poly N)).",
+    "Verdict": "Conditional advantage",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle/query model defined by Berry's sparse oracles, matched with classical query access to the same functions. Separation against all classical algorithms on worst-case instances. Regime: s, ||A||Δt, κ_V, 1/ε and (||x_in|| + ||b||/||A||)/||x(t)|| at most polylog N; non-decaying solutions (Eq. 57); ε = o(||x_in||) (Eq. 58). End-to-end status: Advantage under a named hypothesis (BQP not contained in BPP) when the oracles are poly(log N)-size circuits; the end-to-end type is not certified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's 'Superpolynomial' survives as a query-model type only in the polylog-parameter regime with non-decaying solutions. End to end, it survives only under BQP not contained in BPP with efficiently implementable oracles. The Zoo's 'O(t² poly(1/ε) polylog N)' omits the (||A||t)^{2/p}, s^{9/2}, κ_V^5, norm-ratio and 1/ε² factors of Eq. 59. The classical 'O(t poly N)' is an upper bound for generic solvers, not a lower bound. The output is a quantum state, which needs a readout for any classical comparison.",
+    "Scientific cautions": "(1) The classical query lower bound is my own embedding of the glued-trees problem into Berry's hypotheses. It needs A = −iH, p ≤ 2 (second Dahlquist barrier), an A-stable method stable at infinity such as BDF2, colour-indexed sparsity s = O(1), ε = 1/(8n) and a time drawn from [0, n⁴]. It is not stated in Berry's paper. (2) Berry counts oracle calls only; gate counts and oracle implementation are missing. (3) Beyond polylog regimes in ||A||t, 1/ε, κ_V or s, the separation erodes; the heat-equation analysis [446] finds at most quadratic speedup. (4) Decaying solutions violate Eq. 57 and raise the cost. (5) A full classical vector output would face an Ω(N) output floor. (6) Later routes [410, 459] improve the ε and t dependence but do not change the type.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1010.2745; DOI 10.1088/1751-8113/47/10/105301 (not verified); arXiv:quant-ph/0209131; DOI 10.1145/780542.780552; arXiv:0806.1972; DOI 10.1103/PhysRevLett.102.180501; arXiv:2303.13012",
+    "Speedup ceiling": "No interface ceiling applies: the input is an oracle and the output is a single O(log N)-bit sample. Outside the polylog-parameter regime, the ratio is limited by the polynomial dependence of U_Q on ||A||t, 1/ε, κ_V and s.",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle calls to the sparse-matrix/vector oracles (Berry Theorem 9) vs classical queries to the same functions; worst-case instance, expected or bounded-error cost.",
+    "Type evidence": "L_C ≥ 2^{n/6} = N^{1/12} (Childs et al. 2003, Thm 9, via the embedding) and U_Q = Õ(n^{15}) = polylog N (Berry Thm 9 with s = O(1), ||A|| ≤ 3, Δt ≤ n⁴, p = 2, κ_V = 1, ε = 1/(8n)). log S/log C_C → 1, so g_queries = 1. End-to-end g is undetermined: the classical lower bound would require BQP not contained in BPP, and the gate count is missing.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None. The parameters remain free; the classical computational-basis sample readout at TV accuracy ε is an audit promise under step 1(d), and the advantage regime is stated in the verdict."
+   },
+   "taxonomy": {
+    "task_family": "Linear differential equations / quantum linear algebra",
+    "subfamily": "Sparse linear ODE solution prepared as a quantum state, with sample readout"
+   },
+   "nominal_claim": {
+    "statement": "Berry gives a quantum algorithm that runs in time O(t² poly(1/ε) poly log N), whereas the fastest classical algorithms run in time O(t poly N). The output is a quantum state on O(log N) qubits.",
+    "source": "Quantum Algorithm Zoo, entry 'Solving Linear Differential Equations', citing [156] Berry 2014",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "time (unspecified; the source counts oracle calls)"
+   },
+   "contract": {
+    "task": "Sample from the normalized solution x(t0+Δt)/||x(t0+Δt)|| of dx/dt = A x + b, x(t0) = x_in, with A, b time-independent (Berry Sec. IV).",
+    "claim_under_test": "Superpolynomial speedup over classical computation for producing the solution at time t to accuracy ε (Zoo); evaluated in the source query model, with the end-to-end status reported.",
+    "input": {
+     "classical": "Classical query access to A[j,l], the sparsity function f(j,l), and the entries of b and x_in, with known normalizations.",
+     "quantum": "Coherent oracles O_A, O_F and analogous oracles for b and x_in (Berry Eqs. 29-30, Lemma 8); implementation unspecified."
+    },
+    "output": "One classical sample j (O(log N) bits) whose distribution is within TV distance ε of |x_j(t)|²/||x(t)||². Conversion from Berry's state: one computational-basis measurement after the time-register measurement.",
+    "accuracy": "Total variation ≤ ε, implied by trace distance ≤ ε (Berry Thm 9).",
+    "reliability": "Constant success probability (≥ 2/3), amplified by repetition.",
+    "instances": {
+     "N": "Dimension N = N_x of x (n = log2 N qubits)",
+     "family": "s-sparse diagonalizable A whose eigenvalues satisfy |arg(−λ)| ≤ α for an A(α)-stable order-p multistep method stable at infinity; non-decaying solutions (Eq. 57); ε = o(||x_in||).",
+     "parameters_and_scaling": "s, ||A||, Δt, κ_V, ε, p, ||x_in||, ||b|| are free parameters kept explicit. The advantage regime keeps s, ||A||Δt, κ_V, 1/ε and the norm ratios at most polylog N. Hard family: s = O(1), ||A|| ≤ 3, κ_V = 1, Δt ≤ n⁴ = O(log⁴ N), ε = 1/(8n), b = 0."
+    },
+    "workload": "M = 1 sample on one instance.",
+    "resource": {
+     "measure": "Oracle queries (source model); end-to-end logical work reported as status",
+     "statistic": "Worst-case instance, bounded-error (expected) cost"
+    },
+    "comparator": "All classical algorithms with classical query access (lower bound); generic classical time-stepping (upper bound; Zoo 'O(t poly N)').",
+    "route": "Berry 2014: order-p A(α)-stable linear multistep method encoded as a linear system with N_t = Θ((||A||Δt)^{1+1/p} √(κ_V³(...)/ε)) blocks, HHL-type inversion with amplitude amplification, then time-register measurement."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract with the classical readout interface fixed as an audit promise).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Step 1(d) readout conversion"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None. Case (i): no instance-dependent compilation; the oracle is supplied.",
+     "number_of_runs": "R_C = 1 for a deterministic solver followed by one sample (plus O(1) repetitions for reliability).",
+     "cost_per_run": "Upper bound (own derivation, generic time-stepping over the reachable support): O(N s · poly(||A||Δt, κ_V, 1/ε)) queries/arithmetic operations. Zoo: O(t poly N). Lower bound (own derivation from Childs et al. 2003 Thm 9 via the glued-trees embedding): > 2^{n/6} = N^{1/12} queries on some instance in the hard family.",
+     "postprocessing": "Normalization and sampling from the computed vector: O(N) operations, absorbed in the upper bound.",
+     "total": "L_C = Ω(N^{1/12}) queries (worst-case, every classical algorithm, hard family); U_C = O(N s poly(||A||Δt, κ_V, 1/ε)). Bound directions: L_C is a lower bound for every admissible procedure; U_C is an upper bound for a selected implementation."
+    },
+    "quantum": {
+     "construction": "None in the query model; oracle implementation unspecified. If the oracles are poly(log N)-size circuits, construction is case (ii) and is absorbed.",
+     "number_of_runs": "O(1) runs per sample: Eq. 69 gives time-register success probability Ω(1); HHL postselection is handled by amplitude amplification inside the run.",
+     "cost_per_run": "Preparation: state preparation of x_in and b in the time-encoded register, O(√s + log N_t) oracle calls per preparation (Lemma 8), repeated inside the amplitude-amplification loop. Primitive: HHL-type inversion of the multistep matrix with κ = O(N_t κ_V) (Thm 7). Total queries Õ(log N s^{9/2} (||A||Δt)^{2+2/p} κ_V^5 (||x_in|| + ||b||/||A||)/ε²) (Thm 9, Eq. 59). Measurement: time-register and computational-basis measurement, O(log N) single-qubit measurements. Oracle calls are charged as queries, not by implementation.",
+     "postprocessing": "None beyond reporting the sample.",
+     "total": "U_Q = Õ(log N s^{9/2} (||A||Δt)^{2+2/p} κ_V^5 (||x_in|| + ||b||/||A||)/ε²) queries. Hard family: Õ(n^{15}) = polylog N. Gate count is not stated in the source (missing)."
+    },
+    "shared_dependencies": "Oracle calls are counted once, in the preparation and primitive components. The amplitude-amplification repetitions are included in the Eq. 59 count and are not added again in number_of_runs."
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial query speedup for the sample-readout ODE task",
+     "comparator": "All classical algorithms with classical query access to the same oracles",
+     "L_C": "2^{n/6} = N^{1/12} queries (worst-case over the glued-trees-embedded family with Δt ∈ [0, n⁴]); own derivation from S2 Thm 9 and Thm 3 plus S1 Thm 9",
+     "U_C": "O(N s poly(||A||Δt, κ_V, 1/ε)) (own derivation, generic time-stepping)",
+     "L_Q": null,
+     "U_Q": "Õ(log N s^{9/2} (||A||Δt)^{2+2/p} κ_V^5 (||x_in|| + ||b||/||A||)/ε²); Õ(n^{15}) on the hard family (S1 Thm 9, Eq. 59)",
+     "inequality_for_S": "S ≥ L_C/U_Q = N^{1/12}/polylog N",
+     "propositions_used": "Evidence-to-claim matrix: L_C with U_Q",
+     "scope": "Oracle/query model; worst-case instances in the regime where s, ||A||Δt, κ_V, 1/ε and the norm ratios are at most polylog N, with non-decaying solutions",
+     "assumptions": "A = −iH embedding satisfies Thm 9 with an A-stable order-2 multistep method that is stable at infinity (e.g. BDF2); colour-indexed sparse oracle maps to O_A/O_F; Berry's trace distance bounds TV distance.",
+     "verdict": "Conditional advantage",
+     "ceiling": "None from the interface",
+     "type": "Superpolynomial",
+     "g": "1",
+     "k": null,
+     "justification": "If a classical sampler met TV ε = 1/(8n) at every (instance, Δt ≤ n⁴), drawing Δt uniformly would find EXIT with probability ≥ 1/(4n) − 1/(8n) (S2 Thm 3 with its ε = 1/2). S2 Thm 9 bounds this probability by 4·2^{-n/6} for at most 2^{n/6} queries, so worst-case classical cost exceeds 2^{n/6}. Berry's Thm 9 gives polylog N queries on the same instances. The ratio is superpolynomial in classical cost (g = 1). It is restricted to the polylog-parameter regime because U_Q is polynomial in the other parameters."
+    },
+    {
+     "claim": "Superpolynomial end-to-end (time/logical-work) speedup, Zoo statement",
+     "comparator": "Best-known classical simulation given explicit poly(log N)-size circuits for the oracles",
+     "L_C": null,
+     "U_C": "poly(N) (generic time-stepping, own derivation)",
+     "L_Q": null,
+     "U_Q": "polylog N gates only if the oracles are poly(log N) circuits and the non-query overhead of the HHL-type route is polylog (not stated in S1)",
+     "inequality_for_S": "Not certifiable unconditionally",
+     "propositions_used": "Named-hypothesis rule; published BQP-hardness of sparse Hamiltonian evolution (S4) and of a linear-ODE problem (S3); A = iH is a special case named in S1",
+     "scope": "Efficiently computable sparse oracles; polylog parameter regime",
+     "assumptions": "(a) BQP not contained in BPP; gate-level overhead of Berry's route assumed polylog (missing)",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "With explicit circuits, an unconditional superpolynomial classical lower bound would separate BPP from BQP. The favourable statement rests on BQP not being contained in BPP, transferred through Childs' published universality of sparse 0/1 Hamiltonian evolution (A = iH is a special case of the contract). The hypothesis-qualified type would be superpolynomial, but the end-to-end type field stays Not determined, and Berry's gate count is missing."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Preparation (x_in, b loading into the time-encoded register, Lemma 8)",
+      "cost": "O(√s + log N_t) oracle calls per preparation, times the amplitude-amplification and inversion repetitions; at most U_Q",
+      "S_j": "≥ N^{1/12}/polylog N on the hard family"
+     },
+     {
+      "name": "Primitive (HHL-type inversion of the multistep system, κ = O(N_t κ_V))",
+      "cost": "Õ(log N s^{9/2} (||A||Δt)^{2+2/p} κ_V^5 (...)/ε²) queries",
+      "S_j": "≥ N^{1/12}/polylog N (dominant)"
+     },
+     {
+      "name": "Measurement (time register and computational basis, one sample)",
+      "cost": "O(log N) measurements, O(1) runs",
+      "S_j": "≥ N^{1/12}/polylog N"
+     }
+    ],
+    "dominant_component": "Primitive: HHL-type linear-system inversion. Cost Õ(log N s^{9/2}(||A||Δt)^{2+2/p} κ_V^5(...)/ε²) queries, compared with classical L_C = N^{1/12} queries.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None (supported advantage)",
+     "Unfavorable scaling outside the polylog-parameter regime (polynomial dependence on ||A||Δt, 1/ε, κ_V, s)",
+     "Quantum overhead (oracle implementation and gate count) left open end to end"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. W. Berry, High-order quantum algorithm for solving linear differential equations, J. Phys. A: Math. Theor. 47, 105301 (2014)",
+     "identifier": "arXiv:1010.2745",
+     "locator": "Eqs. 1, 29-30; Lemma 8; Theorem 7; Theorem 9 (Eq. 59), Eqs. 57-58, 68-69, 73-74, 76; Sec. I (classical 'at least linear in N_x'; A = iH special case; Dahlquist barrier p ≤ 2); Sec. VIII",
+     "supports": "Quantum query upper bound, hypotheses, output form, oracle model",
+     "status": "Consulted (arXiv abstract page and ar5iv HTML rendering)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. M. Childs, R. Cleve, E. Deotto, E. Farhi, S. Gutmann, D. A. Spielman, Exponential algorithmic speedup by quantum walk, STOC 2003, pp. 59-68",
+     "identifier": "arXiv:quant-ph/0209131; DOI 10.1145/780542.780552",
+     "locator": "Sec. II (problem); Sec. III, Theorem 3 (walk for random time in [0, n⁴/(2ε)] finds EXIT with probability > (1−ε)/(2n)); Sec. IV, Theorem 9 (classical algorithms with at most 2^{n/6} queries succeed with probability at most 4·2^{-n/6})",
+     "supports": "Classical query lower bound used in the own-derived embedding",
+     "status": "Consulted (arXiv abstract and ar5iv); not cited in the Zoo entry"
+    },
+    {
+     "id": "S3",
+     "reference": "R. Babbush, D. W. Berry, R. Kothari, R. D. Somma, N. Wiebe, Exponential quantum speedup in simulating coupled classical oscillators, Phys. Rev. X 13, 041041",
+     "identifier": "arXiv:2303.13012",
+     "locator": "Abstract",
+     "supports": "Published BQP-completeness (efficient oracles) and 2^{Ω(n)} classical query lower bound for a linear-ODE (oscillator) task; corroborates that the linear-ODE class admits exponential oracle separations",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "A. M. Childs, Universal computation by quantum walk, Phys. Rev. Lett. 102, 180501 (2009)",
+     "identifier": "arXiv:0806.1972; DOI 10.1103/PhysRevLett.102.180501",
+     "locator": "Abstract",
+     "supports": "Universality of time-independent sparse 0/1 (low-degree adjacency) Hamiltonian evolution, used for the BQP-hardness premise transfer",
+     "status": "Consulted (abstract only); not cited in the Zoo entry"
+    },
+    {
+     "id": "S5",
+     "reference": "A. W. Harrow, A. Hassidim, S. Lloyd, Quantum algorithm for linear systems of equations, PRL 103, 150502 (2009)",
+     "identifier": "arXiv:0811.3171",
+     "locator": null,
+     "supports": "Linear-system primitive used by S1; BQP-completeness of matrix inversion",
+     "status": "Cited only (Zoo [104])"
+    },
+    {
+     "id": "S6",
+     "reference": "D. W. Berry, A. M. Childs, A. Ostrander, G. Wang, Quantum algorithm for linear differential equations with exponentially improved dependence on precision, CMP 356, 1057 (2017)",
+     "identifier": "arXiv:1701.03684",
+     "locator": null,
+     "supports": "Improved route (polylog 1/ε)",
+     "status": "Cited only (Zoo [410])"
+    },
+    {
+     "id": "S7",
+     "reference": "N. Linden, A. Montanaro, C. Shao, Quantum vs. classical algorithms for solving the heat equation, CMP 395, 601 (2022)",
+     "identifier": "arXiv:2004.06516",
+     "locator": null,
+     "supports": "At most quadratic speedup for the heat equation (parameter-regime caution)",
+     "status": "Cited only (Zoo [446])"
+    },
+    {
+     "id": "S8",
+     "reference": "Quantum Algorithm Zoo, entry 'Solving Linear Differential Equations'",
+     "identifier": null,
+     "locator": "Entry text supplied in the input",
+     "supports": "Nominal claim",
+     "status": "Provided in input"
+    },
+    {
+     "id": "S9",
+     "reference": "G. H. Low, Y. Su, Quantum eigenvalue processing, SIAM J. Comput. 55(1), 135-215 (2026)",
+     "identifier": "arXiv:2401.06240",
+     "locator": null,
+     "supports": "Later route improvements",
+     "status": "Cited only (Zoo [459])"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum gate count / end-to-end cost",
+     "reason": "S1 counts oracle calls only ('calls to the oracles for A, b, and x_in').",
+     "evidence_needed": "Gate-level analysis of Berry's route, including HHL-type phase estimation and simulation of the multistep matrix, for a specified oracle circuit."
+    },
+    {
+     "field": "Oracle implementation",
+     "reason": "Unspecified in S1.",
+     "evidence_needed": "Circuit implementations of O_A, O_F and the b and x_in oracles, with costs as functions of N and s."
+    },
+    {
+     "field": "Classical lower bound in the source's own family",
+     "reason": "The N^{1/12} bound is an own embedding of the glued-trees problem (S2) into S1's hypotheses, not a published statement for Berry's contract.",
+     "evidence_needed": "A published reduction or explicit verification that the glued-trees or BQP-hard instances satisfy Theorem 9's conditions, with a stated multistep method (e.g. BDF2)."
+    },
+    {
+     "field": "Classical best-known cost with constants",
+     "reason": "The Zoo's 'O(t poly N)' is unreferenced and is an upper bound.",
+     "evidence_needed": "A documented classical ODE solver cost at the contract's accuracy, needed for finite-size or best-known statements."
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z81-1",
+   "field": "Output",
+   "change": "Full classical vector x(t) (N components) instead of one sample",
+   "expected_effect": "Output floor L_out = Ω(N) word writes for every procedure. With classical U_C = O(N s poly(||A||t, κ_V, 1/ε)), the interface ceiling is S = O(s poly(||A||t, κ_V, 1/ε)), bounded in N for fixed parameters (Proposition 1). A shared output bottleneck."
+  },
+  {
+   "based_on": "Z81-1",
+   "field": "Output",
+   "change": "Estimate an observable ⟨x(t)|O|x(t)⟩/||x(t)||² to additive ε instead of one sample",
+   "expected_effect": "Multiplies the quantum cost by O(1/ε²) runs (sampling) or O(1/ε) (coherent amplitude estimation), and the classical cost by at most polylog factors. The type is unchanged in the polylog-1/ε regime."
+  },
+  {
+   "based_on": "Z81-1",
+   "field": "Input",
+   "change": "A, b, x_in stored explicitly in classical memory (arbitrary sparse data) instead of efficiently computable oracles",
+   "expected_effect": "Each quantum oracle call needs active lookup (up to O(Ns) word-controlled operations) or a QRAM assumption. Proposition 3 transfers classical query lower bounds. The superpolynomial separation is lost without QRAM; under a QRAM hypothesis it becomes a type-(b) named premise."
+  },
+  {
+   "based_on": "Z81-1",
+   "field": "Instances",
+   "change": "Parameters ||A||t, 1/ε or κ_V growing polynomially in N (e.g. discretized PDEs with ||A|| ~ N^{2/d})",
+   "expected_effect": "U_Q becomes poly(N), eroding the separation toward polynomial or none (Unfavorable scaling); cf. [446]: at most quadratic for the heat equation."
+  },
+  {
+   "based_on": "Z81-1",
+   "field": "Instances",
+   "change": "Decaying solutions violating Eq. 57 (max_t ||x(t)|| much larger than ||x(T)||)",
+   "expected_effect": "Success probability falls as ||x(T)||²/max||x||², raising quantum cost by that ratio (with amplitude amplification, its square root)."
+  },
+  {
+   "based_on": "Z81-1",
+   "field": "Route",
+   "change": "Berry–Childs–Ostrander–Wang 2017 [410] or quantum eigenvalue processing [459]",
+   "expected_effect": "Better dependence on 1/ε (polylog) and Δt. The superpolynomial query type in the polylog regime is unchanged; the admissible regime widens to 1/ε up to quasi-polynomial in log N."
+  },
+  {
+   "based_on": "Z81-1",
+   "field": "Comparator",
+   "change": "Structure-specific classical solvers (e.g. heat equation [446], free-fermion/Gaussian structures [513, 514])",
+   "expected_effect": "For structured subfamilies, classical methods may cut the speedup to polynomial or bounded."
+  },
+  {
+   "based_on": "Z81-1",
+   "field": "Resource",
+   "change": "End-to-end logical work with oracles given as poly(log N)-size circuits",
+   "expected_effect": "Classical hardness needs BQP not contained in BPP (named hypothesis). The quantum gate count must be derived; the verdict would be recorded under the named hypothesis."
+  }
+ ]
+}

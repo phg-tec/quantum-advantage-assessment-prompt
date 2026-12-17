@@ -1,0 +1,318 @@
+{
+ "written_assessment": "Z51-1 — Belovs' span-program algorithm for the rank problem (arXiv:1103.0842, Algorithm 1). Verdict: Conditional advantage, in the query model only. The task is Belovs' bounded-error promise problem. Given bit-query access to an n×m real matrix A with entries in [−1,1], each encoded in binary, decide whether rank A ≥ r. The promise is that every input of rank at least r has c_r(A) ≤ L, where c_r(A) is the root-mean-square of the reciprocals of the r largest singular values ([S1], Sec. 1 and Sec. 4.2). Belovs proves an upper bound of O(√(r(n−r+1))·L·T) queries ([S1], Algorithm 1, via the span-program evaluation theorem of Reichardt, [S1] Thm 2 citing [S2],[S3]). T is a loading overhead: O(√(nm)) for a dense table of reals (Subroutine 13), O(k√m·log n) with column lists only (Subroutine 15), and O(√(kℓ(k+ℓ))·log(m+n)) when both column lists and row index lists are supplied, with at most k nonzeros per column and ℓ per row (Subroutine 16). The classical comparison holds in an explicitly defined regime R*: n = m, r = n (the singularity/determinant special case), k, ℓ = O(1), L = O(1), fixed precision per entry, and row-and-column-list access. In R* the quantum bound is U_Q = O(√n·log n) bit queries. The comparator is every classical randomized query algorithm. The classical lower bound comes from an own derivation from standard results. Take the instance A = ½·P for a permutation matrix P: all singular values equal ½, so c_n = 2. Changing the value bits of any one nonzero entry to zero makes A singular, while the row index lists may keep the zero position ([S1], Subroutine 16). The problem therefore embeds n-bit OR, which gives L_C = Ω(n) classical randomized queries [S7] and L_Q = Ω(√n) quantum queries [S6]. Reading the whole encoding gives U_C = O(n(log n + p)) bits. Hence Ω(√n/log n) ≤ S_query ≤ O(√n(log n + p)), so g = 1/2: a polynomial, quadratic, query-model speedup within R*.\n\nThe access and output conditions decide how far this result reaches. The input is a coherent Boolean oracle to the bits of the matrix encoding. Belovs gives witness sizes and query counts only. There is no gate count, no time analysis of the span-program reflections, and no oracle implementation ([S1], Sec. 3.2 and Sec. 5.4). The end-to-end type therefore stays Not determined: the per-query oracle cost and the non-query gates of the reflection-based algorithm are both unknown. The output is a single bounded-error decision bit (error < 1/3, [S1] Sec. 4.2), so extraction costs O(1). On the reference machine with explicitly stored entries, a different contract arises. There, Proposition 2 applies to the same witness ½·P and gives L_in = (1−2δ)n reads for every hybrid procedure. That would leave at most the classical decision cost divided by n. This explicit-data contract is listed as a candidate variant and is not assessed. Outside R* the comparison is not settled. In the dense case (T = O(√(nm))), the quantum bound for r = n = m is O(n^{1.5}·L). No documented classical lower bound under the singular-value promise exceeds this. The Dörn–Thierauf Θ(n²) bound [S4] concerns the problem without the promise, and the only classical floor derived here is Ω(n). The dense-regime comparison is therefore Indeterminate. It needs a classical randomized query lower bound under the promise c_r(A) ≤ L.\n\nThe nominal claim is the Zoo's \"Polynomial\" label with \"classically order nm queries\". It survives only as a conditional query-model type, and it disagrees with the sources in four ways. (a) The classical baseline: under sparse list access, a classical algorithm reads the whole input in Θ̃(n(k+ℓ)) bit queries, not nm. Under the dense promise, no classical bound is documented, and the nm figure applies only without the promise. (b) The sparse access model: the paper's column-list-only route has T = O(k√m·log n). The O(log)-type overhead requires row index lists as well, and its k-dependence is O(√(kℓ(k+ℓ))), not O(k). (c) The entries are reals in [−1,1], not integers. (d) The speedup depends on L, r and the sparsity, which must be fixed as in R*. No supported cost limits the advantage within R* in the query model, so the limiting-mechanism label is None. The caution concerns the end-to-end extension, which is blocked by unspecified oracle and gate costs. In an explicit-data setting, it would be bounded by the shared reading of the n entries. This record is an LLM assessment pending human review. Belovs' paper was consulted through its ar5iv rendering. Only the abstracts of Reichardt's papers were consulted. Dörn–Thierauf was seen only through search excerpts of the authors' preprint, because the publisher page was inaccessible.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z51-1",
+    "Algorithm": "Belovs' span-program-based quantum algorithm for the rank problem (Algorithm 1 of arXiv:1103.0842, built on Reichardt's span-program evaluation theorem)",
+    "Family": "Matrix Rank (Quantum Algorithm Zoo, algebraic/linear-algebra entry)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Bounded-error promise problem: given an n×m real matrix A with entries in [−1,1] and an integer r, decide whether rank A ≥ r. Promise: every input with rank ≥ r satisfies c_r(A) ≤ L, where c_r(A) = sqrt((1/r)Σ_{i≤r} σ_i^{-2}).",
+    "Input access": "Coherent Boolean query oracle to the bits of the matrix encoding. Dense: a table of nm reals in binary with a precision parameter (Subroutine 13). Sparse: column lists of (row index c_{i,j}, value x_{i,j}) with ≤k entries per column (Subroutine 15), plus row index lists d_{i,·} with ≤ℓ entries per row (Subroutine 16). Classical side: randomized bit queries to the same encoding.",
+    "Output and accuracy": "One decision bit (rank ≥ r or not). Exact decision under the promise, with two-sided error probability < 1/3.",
+    "Quantum primitive / cost": "Span-program evaluation (Reichardt), O(wsize) queries. High-level span-program witness size O((n−r+1) r L²), giving O(√(r(n−r+1))·L·T) bit queries. T = O(√(nm)) dense; O(k√m log n) column-only sparse; O(√(kℓ(k+ℓ)) log(m+n)) with column and row lists. In regime R*: O(√n log n) queries. Gate and time cost not given.",
+    "Classical comparator / cost": "All classical randomized query algorithms. In R*: L_C = Ω(n) bit queries (own derivation: embedding of n-bit OR via A = ½P with one entry zeroed); U_C = O(n(log n + p)) bits (read the whole encoding). Dense promise regime: no documented classical lower bound beyond the derived Ω(n); the trivial upper bound is O(nm·p).",
+    "Verdict": "Conditional advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model (Boolean bit queries to the encoding), bounded error, worst-case query count. Regime R*: n = m, r = n (singularity), k, ℓ = O(1), L = O(1), fixed precision p, column-and-row-list sparse access. Comparator scope: every classical randomized query algorithm (L_C valid for the whole class). Dense regime and general r, L: Indeterminate. End-to-end: not determined.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's 'Polynomial' label survives only as a conditional query-model type (quadratic, g = 1/2) in regime R*. The classical baseline 'order nm queries' holds without the promise. Under sparse list access, classical reading costs Θ̃(n(k+ℓ)) bits. Under the dense promise, no classical bound is documented. The Zoo's sparse overhead T = O(k log(n+m)) with a column-only oracle does not match the paper: the column-only route has O(k√m log n), and the log-type overhead needs row lists and scales as √(kℓ(k+ℓ)). Entries are reals in [−1,1], not integers. No end-to-end claim is supported.",
+    "Scientific cautions": "(1) The classical and quantum lower bounds in R* are own derivations from standard OR/search lower bounds, not source results. (2) The paper gives no gate or time analysis. Span-program reflections and the oracle to the encoding are unimplemented, so the end-to-end type is not determined. (3) With explicitly stored data, Proposition 2 (common witness ½P) gives a shared floor of (1−2δ)n reads, which would cap the end-to-end advantage; the remaining classical decision cost is undocumented. (4) Belovs uses the letter k for both the precision parameter and the sparsity, and the total number of Boolean variables as a function of precision is not bounded in the paper. (5) Dörn–Thierauf's Θ(n²) quantum bound applies to the unpromised problem and does not bound the promised one. (6) The speedup in R* is essentially Grover-type: the hard family is an OR embedding. (7) LLM assessment pending human review.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Query model, regime R*: S = O(√n (log n + p)) from U_C = O(n(log n + p)) and L_Q = Ω(√n). Outside R*: no ceiling established. End-to-end: no ceiling established for the oracle contract.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Quantum and classical randomized bit-query complexity (worst case, bounded error) in the Boolean oracle model of the encoding, regime R*.",
+    "Type evidence": "Ω(√n/log n) ≤ S_query ≤ O(√n(log n + p)) in R*, so g = 1/2 and k = 2 (quadratic). Upper bound: Belovs Algorithm 1 + Subroutine 16 + Thm 2. Lower bounds: own derivation via OR embedding with standard classical randomized Ω(n) and quantum Ω(√n) search bounds.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None; the source contract is kept with parameters explicit, and the favourable comparison is stated for regime R* (n = m, r = n, k, ℓ, L = O(1), fixed precision, column and row lists)."
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra — matrix property decision",
+    "subfamily": "Rank / singularity decision under a singular-value promise (query model)"
+   },
+   "nominal_claim": {
+    "statement": "Classically, determining rank requires order nm queries. Belovs' algorithm uses O(√(r(n−r+1)) L T) queries under the promise rank ≥ r, with T = O(√(nm)) for general A and T = O(k log(n+m)) for k-sparse A with a column-list oracle. The determinant (singularity) problem is a special case.",
+    "source": "Quantum Algorithm Zoo, entry 'Matrix Rank', citing [149] Reichardt 2009, [150] Belovs 2011, [151] Dörn–Thierauf 2009",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Queries"
+   },
+   "contract": {
+    "task": "Decide rank A ≥ r for an n×m real matrix with entries in [−1,1], under the promise c_r(A) ≤ L for inputs of rank ≥ r.",
+    "claim_under_test": "Polynomial reduction in query complexity relative to classical algorithms (Zoo label), assessed asymptotically.",
+    "input": {
+     "classical": "Randomized bit queries to the same Boolean encoding (dense table or sparse column and row lists).",
+     "quantum": "Coherent Boolean query oracle to the bits of the encoding. Implementation unspecified; charged as queries."
+    },
+    "output": "Single decision bit.",
+    "accuracy": "Exact decision under the promise (the gap is enforced by c_r(A) ≤ L).",
+    "reliability": "Two-sided error ≤ 1/3 (Belovs Sec. 4.2), amplifiable at O(log 1/δ) cost.",
+    "instances": {
+     "N": "n (with m = n in R*). The input bit length is Θ(nm·p) dense, or Θ(n(k+ℓ)(log n + p)) sparse.",
+     "family": "Real matrices, entries in [−1,1], with the promise c_r(A) ≤ L on rank-≥r inputs.",
+     "parameters_and_scaling": "r: free in the source; r = n in R*. L: free; O(1) in R*. k, ℓ: free; O(1) in R*. p (bits per entry): fixed in R*. δ: fixed at 1/3. ε: not applicable (exact decision under the promise). Output length: 1 bit. M = 1."
+    },
+    "workload": "One decision on one input (M = 1).",
+    "resource": {
+     "measure": "Query complexity (Boolean bit queries); end-to-end logical work recorded as not determined.",
+     "statistic": "Worst case over admissible inputs, bounded error."
+    },
+    "comparator": "All classical randomized query algorithms (bounds derived via OR embedding and full reading). Classical property-testing or sketching methods for rank were considered, but their accuracy notions (e.g., Hamming distance) do not match this promise, and none were consulted.",
+    "route": "Belovs high-level span program → Subroutine 16 (column and row lists) → Reichardt span-program evaluation (O(wsize) queries)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None in the query model (case (i)/(iii) not triggered: data are supplied by the oracle).",
+     "number_of_runs": "1 (deterministic full read suffices)",
+     "cost_per_run": "U_C = O(n(k+ℓ)(log n + p)) bit queries sparse (O(n(log n + p)) in R*); O(nm·p) dense. Upper bound, own derivation. Classical arithmetic to decide rank is not counted in the query model and is unspecified end to end.",
+     "postprocessing": "Rank/singularity computation on the read data: not charged in the query model; end-to-end cost not documented here.",
+     "total": "Query model R*: Θ̃(n) bit queries (L_C = Ω(n) via OR embedding, U_C = O(n(log n + p))). Dense promise: between Ω(n) (derived) and O(n²p)."
+    },
+    "quantum": {
+     "construction": "Span-program construction is instance-independent for a fixed size (case (i)); not charged per instance. No circuit-level description given.",
+     "number_of_runs": "O(1) for error 1/3; O(log 1/δ) for error δ",
+     "cost_per_run": {
+      "preparation": "Included in oracle queries; the oracle implementation is unspecified (charged as queries).",
+      "primitive": "O(√(r(n−r+1))·L·T) oracle queries (Belovs Algorithm 1; Thm 2 from Reichardt [S2],[S3]). In R*: O(√n·log n). Non-query gates of the span-program reflections: unspecified.",
+      "measurement": "One measurement giving the decision bit; O(1)."
+     },
+     "postprocessing": "Majority vote over O(1) runs; O(1).",
+     "total": "Query model: U_Q = O(√(r(n−r+1)) L T) bit queries; O(√n log n) in R*. L_Q = Ω(√n) in R* (own derivation: OR embedding + BBBV). End-to-end: unknown (oracle implementation and gate cost unspecified). Shared dependencies: queries are counted once; the loading factor T is part of the query count, not an extra charge."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial query speedup in regime R*",
+     "comparator": "All classical randomized query algorithms",
+     "L_C": "Ω(n) bit queries (own derivation: A = ½P vs ½P with one entry zeroed; n-bit OR embedding; standard randomized OR bound [S7])",
+     "U_C": "O(n(log n + p)) bit queries (read the whole encoding; own derivation)",
+     "L_Q": "Ω(√n) (own derivation via OR embedding + [S6])",
+     "U_Q": "O(√n log n) (Belovs Algorithm 1 with L = 2, r = n, Subroutine 16 with k = ℓ = 1; [S1])",
+     "inequality_for_S": "L_C/U_Q ≤ S ≤ U_C/L_Q, i.e. Ω(√n/log n) ≤ S ≤ O(√n(log n + p))",
+     "propositions_used": [
+      "Evidence-to-claim matrix (lower and upper bounds for both)"
+     ],
+     "scope": "Query model, regime R*, every classical randomized algorithm",
+     "assumptions": [
+      "Boolean bit-query oracle to the encoding as in Belovs Sec. 5",
+      "Row index lists may include zero-valued positions (Subroutine 16)",
+      "Precision p fixed"
+     ],
+     "verdict": "Conditional advantage",
+     "ceiling": "O(√n(log n + p)) in queries",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "The yes-instance ½P has c_n = 2 ≤ L and fits k = ℓ = 1. Zeroing the value of any single entry gives a rank-(n−1) no-instance, so deciding the problem solves n-bit OR. This forces Ω(n) classical and Ω(√n) quantum queries. Belovs' bound gives O(√n log n) and full reading gives O(n log n), which fixes g = 1/2."
+    },
+    {
+     "claim": "Polynomial query speedup for dense A (T = O(√(nm)))",
+     "comparator": "Best documented classical method under the promise c_r(A) ≤ L",
+     "L_C": "Ω(n) only (derived; Dörn–Thierauf Θ(n²) [S4] applies without the promise)",
+     "U_C": "O(nm·p) (trivial full read)",
+     "L_Q": null,
+     "U_Q": "O(√(r(n−r+1))·L·√(nm)); O(n^{1.5} L) for r = n = m",
+     "inequality_for_S": "Upper guarantees only; L_C/U_Q → 0 for L ≥ 1",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone"
+     ],
+     "scope": "Query model, dense table access",
+     "assumptions": [
+      "Precision-independent overhead as in Subroutine 13"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Without a classical randomized lower bound under the singular-value promise, the claimed nm classical cost is not established for the promised problem. O(n^{1.5}L) beats the trivial n² read for L = o(√n), but no matching classical floor is documented."
+    },
+    {
+     "claim": "End-to-end logical work on the reference machine",
+     "comparator": "Classical algorithms on the same machine",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not available",
+     "propositions_used": [],
+     "scope": "End-to-end",
+     "assumptions": [],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Belovs gives no oracle implementation, gate count or time analysis of the span-program reflections, so the comparison stays in the query model. With explicit data, Proposition 2 would give a shared n-read floor (candidate variant)."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (query model, R*)",
+      "cost": "O(√n log n) queries",
+      "S_j": "Θ̃(√n) relative to classical Θ̃(n) queries"
+     },
+     {
+      "name": "Per-query oracle implementation",
+      "cost": "unknown (not specified)",
+      "S_j": null
+     },
+     {
+      "name": "Non-query gates of span-program reflections",
+      "cost": "unknown (not specified)",
+      "S_j": null
+     },
+     {
+      "name": "Measurement and majority vote",
+      "cost": "O(1)",
+      "S_j": "Θ̃(n)"
+     }
+    ],
+    "dominant_component": "Query-model: oracle queries. End-to-end: not determined (oracle and reflection gate costs unknown).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism within R* in the query model",
+     "Unfavorable scaling outside R*: the speedup depends on L, r, k, ℓ, and the dense case gives O(n^{1.5}L)",
+     "Interface (shared, in a hypothetical explicit-data contract): reading n entries"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Belovs, Span-program-based quantum algorithm for the rank problem, 2011",
+     "identifier": "arXiv:1103.0842",
+     "locator": "Sec. 1 and Sec. 4.2 (Algorithm 1); Sec. 3 (Algorithm 4, Gaussian comparison); Sec. 4.1 (Thm 11); Sec. 5.2 (Subroutine 13); Sec. 5.3 (Subroutines 15 and 16); Sec. 5.4 (open problems)",
+     "result": "O(√(r(n−r+1)) L T) query upper bound; loading overheads; error < 1/3; no gate or time analysis; no classical comparison",
+     "status": "Provided and consulted (full text via ar5iv)"
+    },
+    {
+     "id": "S2",
+     "reference": "B. W. Reichardt, Span programs and quantum query complexity: The general adversary bound is nearly tight for every Boolean function, FOCS 2009, pp. 544–551",
+     "identifier": "arXiv:0904.2759; doi:10.1109/FOCS.2009.55",
+     "locator": "Abstract",
+     "result": "Span-program evaluation with witness-size-based query cost (up to a log factor)",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "B. W. Reichardt, Reflections for quantum query algorithms, SODA 2011, pp. 560–569",
+     "identifier": "arXiv:1005.1601",
+     "locator": "Abstract; cited as part of Belovs Thm 2",
+     "result": "Span programs are equivalent to quantum query algorithms; O(wsize) query evaluation",
+     "status": "Not provided; abstract consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "S. Dörn, T. Thierauf, The quantum query complexity of the determinant, Information Processing Letters 109(6), 2009 (dblp lists pp. 325–328; the Zoo lists 305–328)",
+     "identifier": "doi:10.1016/j.ipl.2008.11.006",
+     "locator": "Main theorem (Θ(n²) for determinant and inverse; lower bounds for rank verification via Ambainis adversary)",
+     "result": "Θ(n²) quantum query complexity without the singular-value promise",
+     "status": "Provided; publisher page inaccessible (403); only search excerpts of the authors' preprint were seen"
+    },
+    {
+     "id": "S5",
+     "reference": "Quantum Algorithm Zoo, entry 'Matrix Rank'",
+     "identifier": "quantumalgorithmzoo.org",
+     "locator": "Entry text as provided in the input",
+     "result": "Nominal claim (Polynomial; classical nm queries)",
+     "status": "Provided in input; not fetched"
+    },
+    {
+     "id": "S6",
+     "reference": "C. H. Bennett, E. Bernstein, G. Brassard, U. Vazirani, Strengths and weaknesses of quantum computing, SIAM J. Comput. 26(5), 1997",
+     "identifier": "arXiv:quant-ph/9701001",
+     "locator": "Ω(√n) quantum search lower bound",
+     "result": "Quantum lower bound used in the own derivation of L_Q",
+     "status": "Not provided; not consulted (standard result)"
+    },
+    {
+     "id": "S7",
+     "reference": "H. Buhrman, R. de Wolf, Complexity measures and decision tree complexity: a survey, Theoretical Computer Science 288, 2002",
+     "identifier": null,
+     "locator": "Randomized query complexity of OR is Θ(n)",
+     "result": "Classical randomized lower bound used in the own derivation of L_C",
+     "status": "Not provided; not consulted (standard result)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end quantum cost",
+     "reason": "Belovs gives queries and witness sizes only; there is no gate count for the span-program reflections and no oracle implementation",
+     "evidence_needed": "Gate-level or time-efficient implementation of the span-program algorithm and of the bit oracle (or a QRAM/explicit-data interface cost)"
+    },
+    {
+     "field": "Classical lower bound under the singular-value promise (dense case)",
+     "reason": "Only the unpromised Θ(n²) (quantum) and the derived Ω(n) classical bounds are available",
+     "evidence_needed": "Classical randomized query lower bound for rank/singularity with c_r(A) ≤ L as a function of n, L"
+    },
+    {
+     "field": "Best classical algorithm exploiting the promise",
+     "reason": "No consulted source analyses classical rank decision under c_r(A) ≤ L",
+     "evidence_needed": "Classical algorithm (e.g., sampling or sketching) with cost analysis for the same promise and error"
+    },
+    {
+     "field": "Dependence on precision bits",
+     "reason": "Belovs does not bound the total number of Boolean variables as a function of precision, and the letter k is overloaded",
+     "evidence_needed": "Explicit accounting of the encoding length and the precision needed for exact decision under the promise"
+    },
+    {
+     "field": "Dörn–Thierauf full text",
+     "reason": "Publisher page inaccessible; only excerpts seen",
+     "evidence_needed": "Verification of the theorem statements, the model (field/ring of entries) and page numbers"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z51-1",
+   "field": "Input",
+   "change": "Explicit matrix entries in classical memory of the reference machine, in place of the coherent bit oracle (sparse regime R*)",
+   "expected_effect": "Proposition 2 with common witness ½P gives a shared floor L_in = (1−2δ)n reads for every hybrid procedure. Together with any Õ(n)-cost classical decision procedure, this would give a bounded or polylogarithmic ceiling; the classical decision cost for well-conditioned bounded-degree sparse matrices is not documented."
+  },
+  {
+   "based_on": "Z51-1",
+   "field": "Route",
+   "change": "Column-list-only sparse oracle (Subroutine 15, T = O(k√m log n)), as the Zoo describes",
+   "expected_effect": "For r = n = m and k, L = O(1), the quantum cost becomes O(n log n) queries, against classical Θ̃(n): the query speedup in R* likely disappears."
+  },
+  {
+   "based_on": "Z51-1",
+   "field": "Instances",
+   "change": "Dense matrices (T = O(√(nm))) with L = O(1) or growing, and general r",
+   "expected_effect": "Quantum O(n^{1.5}L) for r = n = m. The verdict depends on an undocumented classical lower bound under the promise; currently Indeterminate."
+  },
+  {
+   "based_on": "Z51-1",
+   "field": "Resource",
+   "change": "Gate complexity or end-to-end logical work instead of queries",
+   "expected_effect": "Requires a time-efficient span-program implementation and an oracle cost; the reflection gate cost may exceed the query count."
+  },
+  {
+   "based_on": "Z51-1",
+   "field": "Comparator",
+   "change": "Classical sampling, sketching or property-testing algorithms for rank that exploit the singular-value gap promise",
+   "expected_effect": "Could reduce the classical cost below full reading in the dense regime and narrow or remove any dense-case advantage."
+  },
+  {
+   "based_on": "Z51-1",
+   "field": "Instances",
+   "change": "Integer-valued entries (as the Zoo states) instead of reals in [−1,1]",
+   "expected_effect": "Rescaling by the maximum entry magnitude multiplies L by that factor, changing the regime in which the speedup holds."
+  }
+ ]
+}

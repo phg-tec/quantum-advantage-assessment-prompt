@@ -1,0 +1,309 @@
+{
+ "written_assessment": "V43-1 — Quantum Metropolis sampling (Temme, Osborne, Vollbrecht, Poulin, Verstraete, Nature 471, 87 (2011); arXiv:0911.3635). Verdict: Indeterminate. The task is to prepare, approximately in trace norm, the Gibbs state ρ_G = e^{-βH}/Z of a local N-site Hamiltonian, or to sample from its eigenstates, and then estimate a bounded observable. The classical comparators are exact diagonalization, which is the only general classical method with a rigorous guarantee, quantum Monte Carlo on sign-free instances, and high-temperature classical samplers. The resource is end-to-end logical work on the hybrid reference machine. Under step 1(d) a minimal classical interface is fixed as an audit promise. The input is an explicit classical list of poly(N) local terms, accessed on the quantum side through Trotter–Suzuki simulation of e^{-iHt} (S1, Sec. 5). The output is a classical estimate of Tr(Oρ_G) to additive error ε_obs with failure probability δ. The source's only comparative statement is qualitative. It says the algorithm \"evades the sign problem present in classical simulations\" (S1, abstract and Secs. 1, 2, 9), and it gives no quantitative speedup over any classical method. Field 7 supplies no catalogue label.\n\nThe quantum account is not established as a valid upper bound. On the cost side, one Metropolis step is a phase estimation with r bits, so it needs controlled evolutions up to time about 2^r t₀. Each evolution is a Trotter–Suzuki circuit that is polynomial in N, t and 1/ε_H (S1, Sec. 5). Rejections are handled by a recursion of P/Q measurements. S1's own bound on the probability that this recursion fails decays only as 1/(n+1) (S1, Eq. 7), so the recursion needs O(1/ε) steps. The number of steps is set by the mixing time, m_mix = O((ln C_exp + ln(1/ε_mix))/Δ) (S1, Eqs. 8–9). Here C_exp is said to scale \"typically exponentially in the system size\" and Δ is the gap of the Metropolis channel. S1 proves no bound on Δ for any family; it reports a linearly growing inverse gap only numerically, for the 1D XX chain in a transverse field (S1, Fig. 4), and calls a polynomial gap bound \"a challenging open problem.\" The detailed-balance error per step is O((m/(2e(1−c)))(4π/t)β2^{-r}) (S1, Sec. 4.3, Eq. 62), so 2^r, and hence the cost of each phase estimation, grows linearly with m·β/ε. Combining these with the readout repetitions R = O(ε_obs^{-2} log(1/δ)) gives U_Q = poly(N)·m_mix·n_rej·2^r·R. This is an own derivation, and it holds only if phase estimation behaves as assumed. On the correctness side, Chen, Kastoryano, Brandão and Gilyén (S2, Sec. I.A, Table I) state that the boosted shift-invariant phase estimation behind S1's performance guarantee is \"provably impossible.\" They also state that it is unknown \"whether Quantum Metropolis sampling, as stated explicitly, actually works.\" Only the idealized perfect-phase-estimation fixed-point argument survives. The quantum route therefore has no certified upper bound, either in queries to a Hamiltonian-simulation oracle or end to end. In addition, the decisive parameter Δ is unspecified as a function of N.\n\nOn the classical side, exact diagonalization of the 2^N-dimensional Hamiltonian gives an admissible upper bound of U_C = O(2^{3N}·polylog) logical work at any fixed accuracy. This is a standard result applied to a selected implementation, and it is an upper bound only. Quantum Monte Carlo is polynomial for many stoquastic instances. For sign-problem instances it is exponential, but the Troyer–Wiese NP-hardness result (S3) applies to a specific frustrated model whose low-temperature Gibbs state the quantum chain would also be expected to mix slowly on. It is therefore not a classical lower bound on an instance family where quantum Metropolis is fast. Above a constant temperature threshold, Bakshi, Liu, Moitra and Tang (S4) give efficient classical preparation and sampling, which removes any growing separation in that regime. No classical lower bound, and no tight cost of a best-known method, exists for a family where a polynomial gap has been shown. The one instance with a numerical gap, the XX chain, maps to free fermions and is classically solvable in polynomial time.\n\nOnly upper guarantees exist on each side, and the quantum one is conditional and its correctness is disputed. The verdict is therefore Indeterminate, with no type in either the query model or end to end. Four pieces of evidence would settle it: (i) a quantum route that is correct at finite precision, either a repaired phase-estimation step or a replacement such as the Lindbladian samplers of S2 (which would be a Route variant); (ii) a proven mixing-time bound Δ^{-1} = poly(N) for a named instance family; (iii) for that family, a classical lower bound or the tight cost of the best-known method at the same ε_obs and δ; and (iv) the scaling of β and ε with N. The controlling cost is the mixing time m_mix ∝ 1/Δ multiplied by the 2^r cost of phase estimation. This cost is specific to the quantum route, but because no comparison is decided, the limiting-mechanism label is Not applicable.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V43-1",
+    "Algorithm": "Quantum Metropolis sampling (Temme, Osborne, Vollbrecht, Poulin, Verstraete 2011)",
+    "Family": "Quantum simulation / Gibbs-state preparation",
+    "Record class": "Documented",
+    "In 100-case sample": "Not documented",
+    "Task": "Prepare an approximation, in trace norm, of the Gibbs state e^{-βH}/Z of a local N-site Hamiltonian by sampling its energy eigenstates with a quantum Metropolis chain. Under the audit promise, the delivered output is an estimate of Tr(Oρ_G) for a bounded observable O.",
+    "Input access": "Classical: an explicit list of poly(N) local Hamiltonian terms in memory. Quantum: phase estimation built from Trotter–Suzuki simulation of e^{-iHt}, generated by the controller from the same list, plus random local moves C drawn from a measure with dμ(C)=dμ(C†).",
+    "Output and accuracy": "Source: a chain of states whose fixed point approximates ρ_G in trace norm, with sample averages of observables carrying O(1/√m) statistical error (S1, Eq. 1; Sec. 4.3). Audit promise: a classical estimate of Tr(Oρ_G) to additive error ε_obs with failure probability δ.",
+    "Quantum primitive / cost": "Per step: r-bit phase estimation (time about 2^r·t₀, with Trotter circuit length poly(N,t,1/ε_H)) plus a rejection recursion of n_rej = O(1/ε) P/Q measurements. Number of steps m_mix = O((N + ln(1/ε_mix))/Δ). Readout repetitions R = O(ε_obs^{-2} log(1/δ)). The boosted shift-invariant phase estimation that S1's guarantee relies on is provably impossible (S2), so this is not a certified upper bound.",
+    "Classical comparator / cost": "Exact diagonalization: U_C = O(2^{3N}) logical work up to polylog factors, a standard upper bound for the selected implementation. QMC: polynomial for sign-free instances, exponential with a sign problem (generic sign-problem solution NP-hard per S3, for a specific model). High-temperature classical sampler (S4): poly(N,1/ε) for β below a constant threshold. No classical lower bound is available.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Route: the specific quantum Metropolis chain of S1. Comparator scope: documented classical methods (exact diagonalization, QMC, high-temperature samplers); no class-wide bound. Conditions: local Hamiltonians, β and ε free, gap Δ unspecified. Evidence: only upper guarantees on both sides, and the quantum one depends on a phase-estimation primitive shown impossible (S2) and on an unproven gap bound.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The qualitative claim that the algorithm 'evades the sign problem' does not survive as a certified query-model or end-to-end speedup. The quantum running time depends on an unbounded mixing time 1/Δ and on a phase-estimation primitive later shown impossible. Avoiding the classical sign problem is not a classical lower bound.",
+    "Scientific cautions": "(1) S2 reports that the boosted shift-invariant phase estimation is provably impossible and that it is unknown whether the algorithm 'as stated explicitly' works; S1's authors told S2's authors that fixes may exist (S2, fn. 15). (2) The only gap evidence is numerical, for the XX chain in a transverse field, which is free-fermion and classically easy. (3) Eq. 7 of S1 gives only a 1/(n+1) bound on rejection failure. (4) The cost of phase estimation grows linearly with 2^r ∝ m·β/ε (Eq. 62). (5) Troyer–Wiese NP-hardness (S3) concerns a specific model that is also expected to be hard for quantum thermalization, so it does not transfer to a separation. (6) At low temperature for generic Hamiltonians the task is QMA-hard (S1 notes thermalization would solve QMA-complete problems), so no general efficiency is expected. (7) LLM assessment pending human review.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1038/nature09770; arXiv:0911.3635",
+    "Speedup ceiling": "None established. No quantum lower bound tied to the interface is available. In the high-temperature regime β < β_c the classical poly(N,1/ε) sampler (S4) rules out a superpolynomial separation, but no matched quantum lower bound fixes a ceiling level.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the hybrid word-RAM plus coprocessor reference machine; a query-model view would use Hamiltonian-simulation calls.",
+    "Type evidence": "No g can be defined. U_Q is conditional on an impossible primitive and on an unspecified Δ(N); classical evidence consists of upper bounds only.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None. Audit promise: classical input as an explicit list of local terms and classical readout of Tr(Oρ_G) to additive error ε_obs with failure probability δ."
+   },
+   "taxonomy": {
+    "task_family": "Quantum simulation",
+    "subfamily": "Thermal (Gibbs) state preparation and sampling"
+   },
+   "nominal_claim": {
+    "statement": "A quantum Metropolis algorithm that samples directly from Hamiltonian eigenstates and evades the sign problem present in classical simulations; one iteration runs in polynomial time and the overall cost is governed by the gap of the Metropolis map.",
+    "source": "S1 (abstract; Secs. 1, 2, 9); field 7 not specified",
+    "claimed_type": null,
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Gibbs-state sampling for a local Hamiltonian H on N sites at inverse temperature β, followed by estimation of a bounded observable.",
+    "claim_under_test": "The quantum Metropolis route achieves a growing end-to-end speedup over the best documented classical method for thermal expectation values (the sign-problem claim).",
+    "input": {
+     "classical": "Explicit list of poly(N) k-local terms (coefficients of O(log N)-bit words) in memory.",
+     "quantum": "Controller-issued Trotter–Suzuki circuits for e^{-iHt} inside r-bit phase estimation; random local unitaries C with dμ(C)=dμ(C†)."
+    },
+    "output": "Classical estimate of Tr(Oρ_G), via the readout conversion from the sampled eigenstates.",
+    "accuracy": "Additive error ε_obs on ⟨O⟩, combining trace-norm error ε_mix + ε^sg of the chain's fixed point with statistical error.",
+    "reliability": "Success probability at least 1−δ (S1 uses a constant c for overall success, Eq. 10).",
+    "instances": {
+     "N": "Number of sites/qubits (Hilbert dimension 2^N for qubits).",
+     "family": "Local Hamiltonians with poly(N) terms (bosonic, or fermionic via Jordan–Wigner), as in S1.",
+     "parameters_and_scaling": "β is free (and can grow with N); ε_obs and δ are fixed; the gap Δ(N) of the Metropolis map is unspecified and enters as 1/Δ; r scales as log(m·β/ε); the Trotter error ε_H is 1/poly(N)."
+    },
+    "workload": "M = 1: one Hamiltonian and one observable, with R = O(ε_obs^{-2} log(1/δ)) samples.",
+    "resource": {
+     "measure": "End-to-end logical work (also reported in the Hamiltonian-simulation query model)",
+     "statistic": "Worst case over the admissible family; expected cost for randomized procedures"
+    },
+    "comparator": "Best documented classical method: exact diagonalization (general, rigorous); QMC (sign-free instances); high-temperature samplers (S4).",
+    "route": "Quantum Metropolis chain of S1 with r-bit phase estimation, Marriott–Watrous-style rejection recursion and Trotter–Suzuki simulation."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "Not applicable",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): build the 2^N×2^N matrix from the term list in O(4^N poly(N)) operations (own derivation, standard).",
+     "number_of_runs": "1 (deterministic exact diagonalization)",
+     "cost_per_run": "Dense eigendecomposition O(2^{3N}) arithmetic operations plus computation of Tr(O e^{-βH})/Z in O(2^{3N}); polylog precision overhead. Standard result (S8), upper bound, selected implementation.",
+     "postprocessing": "0",
+     "total": "U_C = O(2^{3N}·polylog) logical work; upper bound only, with no L_C or L_bk. Alternatives: QMC poly(N,β)/ε² on sign-free instances (no general rigorous mixing guarantee); S4 sampler poly(N,1/ε) for β < 1/(c·degree)."
+    },
+    "quantum": {
+     "construction": "Case (ii): Trotter circuits are generated from the term list at nearly linear cost in circuit size and absorbed into execution. The term list (poly(N)) is read once and shared.",
+     "number_of_runs": "R = O(ε_obs^{-2} log(1/δ)) independent samples (or one long chain with autocorrelation, S1 Eq. 1), each after m_mix = O((ln C_exp + ln 1/ε_mix)/Δ) Metropolis steps with ln C_exp = O(N) (S1 Eqs. 8–9); Δ(N) is unspecified.",
+     "cost_per_run": {
+      "preparation": "Initialize system, r-qubit energy, r-qubit phase-estimation and coin registers: O(N + r).",
+      "primitive": "Per step: phase estimation with controlled evolutions totaling time about 2^r t₀, each implemented by a Trotter circuit of length T_H = poly(N,t,1/ε_H) (S1 Sec. 5), times n_rej = O(1/ε) rejection P/Q rounds (S1 Eq. 7), with 2^r = Θ(m β/(t ε^sg (1−c))) from Eq. 62. Oracle (e^{-iHt}) calls are charged at their Trotter implementation cost.",
+      "measurement": "Measure O (or the energy register) once per sample; O(1) per run beyond the chain."
+     },
+     "postprocessing": "Averaging the R outcomes: O(R) classical operations.",
+     "total": "U_Q (own derivation, conditional) = O(R · m_mix · n_rej · 2^r · T_H) = poly(N, β, 1/ε, 1/ε_obs) · (1/Δ)^2 approximately, since 2^r ∝ m_mix. Valid only if the phase estimation step attains S1's guarantees, which S2 reports impossible for the boosted shift-invariant version. Not a certified upper bound."
+    },
+    "shared_dependencies": "Reading the poly(N) term list is shared and negligible. Trotter generation is counted only inside the primitive. The O(1/ε) and 2^r factors are counted once per step."
+   },
+   "comparisons": [
+    {
+     "claim": "Growing end-to-end speedup for thermal expectation values",
+     "comparator": "Exact diagonalization (general); QMC (sign-free); S4 (high temperature)",
+     "L_C": null,
+     "U_C": "O(2^{3N}·polylog) (exact diagonalization, upper, selected implementation); poly(N,1/ε) for β<β_c (S4, upper)",
+     "L_Q": null,
+     "U_Q": "Not certified; conditional expression poly(N,β,1/ε,1/ε_obs)·Δ^{-O(1)} under ideal phase estimation",
+     "inequality_for_S": "None available: only upper guarantees exist, and U_Q is not valid",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone give Indeterminate"
+     ],
+     "scope": "Specific quantum route versus documented classical methods",
+     "assumptions": "Explicit term-list input; additive-error observable readout; Δ(N) unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Neither side has a lower bound. The quantum running time depends on an unbounded 1/Δ and on a phase-estimation primitive reported impossible (S2), so even U_Q is not established. The classical upper bound is exponential for general instances, and polynomial at high temperature and on sign-free instances. No ratio can be certified."
+    },
+    {
+     "claim": "Query-model speedup (calls to e^{-iHt})",
+     "comparator": "Classical algorithms with the explicit term list",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "Conditional on gap and phase-estimation assumptions",
+     "inequality_for_S": "None",
+     "propositions_used": [],
+     "scope": "Hamiltonian-simulation oracle model",
+     "assumptions": "No classical counterpart oracle model is defined in S1",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "S1 defines no oracle separation, and the classical side reads the explicit description, so no query-model comparison exists."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (Trotter generation)",
+      "cost": "O(G polylog G), absorbed into execution",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Quantum processing (m_mix · n_rej · 2^r · T_H per sample)",
+      "cost": "poly(N,β,1/ε)·Δ^{-O(1)}, conditional",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Extraction (R readout repetitions)",
+      "cost": "O(ε_obs^{-2} log(1/δ)) multiplier",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(R)",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "Quantum processing: mixing time 1/Δ times the 2^r ∝ mβ/ε cost of phase estimation; growth with N is unknown.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Unfavorable scaling (unbounded mixing time 1/Δ(N), and 2^r growing with β and 1/ε)",
+     "Quantum overhead (rejection recursion and Marriott–Watrous rewinding; the phase-estimation primitive is not realizable as assumed)",
+     "Classical competition (polynomial classical algorithms at high temperature (S4) and for sign-free or free-fermion instances)"
+    ],
+    "nominal_discrepancy_source": "Varying parameter"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "K. Temme, T. J. Osborne, K. G. Vollbrecht, D. Poulin, F. Verstraete, Quantum Metropolis sampling, Nature 471, 87–90 (2011)",
+     "identifier": "doi:10.1038/nature09770; arXiv:0911.3635v2",
+     "locator": "Abstract; Secs. 1–3; Sec. 4 (Eqs. 7–10); Sec. 4.3 (Eq. 62); Sec. 5 (Trotter circuit length); Fig. 4; Secs. 8–9",
+     "result": "Algorithm definition, mixing time bound, error and cost dependencies, sign-problem claim, numerical gap for the XX chain",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "C.-F. Chen, M. J. Kastoryano, F. G. S. L. Brandão, A. Gilyén, Quantum Thermal State Preparation",
+     "identifier": "arXiv:2303.18224",
+     "locator": "Sec. I.A and Table I (consulted); Appendix H, Prop. H.1 (seen via search snippet only)",
+     "result": "The boosted shift-invariant phase estimation used by TOV+11 is provably impossible; unknown whether the algorithm as stated works; alternative Lindbladian Gibbs samplers",
+     "status": "Consulted (Sec. I.A via ar5iv); appendix not read directly"
+    },
+    {
+     "id": "S3",
+     "reference": "M. Troyer, U.-J. Wiese, Computational complexity and fundamental limitations to fermionic quantum Monte Carlo simulations, Phys. Rev. Lett. 94, 170201 (2005)",
+     "identifier": "doi:10.1103/PhysRevLett.94.170201; arXiv:cond-mat/0408370",
+     "locator": "Abstract",
+     "result": "A generic solution of the QMC sign problem is NP-hard (for a specific model), assuming P≠NP",
+     "status": "Search abstract only"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Bakshi, A. Liu, A. Moitra, E. Tang, High-temperature Gibbs states are unentangled and efficiently preparable",
+     "identifier": "arXiv:2403.16850",
+     "locator": "Abstract",
+     "result": "Above a constant temperature threshold, Gibbs states of bounded-degree local Hamiltonians are separable and preparable with poly(n,1/ε) classical overhead",
+     "status": "Search abstract only"
+    },
+    {
+     "id": "S5",
+     "reference": "Quantum Metropolis Sampling via Weak Measurement",
+     "identifier": "arXiv:2406.16023",
+     "locator": "Abstract / introduction snippet",
+     "result": "Metropolis-style sampler that avoids shift-invariance and Marriott–Watrous rewinding",
+     "status": "Search snippet only"
+    },
+    {
+     "id": "S6",
+     "reference": "Walking through Hilbert Space with Quantum Computers (review)",
+     "identifier": "arXiv:2407.11672",
+     "locator": "Snippet",
+     "result": "The TOV+11 fixed point is proven only under perfect phase estimation; shift-invariant boosting is impossible",
+     "status": "Search snippet only"
+    },
+    {
+     "id": "S7",
+     "reference": "Fast Thermalization from the Eigenstate Thermalization Hypothesis",
+     "identifier": "arXiv:2112.07646",
+     "locator": "Snippet",
+     "result": "Removed its quantum Metropolis discussion because of the impossibility of the boosted shift-invariant subroutine",
+     "status": "Search snippet only"
+    },
+    {
+     "id": "S8",
+     "reference": "Standard dense symmetric eigendecomposition, O(D^3) for dimension D (e.g., Golub & Van Loan, Matrix Computations)",
+     "identifier": null,
+     "locator": null,
+     "result": "Exact diagonalization upper bound U_C = O(2^{3N})",
+     "status": "Standard result, not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "B. M. Terhal, D. P. DiVincenzo (2000), problem of equilibration and computation of correlation functions on a quantum computer",
+     "identifier": null,
+     "locator": "S1 ref. [12]",
+     "result": "Earlier quantum thermalization approach with exponential cost",
+     "status": "Only seen cited in S1"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "U_Q validity",
+     "reason": "The phase-estimation primitive behind S1's guarantee is reported impossible (S2)",
+     "evidence_needed": "A finite-precision implementation with a proven approximate detailed-balance and fixed-point error bound, or a corrected route (Route variant)"
+    },
+    {
+     "field": "Gap Δ(N)",
+     "reason": "S1 gives only numerical evidence, for a free-fermion chain",
+     "evidence_needed": "A proven mixing-time bound Δ^{-1} = poly(N) for a named instance family"
+    },
+    {
+     "field": "Classical lower bound or best-known tight cost",
+     "reason": "Only classical upper bounds exist; S3 concerns a model unlikely to mix quickly quantumly",
+     "evidence_needed": "L_C or L_bk for the same instance family, observable, ε_obs and δ"
+    },
+    {
+     "field": "Parameter scaling",
+     "reason": "The dependence of β and ε on N is not fixed by the source",
+     "evidence_needed": "A declared regime for β(N), ε(N)"
+    },
+    {
+     "field": "Explicit gate counts",
+     "reason": "S1 states polynomial per-iteration cost without an explicit total",
+     "evidence_needed": "An end-to-end gate count including the rejection recursion and Marriott–Watrous rewinding"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V43-1",
+   "field": "Route",
+   "change": "Replace the S1 chain with the Lindbladian (continuous-time) Gibbs samplers of Chen–Kastoryano–Brandão–Gilyén (arXiv:2303.18224)",
+   "expected_effect": "Restores a valid quantum upper bound in terms of the mixing time of the Lindbladian; the comparison still needs a gap bound and a classical lower bound."
+  },
+  {
+   "based_on": "V43-1",
+   "field": "Instances",
+   "change": "Restrict to high temperature β < β_c for bounded-degree local Hamiltonians",
+   "expected_effect": "The classical poly(N,1/ε) sampler (arXiv:2403.16850) gives a polynomial U_C, removing any superpolynomial speedup; at most a polynomial or bounded gap could remain."
+  },
+  {
+   "based_on": "V43-1",
+   "field": "Instances",
+   "change": "Restrict to stoquastic (sign-free) or free-fermion Hamiltonians, such as the XX chain of S1 Fig. 4",
+   "expected_effect": "Classical QMC or free-fermion methods run in poly(N), so classical competition is expected to bound the separation."
+  },
+  {
+   "based_on": "V43-1",
+   "field": "Instances",
+   "change": "Restrict to a family with a proven polynomial gap and a published classical hardness result for Gibbs sampling at constant temperature",
+   "expected_effect": "Could support an advantage under a named complexity hypothesis, provided the quantum route is correct on that family."
+  },
+  {
+   "based_on": "V43-1",
+   "field": "Output",
+   "change": "Require samples of energy eigenstates or energies (Gibbs distribution over the spectrum) instead of an observable estimate",
+   "expected_effect": "Changes the readout cost (no ε_obs^{-2} factor) and the classical comparator, which must then sample from the spectrum."
+  },
+  {
+   "based_on": "V43-1",
+   "field": "Comparator",
+   "change": "Use tensor-network finite-temperature methods (purification/METTS) for 1D instances",
+   "expected_effect": "Likely polynomial classical cost for gapped or 1D instances, narrowing or removing the separation."
+  }
+ ]
+}

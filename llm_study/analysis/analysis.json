@@ -1,0 +1,118 @@
+{
+ "audit": {
+  "records": 100,
+  "assessed": 100,
+  "verdict_agreement": 82,
+  "verdict_kappa": 0.7746619929894842,
+  "coarse_agreement": 86,
+  "coarse_kappa": 0.8000285673475219,
+  "by_record_class": {
+   "Documented": {
+    "records": 81,
+    "agree": 67
+   },
+   "Controlled variant": {
+    "records": 19,
+    "agree": 15
+   }
+  },
+  "tier_agreement_when_both_negative": [
+   17,
+   24
+  ],
+  "type_agreement_when_both_same_positive": [
+   33,
+   33
+  ],
+  "mechanism_agreement_when_both_negative": [
+   19,
+   24
+  ],
+  "provenance": {
+   "set": "audit",
+   "sessions": 81,
+   "completed": 81,
+   "missing": [],
+   "prompt/model/effort": {
+    "88cfb727e515 / claude-opus-5-5,claude-haiku-5-5 / high": 81
+   },
+   "single_version": true,
+   "claude_code_versions": [
+    "2.1.335 (Claude Code)"
+   ],
+   "output_tokens": 2146698
+  }
+ },
+ "zoo": {
+  "entries": 96,
+  "verdicts": {
+   "Established": 33,
+   "Best-known": 3,
+   "Conditional": 7,
+   "Named": 20,
+   "Negative": 12,
+   "Indeterminate": 19,
+   "Outside": 2
+  },
+  "favourable": 63,
+  "audited_overlaps": 19,
+  "overlap_agreement": 18,
+  "provenance": {
+   "set": "zoo",
+   "sessions": 96,
+   "completed": 96,
+   "missing": [],
+   "prompt/model/effort": {
+    "88cfb727e515 / claude-opus-5-5,claude-haiku-5-5 / high": 96
+   },
+   "single_version": true,
+   "claude_code_versions": [
+    "2.1.335 (Claude Code)"
+   ],
+   "output_tokens": 2476099
+  }
+ },
+ "development": {
+  "sessions": 195,
+  "versions": 11,
+  "audit_rows": 81,
+  "audit_rows_matched": 81,
+  "audit_rows_same_number": 81,
+  "audit_variants_in_development": 0,
+  "audit_variants_in_study": 19,
+  "zoo_entries": 85,
+  "zoo_same_name": 83,
+  "zoo_status": {
+   "Same entry and algorithm": 80,
+   "Not used in development": 11,
+   "Same entry, headline algorithm not assessed in development": 1,
+   "Algorithm of another development entry": 1,
+   "Algorithm of an audited record used in development": 3
+  },
+  "zoo_algorithm_used": 84,
+  "zoo_manual_decisions": 11,
+  "unseen": [
+   "Z07",
+   "Z09",
+   "Z59",
+   "Z61",
+   "Z62",
+   "Z88",
+   "Z89",
+   "Z90",
+   "Z93",
+   "Z94",
+   "Z95"
+  ],
+  "unseen_verdicts": {
+   "Established": 3,
+   "Best-known": 1,
+   "Conditional": 0,
+   "Named": 2,
+   "Negative": 2,
+   "Indeterminate": 3,
+   "Outside": 0
+  },
+  "unseen_flagged": 0
+ }
+}

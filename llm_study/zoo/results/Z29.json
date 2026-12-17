@@ -1,0 +1,357 @@
+{
+ "written_assessment": "Z29-1: Montanaro's average-case quantum pattern-matching algorithm (A. Montanaro, \"Quantum pattern matching fast on average\", Algorithmica 77(1):16–39, 2017, arXiv:1408.1816v3). This is an LLM assessment pending human review.\n\nVerdict: No claimed advantage within scope, tier (iii) conditional (polylogarithmic ceiling). The record tests the claim of superpolynomial speedup on average-case instances. The task is to decide and locate a d-dimensional pattern: T is a uniformly random n×…×n array over a fixed alphabet. P is m×…×m and is either a subarray of T or uniformly random. The output is the case and, in the match case, the offset. The resource is end-to-end logical work on the reference machine. The comparator is the class of all classical procedures with read access to the same explicitly stored data. This is the Quantum Algorithm Zoo algorithm that carries the \"Superpolynomial\" label. Ramesh–Vinay is described first but has only a quadratic worst-case speedup. In the source, T and P are accessed through quantum queries \"or stored in QRAM\", and each query is charged O(1) time. That is quantum access to classical data. Step 1(d) therefore requires record 1 to replace it with the minimal classical interface. Here that means T and P are held explicitly in classical memory, and the coprocessor learns about them only through operations issued by the controller. The output is already a classical decision plus a location. The record is audit-restricted to fixed d and fixed alphabet size, to m = ω(log n), and to n/m = n^{o(1)} (for example m = Θ(n)). This is the regime the source itself names for its superpolynomial example. The reliability target is bounded distributional error. The quantum algorithm meets this a fortiori, since it fails with probability O(1/n^d).\n\nQuery model (the source's own oracle model). In this model the separation is established. Theorem 1 and Proposition 13 of the source show that every bounded-error classical algorithm makes Ω((n/m)^d log_q m + n^{d/2}/√(log_q n)) queries on random inputs. Theorem 12 together with Lemma 6 gives a classical algorithm with Õ(n^{d/2} + (n/m)^d) queries, so the bound is tight up to polylogarithmic factors. The quantum algorithm uses O((n/m)^{d/2} · 2^{(d/2+1)√(2 log₂3 · d · log₂ m)} · log^{d+1} m · log n) queries (Proposition 8). It does so with bounded-error Grover search over candidate offsets, combined with a d-dimensional, noise-tolerant variant of Kuperberg's hidden-shift sieve (Theorem 4). With n/m = n^{o(1)}, the quantum count is n^{o(1)} against a classical Θ̃(n^{d/2}), so g = 1. The nominal superpolynomial type therefore holds as a query-model type in the restricted regime.\n\nThe Zoo condition \"m greater than logarithmic in n\" is only the algorithm's applicability condition, not the superpolynomial regime. Under the same bounds with m = n^α:\n- α ≤ 1/2 gives g = 1/2, a quadratic speedup.\n- 1/2 < α < 1 gives g = α, a polynomial speedup.\n- Only m = n^{1−o(1)} gives a superpolynomial speedup.\n\nEnd to end with classical data stored explicitly, the picture changes. Proposition 3 (classical-access transfer) applies: the coprocessor gets information about T and P only through memory reads issued by the controller. Every hybrid procedure is then a randomized read algorithm. The source's distributional lower bound (Proposition 13, via Yao's principle) therefore transfers as L_in = Ω(n^{d/2}/√log n) reads in the restricted regime. Applying Proposition 3, which is stated for per-instance success, to this distributional statistic is my own extension of the same argument.\n\nThe classical procedure of Theorem 12, applied to megacharacter-injectivised inputs, has the same query count. With sorting or hashing of the stored pattern values it runs in Õ(n^{d/2} + (n/m)^d) word operations. This cost is my own derivation, because the source analyses only queries. Proposition 1 then gives S_E2E ≤ U_C/L_in = O(polylog n). Since log C_C = Θ(log n), this excludes every polynomial or superpolynomial end-to-end speedup for every algorithm with this interface. The limiting cost is reading the explicitly stored data. Both procedures pay it, so it is a shared-interface bottleneck.\n\nFor the evaluated route, each coherent query is implemented by an active lookup over the n^d-word table, costing O(n^d) word-controlled operations per call. The route then costs n^{d+o(1)}, and its ratio to the classical cost tends to zero. The loading component is dominant. The non-query gates, the sieve's classical sorting and control, and extraction together cost only n^{o(1)}. The algorithm also keeps a pool of 2^{O(√(d log m))} hidden-shift states, a width the source does not analyse.\n\nThe nominal superpolynomial claim survives only as a query-model type, or end to end only under a preloaded QRAM premise, which is an unproven interface or hardware assumption. That contract is listed as a candidate variant and not assessed here. The discrepancy comes mainly from interface cost, with an additional varying-parameter discrepancy in the regime of m. Two pieces of evidence would sharpen the record: a published word-RAM time analysis of the classical Theorem 12 algorithm, and a formal distributional version of the transfer proposition.\n\nSources I consulted: the arXiv abstract and HTML text of arXiv:1408.1816v3, the Zoo entry, and the abstracts of Ramesh–Vinay (quant-ph/0011049) and Kociumaka–Nogler–Wellnitz (arXiv:2410.06808). Sources I only saw cited: Bennett et al., Kuperberg, and Niroula–Nam (the publisher page redirected to an authentication server).",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z29-1",
+    "Algorithm": "Montanaro's average-case d-dimensional quantum pattern matching algorithm (Grover search over offsets combined with a noisy d-dimensional generalisation of Kuperberg's hidden-shift sieve), A. Montanaro, 'Quantum pattern matching fast on average', Algorithmica 77(1):16-39, 2017, arXiv:1408.1816v3",
+    "Family": "Pattern matching (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Average-case d-dimensional pattern detection and location. T: uniformly random array on [n]^d over a fixed alphabet with q >= 2 symbols. P: an m^d array that is either a subarray of T or uniformly random. Decide which case holds and, in the match case, output the offset.",
+    "Input access": "Audit promise per step 1(d): T and P are classical data stored explicitly in the reference machine's word memory. The classical comparator reads words; the coprocessor receives input information only through controller-issued operations after memory reads, with no preloaded QRAM. The source model (quantum oracle or QRAM queries at O(1) cost) is kept only for the query-model comparison.",
+    "Output and accuracy": "Classical output: decision bit (match or random) plus an exact offset s in [n-m]^d in the match case. Exact answer with no approximation. Bounded distributional error (<= 1/3 over the random T, P and internal randomness); the quantum algorithm achieves failure O(1/n^d).",
+    "Quantum primitive / cost": "Bounded-error Grover search over O((n/m)^{d/2}) candidate offsets, each calling a noisy d-dimensional hidden-shift sieve (Theorem 4) plus a Check. Total O((n/m)^{d/2} 2^{(d/2+1)sqrt(2 log2(3) d log2 m)} log^{d+1} m log n) coherent queries to each of T and P (Prop. 8), with non-query operations contributing only polylog factors per the source; source time is O~((n/m)^{d/2} 2^{O(d^{3/2} sqrt(log m))}) assuming O(1)-cost queries. Implemented from explicit classical memory by active lookup, each query costs O(n^d) operations, so the route costs n^{d+o(1)} in the restricted regime.",
+    "Classical comparator / cost": "All classical procedures with read access: Omega((n/m)^d log_q m + n^{d/2}/sqrt(log_q n)) queries (Prop. 13 / Theorem 1, lower bound valid for every bounded-error classical algorithm). Upper bound: the Theorem 12 algorithm on megacharacter-injectivised inputs (Lemma 6, Sec. 4.1) uses O~(n^{d/2}+(n/m)^d) queries; the word-RAM time O~(n^{d/2}+(n/m)^d) with sorting or hashing is my own derivation. In the regime n/m = n^{o(1)}: Theta~(n^{d/2}).",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(iii) conditional",
+    "Logical scope": "Task-wide for every hybrid procedure with explicit classical memory access (Proposition 3-type transfer of the distributional classical query lower bound, extended by me to the distributional statistic), against an own-derived classical word-RAM upper bound. Conditions: d and q fixed, m = omega(log n), n/m = n^{o(1)}, M = 1. In the source's coherent-oracle query model the separation is established and superpolynomial (g = 1) in this regime; that is not the record-1 contract.",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "The Zoo's superpolynomial label survives only as a query-model type in the source's oracle/QRAM model, and only for n/m = n^{o(1)}. In the query model, m = n^alpha gives quadratic (alpha <= 1/2) or polynomial with g = alpha (1/2 < alpha < 1), so 'm greater than logarithmic in n' is the applicability condition, not the superpolynomial regime. End to end with classical explicit data the speedup is capped at polylog(n) (interface cost). It holds end to end only under a preloaded-QRAM premise (unassessed candidate variant).",
+    "Scientific cautions": "(1) Applying Prop. 3 to a distributional (average-case) success criterion is my own extension: a hybrid procedure whose coprocessor sees only read values is a randomized read algorithm, so Yao-based distributional lower bounds apply. (2) The source analyses classical bounds in queries only; the Theorem 12 word-RAM time is my own derivation (sorting or hashing of k^d stored values; megacharacters of O(d log n) bits fit in O(1) words for fixed d). (3) The hidden-shift sieve keeps a pool of 2^{O(sqrt(d log m))} quantum states; this width is superpolylogarithmic but subpolynomial, the source gives no space bound, and the appendix gate-set/topology proposition (polylog width) does not directly cover it. (4) The source's 'time' assumes O(1)-cost queries or QRAM [17 in the source]; this is an interface/hardware premise. (5) The quantum algorithm may fail on worst-case inputs; the contract is distributional. (6) Lemma 10 (quantum query lower bound Omega((n/m)^{d/2}/sqrt(gamma))) is stated for an injective pattern-detection variant. (7) The corpus is limited to the Zoo entry, Montanaro's paper, and abstracts of Ramesh-Vinay and Kociumaka-Nogler-Wellnitz.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1408.1816",
+    "Speedup ceiling": "End to end with explicit classical memory: S_E2E <= U_C/L_in = O~(n^{d/2})/Omega(n^{d/2}/sqrt(log n)) = O(polylog n) for every hybrid procedure, which excludes any positive g since log C_C = Theta(log n). Evaluated active-lookup route: S -> 0. Query model (source oracle): S <= U_C/L_Q = O~(n^{d/2}+(n/m)^d)/Omega((n/m)^{d/2}), no superpolynomial ceiling.",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query-model type: coherent quantum queries to T and P (source oracle/QRAM model) vs classical queries, bounded distributional error, regime n/m = n^{o(1)}. End-to-end: logical work on the reference machine with T and P explicitly stored in classical memory.",
+    "Type evidence": "Query model: L_C = Omega(n^{d/2}/sqrt(log_q n)) (Prop. 13) and U_Q = (n/m)^{d/2} 2^{O(d^{3/2} sqrt(log m))} polylog = n^{o(1)} for n/m = n^{o(1)} (Prop. 8), so log S/log C_C -> 1 and g = 1. End to end: only a polylog ceiling (Prop. 1 with a Prop. 3-type L_in); no lower ratio exists for any hybrid route, and the evaluated route's ratio vanishes, so no type is assigned.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "d and alphabet size fixed, m = omega(log n) and n/m = n^{o(1)} (e.g. m = Theta(n), the source's superpolynomial example), with the step-1(d) audit promise that T and P are classical data held explicitly in classical memory instead of quantum oracle/QRAM access."
+   },
+   "taxonomy": {
+    "task_family": "String and array processing",
+    "subfamily": "Exact pattern matching (average-case, d-dimensional), decision plus location output"
+   },
+   "nominal_claim": {
+    "statement": "Montanaro showed that superpolynomial quantum speedup can be achieved on average case instances of pattern matching, provided that m is greater than logarithmic in n; the algorithm solves average case pattern matching in O~((n/m)^{d/2} 2^{O(d^{3/2} sqrt(log m))}) time.",
+    "source": "Quantum Algorithm Zoo, entry 'Pattern matching', speedup label 'Superpolynomial', citing [215] Montanaro, Algorithmica 77(1):16-39, 2017, arXiv:1408.1816",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Time (quantum circuit model assuming O(1)-time queries to T and P or QRAM), compared with classical query lower bound Omega~(n^{d/2}+(n/m)^d)"
+   },
+   "contract": {
+    "task": "Given T: [n]^d -> Sigma (uniformly random) and P: [m]^d -> Sigma, where P is either an m^d subarray of T or uniformly random, decide which case holds and, in the match case, output a matching offset.",
+    "claim_under_test": "Superpolynomial speedup over every classical algorithm on average-case instances in the regime n/m = n^{o(1)}, m = omega(log n), in end-to-end logical work; the source query-model statement is reported separately.",
+    "input": {
+     "classical": "T (n^d symbols) and P (m^d symbols) stored explicitly in word memory; random-access reads at unit cost.",
+     "quantum": "Same classical memory; the coprocessor receives information only through controller-issued operations (no preloaded QRAM; audit promise per step 1(d)). Coherent queries required by the route are implemented from memory, e.g. by active lookup at O(n^d) operations per call. Source model: coherent oracle or QRAM queries at O(1) cost (query-model comparison only)."
+    },
+    "output": "Classical decision (match / no match) plus exact offset s in [n-m]^d in the match case.",
+    "accuracy": "Exact (no approximation)",
+    "reliability": "Bounded error (failure <= 1/3) over the distribution of (T, P) and internal randomness; the quantum algorithm attains O(1/n^d) (Theorem 1).",
+    "instances": {
+     "N": "n (side length); input size n^d + m^d symbols with d fixed",
+     "family": "T uniformly random over Sigma^{[n]^d}; P an arbitrary m^d subarray of T or uniformly random over Sigma^{[m]^d}",
+     "parameters_and_scaling": "d = O(1) fixed; q = |Sigma| >= 2 fixed; m = m(n) with m = omega(log n) and n/m = n^{o(1)} (audit restriction, e.g. m = Theta(n)); epsilon: exact; delta: constant <= 1/3; output length O(d log n) bits; M = 1."
+    },
+    "workload": "M = 1: one text and one pattern; no reuse of any constructed access structure.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (primary); query complexity in the source oracle model (reported)",
+     "statistic": "Worst-case cost (over internal randomness) of a procedure with bounded distributional error on random inputs; expected-cost versions differ by constant factors (Markov), my own remark."
+    },
+    "comparator": "All classical bounded-error algorithms with read/query access to T and P (lower bound: Prop. 13); best documented upper bound: Theorem 12 algorithm after Lemma 6 injectivisation (Sec. 4.1); alternatives considered: Kärkkäinen-Ukkonen O((n/m)^d log_q m + m^d) (m^d preprocessing dominates for large m), Knuth/Yao 1D average-case bounds, KMP Theta(n+m) worst case (all as cited in S1).",
+    "route": "Montanaro's algorithm (Theorems 1/2, Prop. 8) with coherent queries implemented from explicit classical memory by active lookup."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, audit-restricted source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Step 1(d) minimal classical interface; Proposition 3 classical-access transfer; Proposition 1 interface ceiling"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (data supplied in memory); instance-independent code outside the account (case (i))",
+      "unit": "word operations",
+      "conditions": "explicit data",
+      "evidence": "contract"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (bounded error)",
+      "evidence": "S1 Theorem 12"
+     },
+     "cost_per_run": {
+      "expression": "O~(n^{d/2}+(n/m)^d) reads (Theorem 12 with k = min{sqrt(n), m} applied to megacharacters of side (3d log_q n)^{1/d}, O(log n) overhead per Sec. 4.1) plus O(Q log Q) word operations for sorting/hashing the k^d stored pattern values and matching the sampled text entries; Theta~(n^{d/2}) in the regime n/m = n^{o(1)}",
+      "unit": "word operations",
+      "conditions": "d, q fixed; injectivity holds except with probability <= 1/n^d (Lemma 6)",
+      "evidence": "S1 Theorem 12, Lemma 6, Sec. 4.1 (query bound, source result); time bound is my own derivation"
+     },
+     "postprocessing": {
+      "expression": "O(1/gamma) verification samples, O(polylog n) for random inputs",
+      "evidence": "S1 Theorem 12"
+     },
+     "total": {
+      "upper": "U_C = O~(n^{d/2}+(n/m)^d) word operations (own derivation from source query bound)",
+      "lower": "L_C = Omega((n/m)^d log_q m + n^{d/2}/sqrt(log_q n)) reads for every bounded-error classical algorithm (S1 Prop. 13, source result)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Instance-independent circuit compilation: up-front, outside the account (case (i)). For the active-lookup route there is no data-dependent build; building a QRAM or coherent table instead would be case (iii), costing Omega(n^d) writes, which exceeds U_C.",
+      "evidence": "own derivation from contract"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = 1 (failure O(1/n^d) per S1 Theorem 1)",
+      "evidence": "S1 Theorem 1"
+     },
+     "cost_per_run": {
+      "preparation": "Coherent query implementation (charged by implementation, not as unit queries): per call to T, an active lookup over n^d words costs O(n^d) word-controlled operations (times word-size factors); per call to P, O(m^d). Times Q_q = O((n/m)^{d/2} 2^{(d/2+1)sqrt(2 log2(3) d log2 m)} log^{d+1} m log n) calls (Prop. 8). Total n^{d+o(1)} in the regime.",
+      "primitive": "Non-query gates of Grover search plus the hidden-shift sieve: Q_q times polylog factors (source statement that non-query operations contribute only polylog factors; Theorem 4 runtime equals queries up to poly(log m)); intra-run classical sieve sorting O(S N log N) with N = 2^{O(sqrt(d log m))}, i.e. n^{o(1)}.",
+      "measurement": "Measurement of the sieve qubits and the final offset register; Check verification O(1/sqrt(gamma)) queries (Lemma 3), included in Q_q. Extraction of the decision plus offset: O(polylog n).",
+      "oracle_charging": "End to end: by implementation (active lookup). Query model: as unit queries (source model)."
+     },
+     "postprocessing": {
+      "expression": "Classical recovery of the offset from the hidden-shift outcomes: n^{o(1)}",
+      "evidence": "S1 Sec. 2, Sec. 5"
+     },
+     "total": {
+      "route_upper": "U_Q(route) = O~((n/m)^{d/2} 2^{O(d^{3/2} sqrt(log m))} n^d) = n^{d+o(1)} word/gate operations (own derivation)",
+      "source_query_upper": "U_Q(query) = O~((n/m)^{d/2} 2^{O(d^{3/2} sqrt(log m))}) coherent queries (S1 Theorem 1, Prop. 8)",
+      "task_wide_lower": "L_in = Omega(n^{d/2}/sqrt(log n) + (n/m)^d log_q m) reads for every hybrid procedure with explicit classical memory access (Prop. 3-type transfer of S1 Prop. 13; my own extension to the distributional statistic)",
+      "shared_dependencies": "The read floor L_in is the same quantity as the classical lower bound L_C; the active-lookup cost includes these reads, so they are not charged separately. Oracle gates are counted inside preparation only, not in primitive."
+     }
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial speedup in the source's query model",
+     "comparator": "All bounded-error classical query algorithms",
+     "L_C": "Omega((n/m)^d log_q m + n^{d/2}/sqrt(log_q n)) queries (S1 Prop. 13; task-wide lower bound)",
+     "U_C": "O~(n^{d/2}+(n/m)^d) queries (S1 Theorem 12 + Lemma 6, Sec. 4.1)",
+     "L_Q": "Omega((n/m)^{d/2}/sqrt(gamma)) queries (S1 Lemma 10, injective pattern-detection variant)",
+     "U_Q": "O((n/m)^{d/2} 2^{(d/2+1)sqrt(2 log2(3) d log2 m)} log^{d+1} m log n) queries (S1 Prop. 8)",
+     "inequality_for_S": "S_query >= L_C/U_Q = n^{d/2 - o(1)} for n/m = n^{o(1)}",
+     "propositions_used": "Evidence-to-claim matrix (L_C with U_Q)",
+     "scope": "Source coherent-oracle/QRAM query model; distributional bounded error; d, q fixed; m = omega(log n), n/m = n^{o(1)}",
+     "assumptions": "Coherent queries to T and P supplied by the oracle model (not implemented)",
+     "verdict": "Established advantage",
+     "ceiling": "None below superpolynomial in this model",
+     "type": "Superpolynomial",
+     "g": "1",
+     "k": null,
+     "justification": "The classical lower bound holds for every bounded-error classical query algorithm on the random-input distribution, and the quantum upper bound is n^{o(1)} queries when n/m = n^{o(1)}; hence log S/log C_C -> 1. For m = n^alpha with alpha < 1 the same bounds give g = alpha (alpha > 1/2) or g = 1/2 (alpha <= 1/2)."
+    },
+    {
+     "claim": "Superpolynomial end-to-end speedup with classical explicit data (record-1 contract)",
+     "comparator": "All classical procedures with read access; upper bound from the Theorem 12 algorithm",
+     "L_C": "Omega(n^{d/2}/sqrt(log n)) reads (S1 Prop. 13)",
+     "U_C": "O~(n^{d/2}+(n/m)^d) word operations (own derivation from S1 Theorem 12)",
+     "L_Q": "L_in = Omega(n^{d/2}/sqrt(log n)) reads for every hybrid procedure (Prop. 3-type transfer, extended by me to the distributional statistic)",
+     "U_Q": "n^{d+o(1)} for the active-lookup route (own derivation)",
+     "inequality_for_S": "S_E2E <= U_C/L_in = O(polylog n) task-wide; route: S <= U_C/U_Q... route ratio C_C/C_Q(route) = n^{-d/2-o(1)} -> 0",
+     "propositions_used": "Proposition 1 (interface ceiling), Proposition 3 (classical-access transfer, distributional extension)",
+     "scope": "Every hybrid procedure on the reference machine with T, P in explicit classical memory; d, q fixed; m = omega(log n), n/m = n^{o(1)}; M = 1",
+     "assumptions": "Word-RAM sorting/hashing for the classical lookup; megacharacters fit in O(1) words for fixed d",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(polylog n)",
+     "type": "Not determined",
+     "g": "0 upper bound (no positive g possible)",
+     "k": null,
+     "justification": "Because the coprocessor learns about T and P only through controller reads, any hybrid procedure is a randomized read algorithm and inherits the distributional query lower bound. The classical algorithm matches it up to polylog factors in word operations, so the speedup is at most polylogarithmic; since log C_C = Theta(log n), this excludes polynomial and superpolynomial speedups."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (data-dependent)",
+      "cost": "0 for active lookup (a QRAM build would be Omega(n^d))",
+      "S_j": "undefined (zero component omitted)"
+     },
+     {
+      "name": "Loading (coherent query implementation by active lookup)",
+      "cost": "n^{d+o(1)}",
+      "S_j": "n^{-d/2-o(1)} -> 0"
+     },
+     {
+      "name": "Quantum processing (non-query gates)",
+      "cost": "n^{o(1)}",
+      "S_j": "n^{d/2-o(1)}"
+     },
+     {
+      "name": "Extraction",
+      "cost": "O(polylog n)",
+      "S_j": "n^{d/2}/polylog n"
+     },
+     {
+      "name": "Classical processing (sieve sorting/control, offset recovery)",
+      "cost": "n^{o(1)}",
+      "S_j": "n^{d/2-o(1)}"
+     }
+    ],
+    "dominant_component": "Loading: implementing coherent queries to explicitly stored T (n^{d+o(1)} for the route) compared with C_C = Theta~(n^{d/2}); task-wide, the shared read floor L_in = Omega(n^{d/2}/sqrt(log n)) caps any hybrid procedure at a polylog speedup",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (read floor from explicit classical data, Prop. 3 transfer)",
+     "Route-specific interface cost (active lookup per query) for the evaluated route",
+     "Unfavorable scaling in the query model when n/m grows polynomially (type drops to polynomial or quadratic)"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Montanaro, Quantum pattern matching fast on average, Algorithmica 77(1):16-39, 2017",
+     "identifier": "arXiv:1408.1816 (v3)",
+     "locator": "Sec. 1.1 Theorem 1, Theorem 2; Sec. 1 model statement (queries or QRAM, O(1) per query, non-query ops polylog); Sec. 2 (Grover plus RoughCheck structure, Lemma 3); Sec. 3 Lemma 6, Prop. 8; Sec. 4 Lemma 10, Lemma 11, Theorem 12; Sec. 4.1 Prop. 13; Sec. 5 Theorem 4",
+     "result": "Quantum query/time upper bound, classical query lower and upper bounds, quantum query lower bound, access-model assumption",
+     "status": "Provided and consulted (arXiv abstract page and HTML full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Pattern matching'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Pattern matching'",
+     "result": "Nominal claim, Superpolynomial label",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "H. Ramesh and V. Vinay, String matching in O~(sqrt(n)+sqrt(m)) quantum time, J. Discrete Algorithms 1:103-110, 2003",
+     "identifier": "arXiv:quant-ph/0011049",
+     "locator": "Abstract",
+     "result": "Worst-case O~(sqrt(n)+sqrt(m)) quantum algorithm (Grover plus deterministic sampling), used for a candidate variant",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "T. Kociumaka, J. Nogler, P. Wellnitz, Near-Optimal-Time Quantum Algorithms for Approximate Pattern Matching, SODA 2025, pp. 517-534",
+     "identifier": "arXiv:2410.06808",
+     "locator": "Abstract",
+     "result": "Approximate pattern matching query/time bounds (different task), used for a candidate variant",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "C. H. Bennett, E. Bernstein, G. Brassard, U. Vazirani, Strengths and weaknesses of quantum computing, SIAM J. Comput. 26(5):1524-1540, 1997",
+     "identifier": "arXiv:quant-ph/9701001",
+     "locator": null,
+     "result": "Omega(sqrt(N)) search lower bound (worst-case quantum lower bound context)",
+     "status": "Provided; seen cited only"
+    },
+    {
+     "id": "S6",
+     "reference": "G. Kuperberg, A subexponential-time quantum algorithm for the dihedral hidden subgroup problem, SIAM J. Comput. 35(1):170-188, 2005",
+     "identifier": "arXiv:quant-ph/0302112",
+     "locator": null,
+     "result": "Sieve underlying S1 Theorem 4",
+     "status": "Provided; seen cited only"
+    },
+    {
+     "id": "S7",
+     "reference": "P. Niroula and Y. Nam, A quantum algorithm for string matching, npj Quantum Information 7:37, 2021",
+     "identifier": "doi:10.1038/s41534-021-00369-3",
+     "locator": null,
+     "result": "O~(sqrt(n)) string matching in a qubit-encoded input model (per Zoo), used for a candidate variant",
+     "status": "Provided; fetch redirected to authentication, seen cited only"
+    },
+    {
+     "id": "S8",
+     "reference": "Methodology paper, Propositions 1-3 as restated in the assessment prompt",
+     "identifier": null,
+     "locator": "Sec. III; Propositions 1, 3",
+     "result": "Interface ceiling and classical-access transfer",
+     "status": "Restated in prompt; paper itself not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "Classical average-case comparators cited within S1: Yao (1D average-case lower bound), Knuth, Kärkkäinen-Ukkonen O((n/m)^d log_q m + m^d), KMP",
+     "identifier": null,
+     "locator": "S1 Sec. 1, 1.3",
+     "result": "Alternative classical comparators considered",
+     "status": "Seen cited in S1 only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical word-RAM time",
+     "reason": "S1 analyses Theorem 12 in queries only",
+     "evidence_needed": "Published time analysis of the Theorem 12 algorithm (or an equivalent sublinear average-case algorithm) on a word-RAM, confirming O~(n^{d/2}+(n/m)^d)"
+    },
+    {
+     "field": "Distributional transfer lower bound",
+     "reason": "Proposition 3 is stated for per-instance success; the task is distributional",
+     "evidence_needed": "Formal statement of the classical-access transfer for distributional (average-case) error, or a per-instance reformulation of the task"
+    },
+    {
+     "field": "Quantum space/width",
+     "reason": "S1 does not bound the memory of the sieve (pool of 2^{O(sqrt(d log m))} states)",
+     "evidence_needed": "Width and routing analysis of the d-dimensional sieve"
+    },
+    {
+     "field": "Coherent access implementation",
+     "reason": "The source assumes O(1)-cost queries or QRAM without implementation",
+     "evidence_needed": "A QRAM architecture cost model with preloaded data (relevant only to the candidate QRAM variant)"
+    },
+    {
+     "field": "Constants",
+     "reason": "The bounds are asymptotic with unspecified constants",
+     "evidence_needed": "Explicit constants for any finite-size or crossover statement"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z29-1",
+   "field": "Input",
+   "change": "Replace the explicit classical memory with a preloaded coherent memory (QRAM) holding T and P with O(1) or polylog cost per coherent query, as assumed in S1",
+   "expected_effect": "Prop. 3 no longer applies, and the query-model separation carries over end to end. The quantum cost becomes n^{o(1)} times the QRAM access cost against classical Theta~(n^{d/2}), giving a superpolynomial speedup that rests on an unproven interface/hardware premise (named hypothesis type (b))."
+  },
+  {
+   "based_on": "Z29-1",
+   "field": "Instances",
+   "change": "m = n^alpha with fixed alpha in (0,1) instead of n/m = n^{o(1)}",
+   "expected_effect": "Query model: g = alpha for alpha > 1/2 (polynomial, k = 1/(1-alpha)) and g = 1/2 for alpha <= 1/2 (quadratic). With explicit data the polylog ceiling remains."
+  },
+  {
+   "based_on": "Z29-1",
+   "field": "Instances",
+   "change": "Worst-case inputs instead of random T and P (Ramesh-Vinay route, S3)",
+   "expected_effect": "Quantum O~(sqrt(n)+sqrt(m)) versus classical Theta(n+m), a quadratic query-model speedup. With explicit data, Prop. 2 (common-witness sensitivity) likely gives a linear read floor and a bounded ceiling."
+  },
+  {
+   "based_on": "Z29-1",
+   "field": "Input",
+   "change": "T given implicitly by a polylog-size circuit (e.g. a pseudorandom generator seed) instead of explicit data",
+   "expected_effect": "Coherent queries become implementable at polylog cost, but the uniform-randomness promise becomes pseudorandomness; the classical side also gets the description, so the separation would need a cryptographic hypothesis."
+  },
+  {
+   "based_on": "Z29-1",
+   "field": "Reliability",
+   "change": "Failure probability O(1/n^d) as in S1 Theorem 1 instead of bounded error",
+   "expected_effect": "The classical lower bound still applies; the classical upper bound needs the injectivisation failure (<= 1/n^d by Lemma 6) plus amplification, a polylog effect only."
+  },
+  {
+   "based_on": "Z29-1",
+   "field": "Workload",
+   "change": "M > 1 patterns against one fixed text with a reusable QRAM built once",
+   "expected_effect": "The Omega(n^d) build cost could be amortised over many queries, but the classical side can also preprocess the text (e.g. an index); the outcome depends on the M-scaling and the classical indexing comparator."
+  },
+  {
+   "based_on": "Z29-1",
+   "field": "Route",
+   "change": "Niroula-Nam algorithm with strings encoded in n+m qubits (S7)",
+   "expected_effect": "A different input model (qubit-encoded strings) with O~(sqrt(n)) cost. The cost of preparing the encoding from classical data is Omega(n), so with explicit data a bounded ceiling is expected."
+  },
+  {
+   "based_on": "Z29-1",
+   "field": "Output",
+   "change": "Approximate pattern matching with k mismatches or edits (S4)",
+   "expected_effect": "O~(sqrt(nk)) queries and polynomial time speedups for small k assuming QRAM working memory; this is a different task with a polynomial claim rather than a superpolynomial one."
+  }
+ ]
+}

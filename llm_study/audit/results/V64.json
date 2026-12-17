@@ -1,0 +1,288 @@
+{
+ "written_assessment": "V64-1 — Magniez–Santha–Szegedy (MSS) quantum-walk algorithm for triangle finding, source contract in the adjacency-matrix query model. Verdict: Established advantage, polynomial, in the query model. The task is to find a triangle in an arbitrary undirected graph on n vertices, or to reject if the graph has none. Access is through the adjacency-matrix oracle O_f|x,a,z> = |x,a⊕f(x),z> (MSS, Sec. 2.1). The comparison is against every bounded-error classical randomized query algorithm, and the resource is the worst-case number of oracle queries. MSS Theorem 4 (arXiv:quant-ph/0310134, Sec. 4.3) gives Õ(n^{13/10}) queries with constant success probability. Two features make this a matched contract with no conversion step. First, any triangle that is returned can be checked with three queries, so the constant success probability can be raised to any fixed constant with O(1) repetitions and no false positives. Second, the output is a classical triple or a rejection, with exact correctness. On the classical side, reading all C(n,2) entries gives U_C = O(n^2) queries. Le Gall (arXiv:1407.0085, Introduction) states that a matching randomized lower bound Ω(n^2) is straightforward. One derivation, checkable and my own: fix the complete bipartite graph K_{n/2,n/2}, which has no triangle. Adding any one of the Θ(n^2) edges inside a part creates a triangle, so the problem contains OR on Θ(n^2) bits, which needs Ω(n^2) randomized queries. Hence C_C = Θ(n^2) for the whole classical class. The MSS source itself cites only the Rivest–Vuillemin Ω(n^2) deterministic bound and the Ω(n^{4/3} log^{1/3} n) general randomized bound for monotone properties; the tight randomized bound for triangles comes from S2 and this derivation. Combining the bounds gives S_query ≥ Ω(n^2)/Õ(n^{1.3}) = Ω̃(n^{0.7}). This is a task-wide certificate because L_C covers every classical randomized query algorithm.\n\nOn the type and ceiling: the only known lower bound for every quantum procedure is Ω(n), which MSS reports and which follows from the same OR embedding by the BBBV search bound. So no quantum algorithm in this oracle model can do better than S_query = O(n). For the MSS route, C_Q = Õ(n^{1.3}) = (C_C)^{0.65+o(1)}. That gives g between 0.35 (the MSS bound taken as tight) and 0.5 (the universal ceiling), so k is between about 1.54 and 2. This is polynomial and at most quadratic. The source frames its result as an improvement in quantum query complexity, which fits the earlier quantum bound O(n+√(nm)) of Buhrman et al. When set against the classical Θ(n^2), the claim holds as a polynomial query-model separation, with no discrepancy in that model. Later routes sharpen the exponent but do not change the type: Belovs O(n^{35/27}), Lee–Magniez–Santha O(n^{9/7}), and Le Gall Õ(n^{5/4}) (all as cited in S2). These are listed as candidate variants and were not assessed.\n\nThe end-to-end comparison is not determined, and the advantage is stated only in queries. MSS count queries only, treat non-query operations as free, and hide time factors in the Õ notation. The walk keeps a data structure of O(n) qubits. Neither the gate cost of the walk's setup, update and checking steps nor the implementation of the oracle is given. Because the width grows polynomially, routing and topology could add polynomial overhead. The Jeffery–Kothari–Magniez nested-walk construction, checked at abstract level only, reproduces the later bounds only up to logarithmic factors and does not say whether they count queries or time. No limiting mechanism blocks the query-model verdict, so the label is \"None\". The main candidate for the controlling end-to-end cost is the data interface. Suppose the adjacency matrix is stored explicitly and the coprocessor sees it only through classical reads. Then Proposition 3 transfers the Ω(n^2) randomized bound to every hybrid procedure, while the Itai–Rodeh reduction to Boolean matrix multiplication gives a classical O(n^{ω+ε}) time bound (cited in S2). End-to-end speedup would then be capped at O(n^{ω−2+ε}) ≈ n^{0.373}, a shared-interface ceiling. Running MSS with an active O(n^2)-gate lookup per query would cost about Õ(n^{3.3}), slower than classical. To settle end-to-end status, one needs a gate-level cost for the MSS walk (or a later route), a declared oracle or QRAM implementation with its loading cost, and the topology for the O(n)-qubit register. Those changes belong to candidate variants, not to this record.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V64-1",
+    "Algorithm": "Magniez–Santha–Szegedy quantum-walk triangle-finding algorithm (Õ(n^{13/10}) queries, Theorem 4; SIAM J. Comput. 37(2):413–424, 2007)",
+    "Family": "Graph algorithms / quantum walk search (triangle finding)",
+    "Record class": "Documented",
+    "In 100-case sample": "not documented",
+    "Task": "Given an undirected graph G on n vertices, output a triangle (three pairwise adjacent vertices) if one exists, otherwise reject.",
+    "Input access": "Quantum: adjacency-matrix oracle O_f|x,a,z> = |x,a⊕f(x),z> over vertex pairs x (MSS Sec. 2.1), each call counted as one query, with no implementation given. Classical: the same adjacency-matrix query oracle, classical queries counted. N = n vertices; there are C(n,2) input bits.",
+    "Output and accuracy": "Classical output: a vertex triple that is a triangle, or 'reject'. Exact correctness: any returned triple must be a triangle, checkable with 3 queries.",
+    "Quantum primitive / cost": "Ambainis-style quantum walk with a dynamic data structure (generic algorithm, MSS Theorem 2) that calls a Graph Collision subroutine (Theorem 3, Õ(n^{2/3})). Total Õ(n^{13/10}) queries with positive constant success probability (Theorem 4), raised to a fixed constant by O(1) repetitions with verification. O(n) qubits. Gate/time cost not analysed in the source.",
+    "Classical comparator / cost": "Exhaustive reading of all C(n,2) adjacency entries, then local triangle detection: O(n^2) queries (upper). Ω(n^2) randomized query lower bound for every bounded-error classical algorithm (stated as straightforward in Le Gall arXiv:1407.0085, Intro; derivable by embedding OR_{Θ(n^2)} on top of K_{n/2,n/2}). Tight Θ(n^2), covering the whole class.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Quantum query model with adjacency-matrix oracle, worst-case bounded-error query complexity, all n-vertex undirected graphs. The comparison covers all classical randomized query algorithms (task-wide). S_query ≥ Ω̃(n^{0.7}). For the MSS route g is in [0.35, 0.5] (k in [≈1.54, 2]). End-to-end comparison not determined.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "No catalogue claim was supplied. The source claims Õ(n^{13/10}) quantum queries, improving on the O(n+√(nm)) of Buhrman et al. Against the classical Θ(n^2) randomized query bound this holds as a polynomial query-model separation. It is not established end to end because the source gives no oracle implementation or gate count.",
+    "Scientific cautions": "(1) The result is a query-complexity statement: MSS treat non-query operations as free and hide time factors in Õ. (2) The route uses O(n) qubits, a polynomially growing register, so topology and routing could add polynomial overhead in a gate-level account. (3) If the graph is explicit in classical memory, Proposition 3 transfers the Ω(n^2) randomized bound to every hybrid procedure, while the classical Itai–Rodeh/fast matrix multiplication bound is O(n^{ω+ε}). End-to-end speedup is then capped at O(n^{ω−2+ε}) ≈ n^{0.373}. (4) The classical randomized Ω(n^2) bound is not stated in the MSS source; it comes from Le Gall (S2) and the checkable OR-embedding argument. (5) Later quantum routes (n^{35/27}, n^{9/7}, Õ(n^{5/4})) improve the exponent; quantum query complexity of triangle finding is still open between Ω(n) and Õ(n^{5/4}).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1137/050643684; arXiv:quant-ph/0310134",
+    "Speedup ceiling": "Query model: S_query = O(n), from the universal quantum lower bound Ω(n) (MSS Intro; OR embedding plus BBBV), with classical U_C = O(n^2). So g ≤ 1/2 for every quantum query algorithm. End-to-end: no ceiling in the source contract. In the explicit-data candidate variant, a shared-interface ceiling O(n^{ω−2+ε}).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Quantum query complexity (adjacency-matrix oracle calls), worst-case input, bounded error.",
+    "Type evidence": "L_C = Ω(n^2) and U_C = O(n^2) randomized queries (S2 plus own OR-embedding derivation). U_Q = Õ(n^{13/10}) (S1, Theorem 4). L_Q = Ω(n) (S1 Intro). So Ω̃(n^{0.7}) ≤ S_query ≤ O(n), and C_Q = C_C^{1−g+o(1)} with g in [0.35, 0.5] (0.35 if the MSS bound is tight). k = 1/(1−g) in [≈1.54, 2].",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Graph problems / property testing and subgraph finding",
+    "subfamily": "Triangle finding in the adjacency-matrix query model (search output: witness triple or reject)"
+   },
+   "nominal_claim": {
+    "statement": "Triangle can be solved with positive constant probability with Õ(n^{13/10}) quantum queries (improving Õ(n^{10/7}) from the combinatorial algorithm and O(n+√(nm)) of Buhrman et al.). Catalogue context (Quantum Algorithm Zoo, 'Graph Properties in the Adjacency Matrix Model', consulted): label 'Polynomial'; classically triangle finding requires Ω(n^2) queries.",
+    "source": "S1 (Theorem 4, abstract); S3 for catalogue context",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Quantum query complexity (adjacency-matrix oracle)"
+   },
+   "contract": {
+    "task": "Find a triangle in an undirected n-vertex graph or reject if triangle-free.",
+    "claim_under_test": "MSS uses Õ(n^{13/10}) queries, polynomially fewer than the Θ(n^2) needed by every classical randomized algorithm in the same oracle model.",
+    "input": {
+     "classical": "Classical query access to the adjacency-matrix bits f(u,v), one query per bit read.",
+     "quantum": "Coherent adjacency-matrix oracle O_f|x,a,z> = |x,a⊕f(x),z> (MSS Sec. 2.1), each call one query, implementation unspecified."
+    },
+    "output": "Classical vertex triple forming a triangle, or 'reject'.",
+    "accuracy": "Exact: any output triple must be a triangle; rejection must be correct with the stated probability.",
+    "reliability": "Bounded error. MSS Theorem 4 gives positive constant success probability. Verification of the output with 3 queries makes the error one-sided, and O(1) repetitions reach any fixed constant (e.g. 2/3).",
+    "instances": {
+     "N": "n = number of vertices (input length C(n,2) bits)",
+     "family": "All undirected simple graphs on n vertices; no sparsity promise",
+     "parameters_and_scaling": "m (edges) unrestricted, ranging up to Θ(n^2); worst case over instances. δ fixed constant. Output length O(log n) bits. Quantum width O(n) qubits for the walk route. M = 1."
+    },
+    "workload": "One instance, M = 1; O(1) repetitions for amplification.",
+    "resource": {
+     "measure": "Oracle queries (query complexity)",
+     "statistic": "Worst-case over inputs, bounded error"
+    },
+    "comparator": "All classical randomized bounded-error query algorithms (tight Θ(n^2)); best documented method: exhaustive read of all C(n,2) entries.",
+    "route": "MSS quantum-walk algorithm (Theorem 4) using the generic dynamic Ambainis walk (Theorem 2) and Graph Collision (Theorem 3)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None: oracle supplied. No instance-dependent construction (case (iii) not triggered).",
+     "number_of_runs": "1 (deterministic exhaustive reading)",
+     "cost_per_run": "C(n,2) = Θ(n^2) queries. Local triangle check is free in the query model (O(n^{ω+ε}) or O(n^3) word operations if charged; not part of this resource).",
+     "postprocessing": "0 queries",
+     "total": "Θ(n^2) queries. Upper bound by exhaustive reading; lower bound Ω(n^2) for every randomized bounded-error algorithm (S2 Intro; own derivation: restriction to K_{n/2,n/2} plus one optional intra-part edge reduces OR on Θ(n^2) bits)."
+    },
+    "quantum": {
+     "construction": "Circuit generation for given n is instance-independent (case (i)), reported as up-front and not analysed in S1. No data-dependent construction in the oracle model.",
+     "number_of_runs": "O(1) (constant success probability amplified by repetition with 3-query verification)",
+     "cost_per_run": {
+      "preparation": "Initial walk state over vertex subsets plus setup queries of the induced edges. Counted inside the Õ(n^{13/10}) total of Theorem 4 (setup term s(r) of Theorem 2). Gate cost unspecified.",
+      "primitive": "Quantum walk updates (u(r)) and checking via Graph Collision/Grover (c(r)), combined by Theorem 2: O(s(r) + (n/r)^{k/2}(c(r) + √r·u(r))) queries, giving Õ(n^{13/10}) in total (Theorem 4). Oracle calls charged as queries, not by implementation.",
+      "measurement": "Measure the candidate triple/edge register and verify with O(1) classical queries.",
+      "oracle_charging": "Query model: each O_f call costs 1; implementation cost not specified (missing)."
+     },
+     "postprocessing": "O(1) queries for verification; classical control not charged in the query model.",
+     "total": "Õ(n^{13/10}) queries (S1 Theorem 4). Gate/time complexity not determined. Space O(n) qubits.",
+     "shared_dependencies": "Both accounts count the same oracle calls on the same adjacency-matrix bits. No construction is charged on either side, so nothing is double-counted."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial query-complexity separation for triangle finding",
+     "comparator": "All classical randomized bounded-error query algorithms",
+     "L_C": "Ω(n^2) queries (S2 Intro; own OR-embedding derivation), valid for whole class, worst case",
+     "U_C": "O(n^2) queries (exhaustive reading)",
+     "L_Q": "Ω(n) queries for every quantum algorithm (S1 Intro; OR embedding plus BBBV)",
+     "U_Q": "Õ(n^{13/10}) queries (S1 Theorem 4)",
+     "inequality_for_S": "Ω̃(n^{0.7}) = L_C/U_Q ≤ S_query ≤ U_C/L_Q = O(n)",
+     "propositions_used": "Evidence-to-claim matrix (L_C with U_Q; U_C with L_Q); speedup-type definition (step 7)",
+     "scope": "Adjacency-matrix query model, worst-case, bounded error, all n-vertex graphs; task-wide on the classical side",
+     "assumptions": "Oracle calls counted at unit cost; non-query operations free (S1 Sec. 2.1)",
+     "verdict": "Established advantage",
+     "ceiling": "O(n) (g ≤ 1/2 for any quantum query algorithm)",
+     "type": "Polynomial",
+     "g": "In [0.35, 0.5] for the MSS route (0.35 if the Õ(n^{1.3}) bound is tight)",
+     "k": "In [≈1.54, 2]",
+     "justification": "The classical randomized lower bound Ω(n^2) covers every classical query algorithm, and MSS give an Õ(n^{13/10}) quantum upper bound in the same oracle model with the same output and bounded error. The ratio therefore diverges polynomially. The universal Ω(n) quantum lower bound caps the speedup at O(n), so g lies in (0, 1) and the type is polynomial."
+    },
+    {
+     "claim": "End-to-end (logical work on the reference machine) advantage",
+     "comparator": "Same classical class; for explicit data, Itai–Rodeh/fast matrix multiplication O(n^{ω+ε}) (S4 via S2)",
+     "L_C": "Ω(n^2) reads if the data are explicit (Proposition 2/3 with the OR embedding)",
+     "U_C": "O(n^{ω+ε}) word operations for an explicit adjacency matrix (S4 as cited in S2); oracle implementation otherwise unspecified",
+     "L_Q": "Not established for the oracle contract (oracle implementation unspecified). Ω(n^2) for any hybrid procedure on explicit classical data (Proposition 3, a candidate variant).",
+     "U_Q": "Not established: the source gives no gate/time count or oracle implementation",
+     "inequality_for_S": "Not determinable in the source contract",
+     "propositions_used": "Step 0 (no query-to-gate conversion without implementation cost); Proposition 3 noted for the explicit-data candidate variant",
+     "scope": "Reference-machine logical work",
+     "assumptions": "None adopted; implementation data missing",
+     "verdict": "Indeterminate",
+     "ceiling": "None in source contract; O(n^{ω−2+ε}) shared-interface ceiling under the explicit-data candidate variant",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "MSS analyse only queries, hide time factors, and use O(n) qubits. Without an oracle implementation and a gate-level account no end-to-end U_Q exists, so the end-to-end comparison stays undetermined and the verdict is kept in the query model."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (setup + walk updates + Graph-Collision checking, all repetitions)",
+      "cost": "Õ(n^{13/10}) queries",
+      "S_j": "Ω̃(n^{0.7}) against C_C = Θ(n^2) queries"
+     },
+     {
+      "name": "Non-query gates / classical control",
+      "cost": "Not analysed in S1 (unknown, not zero in an end-to-end account)",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Oracle implementation / data access",
+      "cost": "Unspecified in the oracle contract; Θ(n^2) gates per call under active lookup on explicit data",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "In the query model the only charged component is the oracle-query count Õ(n^{13/10}), compared with the classical Θ(n^2). The end-to-end dominant component is undetermined; the candidate is data access/oracle implementation.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism for the query-model verdict.",
+     "Potential end-to-end: shared-interface bottleneck if the graph is explicit (Ω(n^2) reads for every procedure, against classical O(n^{ω+ε})).",
+     "Quantum overhead from the O(n)-qubit data structure and routing (route-specific, unquantified)."
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "F. Magniez, M. Santha, M. Szegedy, Quantum Algorithms for the Triangle Problem, SIAM J. Comput. 37(2):413–424 (2007); conference version SODA 2005",
+     "identifier": "doi:10.1137/050643684; arXiv:quant-ph/0310134 (v3)",
+     "locator": "Sec. 2.1 (query model); Intro (Ω(n) quantum lower bound; Rivest–Vuillemin deterministic Ω(n^2); randomized Ω(n^{4/3} log^{1/3} n) for monotone properties); Theorem 1 (Õ(n^{10/7}), O(log n) qubits); Theorem 2 (generic walk cost); Theorem 3 (Graph Collision Õ(n^{2/3})); Theorem 4 (Õ(n^{13/10}), positive constant probability; O(n) qubits). Theorem numbering from the arXiv/ar5iv version.",
+     "result_supported": "U_Q, L_Q, query model, qubit counts",
+     "status": "Provided and consulted (arXiv abstract and ar5iv full text; SIAM version not directly consulted)"
+    },
+    {
+     "id": "S2",
+     "reference": "F. Le Gall, Improved Quantum Algorithm for Triangle Finding via Combinatorial Arguments, FOCS 2014",
+     "identifier": "arXiv:1407.0085",
+     "locator": "Introduction",
+     "result_supported": "Classical randomized query complexity Ω(n^2) ('straightforward'), matching the trivial upper bound; quantum lower bound Ω(n); prior bounds (Szegedy n^{10/7}, MSS n^{13/10}, Belovs n^{35/27}, LMS n^{9/7}); Õ(n^{5/4}) new route; Itai–Rodeh O(n^{ω+ε}) classical time",
+     "status": "Consulted (ar5iv introduction)"
+    },
+    {
+     "id": "S3",
+     "reference": "Quantum Algorithm Zoo, entry 'Graph Properties in the Adjacency Matrix Model'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text on triangle finding",
+     "result_supported": "Catalogue label 'Polynomial'; classical Ω(n^2) queries",
+     "status": "Consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Itai, M. Rodeh, Finding a minimum circuit in a graph, SIAM J. Comput. 1978",
+     "identifier": null,
+     "locator": "As cited in S2 [16]",
+     "result_supported": "Triangle finding reduces to Boolean matrix multiplication, giving O(n^{ω+ε}) classical time",
+     "status": "Cited only (not consulted)"
+    },
+    {
+     "id": "S5",
+     "reference": "C. H. Bennett, E. Bernstein, G. Brassard, U. Vazirani, Strengths and weaknesses of quantum computing, SIAM J. Comput. 1997",
+     "identifier": null,
+     "locator": null,
+     "result_supported": "Ω(√m) quantum lower bound for OR on m bits, used for L_Q = Ω(n)",
+     "status": "Not consulted; standard result used in own derivation"
+    },
+    {
+     "id": "S6",
+     "reference": "S. Jeffery, R. Kothari, F. Magniez, Nested Quantum Walks with Quantum Data Structures, SODA 2013",
+     "identifier": "arXiv:1210.1199",
+     "locator": "Abstract",
+     "result_supported": "Reproduces n^{35/27} and n^{9/7} triangle bounds up to log factors via nested walks; time vs query not stated in the abstract",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S7",
+     "reference": "H. Buhrman et al., Quantum algorithms for element distinctness (O(n+√(nm)) triangle bound)",
+     "identifier": null,
+     "locator": "As cited in S1 abstract",
+     "result_supported": "Prior quantum bound O(n+√(nm))",
+     "status": "Cited only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end quantum cost (U_Q in gates)",
+     "reason": "S1 counts only queries and hides time factors; the walk keeps an O(n)-qubit data structure whose update/check gate cost is not given.",
+     "evidence_needed": "Gate-level analysis of the MSS walk (or a later route) including data-structure updates, with declared gate set and topology"
+    },
+    {
+     "id_note": "oracle",
+     "field": "Oracle implementation",
+     "reason": "The adjacency-matrix oracle is abstract; its gate or QRAM cost and loading cost are unspecified.",
+     "evidence_needed": "Declared implementation (structured circuit, active lookup Θ(n^2) per call, or QRAM with architecture assumptions and loading cost)"
+    },
+    {
+     "field": "Topology/routing",
+     "reason": "Register width grows as O(n), so routing could add polynomial overhead.",
+     "evidence_needed": "Declared connectivity and routing cost"
+    },
+    {
+     "field": "Explicit randomized classical lower bound in a primary source",
+     "reason": "S2 states it as straightforward without proof; the derivation used here is my own (OR embedding).",
+     "evidence_needed": "A published proof, if a source-only citation is required (the derivation is elementary and checkable)"
+    },
+    {
+     "field": "Tightness of the MSS Õ(n^{13/10}) bound",
+     "reason": "Only an upper bound is known for the route, so g is given as an interval.",
+     "evidence_needed": "Route-specific lower bound or exact analysis"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V64-1",
+   "field": "Input",
+   "change": "Adjacency matrix stored explicitly in classical memory; the coprocessor gets it only through controller-issued reads (no coherent oracle).",
+   "expected_effect": "Proposition 3 transfers the Ω(n^2) randomized bound to every hybrid procedure, while the classical upper bound is O(n^{ω+ε}) (Itai–Rodeh plus fast matrix multiplication). End-to-end speedup is capped at O(n^{ω−2+ε}) ≈ n^{0.373} (shared-interface ceiling). MSS with active O(n^2)-gate lookups per query would cost ~Õ(n^{3.3}), slower than classical."
+  },
+  {
+   "based_on": "V64-1",
+   "field": "Input",
+   "change": "Preloaded QRAM/coherent memory holding the adjacency matrix, with polylog access cost assumed and gate-level resource charged.",
+   "expected_effect": "Could give a polynomial end-to-end speedup if the walk's gate complexity is Õ(n^{1.3}); depends on an unproven hardware assumption (QRAM) and on the loading cost Ω(n^2), which is shared with classical reading."
+  },
+  {
+   "based_on": "V64-1",
+   "field": "Route",
+   "change": "First MSS algorithm (Theorem 1): Õ(n^{10/7}) queries, O(log n) qubits, one-sided error 1−O(1/n).",
+   "expected_effect": "Polynomial query speedup with g = 2/7 (k = 7/5); a smaller quantum register reduces routing/memory concerns for an end-to-end account."
+  },
+  {
+   "based_on": "V64-1",
+   "field": "Route",
+   "change": "Improved quantum routes: Belovs O(n^{35/27}), Lee–Magniez–Santha O(n^{9/7}), Le Gall Õ(n^{5/4}) (Carette–Laurière–Magniez O(n^{5/4}) for dense graphs).",
+   "expected_effect": "Query-model g rises to 3/8 for n^{5/4} (k = 8/5). The type stays polynomial and below the universal quadratic ceiling."
+  },
+  {
+   "based_on": "V64-1",
+   "field": "Resource",
+   "change": "Gate complexity / logical work instead of queries, with a structured (polylog-size) oracle circuit.",
+   "expected_effect": "End-to-end type would require a gate-level analysis of the walk's data structure; the polynomial type could survive up to polylog factors if non-query cost is Õ(n^{1.3})."
+  },
+  {
+   "based_on": "V64-1",
+   "field": "Instances",
+   "change": "Sparse graphs with m edges (adjacency matrix with m known, or adjacency-list input).",
+   "expected_effect": "The prior quantum bound O(n+√(nm)) and the classical sparse-graph algorithms (e.g. Alon–Yuster–Zwick, not consulted) change both sides. The comparison depends on how m scales with n and on the input model."
+  }
+ ]
+}

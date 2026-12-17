@@ -1,0 +1,306 @@
+{
+ "written_assessment": "V24-1: Quantum Fisher linear discriminant analysis for dimensionality reduction (Cong and Duan, NJP 18, 073011 (2016), arXiv:1510.00113) [S1]. Audit-restricted source contract: explicit classical training data, a classical readout, and fixed ε, κ_eff and p.\n\nVerdict: No claimed advantage within scope, negative tier (i) route-specific, measured in end-to-end logical work on the reference machine. The task is Fisher LDA dimensionality reduction. Its input is M labelled training vectors of dimension N, supplied explicitly in classical memory, with nnz ≤ MN nonzero entries. The output is the p principal discriminant directions w_r = S_B^{-1/2} v_r, where v_r are the principal eigenvectors of S_B^{1/2} S_W^{-1} S_B^{1/2}. Following the source, eigenvalues of the trace-normalized scatter matrices below 1/κ_eff are ignored. Under the audit promise, the output is delivered as classical estimates of the retained eigenvalues and of the projections ⟨w_r, x⟩ of a supplied vector, to additive error ε.\n\nThe comparator is the quantum-inspired (dequantized) discriminant-analysis algorithm of Chia, Gilyén, Li, Lin, Tang and Wang [S2, §6.9 and Fig. 1]. It runs in time independent of dimension, ‖B‖_F^6‖B‖^4/(ε^6σ^10) + ‖W‖_F^6‖W‖^10/(ε^6σ^16), assuming sampling-and-query access at O(1) cost per access. It is preceded by an O(nnz·log(MN)) pass that builds that access structure from the explicit data. The source's own nominal comparator is the linear-time classical LDA of Cai, He and Han, cost O(Ms) [S3]. That method solves exact, regularized LDA rather than the eigenvalue-thresholded relaxation, so it is recorded only as supporting context.\n\nThe source states its claim in a model with a preloaded quantum RAM. Oracles O1 and O2 return the centred training vectors and the class means, and copies of the density matrices S_B and S_W are prepared in O(log(MN)) time [S1, §3.1]. Under the density-matrix exponentiation and phase estimation of Theorems 1–2, the stated cost is O(p·polylog(MN)·κ_eff^{3.5}/ε^3) [S1, Thm 2, Eq. 21]. The abstract's O(p·polylog(MN)/ε^3) hides κ_eff. With the source's own choice κ_eff = O(1/ε), the dependence becomes ε^{-6.5} (own substitution). The source output is quantum: eigenvectors are sampled from a mixed state, and the directions w_r are prepared as states. No classical readout procedure or readout cost is given, and the overall success probability is not stated [S1, Alg. 1 Steps 3–5; App. A].\n\nBecause the source claims an exponential advantage over classical algorithms, the audit contract replaces qRAM access with explicit classical data and fixes a classical readout. Under rule (iii), building the quantum-accessible memory, including the norm tree the source requires, means reading every stored entry. This gives the route lower bound L_Q ≥ Ω(nnz) even if each later QRAM access costs only polylog(MN), which is an unproven hardware premise. The classical comparator's upper bound is U_C = O(nnz·log(MN)) + poly(κ_eff, 1/ε) (own assembly from [S2] plus the standard sampling-structure build). With ε, κ_eff and p fixed as constants, this gives S_E2E ≤ U_C/L_Q = O(polylog(MN)). The constants are justified by the source's own exponential claim in M and N: the trace normalization gives ‖·‖_F ≤ 1 and the threshold σ is tied to κ_eff. Since log C_C = Θ(log(MN)), this ceiling rules out both the claimed exponential (superpolynomial) speedup and any polynomial speedup in MN, but only for the evaluated route.\n\nWhat is shown in the query model is narrower than what holds end to end. In the source's qRAM query model, the quantum upper bound is polylogarithmic in MN. Under the matching classical sampling-and-query model, the dequantized algorithm [S2] is also polylogarithmic in MN, so the exponential separation in M and N disappears in that model as well. Only polynomial gaps in κ_eff and 1/ε remain, and no lower bounds were found that would certify a query-model speedup type. The query-model type and the end-to-end type are therefore both Not determined. The end-to-end statement is a ceiling, not a bounded-type certificate.\n\nThe controlling cost is the data-loading and construction component, of order nnz. The classical comparator pays a comparable read, but no lower bound valid for every admissible procedure was established; a common-witness sensitivity argument for Proposition 2 is plausible but was not verified. The bottleneck is therefore recorded as route-specific, with classical competition (dequantization) as a secondary mechanism. A universal tier would require a proven Ω(nnz) or Ω(M) lower bound for the readout task.\n\nFurther cautions:\n- The error analysis of [S1] is informal, as [S2] notes.\n- [S2] states that whether the relaxation yields meaningful output is beyond its scope.\n- Its classical guarantee may be restricted to strictly low-rank inputs.\n- Section 6.9 of [S2] could not be read in full; only the Figure 1 runtime row was verified.\n\nThese gaps qualify the matching of accuracy, and they are listed as missing data. QDA classification (Thm 3), the preloaded-qRAM model and shrinking ε are listed as candidate variants and were not assessed. This record is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V24-1",
+    "Algorithm": "Quantum discriminant analysis (quantum Fisher LDA for dimensionality reduction via a Hermitian chain product; Cong & Duan 2016)",
+    "Family": "Quantum machine learning / linear-algebra-based (qRAM + density-matrix exponentiation)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Fisher LDA dimensionality reduction: the p principal generalized discriminant directions w_r = S_B^{-1/2} v_r, where v_r are the principal eigenvectors of S_B^{1/2} S_W^{-1} S_B^{1/2}; eigenvalues below 1/κ_eff of the trace-normalized scatter matrices are ignored.",
+    "Input access": "Audit promise: M labelled training vectors in R^N (nnz ≤ MN entries) stored explicitly in classical memory. The quantum route must build the qRAM/norm-tree structure that its oracles O1 and O2 assume (source: preloaded qRAM). The classical side reads the explicit data and may build a sampling-and-query structure in O(nnz log(MN)).",
+    "Output and accuracy": "Audit promise: classical estimates of the p retained eigenvalues and of the projections ⟨w_r, x⟩ for a supplied vector x, to additive error ε (normalized), with constant failure probability δ < 1/2. Source output: quantum states (sampled eigenvectors; w_r as states) with an informal tolerance ε.",
+    "Quantum primitive / cost": "qRAM state preparation of S_B and S_W in O(log(MN)) per copy, density-matrix exponentiation, phase estimation and Hermitian chain product (Thm 1). Total O(p·polylog(MN)·κ_eff^3.5/ε^3) [S1 Thm 2], i.e. ε^{-6.5} with κ_eff = O(1/ε) (own substitution). Plus Ω(nnz) qRAM construction from explicit data (route lower bound) and readout repetitions not specified in the source.",
+    "Classical comparator / cost": "Quantum-inspired discriminant analysis [S2 §6.9, Fig. 1]: ‖B‖_F^6‖B‖^4/(ε^6σ^10) + ‖W‖_F^6‖W‖^10/(ε^6σ^16), dimension-independent under O(1) sampling-and-query access, plus an O(nnz log(MN)) build. U_C = O(nnz log(MN)) + poly(κ_eff, 1/ε) (upper bound, selected implementation). Context: exact LDA in O(Ms) by Cai–He–Han [S3, cited only].",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "Evaluated route: Cong–Duan qRAM route with qRAM built from explicit classical data. Even granting the most favorable passive-QRAM premise of polylog(MN) cost per access, S_E2E ≤ U_C/L_Q = O(polylog(MN)) in end-to-end logical work, worst case, for fixed ε, κ_eff, p and k, against the dequantized comparator [S2]. The bound is not shown for every quantum procedure.",
+    "Limiting mechanism": "Route-specific interface bottleneck",
+    "Nominal-claim discrepancy": "The source claims an exponential speedup in both M and N over the best-known classical algorithms [S1 abstract]. That claim compares the qRAM query model with a classical algorithm that reads all of the data. With explicit data, the quantum route pays Ω(nnz) to load, which caps the speedup at polylog(MN). In the matched sampling-access model, the dequantized algorithm [S2] is also polylog in MN. The claimed exponential speedup therefore survives neither end to end nor as a query-model separation in M and N. Only polynomial gaps in κ_eff and 1/ε remain, and these are uncertified.",
+    "Scientific cautions": "(1) The source's error analysis is informal; the overall success probability and the number of swap-test/readout repetitions are not stated. (2) The abstract's ε^-3 hides κ_eff^3.5; with κ_eff = O(1/ε) the cost is ε^-6.5. (3) The source admits a polynomial dependence on 1/ε versus logarithmic dependence for classical methods. (4) [S2] notes that whether the relaxation is meaningful is beyond its scope, and its guarantee may assume strictly low-rank inputs; §6.9 was not read in full. (5) The O(log(MN)) per-copy state preparation requires a passive QRAM (an unproven hardware premise) and 'efficiently integrable' norm distributions. With an active lookup, each access costs O(MN), which makes the quantum route worse. (6) The Ω(nnz) loading cost may be universal by a common-witness sensitivity argument, but this was not verified. (7) The prior term in the QDA discriminant is inconsistent in the source (π_c vs log π_c); this concerns the classification variant.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1088/1367-2630/18/7/073011; arXiv:1510.00113; comparator arXiv:1910.06151 (doi:10.1145/3357713.3384314)",
+    "Speedup ceiling": "S_E2E = O(polylog(MN)) for the evaluated route with explicit classical input and fixed ε, κ_eff, p (route-specific; U_C/L_Q).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (word-RAM plus coprocessor), worst case; query model = qRAM accesses vs classical sampling-and-query accesses.",
+    "Type evidence": "Upper bounds only on both sides in the query model (both polylog in MN; neither side has a lower bound). End to end, only the ceiling O(polylog(MN)) is known; g = 0 at most in MN with fixed parameters. No certificate of a bounded or any growing speedup type.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Explicit classical input data replaces the preloaded qRAM and a classical readout of eigenvalues and projections to additive ε replaces the quantum-state output (rule 1(d)), with ε, κ_eff, p and k fixed as M and N grow."
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra / data analysis: spectral (generalized eigenvector) estimation",
+    "subfamily": "Fisher discriminant analysis, dimensionality reduction (classical readout of principal directions)"
+   },
+   "nominal_claim": {
+    "statement": "Quantum algorithms for linear/nonlinear Fisher discriminant analysis and classification show 'exponential speedup in both the number of training vectors M and the feature space dimension N' compared with the best-known classical algorithms. Cost O(p·polylog(MN)/ε^3) for dimensionality reduction and O(log(MN)/ε^3) for classification.",
+    "source": "S1 (abstract; Thm 2; Sec. 1 comparison with the O(Ms) classical LDA of [S3]); no catalogue claim supplied",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Runtime (gate/time count in the qRAM model)"
+   },
+   "contract": {
+    "task": "Fisher LDA dimensionality reduction with an eigenvalue cutoff 1/κ_eff on the trace-normalized scatter matrices S_B and S_W; return the p principal directions w_r.",
+    "claim_under_test": "Exponential (superpolynomial) end-to-end speedup in M and N over the best documented classical method for the same relaxed LDA output.",
+    "input": {
+     "classical": "M labelled vectors x_j ∈ R^N with class labels, explicit in memory (nnz ≤ MN words); random access; may build a sampling-and-query structure in O(nnz log(MN)).",
+     "quantum": "Same explicit data. The route builds the qRAM storing d_j = x_j − μ_{c_j} in polar form, the class means and the norm trees, then uses oracles O1 and O2 to prepare copies of S_B and S_W."
+    },
+    "output": "Classical estimates of the p retained eigenvalues of S_B^{1/2}S_W^{-1}S_B^{1/2} (above 1/κ_eff) and of ⟨w_r, x⟩ for a supplied vector x. This readout is the justified conversion from the source's quantum-state output.",
+    "accuracy": "Additive ε (normalized vectors / trace-normalized matrices) on the eigenvalues and projections, within the eigenvalue-thresholded relaxation.",
+    "reliability": "Success probability ≥ 1 − δ, δ < 1/2 constant (not specified by the source).",
+    "instances": {
+     "N": "Feature dimension N and number of training vectors M; size measure nnz ≤ MN.",
+     "family": "Labelled data sets whose trace-normalized scatter matrices have their p principal eigenvalues above 1/κ_eff, with vector norms of 'efficiently integrable' distribution (source assumption); no sparsity required.",
+     "parameters_and_scaling": "M and N grow; ε, κ_eff (= O(1/ε) per source), p, k and δ fixed; s (nonzeros per vector) ≤ N; output length p eigenvalues + p projections (fixed)."
+    },
+    "workload": "M = 1: one training set, one query vector x; repetitions for readout included.",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations + logical gates/measurements); query model reported separately.",
+     "statistic": "Worst case over admissible instances"
+    },
+    "comparator": "Quantum-inspired discriminant analysis of Chia et al. [S2 §6.9] with an explicit O(nnz log(MN)) sampling-structure build; Cai–He–Han O(Ms) exact LDA [S3] considered as context.",
+    "route": "Cong–Duan Algorithm 1 [S1], with the qRAM built from explicit data and per-access cost polylog(MN) under a passive-QRAM premise (most favorable to the quantum side)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, source contract with audit promises and parameter restriction)",
+    "cost_effect": "Not applicable",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): read the explicit data and build length-squared sampling-and-query structures over rows/entries: O(nnz log(MN)) (own derivation using the standard sampling-and-query data structure underlying [S2]; the exact structure in [S2] §6.9 is not verified).",
+     "number_of_runs": "R_C = 1 with constant failure probability (randomized; amplification adds O(log 1/δ) factor).",
+     "cost_per_run": "poly(‖B‖_F, ‖W‖_F, 1/σ, 1/ε) = ‖B‖_F^6‖B‖^4/(ε^6σ^10) + ‖W‖_F^6‖W‖^10/(ε^6σ^16), up to polylog factors, with O(1) per sample/query [S2 Fig. 1]. With trace normalization ‖·‖ ≤ ‖·‖_F ≤ 1 and σ tied to the cutoff κ_eff, this is poly(κ_eff, 1/ε), independent of M and N (own mapping).",
+     "postprocessing": "Projections ⟨w_r, x⟩ from the succinct description (approximate isometry and diagonal) by inner-product estimation or explicit evaluation: at most O(p·nnz(x)·rank) = O(N·poly(κ_eff)) word operations (own derivation).",
+     "total": "U_C = O(nnz·log(MN)) + poly(κ_eff, 1/ε)·polylog(MN) = O(nnz·polylog(MN)) for fixed ε, κ_eff, p. Upper bound, selected implementation; source result [S2] plus own assembly."
+    },
+    "quantum": {
+     "construction": "Case (iii): load the explicit data into qRAM with norm trees (and, for O1, the polar form of d_j = x_j − μ_{c_j}; class means). This requires reading every stored entry: L_Q,build = Ω(nnz), U = O(nnz·log(MN)) (own derivation; route requirement per rule (iii)). Charged once and reused across copies.",
+     "number_of_runs": "Not specified in source. Readout of p eigenvalues/projections to additive ε needs O(1/ε^2) repetitions with swap tests (or O(1/ε) with amplitude estimation, if applicable); p eigenvectors obtained by sampling the phase-estimation mixture (coupon-collector overhead depending on eigenvalue weights).",
+     "cost_per_run": {
+      "preparation": "Copies of S_B and S_W prepared from qRAM in O(log(MN)) each [S1 §3.1] under a passive-QRAM premise; with an active-lookup QRAM, O(MN) per access (not used here; this would worsen the route).",
+      "primitive": "Density-matrix exponentiation, phase estimation and Hermitian chain product: O(p·polylog(MN)·κ_eff^3.5/ε^3) total [S1 Thm 2, Eq. 21; step costs §3.5]; with κ_eff = O(1/ε), O(p·polylog(MN)·ε^{-6.5}) (own substitution). qRAM calls are charged at the assumed polylog cost per call, not as unit queries.",
+      "measurement": "Swap tests / sampling for eigenvalue and projection estimates; repetition count not specified by the source (needed: O(ε^-2) or O(ε^-1) per estimate times p)."
+     },
+     "postprocessing": "O(p) classical aggregation of estimates.",
+     "total": "C_Q^E2E ≥ Ω(nnz) (route lower bound from construction); U_Q = O(nnz·log(MN)) + O(p·polylog(MN)·poly(κ_eff,1/ε)·R_meas) = Θ̃(nnz) for fixed parameters, given a passive-QRAM premise. Shared dependencies: the qRAM structure is built once and reused across all copies and repetitions, so it is charged once."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Exponential end-to-end speedup in M and N for LDA dimensionality reduction with classical readout from explicit data",
+     "comparator": "Chia et al. quantum-inspired discriminant analysis [S2] + O(nnz log(MN)) build",
+     "L_C": null,
+     "U_C": "O(nnz·log(MN)) + poly(κ_eff,1/ε)·polylog(MN) (upper; selected implementation; source result + own assembly)",
+     "L_Q": "Ω(nnz) for the evaluated route (qRAM construction from explicit data; route-specific; own derivation)",
+     "U_Q": "O(nnz·log(MN)) + O(p·polylog(MN)·κ_eff^3.5·ε^-3·R_meas) under a passive-QRAM premise (source Thm 2 + own construction cost)",
+     "inequality_for_S": "S_E2E ≤ U_C/L_Q = O(polylog(MN)) for fixed ε, κ_eff, p",
+     "propositions_used": [
+      "Rule 4(iii) data-dependent construction (route lower bound)",
+      "Evidence-to-claim matrix: U_C and L_Q give an upper ratio",
+      "Ceiling levels (polylogarithmic ceiling; log C_C = Θ(log MN))"
+     ],
+     "scope": "Evaluated quantum route only (tier i); worst-case end-to-end logical work; fixed ε, κ_eff, p, k.",
+     "assumptions": [
+      "Explicit classical input (audit promise)",
+      "Classical readout to additive ε (audit promise)",
+      "Accuracy notion of [S2] §6.9 matches the Cong–Duan relaxation (partially verified)",
+      "Passive QRAM with polylog access (favorable to the quantum side)"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(polylog(MN))",
+     "type": "Not determined",
+     "g": "0 at most in MN (ceiling); not certified",
+     "k": null,
+     "justification": "Any implementation of the source route on explicit data must write the qRAM from all nnz entries, so C_Q ≥ Ω(nnz). The dequantized classical algorithm needs O(nnz log(MN)) to build its sampling structure plus dimension-independent poly(κ_eff, 1/ε) work. With these parameters fixed, the ratio is at most polylogarithmic in MN, and log C_C = Θ(log MN). Both the claimed exponential speedup and any polynomial speedup in MN are therefore excluded for this route."
+    },
+    {
+     "claim": "Separation in the source's access model (qRAM queries vs classical sampling-and-query access), informational",
+     "comparator": "Chia et al. [S2] under O(1)-cost sampling-and-query access",
+     "L_C": null,
+     "U_C": "‖B‖_F^6‖B‖^4/(ε^6σ^10) + ‖W‖_F^6‖W‖^10/(ε^6σ^16), polylog factors ignored (upper; source result)",
+     "L_Q": null,
+     "U_Q": "O(p·polylog(MN)·κ_eff^3.5/ε^3) (upper; source result; the source states the quantum cost as ‖B‖_F^7/(ε^3σ^7) + ‖W‖_F^7/(ε^3σ^7))",
+     "inequality_for_S": "None derivable (upper bounds only)",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone give Indeterminate"
+     ],
+     "scope": "Query/access model; outside the declared end-to-end contract; reported for diagnosis",
+     "assumptions": [
+      "Classical sampling-and-query access treated as comparable to qRAM access (not equivalent access models)"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "No exponential separation in M,N: both upper bounds are independent of or polylog in M and N; residual gap polynomial in κ_eff and 1/ε, uncertified",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both procedures have upper bounds that are independent of dimension or polylogarithmic in it, so the claimed exponential separation in M and N is removed by classical competition. Without lower bounds, no query-model speedup type can be certified."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (qRAM loading from explicit data)",
+      "cost": "Θ̃(nnz) (Ω(nnz) route lower bound)",
+      "S_j": "O(polylog(MN))"
+     },
+     {
+      "name": "Preparation (state copies via qRAM)",
+      "cost": "O(polylog(MN)) per copy × number of copies (absorbed in Thm 2 count)",
+      "S_j": "Ω̃(nnz)/poly(κ_eff,1/ε) (large)"
+     },
+     {
+      "name": "Quantum processing (DME, phase estimation, chain product)",
+      "cost": "O(p·polylog(MN)·κ_eff^3.5/ε^3)",
+      "S_j": "Ω̃(nnz)/poly(κ_eff,1/ε) (large)"
+     },
+     {
+      "name": "Extraction (readout repetitions)",
+      "cost": "Not specified; multiplies the processing cost by O(ε^-2)-type factors per estimate",
+      "S_j": "Large for fixed ε (not quantified)"
+     },
+     {
+      "name": "Classical processing",
+      "cost": "O(p)",
+      "S_j": "Large"
+     }
+    ],
+    "dominant_component": "Construction / data loading into qRAM: Θ̃(nnz), compared with classical C_C^E2E = O(nnz·polylog(MN)) + poly(κ_eff,1/ε)",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Route-specific interface bottleneck (data loading/construction of the quantum-accessible memory) — controlling",
+     "Classical competition (dequantized LDA of [S2] removes the M,N separation even in the matched access model)",
+     "Unfavorable scaling in accuracy (κ_eff^3.5/ε^3 = ε^-6.5 vs classical log(1/ε) dependence acknowledged by source) — matters only if ε shrinks with size"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "I. Cong, L. Duan, Quantum discriminant analysis for dimensionality reduction and classification, New J. Phys. 18, 073011 (2016)",
+     "identifier": "doi:10.1088/1367-2630/18/7/073011; arXiv:1510.00113",
+     "locator": "Abstract; Sec. 1 (classical O(Ms) via ref. [7]); Sec. 3.1 (qRAM oracles O1, O2, O(log MN) preparation); Thm 1 (Eqs. 18–19); Alg. 1 Steps 1–5; Sec. 3.4–3.5 (κ_eff = O(1/ε), step costs); Thm 2 (Eq. 21); Thm 3 (Eq. 25); Sec. 5 (polynomial vs logarithmic ε dependence); App. A (O(κ^2/ε^3) copies, amplitude amplification)",
+     "result": "Quantum route, access model, costs and nominal exponential-speedup claim",
+     "status": "Provided and consulted (arXiv abstract page, ar5iv HTML and IOP HTML; equation images partly unrendered; PDF binary not parsed)"
+    },
+    {
+     "id": "S2",
+     "reference": "N.-H. Chia, A. Gilyén, T. Li, H.-H. Lin, E. Tang, C. Wang, Sampling-based sublinear low-rank matrix arithmetic framework for dequantizing quantum machine learning (STOC 2020; J. ACM 2022)",
+     "identifier": "arXiv:1910.06151; doi:10.1145/3357713.3384314",
+     "locator": "Abstract; Figure 1 row 'discriminant analysis' (§6.9) and its caption (O(1) sampling/query cost, polylog factors ignored, ♢ tag); §6.9 body not read",
+     "result": "Dimension-independent classical upper bound for the Cong–Duan LDA relaxation under sampling-and-query access",
+     "status": "Found by search and partially consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "D. Cai, X. He, J. Han, Training Linear Discriminant Analysis in Linear Time, ICDE 2008",
+     "identifier": null,
+     "locator": "Cited as [7] in S1",
+     "result": "Classical exact (regularized) LDA in O(Ms) time, the source's nominal comparator",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "S. Lloyd, M. Mohseni, P. Rebentrost, Quantum principal component analysis, Nature Physics 10, 631–633 (2014)",
+     "identifier": null,
+     "locator": "Cited as [5] in S1",
+     "result": "Density-matrix exponentiation used in the quantum route",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "S. Lloyd, M. Mohseni, P. Rebentrost, Quantum algorithms for supervised and unsupervised machine learning (2013)",
+     "identifier": "arXiv:1307.0411",
+     "locator": "Cited as [4] in S1",
+     "result": "qRAM oracle and norm-distribution assumptions for state preparation",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "V. V. Williams, Multiplying matrices faster than Coppersmith–Winograd, STOC 2012",
+     "identifier": null,
+     "locator": "Cited as [31] in S1",
+     "result": "O(N^2.3737) classical matrix multiplication (context)",
+     "status": "Cited only, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical comparator accuracy match",
+     "reason": "Only the Figure 1 runtime row of [S2] was verified; the exact problem statement, error notion, and the possible strict-low-rank restriction in §6.9 were not read.",
+     "evidence_needed": "Statement of the §6.9 problem and corollary in [S2], with its error notion and the sampling-access assumptions on the data versus on S_B and S_W."
+    },
+    {
+     "field": "Quantum success probability and readout repetitions",
+     "reason": "[S1] gives no overall success probability or number of swap-test/sampling repetitions; its error analysis is informal.",
+     "evidence_needed": "A rigorous end-to-end error and success analysis of Algorithm 1 with a classical readout at additive ε."
+    },
+    {
+     "field": "Universal lower bound on loading (tier ii/iii)",
+     "reason": "No lower bound valid for every admissible procedure was established for the readout task with explicit data.",
+     "evidence_needed": "A common-witness sensitivity argument (Proposition 2) or a randomized query lower bound (Proposition 3) of Ω(nnz) or Ω(M) for the relaxed LDA readout."
+    },
+    {
+     "field": "QRAM access cost",
+     "reason": "The O(log MN) state-preparation cost assumes a passive QRAM architecture (unproven hardware premise).",
+     "evidence_needed": "A declared QRAM implementation and its per-access gate cost; an active lookup costs O(MN) per access."
+    },
+    {
+     "field": "Query-model lower bounds",
+     "reason": "Both sides have only upper bounds in the access model.",
+     "evidence_needed": "Classical sampling-and-query lower bounds and quantum qRAM lower bounds for the relaxed LDA task."
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V24-1",
+   "field": "Input",
+   "change": "Use the source's preloaded qRAM / coherent-oracle access, with classical sampling-and-query access on the classical side (no construction charged).",
+   "expected_effect": "The Ω(nnz) loading term disappears for both procedures. Quantum O(p·polylog(MN)·κ_eff^3.5/ε^3) is compared with classical poly(κ_eff, 1/ε) from [S2]; both are polylog in MN, so any gap is polynomial in κ_eff and 1/ε and requires lower bounds to certify."
+  },
+  {
+   "based_on": "V24-1",
+   "field": "Output",
+   "change": "QDA classification of a test vector x (Theorem 3, Algorithm 2): output the class label argmax_c δ_c(x).",
+   "expected_effect": "Quantum O(k·log(MN)·κ_eff^3/ε^3) plus unspecified swap-test repetitions, against a classical QDA or dequantized classifier. The same loading argument with explicit data likely caps the speedup at polylog."
+  },
+  {
+   "based_on": "V24-1",
+   "field": "Accuracy",
+   "change": "ε decreasing with problem size (e.g., ε = 1/poly(MN)) with κ_eff = O(1/ε).",
+   "expected_effect": "The quantum cost grows as ε^-6.5 (polynomial), while classical exact or iterative methods depend on log(1/ε). This likely produces a ratio that shrinks, with unfavorable scaling as the mechanism."
+  },
+  {
+   "based_on": "V24-1",
+   "field": "Route",
+   "change": "Implement qRAM accesses with an active-circuit lookup (O(MN) gates per access) instead of a passive QRAM.",
+   "expected_effect": "Each state-preparation copy costs O(MN). C_Q grows to O(MN·#copies), well above the classical O(nnz·polylog), so the ratio tends to zero."
+  },
+  {
+   "based_on": "V24-1",
+   "field": "Comparator",
+   "change": "Use the Cai–He–Han O(Ms) spectral-regression LDA [S3] (exact regularized LDA) as the comparator.",
+   "expected_effect": "The classical cost is linear in the input size, the same order as quantum loading. This gives a similar polylog ceiling if the accuracy notions can be matched."
+  },
+  {
+   "based_on": "V24-1",
+   "field": "Instances",
+   "change": "Kernel (nonlinear) Fisher discriminant analysis with a feature map whose dimension is polynomial in N (source Sec. 3.6).",
+   "expected_effect": "Adds a constant or polynomial feature-space factor on both sides. Explicit construction of the feature map costs at least the feature-space size, so the same loading-ceiling argument is expected to apply."
+  },
+  {
+   "based_on": "V24-1",
+   "field": "Resource",
+   "change": "Pure query count of qRAM oracle calls (O1, O2) instead of end-to-end work.",
+   "expected_effect": "Removes the construction cost. The result stays in the query model, where only upper bounds exist on both sides."
+  }
+ ]
+}

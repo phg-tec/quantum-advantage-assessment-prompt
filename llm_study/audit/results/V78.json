@@ -1,0 +1,299 @@
+{
+ "written_assessment": "V78-1 — Jordan's quantum gradient algorithm (source contract, audit-restricted to near-affine instances). Verdict: Established advantage, in the black-box query model only. The task is to estimate the gradient ∇f at a given point of a function f: R^d → R. Both sides access the same fixed-point black box: d input coordinates of n bits each and an n_o-bit output. The quantum route applies the reversible version |x⟩|y⟩ → |x⟩|y + f(x) mod 2^{n_o}⟩. The answer must be all d components written out to about n bits, i.e. ℓ∞ error O(2^{-n}) relative to the gradient bound. The comparison class is every classical algorithm that only queries the box. Jordan [S1, arXiv:quant-ph/0405146 / PRL 95, 050501] puts the output register in a Fourier state, makes one query in uniform superposition over a grid of 2^{nd} points (phase kickback), and applies an inverse QFT to each of the d registers. If f is locally linear, this gives every component to n bits with one query 'regardless of d'. Each component is correct with probability at least cos²θ (≈0.85 for θ = π/8), and the oracle needs about four more output bits than the classical method. Jordan's 'minimum of d+1 queries' on the classical side is the cost of forward differences. No lower bound is proved in [S1]. Gilyén–Arunachalam–Wiebe [S2, arXiv:1711.00465, SODA 2019] observe that Jordan's analysis neglects third- and higher-order Taylor terms. Following [S2], the record therefore fixes the regime the source leaves open: f must lie within 1/(42πN) of an affine function g·x + c on the sampled grid, with ‖g‖∞ ≤ 1/3 and N = 2^n. Under this restriction, Lemma 20 of [S2] proves the one-query, per-coordinate guarantee: Pr[|k_i − g_i| > 4/N] ≤ 1/3. Theorem 21 of [S2] turns it into a joint guarantee, ‖g̃ − g‖∞ ≤ ε with probability 1 − ρ, using O(log(d/ρ)) phase-oracle queries. One binary-oracle query yields one phase query by phase kickback.\n\nThe classical lower bound for the whole class is my own counting derivation, which can be checked. Restrict to exactly linear f_g(x) = g·x with g on the 1/N grid. There are at least (N/2)^d such functions, and any output vector is correct (within 4/N in ℓ∞) for at most 9^d of them. Each query returns at most n_o bits. By Yao's principle, a randomized algorithm that succeeds with probability ≥ 2/3 therefore needs T ≥ [d(n − log₂18) − log₂(3/2)]/n_o queries. Since n_o = n + log₂d + O(1) suffices, this is Ω(d·n/(n + log d)): Θ(d) for n = Ω(log d), and Ω(d/log d) in any case. Forward differences with step 1/2 meet the 4/N tolerance with d+1 queries, so the classical query complexity is Θ̃(d). The quantum route needs 1 query per coordinate, or O(log d) for joint success. In queries, S ≥ Ω(d·n/((n + log d)·log d)), so g_queries = 1. Under the methodology's convention (constant or polylogarithmic quantum queries against polynomially many classical queries) the query-model type is Superpolynomial. The separation itself is linear in the dimension d (Θ̃(d)), not exponential. The nominal 'one query' survives as stated only for per-coordinate success probability. A constant joint success probability over all d components costs a logarithmic factor in d.\n\nThe end-to-end comparison is not determined. The source does not give how the oracle is implemented: neither the gate count G_f of the reversible evaluation nor the classical evaluation cost C_f. The quantum route also spends O(dn) Hadamards, d approximate QFTs and dn measurements, i.e. O(d·log(d/ρ)·log(M/ε)·loglog terms) gates outside the oracle [S2, Thm 21], plus O(log d) repetitions and a median step. The classical route spends (d+1)·C_f + O(d). Under the unverified assumption G_f = Θ(C_f), the end-to-end ratio would be about d·C_f / (log d·(C_f + d n log n)). Reading out d components of n bits costs Ω(dn/w) on both sides. The decisive caution concerns what the oracle presupposes. If f is available as an explicit program, which is what building the quantum oracle requires, reverse-mode algorithmic differentiation computes the gradient at a constant multiple of the evaluation cost (the 'cheap gradient principle', [S2] Sec. 1.8). That would cap the end-to-end advantage at a constant factor. This is listed as a candidate variant and not assessed. A second caution: for general smooth (analytic/Gevrey) functions, [S2] (Thms 25 and 31) and Cornelissen [S3] show that Θ̃(√d/ε) phase-oracle queries are needed and sufficient. In the binary-oracle model, the one-query form requires evaluation precision Θ(ε²/√d). The 'one query regardless of d' therefore does not carry over to the general smooth class the source names. Limiting mechanism: None, since the advantage is supported in the query model. The controlling unknowns end to end are the oracle-implementation cost and the white-box classical comparator. Sources consulted: [S1] through the arXiv abstract and the ar5iv HTML rendering (the arXiv PDF could not be parsed); [S2] through the arXiv abstract and the ar5iv HTML; [S3] abstract only. Baur–Strassen and the algorithmic-differentiation literature were cited but not consulted. This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V78-1",
+    "Algorithm": "Jordan's quantum gradient algorithm (single-query numerical gradient estimation; Jordan 2005)",
+    "Family": "Oracular algorithms — numerical gradient estimation (generalisation of Bernstein–Vazirani)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Estimate the gradient ∇f(x0) ∈ R^d of a black-box real function f: R^d → R at a given point, returning all d components to n bits (ℓ∞ error O(2^-n) relative to the gradient bound).",
+    "Input access": "Fixed-point black box on d coordinates of n bits each with n_o-bit output; classical: query returns f(x) to n_o bits; quantum: reversible oracle |x>|y> -> |x>|y + f(x) mod 2^{n_o}> (one binary query yields one phase query via phase kickback). Oracle implementation not specified by the source.",
+    "Output and accuracy": "Classical vector of d components; per component |g̃_i − g_i| ≤ 4/N, N = 2^n (ℓ∞ error ε = Θ(2^-n) in units with ‖g‖∞ ≤ 1/3); success probability ≥ 2/3 jointly for all components (Jordan's single query gives per-component success ≥ cos²θ).",
+    "Quantum primitive / cost": "Uniform superposition over a 2^{nd} grid, output register in Fourier state, 1 oracle query (phase kickback), d inverse QFTs, measure. Queries: 1 per-coordinate (S1; S2 Lemma 20), O(log(d/ρ)) for joint success (S2 Thm 21). Non-oracle gates O(d log(d/ρ) log(M/ε) loglog(d/ρ) loglog(M/ε)) (S2 Thm 21); oracle gate cost G_f unspecified.",
+    "Classical comparator / cost": "Forward finite differences: d+1 queries (S1), meeting the 4/N tolerance for the restricted near-affine class with step 1/2 (own check). Lower bound for every classical query algorithm: T ≥ [d(n − log2 18) − log2(3/2)]/n_o = Ω(d n/(n+log d)) (own counting/Yao derivation). End-to-end: (d+1)·C_f + O(d), C_f unspecified.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model only, task-wide against all classical algorithms with query access to the same fixed-point black box; instance family restricted to functions within 1/(42πN) of an affine function on the sampled grid with ‖g‖∞ ≤ 1/3; joint ℓ∞ accuracy 4/N with probability ≥ 2/3. End-to-end status: not determined (oracle implementation cost and white-box classical comparator missing).",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "Nominal 'one query vs minimum d+1 classical queries' survives in the query model as Θ(1)–O(log d) vs Θ̃(d) queries (g_queries = 1) for near-affine functions. The single query gives per-coordinate constant success, and joint success costs O(log d) queries. The classical 'minimum d+1' is not proved in the source; a counting bound gives Ω(d n/(n+log d)). For general smooth functions, Jordan's analysis is incomplete (S2): phase-oracle queries are Θ̃(√d/ε), and the binary-oracle single query needs Θ(ε²/√d) precision. No end-to-end claim is supported.",
+    "Scientific cautions": "(1) The classical lower bound is an own derivation, not a published theorem. A search summary attributed the phrase 'classically one needs Ω(d) queries' to the SODA version of S2, but it was not found in the consulted arXiv HTML. (2) The advantage is linear in d (Θ̃(d)); it is labelled Superpolynomial only by the g-convention for constant/polylog vs polynomial query counts, and it is not exponential in input length. (3) The quantum oracle needs a few more output bits than the classical one (≈4 for θ = π/8, S1). (4) If f is given as an explicit program, which building the oracle requires, reverse-mode algorithmic differentiation computes ∇f at O(C_f) cost (cheap-gradient principle, S2 Sec. 1.8), which would cap the end-to-end advantage at a constant. (5) For analytic/Gevrey functions the query separation shrinks to about √d (S2 Thms 25 and 31; S3). (6) This is an LLM assessment pending human review.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1103/PhysRevLett.95.050501; arXiv:quant-ph/0405146",
+    "Speedup ceiling": "Query model: S_query ≤ d+1 (U_C = d+1, L_Q ≥ 1), so S_query = Θ̃(d). End-to-end: no ceiling established in the black-box contract. Under the white-box candidate variant (algorithmic differentiation), an O(1) ceiling is expected but not assessed.",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Black-box (fixed-point binary oracle) query count; worst-case input, success probability ≥ 2/3.",
+    "Type evidence": "C_C^query = Θ̃(d): U_C = d+1 (S1), L_C = Ω(d n/(n+log d)) (own derivation). C_Q^query = O(log d) (S2 Thm 21) or 1 per coordinate (S1, S2 Lemma 20). log S / log C_C → 1, so g = 1; k is undefined. The end-to-end type is not determined because G_f and C_f are unspecified.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Instances restricted to functions within 1/(42πN) of an affine map on the sampled grid with ‖g‖∞ ≤ 1/3 (the near-linearity regime that Jordan assumes but leaves unquantified, made precise by S2 Lemma 20), with joint success probability ≥ 2/3."
+   },
+   "taxonomy": {
+    "task_family": "Black-box function property estimation (numerical analysis)",
+    "subfamily": "Gradient estimation with full classical vector output"
+   },
+   "nominal_claim": {
+    "statement": "Estimating the gradient of a black-box function of d variables to n bits of precision requires a minimum of d+1 black-box queries on a classical computer but only one query on a quantum computer, regardless of d; for large n the required function-evaluation precision is comparable.",
+    "source": "S1 (Jordan 2005, abstract and main text)",
+    "claimed_type": null,
+    "claimed_resource": "black-box queries"
+   },
+   "contract": {
+    "task": "Return an estimate g̃ of ∇f(x0) with ‖g̃ − ∇f(x0)‖∞ ≤ 4/N, N = 2^n.",
+    "claim_under_test": "Quantum query count O(1) (per coordinate) / O(log d) (joint) vs classical Θ(d) queries to the same fixed-point black box.",
+    "input": {
+     "classical": "Query access to f on a d-dimensional grid of n-bit fixed-point coordinates, returning n_o-bit fixed-point values.",
+     "quantum": "Coherent reversible oracle |x>|y> -> |x>|y + f(x) mod 2^{n_o}> on dn input qubits and n_o output qubits (S1); implementation unspecified."
+    },
+    "output": "Classical vector of d fixed-point components (dn bits).",
+    "accuracy": "ℓ∞ error ≤ 4/N per component (n bits relative to the gradient bound ‖g‖∞ ≤ 1/3).",
+    "reliability": "Success probability ≥ 2/3 for all components jointly (source: per-component ≥ cos²θ).",
+    "instances": {
+     "N": "d (dimension); n bits per coordinate and output precision n_o are additional parameters",
+     "family": "f within 1/(42πN) of g·x + c on all grid points of the sampled region, ‖g‖∞ ≤ 1/3 (contains all exactly linear f with g on the 1/N grid).",
+     "parameters_and_scaling": "d grows; n and the accuracy 4/N may be fixed or grow independently; n_o = n + log2 d + O(1) suffices for the near-affine class (own estimate, consistent with S1's n_o formula); ρ = 1/3 fixed; oracle cost G_f and evaluation cost C_f unspecified."
+    },
+    "workload": "M = 1: one gradient at one point.",
+    "resource": {
+     "measure": "Black-box queries (main); end-to-end logical work recorded as not determined",
+     "statistic": "Worst-case input, success probability ≥ 2/3"
+    },
+    "comparator": "All classical query algorithms (lower bound by own counting derivation); best documented upper bound: forward/central finite differences, d+1 or 2d queries (S1).",
+    "route": "Jordan's algorithm (S1) with the median amplification of S2 Theorem 21 for joint success."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, audit-restricted source contract).",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 in the black-box model (a supplied oracle). If f must be implemented, the cost is the implementation of f, unspecified (case (iii)).",
+      "unit": "operations",
+      "evidence": "S1 (black-box setting)"
+     },
+     "number_of_runs": "1 deterministic procedure using d+1 queries",
+     "cost_per_run": {
+      "expression": "(d+1) oracle evaluations, each of cost C_f (unspecified), plus O(d·⌈n_o/w⌉) word operations for differences and scaling",
+      "unit": "queries / word operations",
+      "evidence": "S1 (procedure); accuracy check own derivation"
+     },
+     "postprocessing": "O(d) word operations (divide differences by the step), included in cost_per_run",
+     "total": {
+      "queries": "d+1 (upper); lower bound Ω(d n/(n+log d)) for every classical query algorithm (own derivation)",
+      "end_to_end": "(d+1)·C_f + O(d·⌈n_o/w⌉); C_f unspecified, so not determined"
+     },
+     "conditions": "Near-affine instance class; same oracle precision n_o as the quantum side (S1 notes the classical side may use ≈4 fewer bits)."
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Reversible oracle circuit for f: G_f gates, unspecified. Instance-dependent compilation (case (ii)/(iii)) is not charged because the source supplies the oracle.",
+      "unit": "gates",
+      "evidence": "S1 does not specify; missing"
+     },
+     "number_of_runs": "R = 1 for the per-coordinate guarantee (S1; S2 Lemma 20); R = O(log(d/ρ)) for the joint guarantee (S2 Thm 21)",
+     "cost_per_run": {
+      "preparation": "Hadamards on dn input qubits, plus the output-register Fourier state on n_o qubits (O(n_o log n_o) gates): O(dn + n_o log n_o) gates",
+      "primitive": "1 oracle query: charged as 1 query in the query model; gate cost G_f unspecified",
+      "measurement": "d approximate inverse QFTs on n-qubit registers, O(d n log n) gates, plus dn single-qubit measurements",
+      "evidence": "S1 (algorithm structure); S2 Thm 21 (non-oracle gate count O(d log(d/ρ) log(M/ε) loglog(d/ρ) loglog(M/ε)) in total)"
+     },
+     "postprocessing": "Coordinate-wise median over R runs: O(d·R) word operations",
+     "total": {
+      "queries": "O(log(d/ρ)) joint; 1 per coordinate",
+      "end_to_end": "O(log(d/ρ)·(G_f + d n log n)) + O(d log d); G_f unspecified, so not determined"
+     },
+     "shared_dependencies": "Writing the dn-bit output is common to both sides (Ω(dn/w)). Oracle cost enters both sides only via C_f and G_f, whose relation is unspecified. The QFT and measurement are charged once, to the measurement function."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Query-count separation for black-box gradient estimation",
+     "comparator": "All classical query algorithms using the same fixed-point oracle",
+     "L_C": "[d(n − log2 18) − log2(3/2)]/n_o = Ω(d n/(n+log d)) queries (own derivation: ≥(N/2)^d linear instances, each output correct for ≤9^d of them, ≤2^{n_o T} leaves, Yao principle for success ≥ 2/3)",
+     "U_C": "d+1 queries (S1 forward differences; own accuracy check for the restricted class)",
+     "L_Q": "≥ 1 query (trivial)",
+     "U_Q": "O(log(d/ρ)) queries jointly (S2 Thm 21); 1 query per coordinate (S1; S2 Lemma 20)",
+     "inequality_for_S": "Ω(d n/((n+log d) log d)) ≤ S_query ≤ d+1",
+     "propositions_used": [
+      "Evidence-to-claim matrix: L_C/U_Q"
+     ],
+     "scope": "Task-wide in the black-box query model for the restricted near-affine instance family",
+     "assumptions": "Same oracle (classical query to the function whose reversible version the quantum side uses); n ≥ 5; n_o = n + log2 d + O(1)",
+     "verdict": "Established advantage",
+     "ceiling": "S_query ≤ d+1",
+     "type": "Superpolynomial",
+     "g": 1,
+     "k": null,
+     "justification": "The counting lower bound holds for every classical algorithm with this oracle and grows linearly in d (up to n/(n+log d)). The quantum route uses O(log d) queries. The ratio therefore diverges, with log S/log C_C → 1, so g = 1 under the constant/polylog-vs-polynomial convention."
+    },
+    {
+     "claim": "End-to-end logical-work advantage on the reference machine",
+     "comparator": "Classical finite differences on the reference machine with the oracle implemented; the white-box algorithmic-differentiation comparator is not admissible under the black-box contract but is listed as a candidate variant",
+     "L_C": null,
+     "U_C": "(d+1)·C_f + O(d) (C_f unspecified)",
+     "L_Q": "Ω(dn/w) from writing the output (Proposition 1, output part); Ω(G_f) per run",
+     "U_Q": "O(log(d/ρ)·(G_f + d n log n)) + O(d log d)",
+     "inequality_for_S": "Not available: no lower bound on the classical end-to-end cost with matching oracle implementation",
+     "propositions_used": [
+      "Proposition 1 (output requirement)",
+      "Proposition 4 (components)"
+     ],
+     "scope": "Reference-machine logical work",
+     "assumptions": "Oracle implementation unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "An oracle call has to be charged at its implementation cost, and the source does not specify that cost (G_f, C_f). The comparison therefore stays in the query model. With G_f = Θ(C_f) assumed, the ratio would be about d·C_f/(log d·(C_f + d n log n)). If f is supplied as an explicit program, a white-box classical method (reverse-mode AD) would bound the ratio by a constant (S2 Sec. 1.8)."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (query model)",
+      "cost": "O(log d) queries",
+      "S_j": "Ω(d n/((n+log d) log d))"
+     },
+     {
+      "name": "Oracle implementation (end-to-end)",
+      "cost": "O(log d)·G_f, G_f unspecified",
+      "S_j": "(d+1)C_f/(G_f log d): not determined"
+     },
+     {
+      "name": "Loading/preparation",
+      "cost": "O(log d·(dn + n_o log n_o)) gates",
+      "S_j": "(d+1)C_f/(dn log d)"
+     },
+     {
+      "name": "Extraction (QFTs and measurement)",
+      "cost": "O(log d·d n log n) gates",
+      "S_j": "(d+1)C_f/(d n log n log d)"
+     },
+     {
+      "name": "Classical postprocessing (median)",
+      "cost": "O(d log d) word operations",
+      "S_j": "(d+1)C_f/(d log d)"
+     }
+    ],
+    "dominant_component": "Query model: oracle queries (O(log d) vs Θ(d)). End-to-end: not determined, most likely the oracle implementation G_f.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None in the query model.",
+     "End-to-end restrictions reported as cautions: per-query oracle implementation cost (interface); classical competition from white-box reverse-mode differentiation if f is explicit; unfavorable scaling for general smooth functions (precision Θ(ε²/√d) or Θ̃(√d/ε) phase queries)."
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. P. Jordan, Fast Quantum Algorithm for Numerical Gradient Estimation, Phys. Rev. Lett. 95, 050501 (2005)",
+     "identifier": "doi:10.1103/PhysRevLett.95.050501; arXiv:quant-ph/0405146",
+     "locator": "Abstract; black-box definition; algorithm steps (Hadamard, Fourier-state output register, oracle, per-register QFT); precision discussion (n_o formulas, θ = π/8 gives ≈85% success and ≈4 extra bits); classical d+1 / 2d finite-difference discussion",
+     "result": "One quantum query; classical d+1 queries via forward differences (not proved as a lower bound); per-component success ≥ cos²θ",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML rendering; arXiv PDF not parseable by the fetch tool)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Gilyén, S. Arunachalam, N. Wiebe, Optimizing quantum optimization algorithms via faster quantum gradient computation, Proc. SODA 2019, pp. 1425–1444",
+     "identifier": "doi:10.1137/1.9781611975482.87; arXiv:1711.00465",
+     "locator": "Sec. 1.3 (classical Õ(d) central differences at precision Θ(ε)); Sec. 1.5 (Jordan: single Θ(ε²/√d)-accurate binary evaluation; strong binary-oracle model); Sec. 1.8 (cheap gradient principle); Lemma 20; Theorem 21; Theorems 23, 25; Theorem 31; remark that Jordan neglects third- and higher-order terms",
+     "result": "Rigorous near-affine analysis of Jordan's algorithm (per-coordinate one query, O(log(d/ρ)) for joint success, gate count); Θ̃(√d/ε) phase-query complexity for smooth functions; constant-factor classical competition for explicitly computed functions",
+     "status": "Not provided; consulted (arXiv abstract and ar5iv HTML). The CWI PDF of the SODA version was not parseable."
+    },
+    {
+     "id": "S3",
+     "reference": "A. Cornelissen, Quantum gradient estimation of Gevrey functions, arXiv preprint (2019)",
+     "identifier": "arXiv:1909.13528",
+     "locator": "Abstract",
+     "result": "Sublinear-in-d quantum query complexity under Gevrey smoothness and matching lower bounds; ℓp lower bounds",
+     "status": "Not provided; abstract consulted only"
+    },
+    {
+     "id": "S4",
+     "reference": "Algorithmic (reverse-mode) differentiation / cheap gradient principle, e.g. W. Baur and V. Strassen, The complexity of partial derivatives, Theor. Comput. Sci. 22 (1983) 317–330",
+     "identifier": null,
+     "locator": "Cited via S2 Sec. 1.8 footnote; the specific reference cited by S2 was not verified",
+     "result": "Gradient of an explicitly computed function at a constant multiple of the evaluation cost",
+     "status": "Not provided; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "Own derivation (classical query lower bound by counting/Yao; accuracy check of forward differences for the near-affine class)",
+     "identifier": null,
+     "locator": "comparisons[0].L_C",
+     "result": "L_C = [d(n − log2 18) − log2(3/2)]/n_o",
+     "status": "Own derivation from identified premises"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation cost G_f (quantum) and evaluation cost C_f (classical)",
+     "reason": "The source treats f as a black box",
+     "evidence_needed": "An explicit reversible circuit for f and its classical counterpart, with gate counts, or a declared function class with known evaluation cost"
+    },
+    {
+     "field": "Published classical query lower bound",
+     "reason": "S1 asserts 'minimum d+1' without proof; S2 (arXiv HTML) gives only an upper bound",
+     "evidence_needed": "A published theorem for the fixed-precision black-box model (the own counting bound is used meanwhile)"
+    },
+    {
+     "field": "End-to-end classical comparator when f is explicit",
+     "reason": "White-box algorithmic differentiation changes the input contract",
+     "evidence_needed": "Assessment of the white-box variant with a reverse-mode AD cost analysis in fixed-point arithmetic at matching accuracy"
+    },
+    {
+     "field": "Nominal catalogue claim",
+     "reason": "Field 7 not specified; the Quantum Algorithm Zoo entry was not consulted",
+     "evidence_needed": "Catalogue entry text, if a catalogue nominal claim is required"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V78-1",
+   "field": "Input; Comparator",
+   "change": "White-box access: f is supplied as an explicit classical program or arithmetic circuit (needed in any case to build the quantum oracle), and the comparator is reverse-mode algorithmic differentiation (cheap gradient principle, S2 Sec. 1.8; Baur–Strassen).",
+   "expected_effect": "Classical gradient cost O(C_f) against quantum Ω(G_f + dn). The end-to-end ratio is expected to be O(1) when G_f = Θ(C_f), i.e. a bounded ceiling, with classical competition as the mechanism."
+  },
+  {
+   "based_on": "V78-1",
+   "field": "Instances",
+   "change": "General smooth (analytic or Gevrey-class) functions instead of the near-affine class, using S2 Thms 23, 25 and 31 and S3.",
+   "expected_effect": "Quantum phase-oracle queries Θ̃(√d/ε) against classical Õ(d) evaluations at precision Θ(ε). The query separation shrinks to about √d, a polynomial type. The binary-oracle one-query form requires evaluation precision Θ(ε²/√d)."
+  },
+  {
+   "based_on": "V78-1",
+   "field": "Input",
+   "change": "Probability-oracle access (objective given as a measured expectation value, as in VQE/QAOA), per S2.",
+   "expected_effect": "Quantum Õ(√d/ε) probability-oracle queries against classical sampling Õ(d/ε²) (S2 Table 2). This is a polynomial separation that depends on the ε regime."
+  },
+  {
+   "based_on": "V78-1",
+   "field": "Resource",
+   "change": "End-to-end logical work with an explicitly declared oracle implementation (G_f, C_f).",
+   "expected_effect": "Ratio of about d·C_f/(log d·(C_f + d n log n)): polynomial with g depending on how C_f scales with d (g ≤ 1/2 when C_f = Θ(dn)). Bounded if the classical side may also use white-box differentiation."
+  },
+  {
+   "based_on": "V78-1",
+   "field": "Reliability",
+   "change": "Per-coordinate success probability (Jordan's single query) instead of joint success over all d components.",
+   "expected_effect": "Quantum cost falls from O(log d) to 1 query. The classical counting bound must be adapted to per-coordinate success. The query-model type is expected to stay unchanged."
+  },
+  {
+   "based_on": "V78-1",
+   "field": "Accuracy",
+   "change": "ℓp-norm error (e.g. ℓ2) instead of ℓ∞.",
+   "expected_effect": "Quantum lower bounds of Ω(d^{1/2+1/p}/ε) for smooth classes (S3, cited in S2). The separation from classical Θ(d)-query methods narrows or disappears for p < 2."
+  }
+ ]
+}

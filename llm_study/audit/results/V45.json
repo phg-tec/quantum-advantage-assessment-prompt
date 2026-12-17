@@ -1,0 +1,299 @@
+{
+ "written_assessment": "V45-1 (Aspuru-Guzik, Dutoi, Love and Head-Gordon, recursive phase-estimation algorithm for molecular ground-state energies; audit-restricted source contract). Verdict: Indeterminate. The task is to estimate, as a classical number, the ground-state (full-CI) energy of a molecular electronic Hamiltonian in a fixed Gaussian basis of N spin orbitals. The target is a fixed absolute precision; the source quotes more than six decimal places, or about 0.1 kcal/mol. The required success probability is constant. The input is the explicitly supplied one- and two-electron integrals, which number O(N^4). The audit adds one promise that the source leaves open: the efficiently preparable initial state (Hartree–Fock, or the outcome of adiabatic state preparation) has squared overlap γ ≥ 1/poly(N) with the ground state. The resource is end-to-end logical work on the reference machine. The source compares against full configuration interaction (FCI), stating that classical cost grows exponentially with the number of atoms. The best documented classical method for this contract is not identified. Exact FCI has a guaranteed but exponential cost: its determinant space has dimension D = C(N/2, n_α)·C(N/2, n_β), and every Davidson iteration costs at least Ω(D). Methods that beat FCI in practice include DMRG, selected CI, coupled cluster and AFQMC. None of them has a cost analysis that guarantees the contract's absolute accuracy on the admissible family. The audit rule therefore forbids FCI from standing in for them, and the missing comparator analysis leaves the record Indeterminate. No classical lower bound for this task is available either.\n\nOn the quantum side, the account is as follows. Data qubits grow linearly with the basis size: N in the direct mapping, or about log2 of the configuration count in the compact mapping. Recursive phase estimation reduces the readout register from about 20 qubits to 4 and returns one phase bit per iteration. Reaching absolute precision ε therefore needs controlled powers of U = e^{-iHτ} totalling evolution time of order 1/ε. Trotterizing U with M steps over O(N^4) terms gives a per-run cost of O(N^4 · c_term · M) controlled few-qubit unitaries. The source argues the polynomial gate count only qualitatively: it says M \"increases polynomially at worst\" and gives no rigorous error bound. Later work by Poulin et al. reports empirically that 1/Δt = O(N^{1.5–2.5}) suffices for constant accuracy on real molecules up to N ≈ 100. Under the overlap promise, repetitions add a factor O(γ^{-2} log(1/δ)). The quantum upper bound U_Q = poly(N)/ε is therefore an own derivation from these premises, not a source theorem. Building the circuit from explicit integrals is case (iii): reading O(N^4) words, absorbed by the execution cost. There is no oracle, so a query model is undefined and both type fields stay \"Not determined\".\n\nWithout the overlap promise, the source contract does not support even a polynomial quantum bound. The source itself notes that the Hartree–Fock overlap can vanish for stretched bonds or large systems, and the adiabatic route depends on a gap whose scaling it does not bound. O'Gorman, Irani, Whitfield and Fefferman show that fixed-basis electronic structure is QMA-complete. BQP-hardness of the guided problem is published for k-local qubit Hamiltonians (Gharibian–Le Gall; Cade et al.) and for guided fermionic lattice models (Waite et al.). It is not established for the molecular fixed-basis problem, so a complexity premise cannot be attached to this task through a published reduction, and the record does not qualify as \"Advantage under a named hypothesis\". Lee et al. (2023) argue that the regime where good guiding states exist may also be the regime where classical heuristics are efficient. The diagnosis is therefore twofold. The decisive datum is the classical baseline. The quantum route's cost is controlled by the overlap-dependent repetitions and the Trotter number. The nominal exponential-versus-polynomial claim survives only against FCI, under the overlap promise and the heuristic Trotter scaling, and is not certified end to end. Any one of the following would sharpen the result: a published guided BQP-hardness result for fixed-basis electronic structure (which would allow a named-hypothesis verdict); a rigorous cost analysis of a competitive classical method at fixed absolute accuracy; or a rigorous overlap bound for the molecular family. The source text was consulted through an arXiv text extraction; locators are approximate preprint pages. The other sources were checked at the abstract or search-snippet level only.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V45-1",
+    "Algorithm": "Aspuru-Guzik et al. molecular-energy algorithm: recursive (iterative, one-bit-per-iteration) quantum phase estimation on a Trotterized molecular electronic Hamiltonian, with Hartree–Fock or adiabatically prepared initial state (Science 309, 1704 (2005); arXiv:quant-ph/0604193)",
+    "Family": "Quantum simulation / quantum chemistry (historical label)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Estimate the ground-state (full-CI) energy of a molecular electronic Hamiltonian in a fixed Gaussian basis of N spin orbitals, given as a classical number.",
+    "Input access": "Classical one- and two-electron integrals, O(N^4) words, explicit in memory. The classical side reads them directly. The quantum side compiles them into a Trotterized controlled-U circuit (direct mapping, N data qubits; or compact mapping) and prepares a Hartree–Fock or adiabatically prepared initial state. Audit promise: that initial state has squared overlap γ ≥ 1/poly(N) with the ground state.",
+    "Output and accuracy": "Classical energy value at fixed absolute error ε (the source states more than six decimal places, ~0.1 kcal/mol); success probability ≥ 2/3 (constant δ).",
+    "Quantum primitive / cost": "Recursive phase estimation, one bit per iteration, 4-qubit readout. Total controlled evolution time ~1/ε. Per-run gates O(N^4·c_term·M), with M Trotter steps argued only heuristically ('polynomial at worst'); empirical 1/Δt = O(N^{1.5–2.5}) from Poulin et al. Repetitions O(γ^-2 log 1/δ). Overall U_Q = poly(N)/ε under the overlap promise (own derivation from source statements; not a rigorous source theorem).",
+    "Classical comparator / cost": "Source comparator: FCI (exact diagonalization). Cost is exponential: each Davidson iteration is Ω(D) with D = C(N/2,n_α)C(N/2,n_β), and the iteration count is unbounded in the source. More competitive documented methods (DMRG, selected CI, CCSD(T), AFQMC) have no cost analysis guaranteeing fixed absolute accuracy on the family. No classical lower bound is known.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work. Scope: the specific QPE route against the classical state of the art, for molecular electronic Hamiltonians with an audit overlap promise γ ≥ 1/poly(N), fixed absolute ε and constant δ. The comparison is undecided because no admissible best-known classical cost at the contract accuracy exists, no classical lower bound exists, and no published reduction gives guided BQP-hardness for the fixed-basis molecular problem.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The source claims classical cost exponential (FCI) and quantum cost polynomial. That claim survives only as a procedure-relative comparison with FCI, and only under (a) an overlap promise the source does not impose (it notes that the HF overlap can vanish) and (b) heuristic Trotter-number scaling. It is not certified end to end, because FCI is not the most competitive classical method and no classical lower bound or hardness reduction applies.",
+    "Scientific cautions": "The source's results are classical simulations of the quantum algorithm on tiny instances (H2O in STO-3G with 8 qubits in the compact mapping; LiH in 6-31G with 11 qubits). Its gate-complexity argument is qualitative. Without the overlap promise the task is QMA-complete (O'Gorman et al. 2022), so no polynomial quantum bound is expected. Adiabatic preparation cost depends on an unbounded gap. Lee et al. 2023 report no evidence of generic exponential advantage. Guided BQP-hardness is known for qubit k-local Hamiltonians and for fermionic lattice models, not for molecular fixed-basis Hamiltonians, and a reduction constructed in this audit would not transfer the premise. Fixed absolute ε with ||H|| growing as poly(N) means a relative precision of 1/poly(N), which blocks the constant-relative-precision dequantization of Gharibian–Le Gall.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "None established: no quantum lower bound valid for all procedures under this interface, and no polynomial admissible classical upper bound at the contract accuracy.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (gates plus word-RAM instructions); no oracle model is defined by the source.",
+    "Type evidence": "Not determined. U_Q = poly(N)/ε (heuristic M, overlap promise). FCI cost is exponential in N for electron number proportional to N, but FCI is not the best-known comparator, and no L_C or L_bk is available for competitive methods.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Adds an instance promise that the efficiently preparable initial state has squared overlap γ ≥ 1/poly(N) with the ground state, and fixes the absolute accuracy ε and constant δ; the source leaves the overlap free and notes that it may vanish."
+   },
+   "taxonomy": {
+    "task_family": "Hamiltonian eigenvalue estimation / quantum simulation",
+    "subfamily": "Ground-state energy estimation of molecular electronic Hamiltonians (QPE, classical scalar output)"
+   },
+   "nominal_claim": {
+    "statement": "Classical computation time for molecular energies grows exponentially with system size (FCI), whereas the quantum algorithm's qubit count grows linearly with the number of basis functions and its gate count polynomially with the number of qubits.",
+    "source": "Aspuru-Guzik et al. 2005, abstract and gate-complexity discussion (S1); catalogue nominal claim not specified in the input",
+    "claimed_type": "Superpolynomial (exponential vs polynomial)",
+    "claimed_resource": "Gate count / computation time (asymptotic)"
+   },
+   "contract": {
+    "task": "Ground-state energy of a molecular electronic Hamiltonian in a fixed basis.",
+    "claim_under_test": "Polynomial quantum end-to-end cost versus exponential classical cost.",
+    "input": {
+     "classical": "Explicit one- and two-electron integrals (O(N^4) words, b bits each), electron count η, basis specification.",
+     "quantum": "The same integrals, read by the controller to generate the Trotterized controlled-U circuit; initial state prepared as Hartree–Fock or by adiabatic state preparation (audit promise γ ≥ 1/poly(N))."
+    },
+    "output": "Classical scalar energy estimate",
+    "accuracy": "Fixed absolute error ε (≈1e-6 Hartree to 0.1 kcal/mol per the source)",
+    "reliability": "Success probability ≥ 1 − δ, δ constant (e.g. 1/3)",
+    "instances": {
+     "N": "Number of spin orbitals (twice the number of spatial basis functions)",
+     "family": "Molecules with a fixed basis set per atom and a growing number of atoms; η grows proportionally to N",
+     "parameters_and_scaling": "Hamiltonian terms O(N^4); ||H|| = poly(N); ε fixed absolute (so ε/||H|| = 1/poly(N)); δ fixed; γ ≥ 1/poly(N) (audit promise); Trotter number M unspecified (heuristic poly); spectral gap for ASP unspecified; M_tasks = 1"
+    },
+    "workload": "One molecule and geometry (M = 1); repetitions for overlap and reliability included",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine",
+     "statistic": "Worst case over the promised family, expected cost for the randomized procedures"
+    },
+    "comparator": "Best documented classical method for fixed absolute accuracy: FCI (guaranteed, exponential) as the source's comparator; DMRG, selected CI, CC and AFQMC are more competitive but lack guaranteed cost analyses",
+    "route": "Source route: direct or compact mapping, Trotterized U, recursive phase estimation with a 4-qubit readout, Hartree–Fock or adiabatic initial state"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): reading the O(N^4) integrals; FCI string tables O(D) (own derivation)",
+     "number_of_runs": "R_C = 1 (deterministic Davidson); the iteration count I depends on convergence and gap and is unspecified",
+     "cost_per_run": "FCI: I·Θ(D·poly(N)), D = C(N/2,n_α)C(N/2,n_β), exponential in N when η ∝ N (standard FCI analysis; own derivation; upper bound for this specific method, with Ω(D) per iteration as its lower bound)",
+     "postprocessing": "0",
+     "total": "exp(Θ(N)) for FCI; unknown with guarantees for competitive heuristics (DMRG/SCI/CC/AFQMC)"
+    },
+    "quantum": {
+     "construction": "Case (iii)/(ii): read the O(N^4) integrals and generate an instruction list of O(N^4·c_term·M) controlled few-qubit gates per U-step; nearly linear compilation, absorbed by execution",
+     "number_of_runs": "R_Q = O(γ^-2 log(1/δ)) (own derivation: the probability of projecting onto the ground state is ∝ squared overlap, S1 p.7)",
+     "cost_per_run": "Preparation: Hartree–Fock state O(N) gates, or ASP with time set by an unbounded gap (S1 p.8). Primitive: controlled powers of U with total evolution ~1/ε, i.e. O((||H||/ε)·N^4·c_term·M/τ) gates (charged at implementation; no oracle). c_term = O(1) controlled four-qubit unitaries per the source (<400 gates each), O(N) with Jordan–Wigner strings. Measurement: k = O(log(||H||/ε)) single-qubit readouts with the recursive one-bit scheme.",
+     "postprocessing": "O(k) classical phase-bit assembly per run, O(R_Q·k) in total",
+     "total": "U_Q = poly(N)/ε · O(γ^-2 log 1/δ) under the overlap promise and assuming M = poly(N) (heuristic; empirically 1/Δt = O(N^{1.5–2.5}) per S2)"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial quantum versus exponential classical, end-to-end logical work",
+     "comparator": "Best documented classical method at fixed absolute accuracy",
+     "L_C": null,
+     "U_C": "FCI exp(Θ(N)) (upper bound, specific method); no guaranteed bound for more competitive heuristics",
+     "L_Q": null,
+     "U_Q": "poly(N)/ε · γ^-2 (own derivation, heuristic Trotter number, overlap promise)",
+     "inequality_for_S": "Only upper guarantees on both sides: S_E2E undetermined",
+     "propositions_used": "Evidence-to-claim matrix (upper guarantees alone give Indeterminate); rule 3 (an outperformed method cannot stand in for the best-known comparator)",
+     "scope": "Specific QPE route; molecular family with the overlap promise",
+     "assumptions": "γ ≥ 1/poly(N); M = poly(N); fixed ε and δ",
+     "verdict": "Indeterminate",
+     "ceiling": "None established",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "FCI is exponential, but methods that outperform it in practice (DMRG, SCI, CC, AFQMC) lack cost analyses at the contract accuracy, so FCI cannot serve as L_bk. No classical lower bound exists, and no published guided BQP-hardness covers fixed-basis molecular Hamiltonians, so neither an established verdict nor a named-hypothesis verdict is supported."
+    },
+    {
+     "claim": "Procedure-relative comparison with FCI only (informational)",
+     "comparator": "FCI / exact diagonalization",
+     "L_C": "Ω(D) per Davidson iteration for FCI itself (L_bk-type bound for this specific method; standard, not taken from a consulted source)",
+     "U_C": "I·D·poly(N)",
+     "L_Q": null,
+     "U_Q": "poly(N)/ε · γ^-2",
+     "inequality_for_S_FCI": "S_FCI ≥ D/U_Q → superpolynomially growing under the promise and the heuristic M",
+     "inequality_for_S": "S_FCI ≥ Ω(D)/U_Q",
+     "propositions_used": "Best-known ratio L_bk/U_Q",
+     "scope": "Against FCI only",
+     "assumptions": "γ ≥ 1/poly(N); heuristic M",
+     "verdict": "Not assigned: FCI is not the most competitive documented method, so it does not certify the record",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "This ratio holds only for FCI. Rule 3 bars FCI from standing in for the more competitive heuristics, and the Trotter scaling is heuristic, so the quantum upper bound is not rigorous either."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (integral reading, circuit generation)",
+      "cost": "O(N^4·c_term·M) per U-step description",
+      "S_j": "Large versus FCI; not decisive"
+     },
+     {
+      "name": "State preparation and overlap repetitions",
+      "cost": "O(γ^-2) repetitions; exponential if γ decays exponentially (no promise)",
+      "S_j": "Controls the route without the promise"
+     },
+     {
+      "name": "Quantum processing (controlled-U powers)",
+      "cost": "poly(N)·M/ε",
+      "S_j": "Unknown against the competitive classical methods"
+     },
+     {
+      "name": "Measurement / readout",
+      "cost": "O(log(||H||/ε)) per run",
+      "S_j": "Negligible"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(R_Q·k)",
+      "S_j": "Negligible"
+     }
+    ],
+    "dominant_component": "Quantum processing (Trotterized controlled-U evolution of total time ~1/ε) multiplied by the overlap repetitions γ^-2",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Classical competition (heuristic classical methods without guarantees make the baseline undetermined)",
+     "Unfavorable scaling (possible decay of the initial-state overlap and of the ASP gap with system size; heuristic Trotter number)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Aspuru-Guzik, A. D. Dutoi, P. J. Love, M. Head-Gordon, Simulated Quantum Computation of Molecular Energies, Science 309, 1704–1707 (2005)",
+     "identifier": "doi:10.1126/science.1113479; arXiv:quant-ph/0604193",
+     "locator": "Preprint text (approximate pages): p.3 precision requirement and exponential FCI scaling; pp.4–7 recursive phase estimation, 20→4 readout qubits, one bit per iteration (Fig. 2); p.7 squared HF overlap governs success, may vanish; p.8 adiabatic state preparation for H2, gap (Fig. 3); p.9 gate complexity, O(N^4) terms, M 'polynomial at worst'; p.10 FCI comparison, Table 1, 30–100 qubit conjecture",
+     "supports": "Task, route, qubit scaling, nominal claim, overlap caveat",
+     "status": "Provided and consulted (arXiv abstract page and full-text extraction)"
+    },
+    {
+     "id": "S2",
+     "reference": "D. Poulin, M. B. Hastings, D. Wecker, N. Wiebe, A. C. Doherty, M. Troyer, The Trotter Step Size Required for Accurate Quantum Simulation of Quantum Chemistry, QIC 15, 361 (2015)",
+     "identifier": "arXiv:1406.4920",
+     "locator": "Abstract",
+     "supports": "Empirical 1/Δt = O(N^{1.5–2.5}); total scaling closer to N^6 worst case on real molecules",
+     "status": "Seen through search-result snippets only"
+    },
+    {
+     "id": "S3",
+     "reference": "D. Wecker et al., Gate count estimates for performing quantum chemistry on small quantum computers, PRA 90, 022305 (2014)",
+     "identifier": "arXiv:1312.1695",
+     "locator": "As summarized by S2",
+     "supports": "Earlier O(N^8)–O(N^9) gate-count estimates",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "S4",
+     "reference": "S. Lee et al., Evaluating the evidence for exponential quantum advantage in ground-state quantum chemistry, Nat. Commun. 14, 1952 (2023)",
+     "identifier": "doi:10.1038/s41467-023-37587-6; arXiv:2208.02199",
+     "locator": "Abstract",
+     "supports": "No evidence of generic exponential advantage; state-preparation overlap and classical heuristics",
+     "status": "Seen through search-result snippets only"
+    },
+    {
+     "id": "S5",
+     "reference": "B. O'Gorman, S. Irani, J. Whitfield, B. Fefferman, Electronic Structure in a Fixed Basis is QMA-complete, PRX Quantum 3, 020322 (2022)",
+     "identifier": "arXiv:2103.08215; doi:10.1103/PRXQuantum.3.020322",
+     "locator": "Abstract",
+     "supports": "QMA-completeness of the unrestricted task; HF energy NP-complete",
+     "status": "Seen through search-result snippets only"
+    },
+    {
+     "id": "S6",
+     "reference": "S. Gharibian, F. Le Gall, Dequantizing the quantum singular value transformation: hardness and applications to quantum chemistry and the quantum PCP conjecture, STOC 2022",
+     "identifier": null,
+     "locator": "As described in S7's abstract",
+     "supports": "Guided local Hamiltonian BQP-complete (6-local, 1/poly precision); classical algorithm at constant relative precision",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "S7",
+     "reference": "C. Cade, M. Folkertsma, J. Hayakawa, S. Gharibian, F. Le Gall, T. Morimae et al., Improved Hardness Results for the Guided Local Hamiltonian Problem",
+     "identifier": "arXiv:2207.10250",
+     "locator": "Abstract",
+     "supports": "BQP-completeness for 2-local Hamiltonians on 2D lattices",
+     "status": "Seen through search-result snippets only"
+    },
+    {
+     "id": "S8",
+     "reference": "Waite, Lin, Elman, Bremner, Physically-Motivated Guiding States for Local Hamiltonians",
+     "identifier": "arXiv:2509.25815",
+     "locator": "Abstract",
+     "supports": "Guided Fermi–Hubbard BQP-completeness on 2D lattices (not molecular fixed-basis Hamiltonians)",
+     "status": "Seen through search-result snippets only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical comparator",
+     "reason": "The most competitive classical methods (DMRG, selected CI, CCSD(T), AFQMC) lack cost analyses that guarantee fixed absolute accuracy on the molecular family",
+     "evidence_needed": "A rigorous cost bound (or a tight cost) for a competitive classical method at the contract accuracy, or a classical lower bound"
+    },
+    {
+     "field": "Complexity premise",
+     "reason": "No published reduction places guided BQP-hardness on molecular fixed-basis electronic-structure Hamiltonians",
+     "evidence_needed": "A BQP-hardness proof for the guided electronic-structure problem (which would allow 'Advantage under a named hypothesis' assuming BPP ≠ BQP)"
+    },
+    {
+     "field": "Quantum Trotter number M",
+     "reason": "The source argues M = poly(N) only qualitatively",
+     "evidence_needed": "Rigorous Trotter or qubitization error bounds for the electronic-structure family at fixed absolute ε"
+    },
+    {
+     "field": "Initial-state overlap γ / ASP gap",
+     "reason": "The source notes the HF overlap may vanish and gives no gap scaling",
+     "evidence_needed": "A proven lower bound on γ or on the adiabatic gap for the instance family"
+    },
+    {
+     "field": "Nominal catalogue claim",
+     "reason": "Field 7 not specified",
+     "evidence_needed": "Catalogue entry, if any"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V45-1",
+   "field": "Instances",
+   "change": "Remove the audit overlap promise (source contract as literally stated: arbitrary molecules, HF or ASP initial state)",
+   "expected_effect": "The quantum repetitions γ^-2 and the ASP time may grow exponentially. The task is QMA-complete in a fixed basis (O'Gorman et al.), so no polynomial quantum upper bound is expected and the quantum route loses its polynomial bound."
+  },
+  {
+   "based_on": "V45-1",
+   "field": "Comparator",
+   "change": "Use DMRG, selected CI, CCSD(T) or AFQMC with their empirical cost scalings (Lee et al. 2023)",
+   "expected_effect": "The classical cost may become polynomial on instances with good overlap, narrowing or removing the separation; still no guaranteed accuracy."
+  },
+  {
+   "based_on": "V45-1",
+   "field": "Accuracy",
+   "change": "Constant relative precision ε·||H|| instead of fixed absolute error",
+   "expected_effect": "Dequantized classical algorithms for the guided problem (Gharibian–Le Gall), with sampling access to the guiding state, give polynomial classical cost, so the separation shrinks to at most polynomial."
+  },
+  {
+   "based_on": "V45-1",
+   "field": "Route",
+   "change": "Modern QPE with qubitization and double-factorized or tensor-hypercontraction Hamiltonians, or rigorous Trotter-error bounds",
+   "expected_effect": "The quantum polynomial degree drops and U_Q becomes rigorous; the comparison remains undecided without a classical baseline."
+  },
+  {
+   "based_on": "V45-1",
+   "field": "Instances",
+   "change": "Guided fermionic lattice models (e.g. 2D Fermi–Hubbard with an appropriate guiding state)",
+   "expected_effect": "Published BQP-completeness (Waite et al.) would support 'Advantage under a named hypothesis' (BPP ≠ BQP) at 1/poly precision."
+  },
+  {
+   "based_on": "V45-1",
+   "field": "Resource",
+   "change": "Physical time including fault-tolerant overhead",
+   "expected_effect": "Adds polylogarithmic-to-large constant overheads (distillation, routing); requires hardware assumptions; does not change the indeterminacy."
+  }
+ ]
+}

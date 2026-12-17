@@ -1,0 +1,566 @@
+{
+ "written_assessment": "V58-1 — Quantum option pricing by amplitude estimation (Stamatopoulos et al., Quantum 4, 291 (2020)), source contract. Verdict: Indeterminate. The task is to estimate the expected payoff, which is the option price up to discounting, for vanilla, multi-asset (basket), Asian and barrier options in the Black–Scholes–Merton log-normal model. The output is a classical estimate with additive error ε on the payoff normalised to [0,1], with success probability at least 8/π². The classical comparator is the best documented classical method for this contract, and the resource is end-to-end logical work on the reference machine. Two separate questions arise. In the source's own oracle model, a classical Monte Carlo estimator that only receives independent samples is compared with a quantum routine that applies a coherent loading-and-payoff unitary A and its inverse. There the source's statement holds: amplitude estimation reaches error π/M + π²/M² = O(M⁻¹) with M applications of A (S1, Sec. 3.1, Eq. (3)), against O(M^-1/2) for Monte Carlo (S1, Sec. 2). Known matching bounds give Θ(ε⁻²) samples against Θ(ε⁻¹) coherent calls, a quadratic query separation (g = 1/2, k = 2; S2 and the methodology's estimation bounds). The route as implemented uses a first-order sin² approximation of the payoff, which converges only as O(M^-2/3) (S1, Sec. 3.3, Eq. (13)). That gives about ε^-3/2 calls and g = 1/4 (k = 4/3). Higher-order quantum arithmetic recovers O(M⁻¹) at an unquantified gate cost. The query-model type is therefore Polynomial. This statement belongs to the oracle model and does not settle the contract.\n\nThe end-to-end claim cannot be decided, for three reasons. First, under the source's contract the classical side receives the explicit model parameters (S0, σ, r, T, K, correlations), not just samples. It can therefore use closed forms for vanilla payoffs (S5), exact summation over the 2^{nd}-point discretised grid that the quantum route also encodes, deterministic quadrature, PDE methods, or quasi-Monte Carlo (S9). For the low-dimensional instances in the paper (d ≤ 3 assets, two time steps), these methods are more competitive than Monte Carlo. An own derivation shows that a midpoint grid at accuracy ε costs about ε^(−d/2), which beats the quantum ε⁻¹ for d = 1. However, no consulted source gives a cost analysis of these methods at the contract's accuracy, so Monte Carlo cannot stand in as the best-known comparator, and no best-known certificate is available. Second, the quantum account is incomplete. The cost G_R of the loading operator is asserted to be efficient for 'log-concave' distributions (S1, Sec. 3.2, citing a Grover–Rudolph-type construction), but it is never costed as a function of n, d and ε. The univariate log-normal density is not globally log-concave (own derivation from the second derivative of its logarithm). Grover–Rudolph needs efficiently computable partial integrals. Herbert (S3) argues that when those integrals are obtained by Monte Carlo the quadratic speedup disappears. Computing loading angles classically for 2^{nd} grid points costs as much as exact classical summation over the same grid. Third, the discretisation width n and the truncation interval needed for a given ε are not specified. The constant-size gate counts (S1, Table 2: about 3.7×10⁵ gates at m = 9, all-to-all connectivity) and the 3-qubit IBM Q Tokyo runs (S1, Sec. 5) are not asymptotic evidence. Fault-tolerant estimates for harder derivatives (S4) concern physical time and a different contract.\n\nNo single controlling cost can be named because the comparison is undecided. The candidate controlling costs are classical competition from explicit-model methods, which concerns the comparator, and route-specific state loading (G_R per call to A, multiplied by about ε⁻¹ calls). Completing the assessment requires an admissible best-known classical comparator with a cost analysis at accuracy ε and dimension d, which matters most for growing d where Monte Carlo is standard. It also requires the scaling of G_R and of the discretisation width n with ε and d, and the gate cost of the higher-order payoff arithmetic. The source's nominal quadratic speedup survives as a query-model type against sample-only Monte Carlo. It is not established end to end, because the classical baseline in the source is not the best applicable method for this contract.\n\nV58-2 — Controlled variant of V58-1 (Instances, Input and Output changed): one European call in the Black–Scholes model, given the compact parameters S0, K, σ, r, T, with the single call price as a classical scalar at additive error ε. Verdict: No claimed advantage within scope, tier (i) route-specific. The resource is end-to-end logical work and the problem size is N = 1/ε. The comparator is the Black–Scholes closed form C = S0·Φ(d1) − K·e^(−rT)·Φ(d2) (S5; the source acknowledges it in Sec. 3.2 and uses it as the reference value in Fig. 8). Evaluating it needs O(1) arithmetic operations plus evaluations of Φ, exp, ln and sqrt to precision ε. By standard series evaluation (own derivation, not tied to a consulted source) this costs U_C = O(polylog(1/ε)) word operations, and O(1) at fixed working precision. The amplitude-estimation route must apply A coherently Ω(ε⁻¹) times to reach additive error ε. This follows from the coherent amplitude-estimation lower bound, valid for every procedure that accesses the price only through A (S8, cited; methodology Step 5). Each call costs at least one gate, so L_Q(route) = Ω(ε⁻¹), while U_Q = O(ε⁻¹·G_A). As implemented with the first-order payoff approximation, U_Q is about ε^-3/2·G_A. Hence S_E2E ≤ U_C/L_Q = O(ε·polylog(1/ε)) → 0. The quantum route is asymptotically slower than the classical formula, and the source's 'quadratic speedup over Monte Carlo' compares against a method that is not applicable as a best comparator here.\n\nAcross all quantum procedures with the same compact interface, the only valid floor is L_in = Ω(1): the procedure must read the O(1) parameter words and write one output word (Proposition 1). This gives a task-wide ceiling S_E2E ≤ O(polylog(1/ε)), which excludes N^c speedups for every fixed c > 0 in the declared size N = 1/ε, including the nominal ε⁻¹-versus-ε⁻² gain. The ceiling cannot exclude a positive exponent g relative to the classical cost itself, because log C_C = O(log log(1/ε)) is not Ω(log N). The universal statement therefore stays at the level of this polylogarithmic ceiling, and the negative tier recorded is route-specific. A quantum machine can of course run the closed form itself, so no procedure loses against it, but nothing indicates a gain either.\n\nThe controlling mechanism is classical competition from the analytic formula. The dominant quantum component is the amplitude-estimation primitive: about ε⁻¹ coherent applications of the loading and payoff circuit, compared with a polylogarithmic classical cost. This cost belongs to the quantum route; the classical procedure does not pay it. A secondary route cost is construction: computing 2^n loading angles classically, or coherently through Grover–Rudolph integrals (S3). The nominal speedup does not survive in this contract. The discrepancy comes from the classical baseline, because Monte Carlo is replaced by the closed form. The query-model type is Not determined because the contract has no oracle. No end-to-end speedup type is defined because S → 0. All records are LLM assessments pending human review. S1 was consulted in full text (arXiv HTML). S2, S3 and S4 were consulted only through abstracts and search summaries. S5–S9 were seen cited and not consulted.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V58-1",
+    "Algorithm": "Quantum option pricing via (canonical, phase-estimation-based) amplitude estimation with log-normal distribution loading and comparator/controlled-rotation payoff encoding (Stamatopoulos et al. 2020)",
+    "Family": "Quantum Monte Carlo / amplitude estimation (finance)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Estimate the expected (undiscounted or discounted) payoff E[f(S)] of vanilla, multi-asset (basket), Asian and barrier options under the Black-Scholes-Merton log-normal model",
+    "Input access": "Classical: explicit model parameters (S0, sigma, r, T, K, correlations, barrier), allowing sampling, quadrature or closed forms. Quantum: coherent unitary A = F·(R ⊗ I) loading the truncated distribution, discretised on 2^n points per dimension (n·d qubits), plus a payoff circuit F, with Q built from A and A^-1",
+    "Output and accuracy": "Classical scalar estimate of the normalised expected payoff with additive error epsilon (rescaled to price units by (S_max - K)/(2c)); success probability at least 8/pi^2, boostable to 1-delta",
+    "Quantum primitive / cost": "Canonical AE with M = 2^m calls to A: error pi/M + pi^2/M^2 = O(1/M) for exact payoff encoding; O(M^-2/3) with the source's first-order sin^2 approximation. Gate cost O(M·(G_R + G_F) + m^2), where G_R is not costed asymptotically. Table 2 gives about 2.1e3 to 3.7e5 gates for m = 3 to 9 (all-to-all connectivity)",
+    "Classical comparator / cost": "Source comparator: Monte Carlo, Theta(sigma_f^2/epsilon^2) samples at O(d)-O(d^2) work per sample (tight for the MC estimator; Omega(epsilon^-2) for any sample-only procedure). Documented explicit-model alternatives: closed form for vanilla options, exact grid summation O(2^{nd} d), quadrature/PDE/QMC. No consulted cost analysis exists at the contract accuracy",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Source task with explicit-model classical access. The quadratic separation (Theta(eps^-2) samples vs Theta(eps^-1) coherent calls) holds only in the source's oracle model (classical sample access vs coherent A and A^-1). The end-to-end comparison against the best documented explicit-model classical methods is undecided",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The source claims a quadratic speedup over classical Monte Carlo. It survives as a query-model type against sample-only Monte Carlo (k = 2 with exact payoff arithmetic, k = 4/3 for the implemented first-order encoding). It is not established end to end, because Monte Carlo is not the best applicable classical method under explicit-model access, and the loading and discretisation costs are uncosted",
+    "Scientific cautions": "(1) The univariate log-normal density is not globally log-concave (own derivation: d^2/dx^2 log f = (sigma^2 - 1 + ln x - mu)/(sigma^2 x^2) > 0 for large x). Grover-Rudolph efficiency rests instead on computable partial integrals (normal CDF). (2) Herbert (S3) argues that the speedup is lost when Grover-Rudolph integrals are evaluated by Monte Carlo. (3) Classically precomputing 2^{nd} loading angles costs as much as exact classical summation over the same grid. (4) The first-order payoff approximation degrades convergence to O(M^-2/3). (5) The discretisation/truncation error as a function of n is not analysed. (6) The hardware runs (3 qubits) and the Table 2 counts are finite-size data, not asymptotic evidence. (7) qGAN loading has unspecified accuracy and training cost",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.22331/q-2020-07-06-291; arXiv:1905.02666",
+    "Speedup ceiling": "None established task-wide. In the source's oracle model the ratio is Theta(1/epsilon) in calls (exact-arithmetic route). Against exact grid summation for d = 1 at midpoint-rule accuracy (own derivation, U_C ~ eps^-1/2), the evaluated route has S -> 0",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query model: classical independent samples of the payoff vs quantum coherent applications of A and A^-1; end-to-end logical work on the reference machine",
+    "Type evidence": "Query model: L_C = Omega(eps^-2) for sample-only procedures (methodology Step 5) and U_Q = O(eps^-1) (S1 Eq. 3; S2), so g = 1/2, k = 2. With the implemented first-order encoding U_Q = O(eps^-3/2), so g = 1/4, k = 4/3. End to end: no admissible best-known classical bound and no asymptotic G_R, so no type",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Estimation of expectation values (Monte Carlo integration)",
+    "subfamily": "Derivative pricing under a parametric stochastic model"
+   },
+   "nominal_claim": {
+    "statement": "Amplitude estimation 'provides a quadratic speedup compared to classical Monte Carlo methods' for pricing options and option portfolios (vanilla, multi-asset, path-dependent)",
+    "source": "S1 (abstract, Introduction, Sec. 3.1, Conclusion)",
+    "claimed_type": "Polynomial (quadratic)",
+    "claimed_resource": "Number of samples / oracle applications vs estimation error (M^-1 vs M^-1/2)"
+   },
+   "contract": {
+    "task": "Estimate E[f(S)] for vanilla, basket, Asian and barrier payoffs under the BSM log-normal model",
+    "claim_under_test": "Quadratic reduction in cost to reach additive error epsilon relative to classical computation",
+    "input": {
+     "classical": "Explicit model parameters in classical memory (O(d^2) words), including correlations",
+     "quantum": "Same parameters, compiled into the loading circuit R (truncated, discretised log-normal over 2^n points per dimension) and the payoff circuit F; AE uses controlled powers of Q = A S0 A^-1 S_psi0"
+    },
+    "output": "Classical scalar estimate of the (normalised) expected payoff",
+    "accuracy": "Additive error epsilon on the normalised expectation, rescaled to price units by (S_max - K)/(2c)",
+    "reliability": "At least 8/pi^2 per AE run, boostable to 1-delta by median of O(log 1/delta) runs",
+    "instances": {
+     "N": "N := 1/epsilon (precision); d (assets/time points) and n (qubits per dimension) explicit",
+     "family": "BSM log-normal (multivariate for basket, diagonal covariance for Asian, d monitoring points for barrier)",
+     "parameters_and_scaling": "epsilon decreasing; d fixed in the source examples (<= 3) but free; n fixed small in the examples, with scaling in epsilon unspecified; c (payoff scaling) is chosen depending on M for the first-order encoding"
+    },
+    "workload": "M = 1 pricing task",
+    "resource": {
+     "measure": "End-to-end logical work (primary); query count in the source's oracle model (secondary)",
+     "statistic": "Worst case over admissible parameters at fixed success probability"
+    },
+    "comparator": "Best documented classical method for explicit-model access (Monte Carlo as the source's baseline; closed forms, grid summation, quadrature/PDE and QMC considered)",
+    "route": "Canonical AE (m evaluation qubits, inverse QFT) with R loading and first-order linear-rotation payoff encoding (S1 Secs. 3-4)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): read O(d^2) parameters; Cholesky factorisation O(d^3) for correlated baskets. Source: standard; own derivation",
+     "number_of_runs": "Monte Carlo: R_C = Theta(Var(f)/eps^2 · log(1/delta)) samples (tight for the MC estimator; Omega(eps^-2) for every sample-only procedure)",
+     "cost_per_run": "O(d^2) word operations per correlated sample (O(d) for independent increments) plus O(d) payoff evaluation",
+     "postprocessing": "O(R_C) averaging (already Theta(R_C))",
+     "total": "MC: Theta(d^2 eps^-2) word operations (upper bound for the explicit-model task; tight only for the MC procedure). Alternatives: vanilla closed form O(polylog 1/eps); exact grid summation O(d 2^{nd}); quadrature/QMC/PDE costs not established in consulted sources",
+     "evidence": "S1 Sec. 2 (MC convergence O(M^-1/2)); S5, S9 (cited, not consulted); own derivation"
+    },
+    "quantum": {
+     "construction": "Case (iii): loading parameters for R. Either O(2^{nd}) classical angle precomputation (arbitrary grid) or coherent Grover-Rudolph integral evaluation (cost unspecified; S3). Payoff angles O(1) classical. Case (ii): compilation O(G polylog G), absorbed",
+     "number_of_runs": "R_Q = 1 AE run (success >= 8/pi^2) or O(log 1/delta) for boosting",
+     "cost_per_run": {
+      "preparation": "G_R(n,d) per application of A (not costed asymptotically; 'efficient' asserted for log-concave distributions, S1 Sec. 3.2)",
+      "primitive": "(M-1) controlled applications of Q, each about 2(G_R + G_F) + O(nd + m) gates; M = O(1/eps) for exact payoff arithmetic, O(eps^-3/2) for the first-order encoding; inverse QFT O(m^2) with m = log2 M",
+      "measurement": "m evaluation qubits measured once (O(log 1/eps))",
+      "oracle_charging": "Query count = calls to A (source's model); gate cost G_A not established asymptotically, so the end-to-end comparison stays incomplete"
+     },
+     "postprocessing": "O(1) classical: a~ = sin^2(y pi/M), invert the payoff rescaling",
+     "total": "Queries: O(eps^-1) (exact arithmetic) or O(eps^-3/2) (implemented). Gates: O(eps^-1 (G_R + G_F) log 1/delta) + construction, with G_R and the higher-order arithmetic unquantified",
+     "evidence": "S1 Eq. (3), Eq. (13), Eq. (31), Table 2; S2"
+    },
+    "shared_dependencies": "Both sides read the same O(d^2) parameters (counted once per side). The quantum loading-angle construction and the classical grid summation both scale as 2^{nd} if done on the same grid. This cost is charged only in construction, not again per call"
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic query reduction vs Monte Carlo",
+     "comparator": "Any classical procedure with only independent payoff samples (source's oracle model)",
+     "L_C": "Omega(eps^-2) samples (additive error, variance bounded away from 0)",
+     "U_C": "O(eps^-2) samples (MC)",
+     "L_Q": "Omega(eps^-1) calls to A and A^-1 (coherent amplitude oracle)",
+     "U_Q": "O(eps^-1) calls (exact payoff arithmetic); O(eps^-3/2) for the implemented first-order encoding",
+     "inequality_for_S": "S_query >= L_C/U_Q = Omega(eps^-1) (or Omega(eps^-1/2) for the implemented route)",
+     "propositions_used": [
+      "Matrix L_C/U_Q",
+      "Estimation-and-sampling bounds (Step 5)"
+     ],
+     "scope": "Query model; sample-only classical access, which is narrower than the record's explicit-model contract",
+     "assumptions": "Payoff normalised to [0,1]; A and A^-1 available as unit-cost oracles",
+     "verdict": "Query-model separation only; does not decide the record contract",
+     "ceiling": null,
+     "type": "Polynomial",
+     "g": "1/2 (exact arithmetic); 1/4 (implemented)",
+     "k": "2; 4/3",
+     "justification": "Tight sample and coherent-query bounds for mean estimation give a quadratic separation in the oracle model. The source's first-order encoding weakens the quantum side to O(M^-2/3) convergence."
+    },
+    {
+     "claim": "End-to-end quadratic advantage over classical computation",
+     "comparator": "Best documented explicit-model classical method",
+     "L_C": null,
+     "U_C": "Theta(d^2 eps^-2) via MC; O(d 2^{nd}) via grid summation; O(polylog 1/eps) for vanilla payoffs (closed form)",
+     "L_Q": null,
+     "U_Q": "O(eps^-1 (G_R + G_F)) gates + construction, with G_R unknown",
+     "inequality_for_S": "Not available: upper guarantees only, and the best-known comparator has no cost analysis at the contract accuracy",
+     "propositions_used": [
+      "Matrix: upper guarantees alone -> Indeterminate"
+     ],
+     "scope": "End-to-end logical work",
+     "assumptions": "Explicit-model classical access as in the source task",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Monte Carlo is outperformed for this contract by documented explicit-model methods (closed form, grid quadrature, QMC/PDE) whose costs at accuracy epsilon and dimension d were not available. The quantum loading cost and discretisation width are unquantified, so no certificate or ceiling can be derived."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (loading parameters)",
+      "cost": "O(2^{nd}) if precomputed classically; unspecified if coherent Grover-Rudolph",
+      "S_j": null
+     },
+     {
+      "name": "Loading R inside AE",
+      "cost": "O(M·G_R)",
+      "S_j": null
+     },
+     {
+      "name": "Payoff F and reflections inside AE",
+      "cost": "O(M·(G_F + nd + m))",
+      "S_j": null
+     },
+     {
+      "name": "Inverse QFT + measurement",
+      "cost": "O(log^2 1/eps)",
+      "S_j": null
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(1)",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "Not determined; candidate: AE primitive O(eps^-1 (G_R + G_F)), with G_R unquantified",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Classical competition (closed forms, grid summation, quadrature/QMC/PDE under explicit-model access)",
+     "Route-specific interface (state loading: Grover-Rudolph integrals, S3)",
+     "Unfavorable scaling (first-order payoff encoding O(M^-2/3); discretisation n vs eps)",
+     "Quantum overhead (fault-tolerant execution, S4)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "N. Stamatopoulos, D. J. Egger, Y. Sun, C. Zoufal, R. Iten, N. Shen, S. Woerner, Option Pricing using Quantum Computers, Quantum 4, 291 (2020)",
+     "identifier": "doi:10.22331/q-2020-07-06-291; arXiv:1905.02666",
+     "locator": "Abstract; Sec. 2 (MC O(M^-1/2)); Sec. 3.1 Eq. (3); Sec. 3.2 (loading, log-concave claim, exponential arbitrary loading, qGAN); Sec. 3.3 Eq. (13) (O(M^-2/3)); Sec. 4.1 Fig. 8 (BSM reference); Sec. 4.2 Eqs. (27)-(37); Table 2; Sec. 5",
+     "supports": "Quantum route, error bounds, gate counts, nominal claim",
+     "status": "Provided and consulted (arXiv abstract and HTML full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Montanaro, Quantum speedup of Monte Carlo methods, Proc. R. Soc. A 471, 20150301 (2015)",
+     "identifier": "doi:10.1098/rspa.2015.0301; arXiv:1504.06987",
+     "locator": "Abstract",
+     "supports": "Near-quadratic speedup of mean estimation over the best possible classical algorithm in the sampling/oracle model",
+     "status": "Consulted (abstract via search)"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Herbert, The problem with Grover-Rudolph state preparation for quantum Monte Carlo, Phys. Rev. E 103, 063302 (2021)",
+     "identifier": "arXiv:2101.02240",
+     "locator": "Abstract",
+     "supports": "Grover-Rudolph loading with Monte Carlo-computed integrals eliminates the quadratic speedup",
+     "status": "Consulted (abstract via search)"
+    },
+    {
+     "id": "S4",
+     "reference": "S. Chakrabarti, R. Krishnakumar, G. Mazzola, N. Stamatopoulos, S. Woerner, W. J. Zeng, A threshold for quantum advantage in derivative pricing, Quantum 5, 463 (2021)",
+     "identifier": "arXiv:2012.03819",
+     "locator": "Abstract (version-dependent figures: ~7.5k-8k logical qubits, T-depth ~46-54 million)",
+     "supports": "Fault-tolerant overhead for harder derivatives (physical time; different contract)",
+     "status": "Consulted (search summary only)"
+    },
+    {
+     "id": "S5",
+     "reference": "F. Black, M. Scholes, The pricing of options and corporate liabilities, J. Polit. Econ. 81(3), 637-654 (1973)",
+     "identifier": "doi:10.1086/260062",
+     "locator": "Closed-form European call price",
+     "supports": "Classical closed form",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "L. Grover, T. Rudolph, Creating superpositions that correspond to efficiently integrable probability distributions (2002)",
+     "identifier": "arXiv:quant-ph/0208112",
+     "locator": null,
+     "supports": "Loading of efficiently integrable distributions (presumed S1 ref. [30]; identity not verified)",
+     "status": "Not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "G. Brassard, P. Hoyer, M. Mosca, A. Tapp, Quantum amplitude amplification and estimation, Contemp. Math. 305 (2002)",
+     "identifier": "arXiv:quant-ph/0005055",
+     "locator": null,
+     "supports": "AE algorithm (S1 ref. [21])",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "A. Nayak, F. Wu, The quantum query complexity of approximating the median and related statistics, STOC 1999",
+     "identifier": "arXiv:quant-ph/9804066",
+     "locator": null,
+     "supports": "Omega(1/eps) coherent-query lower bound for additive mean estimation (also stated in methodology Step 5)",
+     "status": "Not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "P. Glasserman, Monte Carlo Methods in Financial Engineering, Springer (2004)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Documented classical alternatives (QMC, variance reduction)",
+     "status": "Not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Best-known classical comparator",
+     "reason": "Explicit-model methods (QMC, quadrature, PDE, grid summation) outperform MC for low d, and no cost analysis at accuracy eps and dimension d was consulted",
+     "evidence_needed": "Published cost bounds for QMC/quadrature/PDE pricing of basket/Asian/barrier options at additive error eps, as a function of d"
+    },
+    {
+     "field": "Loading cost G_R(n,d,eps)",
+     "reason": "Efficiency is only asserted; S3 indicates the speedup can be lost",
+     "evidence_needed": "Gate-level cost of coherent loading of the truncated (multivariate) log-normal at precision eps, including integral evaluation"
+    },
+    {
+     "field": "Discretisation width n and truncation",
+     "reason": "Error vs n not analysed",
+     "evidence_needed": "Bound on discretisation/truncation error vs n and d"
+    },
+    {
+     "field": "Higher-order payoff encoding cost",
+     "reason": "Needed to recover O(M^-1)",
+     "evidence_needed": "Gate count of the quantum arithmetic as a function of precision"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V58-2",
+    "Algorithm": "Quantum option pricing via amplitude estimation (Stamatopoulos et al. 2020), European call instance",
+    "Family": "Quantum Monte Carlo / amplitude estimation (finance)",
+    "Record class": "Controlled variant",
+    "In 100-case sample": null,
+    "Task": "Price a single European call option in the Black-Scholes model",
+    "Input access": "Compact parameters S0, K, sigma, r, T (O(1) words) in classical memory. The quantum route compiles them into R (2^n-point truncated log-normal) and F (comparator + controlled rotation)",
+    "Output and accuracy": "Single classical European call price with additive error epsilon (inherited from V58-1); success probability at least 8/pi^2",
+    "Quantum primitive / cost": "AE with M = O(1/eps) calls to A (O(eps^-3/2) with the first-order encoding). L_Q(route) = Omega(1/eps) gates; U_Q = O(eps^-1 (G_R + G_F)) + construction",
+    "Classical comparator / cost": "Black-Scholes closed form C = S0 Phi(d1) - K e^{-rT} Phi(d2): O(1) arithmetic plus Phi/exp/ln/sqrt evaluation to precision eps, so U_C = O(polylog 1/eps) word operations (own derivation)",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "Evaluated AE route vs the analytic formula, in end-to-end logical work with N = 1/eps. S <= O(eps polylog 1/eps) -> 0 for the route. Task-wide ceiling for every quantum procedure with the compact interface: S <= O(polylog 1/eps)",
+    "Limiting mechanism": "Classical competition",
+    "Nominal-claim discrepancy": "The nominal quadratic speedup over Monte Carlo does not survive: the applicable classical comparator is the closed form, with polylog cost, and the AE route needs Omega(1/eps) work",
+    "Scientific cautions": "The source itself uses the analytic BSM value as reference (Fig. 8) and presents European calls as a didactic example. The task-wide polylog ceiling does not exclude g > 0 relative to C_C, because log C_C = O(log log 1/eps). The polylog classical cost of transcendental functions is an own derivation from standard series evaluation, not a consulted source",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.22331/q-2020-07-06-291; arXiv:1905.02666",
+    "Speedup ceiling": "Route-specific: S_E2E <= O(eps polylog(1/eps)) -> 0. Task-wide (Proposition 1 with L_in = Omega(1)): S_E2E <= O(polylog(1/eps)), which excludes N^c speedups in N = 1/eps for every fixed c > 0",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (word-RAM + coprocessor)",
+    "Type evidence": "No oracle in this contract, so no query-model type. End to end, the ratio for the evaluated route tends to 0, so no speedup type is defined",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Instances restricted to a single European call in the Black-Scholes model, Input changed to compact parameters (S0, K, sigma, r, T), Output changed to a single call price"
+   },
+   "taxonomy": {
+    "task_family": "Estimation of expectation values (Monte Carlo integration)",
+    "subfamily": "Derivative pricing with analytic closed form"
+   },
+   "nominal_claim": {
+    "statement": "Amplitude estimation 'provides a quadratic speedup compared to classical Monte Carlo methods'",
+    "source": "S1 (abstract, Sec. 3.1, Conclusion)",
+    "claimed_type": "Polynomial (quadratic)",
+    "claimed_resource": "Samples / oracle applications vs estimation error"
+   },
+   "contract": {
+    "task": "Price one European call in the Black-Scholes model",
+    "claim_under_test": "Quadratic reduction in cost to reach additive error epsilon relative to classical computation",
+    "input": {
+     "classical": "S0, K, sigma, r, T as O(1) words",
+     "quantum": "Same parameters; R and F constructed from them (2^n-point truncated log-normal)"
+    },
+    "output": "Single classical call price",
+    "accuracy": "Additive error epsilon (normalised as in V58-1)",
+    "reliability": "At least 8/pi^2, boostable to 1-delta",
+    "instances": {
+     "N": "N := 1/epsilon",
+     "family": "Black-Scholes European calls with parameters in a compact range",
+     "parameters_and_scaling": "S0, K, sigma, r, T fixed (compact); epsilon decreasing; n must grow with 1/eps (unspecified rate)"
+    },
+    "workload": "M = 1",
+    "resource": {
+     "measure": "End-to-end logical work",
+     "statistic": "Worst case over the compact parameter range at fixed success probability"
+    },
+    "comparator": "Black-Scholes closed form (S5)",
+    "route": "Canonical AE with R loading and first-order payoff encoding (S1 Secs. 3-4.1)"
+   },
+   "variant": {
+    "variant_of": "V58-1",
+    "changed_fields": [
+     "Instances",
+     "Input",
+     "Output"
+    ],
+    "change": "Task restricted to a single European call in the BSM model, compact parameter input, single-price output",
+    "cost_effect": "The classical cost drops from Theta(eps^-2) (MC) to O(polylog 1/eps) (closed form), while the quantum route still needs Omega(1/eps) coherent calls",
+    "proposition_or_mechanism": "Classical competition; Proposition 1 (interface ceiling with L_in = Omega(1)); coherent amplitude-estimation lower bound for the route"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): read 5 parameter words, O(1)",
+     "number_of_runs": "R_C = 1 (deterministic)",
+     "cost_per_run": "O(1) arithmetic plus Phi, exp, ln, sqrt to precision eps: O(polylog 1/eps) word operations (own derivation; O(1) at fixed working precision)",
+     "postprocessing": "0",
+     "total": "U_C = O(polylog 1/eps)",
+     "evidence": "S5 (cited); own derivation"
+    },
+    "quantum": {
+     "construction": "Case (iii): loading angles for 2^n grid points, O(2^n) classical, or coherent integral evaluation (S3). Payoff angles O(1). Case (ii) compilation absorbed",
+     "number_of_runs": "1 AE run (or O(log 1/delta))",
+     "cost_per_run": {
+      "preparation": "G_R(n) per call to A",
+      "primitive": "M - 1 controlled Q applications, M = Theta(1/eps) (Theta(eps^-3/2) for the first-order encoding), each O(G_R + G_F + n + m) gates; inverse QFT O(m^2)",
+      "measurement": "m = O(log 1/eps) qubits measured once",
+      "oracle_charging": "Calls to A charged at their gate implementation (at least 1 gate each); G_R, G_F not costed asymptotically"
+     },
+     "postprocessing": "O(1)",
+     "total": "L_Q(route) = Omega(1/eps); U_Q = O(eps^-1 (G_R + G_F)) + construction",
+     "evidence": "S1 Eq. (3), Eq. (13), Table 2; S8 (cited) and methodology Step 5 for Omega(1/eps)"
+    },
+    "shared_dependencies": "Both read the same 5 parameter words (O(1), charged once per side)"
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end advantage of the AE route over the classical computation",
+     "comparator": "Black-Scholes closed form",
+     "L_C": null,
+     "U_C": "O(polylog 1/eps) word operations (own derivation)",
+     "L_Q": "Omega(1/eps) gates for the AE route (coherent estimation lower bound; each call >= 1 gate)",
+     "U_Q": "O(eps^-1 (G_R + G_F))",
+     "inequality_for_S": "S_E2E <= U_C/L_Q = O(eps polylog 1/eps) -> 0",
+     "propositions_used": [
+      "Matrix U_C/L_Q",
+      "Coherent amplitude-estimation lower bound (Step 5)"
+     ],
+     "scope": "Evaluated route (procedures accessing the price only through A)",
+     "assumptions": "Compact parameter range; additive error eps",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "S -> 0",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The analytic formula costs polylogarithmically in 1/eps, while any amplitude-estimation procedure needs Omega(1/eps) calls to A, each of positive cost. The ratio vanishes."
+    },
+    {
+     "claim": "Any quantum advantage with the compact interface",
+     "comparator": "Black-Scholes closed form",
+     "L_C": null,
+     "U_C": "O(polylog 1/eps)",
+     "L_Q": "Omega(1): read O(1) input words and write one output word (Proposition 1)",
+     "U_Q": "O(polylog 1/eps) (run the closed form)",
+     "inequality_for_S": "S_E2E <= O(polylog 1/eps)",
+     "propositions_used": [
+      "Proposition 1"
+     ],
+     "scope": "Every quantum procedure with the same interface",
+     "assumptions": "Word-RAM with O(log 1/eps)-bit words",
+     "verdict": "Polylogarithmic ceiling in N = 1/eps (excludes N^c speedups); does not exclude g > 0 relative to C_C",
+     "ceiling": "O(polylog 1/eps)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The interface floor is constant and the classical cost is polylogarithmic, so no polynomial-in-1/eps speedup is possible for any procedure."
+    },
+    {
+     "claim": "Query-model comparison",
+     "comparator": "None (no oracle in contract)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable",
+     "propositions_used": [],
+     "scope": "Query model",
+     "assumptions": null,
+     "verdict": "Not applicable to this contract",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The input is compact explicit parameters, so there is no designated oracle."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (loading angles)",
+      "cost": "O(2^n) classical or coherent integral evaluation",
+      "S_j": "O(polylog(1/eps)/2^n) -> 0 when n grows with 1/eps"
+     },
+     {
+      "name": "AE primitive (calls to A)",
+      "cost": "Theta(eps^-1 (G_R + G_F))",
+      "S_j": "O(eps polylog 1/eps) -> 0"
+     },
+     {
+      "name": "Inverse QFT + measurement",
+      "cost": "O(log^2 1/eps)",
+      "S_j": "O(1)-O(polylog)"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(1)",
+      "S_j": "O(polylog 1/eps)"
+     }
+    ],
+    "dominant_component": "AE primitive: Theta(1/eps) coherent applications of A, against classical C_C = O(polylog 1/eps)",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Classical competition (analytic closed form)",
+     "Route-specific construction/loading cost (secondary)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Stamatopoulos et al., Option Pricing using Quantum Computers, Quantum 4, 291 (2020)",
+     "identifier": "doi:10.22331/q-2020-07-06-291; arXiv:1905.02666",
+     "locator": "Sec. 3.1 Eq. (3); Sec. 3.2 (BSM analytical formulas); Sec. 3.3 Eq. (13); Sec. 4.1 Figs. 3, 8; Table 2; Sec. 5.1",
+     "supports": "Quantum route and BSM reference value",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Herbert, Phys. Rev. E 103, 063302 (2021)",
+     "identifier": "arXiv:2101.02240",
+     "locator": "Abstract",
+     "supports": "Loading-cost caution",
+     "status": "Consulted (abstract via search)"
+    },
+    {
+     "id": "S5",
+     "reference": "F. Black, M. Scholes, J. Polit. Econ. 81(3), 637-654 (1973)",
+     "identifier": "doi:10.1086/260062",
+     "locator": "Closed-form call price",
+     "supports": "Classical comparator",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "A. Nayak, F. Wu, STOC 1999",
+     "identifier": "arXiv:quant-ph/9804066",
+     "locator": null,
+     "supports": "Omega(1/eps) coherent-query lower bound for additive mean estimation",
+     "status": "Not consulted (bound also stated in methodology Step 5)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical cost of the transcendental functions",
+     "reason": "Own derivation, not a consulted source",
+     "evidence_needed": "Citation of a multiprecision evaluation bound (e.g. for erf/exp/log) in word operations"
+    },
+    {
+     "field": "G_R, G_F asymptotics",
+     "reason": "Not costed in S1; irrelevant to the sign of the verdict but needed for U_Q",
+     "evidence_needed": "Gate counts vs n and precision"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V58-1",
+   "field": "Input",
+   "change": "Restrict classical access to independent payoff samples (sample-only oracle) while the quantum side has coherent A and A^-1",
+   "expected_effect": "Tight Theta(eps^-2) vs Theta(eps^-1) query bounds; a quadratic query-model separation could be certified for this constructed contract"
+  },
+  {
+   "based_on": "V58-1",
+   "field": "Comparator",
+   "change": "Use quasi-Monte Carlo, sparse-grid quadrature or PDE solvers (e.g. Glasserman 2004) with published cost bounds at accuracy eps and dimension d",
+   "expected_effect": "For fixed small d, classical cost could fall to about eps^-1 polylog or below, removing or narrowing the quadratic gap. For growing d the gap may persist"
+  },
+  {
+   "based_on": "V58-1",
+   "field": "Route",
+   "change": "Replace the first-order sin^2 payoff encoding with exact quantum arithmetic / Montanaro-style estimation",
+   "expected_effect": "Queries improve from O(eps^-3/2) to O(eps^-1 polylog), at an added polylog gate cost per call"
+  },
+  {
+   "based_on": "V58-1",
+   "field": "Route",
+   "change": "Grover-Rudolph loading with integrals computed coherently by Monte Carlo (Herbert 2021)",
+   "expected_effect": "Loading cost per call grows with precision and removes the quadratic speedup (route-specific negative)"
+  },
+  {
+   "based_on": "V58-1",
+   "field": "Route",
+   "change": "qGAN-trained loading (S1 Sec. 3.2, ref. [19])",
+   "expected_effect": "Adds training cost and an uncontrolled distribution error; could place the record outside comparison scope unless an accuracy guarantee is supplied"
+  },
+  {
+   "based_on": "V58-1",
+   "field": "Instances",
+   "change": "High-dimensional basket or many-step path-dependent options (d growing), or models without closed forms (stochastic volatility)",
+   "expected_effect": "Monte Carlo becomes the standard comparator; a quadratic advantage over best-known methods may become certifiable if loading scales as poly(d, log 1/eps)"
+  },
+  {
+   "based_on": "V58-1",
+   "field": "Resource",
+   "change": "Physical time on fault-tolerant hardware (Chakrabarti et al. 2021 resource estimates)",
+   "expected_effect": "Large constant overheads (thousands of logical qubits, T-depth ~1e7-1e8) shift any crossover to very small eps; requires clock-rate assumptions"
+  },
+  {
+   "based_on": "V58-2",
+   "field": "Accuracy",
+   "change": "Fixed eps (e.g. one basis point) instead of eps -> 0",
+   "expected_effect": "Both costs become O(1); the comparison reduces to constants, where the closed form is far cheaper"
+  }
+ ]
+}

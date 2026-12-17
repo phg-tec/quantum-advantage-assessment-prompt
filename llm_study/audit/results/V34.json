@@ -1,0 +1,322 @@
+{
+ "written_assessment": "V34-1: Quantum gradient descent for positive semidefinite linear systems (Kerenidis–Prakash, Theorem V.1). This is an audit-restricted source contract. The verdict is Indeterminate. The task is to return a classical sample from the ℓ2 distribution of an approximate solution of Ax = b. Here A is an n×n positive semidefinite matrix with eigenvalues in [1/κ, 1], ‖b‖ = 1, and the sample must lie within total-variation distance O(δ) of the ideal distribution, with constant success probability. Both A and b are supplied in the Kerenidis–Prakash binary-tree data structure. On the quantum side this structure is read through QRAM; on the classical side the same structure is held in ordinary memory. The regime is fixed δ, with κ and μ(A|b) at most polylog(n), as n → ∞. The comparator is the best documented classical method for this contract: conjugate gradient on the stored entries, O(nnz(A)·√κ·log(κ/δ) + n) word operations, which is an upper bound for that one procedure. The paper itself states a weaker baseline: classical gradient descent with O(κ log(κ/ε)) matrix–vector products. Quantum-inspired sampling algorithms were also checked and are admissible under the same data-structure assumption: Shao–Montanaro, Õ(κ_F^4 κ^2/ε^2); Gilyén–Song–Tang, Õ(‖A‖_F^6‖A‖^6/(σ^12 ε^4)). They do not compete here. Because A is full rank with σ_min ≥ 1/κ, κ_F = ‖A‖_F‖A^{-1}‖ ≥ √n, so their costs are polynomial in n. The Zuo–Li improvement was excluded because it was withdrawn: its own arXiv comment says two theorems are incorrect. The resource is end-to-end logical work on the reference machine. A QRAM access is charged at polylogarithmic cost under the source's architecture assumption (Definitions 1–3).\n\nThe quantum route runs τ = κ log(κ/δ) affine gradient-descent steps. Each step is implemented with singular value estimation at cost C_V = Õ(μ(A|b)/ε). The steps are combined through Theorem III.3 and amplitude amplification. Theorem V.1 gives an expected cost of O(κ^3 log^3(κ/δ) μ(A|b)/δ) and an output state with ‖|z⟩ − |A^{-1}b⟩‖ ≤ δ. One computational-basis measurement turns this state into a sample whose distribution is within total-variation distance δ of the target; this follows directly from the trace-distance bound (own derivation). That measurement is the classical-readout conversion this contract requires. Two costs sit outside the per-instance account. First, building the data structure costs O(nnz log²(n)) (Section IV.A). The source's two-step model excludes it, and the classical side receives the same preloaded structure. Second, the readout adds only O(log n) work. Within the restricted regime, therefore, the quantum upper bound is polylog(n) per instance, but only if a QRAM call costs polylog(n). That is an unproven hardware/interface premise of kind (b). On the reference machine without QRAM, an active lookup over an explicit table with nnz entries costs Ω(nnz) gates per call. With that charge this route is no faster than conjugate gradient (route-specific own derivation, not a task-wide bound).\n\nThe comparison rests only on upper guarantees on both sides. The ratio U_C/U_Q grows like nnz/polylog(n), but it certifies nothing. No documented classical lower bound applies to the sample-and-query data-structure model in this regime. Proposition 3 gives no non-trivial transfer for a sampled output. No published reduction carries the BQP-hardness of the Harrow–Hassidim–Lloyd problem to this preloaded-tree, positive-definite contract; a reduction built for this assessment would not transfer the premise. Both the query-level and end-to-end speedup types therefore stay Not determined. The nominal claim is that the cost of one step \"can be exponentially smaller than the cost of performing the step classically\". That claim compares against a classical step that reads the whole matrix and assumes QRAM. The source's other claim, exponential savings for low-rank matrices, is made for the direct solver (Theorem IV.7). It cannot apply to Theorem V.1 when n grows with κ fixed, because full rank forces ‖A‖_F ≥ √n/κ. For that low-rank regime, quantum-inspired algorithms give a classical cost that is polylogarithmic in n; see the candidate variants. Three pieces of evidence would settle this record: a classical lower bound, or a published hardness reduction, for ℓ2-sampling of A^{-1}b under classical sample-and-query access when κ and μ(A|b) are polylog(n); an analysis of classical local or Monte Carlo solvers (Neumann-series or Ulam–von Neumann style) in this regime; and a justified cost model for QRAM on the reference machine. The source also notes that this route is about a factor κ slower than its own direct solver. Its κ^3 dependence, against √κ for conjugate gradient, erodes the gap if κ grows polynomially with n. Sources consulted: the arXiv abstract page and the ar5iv HTML of arXiv:1704.04992 (v5), plus the arXiv abstracts of 2009.07268, 2103.10309, 1910.06151 and 2307.06627. The PRA version of record and the remaining references were not consulted. This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V34-1",
+    "Algorithm": "Quantum gradient descent for linear systems and least squares (Kerenidis–Prakash), applied to positive semidefinite linear systems (Theorem V.1)",
+    "Family": "Not assigned (new case); descriptive: quantum linear algebra / iterative optimization",
+    "Record class": "Documented",
+    "In 100-case sample": "Not documented",
+    "Task": "Given PSD A (n×n, eigenvalues in [1/κ,1]) and b (‖b‖=1), return a classical ℓ2-sample i ~ |x_i|²/‖x‖² from an approximation of x = A^{-1}b",
+    "Input access": "A|b in Kerenidis–Prakash binary-tree data structure (Thm IV.6), preloaded; quantum side via QRAM (Def. 1–3), classical side via the same structure in ordinary memory (entry queries and ℓ2 sampling); construction O(nnz log² n) excluded on both sides",
+    "Output and accuracy": "One classical index sample; total-variation distance O(δ) from the ℓ2 distribution of A^{-1}b (derived from ‖|z⟩−|A^{-1}b⟩‖ ≤ δ); constant success probability",
+    "Quantum primitive / cost": "τ = κ log(κ/δ) affine GD steps, each via SVE with C_V = Õ(μ(A|b)/ε), combined via Thm III.3 with amplitude amplification; expected O(κ³ log³(κ/δ) μ(A|b)/δ) under QRAM polylog-cost assumption; + O(log n) measurement",
+    "Classical comparator / cost": "Conjugate gradient on the stored entries plus O(n) inverse-CDF sampling: O(nnz(A)√κ log(κ/δ) + n) word operations (upper bound, selected procedure); source baseline classical GD O(nnz·κ log(κ/δ)); quantum-inspired solvers poly(κ_F,κ,1/ε) with κ_F ≥ √n here, hence non-competitive",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the reference machine with QRAM calls at polylog cost (architecture premise); instance regime δ fixed, κ and μ(A|b) ≤ polylog(n), n → ∞; comparison holds only between upper guarantees; no classical necessary-cost bound and no transferable hardness premise for this data-structure contract",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The source claims the cost of one quantum GD step can be exponentially smaller than the classical step cost. That comparison is against a classical step reading the full matrix, assumes QRAM, and comes with no classical lower bound, so the exponential claim is neither certified nor refuted. The low-rank exponential-savings claim belongs to the direct solver (Thm IV.7) and cannot hold for Thm V.1 at fixed κ because full rank forces ‖A‖_F ≥ √n/κ.",
+    "Scientific cautions": "(1) QRAM with polylog access cost is an unproven hardware/interface assumption (kind b). Without it, active lookup costs Ω(nnz) gates per call and this route is no faster than CG (route-specific own derivation). (2) The expected-time bound needs Markov/repetition for a fixed success probability. (3) κ³ versus √κ: if κ grows polynomially with n, the gap erodes. (4) The source states this route is about a factor κ slower than its own direct solver. (5) HHL BQP-completeness is not shown to transfer to the PSD, preloaded-tree contract; no published reduction was identified. (6) Classical local/Monte Carlo solvers for the bounded-ℓ1-row-norm regime were not analysed. (7) Zuo–Li (arXiv:2307.06627) was excluded as withdrawn. (8) The PRA version of record was not consulted; locators refer to arXiv v5 via ar5iv.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1704.04992; doi:10.1103/PhysRevA.101.022316",
+    "Speedup ceiling": "None established. No quantum lower bound valid for all procedures is matched with a classical upper bound. The upper-bound ratio U_C/U_Q = Õ(nnz·√κ·δ/(κ³ μ)) is not a certified bound on S.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (word-RAM + coprocessor, QRAM calls at polylog cost under assumption); QRAM-call count as source query model",
+    "Type evidence": "Only upper bounds: U_Q = Õ(κ³μ(A|b)/δ) (S1 Thm V.1); U_C = O(nnz√κ log(κ/δ) + n) (CG, S6). L_C missing in the sample-and-query model; g undetermined.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Fixes the minimal classical interface (single ℓ2-sample readout at TV accuracy O(δ); classical access to the same preloaded data structure) and the regime δ fixed, κ and μ(A|b) ≤ polylog(n), n → ∞."
+   },
+   "taxonomy": {
+    "task_family": "Linear systems of equations",
+    "subfamily": "PSD linear system; quantum-state output converted to a classical ℓ2 sample; iterative (gradient-descent) route with QRAM data-structure input"
+   },
+   "nominal_claim": {
+    "statement": "Performing τ steps of quantum gradient descent takes O(τ C_S), where C_S, the quantum cost of one step, can be exponentially smaller than the cost of performing the step classically; the companion linear-system solver gives exponential savings for any low-rank (even dense) matrix.",
+    "source": "S1 abstract and Result 4 / Theorem V.1 (arXiv:1704.04992 v5)",
+    "claimed_type": "Superpolynomial (exponential) per-step saving",
+    "claimed_resource": "Running time in the QRAM model (two-step model with preprocessing excluded)"
+   },
+   "contract": {
+    "task": "Approximate ℓ2-sampling from the solution of a PSD linear system Ax = b",
+    "claim_under_test": "Quantum GD (Thm V.1) yields an exponential (superpolynomial) end-to-end speedup in n over the best documented classical method when κ, μ(A|b) ≤ polylog(n) and δ is fixed",
+    "input": {
+     "classical": "Same Kerenidis–Prakash tree in classical memory: entry queries, row norms and ℓ2 sampling at O(log n) per operation; nnz entries available",
+     "quantum": "QRAM access to the tree (Def. 1, Thm IV.6), unitaries preparing row states and the row-norm state in Õ(log n) under the QRAM assumption"
+    },
+    "output": "One classical index i distributed approximately as |x_i|²/‖x‖², x = A^{-1}b (quantum route: measure |z⟩ in the computational basis)",
+    "accuracy": "Total variation ≤ O(δ) from the ideal ℓ2 distribution; quantum guarantee ‖|z⟩ − |A^{-1}b⟩‖ ≤ δ (Thm V.1, error 2δ in some statements)",
+    "reliability": "Success probability ≥ 2/3 (from expected-time bound via Markov and constant repetition)",
+    "instances": {
+     "N": "n, the matrix dimension",
+     "family": "PSD A ∈ R^{n×n} with spectrum in [1/κ,1]; ‖b‖ = 1; A|b stored in the data structure",
+     "parameters_and_scaling": "n → ∞; δ fixed; κ ≤ polylog(n); μ(A|b) = min(‖A|b‖_F, s_1-type quantity) ≤ polylog(n) (necessarily via the s_p branch, since ‖A‖_F ≥ √n/κ); nnz(A) between n and n²; b bits per entry O(log n); M = 1"
+    },
+    "workload": "Single instance, single sample (M = 1)",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (QRAM calls charged at polylog under the source's architecture assumption); QRAM-call count as source query model",
+     "statistic": "Worst-case instance, expected cost (converted to fixed success probability)"
+    },
+    "comparator": "Best documented classical method: conjugate gradient + sampling, O(nnz√κ log(κ/δ) + n); alternatives considered: classical GD (source baseline), quantum-inspired solvers (GST, Shao–Montanaro, CGLLTW), Zuo–Li (withdrawn, excluded)",
+    "route": "Kerenidis–Prakash quantum gradient descent with SVE-based step unitary (Thm III.3, IV.4/IV.6, V.1)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Data structure supplied (same as quantum side); if built: O(nnz log² n), case (iii), excluded on both sides per two-step model (S1 Def. 3, Sec. IV.A)",
+     "number_of_runs": "R_C = 1 (deterministic CG)",
+     "cost_per_run": "O(nnz(A)·√κ·log(κ/δ)) word operations for CG to relative ℓ2 error ≤ δ, plus O(n) to form the distribution and O(log n) to sample; arithmetic-model bound assumed to carry over with polylog finite-precision overhead (S6; own derivation; finite-precision CG behaviour not verified)",
+     "postprocessing": "O(n) cumulative sums + O(log n) sampling (counted above)",
+     "total": "U_C = O(nnz√κ log(κ/δ) + n); upper bound for the selected procedure; L_C: none documented beyond trivial Ω(1)"
+    },
+    "quantum": {
+     "construction": "Tree data structure O(nnz log² n), case (iii); excluded as preloaded input (S1 Def. 3); instance-independent compilation case (i) not charged; SVE circuit generation case (ii), absorbed",
+     "number_of_runs": "Expected O(1) repetitions after amplitude amplification inside Thm III.3 (T = (τ+1)/‖θ̃_τ‖); constant repetitions for fixed success probability",
+     "cost_per_run": {
+      "preparation": "State preparation of |b⟩ and row/norm states via QRAM: Õ(log n) per call under QRAM assumption (kind b); per-call implementation cost on the reference machine without QRAM: Ω(nnz) gates by active lookup (own derivation)",
+      "primitive": "τ = κ log(κ/δ) GD steps, each SVE at Õ(μ(A|b)/ε) with ε ≈ δ/(poly τ); total expected O(κ³ log³(κ/δ) μ(A|b)/δ) (S1 Thm V.1); oracle (QRAM) calls charged at assumed polylog cost, not at a verified implementation",
+      "measurement": "One computational-basis measurement of ⌈log2 n⌉ qubits: O(log n)"
+     },
+     "postprocessing": "O(log n) classical read of the outcome",
+     "total": "U_Q = Õ(κ³ μ(A|b)/δ) · polylog(n) expected, under the QRAM premise; L_Q: no lower bound for all procedures established beyond trivial"
+    },
+    "shared_dependencies": "Both sides use the same preloaded tree; QRAM calls are counted once inside the SVE primitive, not again in preparation; amplitude-amplification repetitions are included in the expected-time bound of Thm V.1 and not multiplied again."
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup in n for the PSD ℓ2-sampling task",
+     "comparator": "Conjugate gradient + sampling (best documented); quantum-inspired solvers considered",
+     "L_C": null,
+     "U_C": "O(nnz√κ log(κ/δ) + n) word operations (S6, own derivation)",
+     "L_Q": null,
+     "U_Q": "Õ(κ³ log³(κ/δ) μ(A|b)/δ) expected, QRAM calls at polylog (S1 Thm V.1)",
+     "inequality_for_S": "None certifiable (upper bounds only)",
+     "propositions_used": [
+      "Proposition 3 considered: no non-trivial randomized query lower bound documented for this sampled-output relation"
+     ],
+     "scope": "Selected classical procedure vs selected quantum route under the QRAM premise",
+     "assumptions": [
+      "QRAM polylog access (kind b)",
+      "δ fixed, κ and μ(A|b) ≤ polylog(n)"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "None established",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Only upper guarantees are available on both sides. A classical lower bound in the sample-and-query model, or a published hardness reduction applicable to this contract, would be required to certify the growing ratio suggested by U_C/U_Q."
+    },
+    {
+     "claim": "Same comparison in the source's QRAM-call (query) model",
+     "comparator": "Classical sample-and-query access to the same tree",
+     "L_C": null,
+     "U_C": "O(nnz√κ log(κ/δ) + n) entry reads",
+     "L_Q": null,
+     "U_Q": "Õ(κ³ μ(A|b)/δ) QRAM calls",
+     "inequality_for_S": "None certifiable",
+     "propositions_used": [],
+     "scope": "Query model of the source",
+     "assumptions": [
+      "Same regime"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "None established",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "No classical query lower bound in the ℓ2-sampling-access model is documented for this regime, so the query-model type cannot be fixed."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction of data structure",
+      "cost": "O(nnz log² n), excluded (preloaded on both sides)",
+      "S_j": "Not applicable (excluded)"
+     },
+     {
+      "name": "Loading / QRAM accesses",
+      "cost": "Õ(κ³μ/δ) calls × polylog(n) under assumption; × Ω(nnz) without QRAM",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Quantum processing (SVE-based GD steps, amplitude amplification)",
+      "cost": "Õ(κ³ log³(κ/δ) μ(A|b)/δ)",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Extraction (single sample)",
+      "cost": "O(log n)",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "Quantum processing including QRAM calls, Õ(κ³μ(A|b)/δ)·polylog(n), against classical U_C = O(nnz√κ log(κ/δ) + n); no lower bound fixes S_j",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No comparison decided. Potential route-specific interface bottleneck: per-call QRAM cost if the premise fails. Potential unfavorable scaling: κ³ versus √κ if κ grows polynomially in n. Potential classical competition: undocumented local/Monte Carlo solvers."
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "I. Kerenidis, A. Prakash, Quantum gradient descent for linear systems and least squares, Phys. Rev. A 101, 022316 (2020)",
+     "identifier": "doi:10.1103/PhysRevA.101.022316; arXiv:1704.04992 (v5)",
+     "locator": "Abstract; Def. 1–3; Sec. IV.A; Thm III.3; Result 4; Thm IV.3, IV.4, IV.6, IV.7; Thm V.1, V.2; discussion of classical GD iteration count O(κ log(κ/ε))",
+     "supports": "Input model, construction cost, quantum costs, error notion, nominal claim",
+     "status": "Consulted (arXiv abstract page and ar5iv HTML of v5; PRA version not consulted)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Gilyén, Z. Song, E. Tang, An improved quantum-inspired algorithm for linear regression, Quantum 6, 754 (2022)",
+     "identifier": "arXiv:2009.07268; doi:10.22331/q-2022-06-30-754",
+     "locator": "Abstract (v4)",
+     "supports": "Classical ℓ2-sample of x in Õ(‖A‖_F^6‖A‖^6/(σ^12 ε^4)) under ℓ2-sampling data structure; polynomial in n here since κ_F ≥ √n",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S3",
+     "reference": "C. Shao, A. Montanaro, Faster quantum-inspired algorithms for solving linear systems",
+     "identifier": "arXiv:2103.10309 (v2)",
+     "locator": "Abstract; Theorem 13 per arXiv comment",
+     "supports": "Sample/query access to x with relative error ε in Õ(κ_F^4 κ²/ε²); row-sparse case Õ(κ_F²)",
+     "status": "Consulted (abstract only); publication venue not verified"
+    },
+    {
+     "id": "S4",
+     "reference": "N.-H. Chia, A. Gilyén, T. Li, H.-H. Lin, E. Tang, C. Wang, Sampling-based sublinear low-rank matrix arithmetic framework for dequantizing quantum machine learning (STOC 2020)",
+     "identifier": "arXiv:1910.06151; doi:10.1145/3357713.3384314",
+     "locator": "Abstract",
+     "supports": "Dimension-independent quantum-inspired SVT for low-rank matrices under ℓ2-sampling access",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S5",
+     "reference": "Q. Zuo, T. Li, Fast and practical quantum-inspired classical algorithms for solving linear systems",
+     "identifier": "arXiv:2307.06627",
+     "locator": "Abstract and withdrawal comment",
+     "supports": "Excluded comparator (withdrawn; Theorems 3 and 5 stated to be incorrect)",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S6",
+     "reference": "M. R. Hestenes, E. Stiefel, Methods of conjugate gradients for solving linear systems, J. Res. Natl. Bur. Stand. 49, 409 (1952)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Standard O(√κ log(1/ε)) CG iteration bound used for U_C",
+     "status": "Not consulted; cited from general knowledge"
+    },
+    {
+     "id": "S7",
+     "reference": "A. W. Harrow, A. Hassidim, S. Lloyd, Quantum algorithm for linear systems of equations, Phys. Rev. Lett. 103, 150502 (2009)",
+     "identifier": "arXiv:0811.3171",
+     "locator": null,
+     "supports": "BQP-completeness of matrix inversion in the sparse-oracle model (not shown to transfer here)",
+     "status": "Cited in source; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "E. Tang, A quantum-inspired classical algorithm for recommendation systems (STOC 2019)",
+     "identifier": "arXiv:1807.04271",
+     "locator": null,
+     "supports": "Dequantization discussed in S1 (O(k^12/ε^12) overhead)",
+     "status": "Seen as discussed in S1; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C (classical necessary cost)",
+     "reason": "No classical lower bound for ℓ2-sampling from A^{-1}b under sample-and-query access with κ, μ(A|b) ≤ polylog(n)",
+     "evidence_needed": "Randomized query lower bound in the tree-access model, or a published hardness reduction (e.g., BQP-hardness) valid for PSD systems in this data-structure contract"
+    },
+    {
+     "field": "Admissible comparator",
+     "reason": "Local/Monte Carlo (Neumann-series, Ulam–von Neumann) classical solvers for bounded-ℓ1-row-norm, well-conditioned PSD matrices have no analysis at this contract's accuracy and output",
+     "evidence_needed": "Cost analysis of such methods for ℓ2-sampling at TV error δ"
+    },
+    {
+     "field": "QRAM implementation cost",
+     "reason": "Polylog per-call cost is an architecture assumption; on the reference machine active lookup costs Ω(nnz) gates per call",
+     "evidence_needed": "Justified QRAM cost model (gates/time, error correction) on the reference machine"
+    },
+    {
+     "field": "Quantum lower bound L_Q",
+     "reason": "No all-procedure lower bound for this interface was consulted",
+     "evidence_needed": "Query lower bound (e.g., Ω(κ)) adapted to the PSD QRAM data-structure model"
+    },
+    {
+     "field": "Version-of-record locators",
+     "reason": "Only arXiv v5 via ar5iv was consulted",
+     "evidence_needed": "Check of PRA 101, 022316 theorem numbering"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V34-1",
+   "field": "Route",
+   "change": "Replace QGD with the source's direct QLS solver (Thm IV.7, Õ(κ²μ/δ)) or the later improvement cited in S1, Õ(μκ polylog(1/ε))",
+   "expected_effect": "Quantum upper bound drops by a factor of about κ² or more; classical side unchanged; still only upper bounds unless L_C is supplied"
+  },
+  {
+   "based_on": "V34-1",
+   "field": "Instances",
+   "change": "General (non-PSD) matrix inversion A^+b in the low-rank / bounded-κ_F regime claimed in the abstract (exponential savings for low-rank dense matrices)",
+   "expected_effect": "Quantum-inspired comparators (S2, S3, S4) give classical cost poly(κ_F, κ, 1/ε)·polylog(n), removing the dimension-exponential separation; polylogarithmic ceiling in n for fixed parameters, with residual polynomial gap in κ_F, κ, 1/ε"
+  },
+  {
+   "based_on": "V34-1",
+   "field": "Input",
+   "change": "Explicit matrix entries supplied; construction of the data structure (O(nnz log² n)) charged per instance",
+   "expected_effect": "Shared Ω(nnz)-type reading cost (Proposition 2 if common-witness sensitivity holds) against CG O(nnz√κ log(1/δ)) gives a bounded or polylogarithmic ceiling for fixed κ, δ"
+  },
+  {
+   "based_on": "V34-1",
+   "field": "Resource",
+   "change": "Reference machine without QRAM: QRAM calls implemented by active lookup at Ω(nnz) gates each",
+   "expected_effect": "Quantum cost Ω(nnz·κ³μ/δ) exceeds classical CG; route-specific negative result"
+  },
+  {
+   "based_on": "V34-1",
+   "field": "Output",
+   "change": "Full classical solution vector instead of a single sample",
+   "expected_effect": "Output bound Ω(n) and tomography cost O(n/δ²)-type readout for the quantum route; CG already O(nnz√κ log) so the speedup is at most bounded or polylogarithmic"
+  },
+  {
+   "based_on": "V34-1",
+   "field": "Output",
+   "change": "Expectation value ⟨x|M|x⟩ at additive error ε instead of a sample",
+   "expected_effect": "Quantum adds O(1/ε) amplitude-estimation repetitions; classical comparators need entry-query/inner-product estimation analyses"
+  },
+  {
+   "based_on": "V34-1",
+   "field": "Instances",
+   "change": "Weighted least squares (Thm V.2) and its stochastic-batch version (cost O(τ² C_V))",
+   "expected_effect": "Quantum cost Õ(κ(XᵀWX)³ μ(√W X|y)/δ), or larger for SGD; quantum-inspired regression (S2) becomes a direct comparator for low-rank X"
+  },
+  {
+   "based_on": "V34-1",
+   "field": "Instances",
+   "change": "κ fixed constant (instead of polylog n), sparse A",
+   "expected_effect": "Classical local/Neumann-series methods may reach n-independent cost; likely removes the separation"
+  },
+  {
+   "based_on": "V34-1",
+   "field": "Comparator",
+   "change": "Add classical Monte Carlo (Ulam–von Neumann) or local-neighbourhood solvers once analysed for ℓ2-sampling",
+   "expected_effect": "Could supply a polylog(n) classical upper bound in the bounded-ℓ1-norm regime, turning the record into a ceiling"
+  }
+ ]
+}

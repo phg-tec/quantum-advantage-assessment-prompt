@@ -1,0 +1,287 @@
+{
+ "written_assessment": "V41-1: Variational imaginary-time evolution (McArdle, Jones, Endo, Li, Benjamin and Yuan, npj Quantum Inf. 5, 75 (2019); arXiv:1804.03023). Ground-state energy estimation for qubit-encoded molecular Hamiltonians. LLM assessment, pending human review.\n\nVerdict: Indeterminate. The audited task is to estimate the ground-state energy of a qubit Hamiltonian H = Σ_α λ_α h_α. The Hamiltonian has N_H Pauli terms on n qubits, and its coefficients are supplied explicitly in classical memory to both procedures. The output is a classical energy value, judged by the success criterion the source uses in its numerics: within 1 mHartree of the exact ground energy, with constant success probability. The resource is end-to-end logical work on the reference machine. The comparator would be the best documented classical electronic-structure method for this contract (full CI or exact diagonalization, DMRG, selected CI, coupled cluster, AFQMC), but none of these has a cost bound for this contract that would make it an admissible certified comparator.\n\nThe verdict is Indeterminate rather than Outside comparison scope for one reason: the source states a concrete accuracy criterion and output, so a matched contract can be written down. The contract is audit-restricted because the source leaves the general accuracy target and the instance family free. The record fixes an additive energy error, explicit classical Pauli-coefficient input, and a classical scalar output.\n\nWhat the paper establishes is a hybrid procedure, not a proven cost bound. It projects imaginary-time evolution e^{-Hτ} onto an ansatz manifold through McLachlan's variational principle (Eqs. 3–5). Each step solves Σ_j A_ij dθ_j/dτ = C_i with an explicit Euler update, θ(τ+δτ) ≈ θ(τ) + A^{-1}C δτ (Eq. 7). The entries A_ij and C_i are estimated from ancilla-assisted Hadamard-test circuits (Eqs. 6 and 29–34, Fig. 5), and A is inverted with truncated SVD or Tikhonov regularisation (Eq. 44).\n\nThe source gives a per-iteration measurement cost of O(N_C N_H N_p + N_p² N_A) circuit repetitions, where N_p is the number of parameters and N_C and N_A are the shots per C and A element. A gradient-descent VQE step costs O(N_C N_H N_p). The paper does not bound three things:\n- the number of iterations T needed to reach the target energy;\n- the shot counts needed for the solution of the ill-conditioned linear system to remain accurate;\n- the ability of an ansatz with polynomially many parameters to represent the ground state. The authors themselves call this \"difficult to prove.\"\n\nThe only analytic guarantee is monotone energy decrease for a sufficiently small step and positive-semidefinite A. That does not imply convergence to the ground state, and the toy system B in Fig. 1 is a case where the method becomes trapped. The upper bound U_Q on the quantum cost is therefore missing, and no query model or oracle is involved. The circuits are generated from the explicit Pauli list and the ansatz description, so the instance-dependent construction cost is O(N_H · G_ansatz) and is absorbed in execution. Readout is by repeated sampling, which is specific to the quantum route.\n\nOn the classical side, ground-state energy estimation of k-local Hamiltonians is QMA-complete in the worst case (Kitaev; Kempe–Kitaev–Regev). Neither side therefore has an efficient guarantee over an unrestricted family, and any favourable comparison would need a restricted instance family. The available evidence lacks one.\n\nThe demonstrations in the paper are 2-qubit H₂ (8 parameters) and 8-qubit LiH (137 parameters, 181 terms). These sizes are trivially within reach of exact diagonalization, and the paper itself uses exact diagonalization as its reference. Lee et al. (Nat. Commun. 14, 1952, 2023) report no evidence of a generic exponential quantum advantage for ground-state chemistry, which bears directly on the implied VQE-type speedup. That paper analyses state-preparation routes and classical heuristics, and does not supply a lower bound valid for every classical method.\n\nNeither a classical lower bound L_C nor a published tight cost L_bk for a best-known method is available at this contract's accuracy, and there is no quantum upper bound U_Q. Both the query-model type and the end-to-end type are therefore Not determined. No interface ceiling is claimed either. Reading the N_H explicit coefficients is a shared Ω(N_H) cost, but it is polynomial and cannot bound a ratio against an exponential or heuristic classical cost.\n\nThe paper's own comparative claim does not carry over. It calls imaginary-time evolution \"a competitive alternative to conventional classical optimisation routines,\" but that comparison is with gradient-descent VQE (Figs. 3–4). Both sides of that comparison are quantum routes, and the gradient-descent baseline has the lower per-iteration measurement cost. The claim is therefore a comparison of route against route, not a separation from classical computation. The paper's remark that polynomial parameter counts \"preserve the VQE's exponential speedup\" rests on an unproven premise about ansatz expressivity and convergence, and on an unestablished classical hardness for the relevant instances.\n\nFour items would sharpen the result:\n- a bound on the number of iterations and on the shot budget, including the effect of regularising A, sufficient for an ε-accurate energy on a defined instance family;\n- a proof of ansatz expressivity for that family;\n- a classical lower bound, or a published tight cost for the best-known classical method, on the same family and at the same ε;\n- for physical-time claims, hardware timing data.\n\nThe controlling quantum cost component is the shot-based estimation of A and C, of order T(N_C N_H N_p + N_p² N_A) circuit executions of size O(G_ansatz + n). It is specific to the quantum route, but no comparison is decided, so no limiting mechanism is assigned.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V41-1",
+    "Algorithm": "Variational imaginary-time evolution (McLachlan-projected ansatz ITE, Euler update with regularised inversion of A), McArdle et al. 2019",
+    "Family": "Variational quantum algorithms / quantum chemistry (ground-state energy)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Estimate the ground-state energy of a qubit-encoded (molecular) Hamiltonian H = Σ_α λ_α h_α by evolving a parameterised ansatz state in imaginary time.",
+    "Input access": "Explicit classical list of N_H Pauli strings h_α with coefficients λ_α on n qubits, plus an ansatz circuit description with N_p parameters. The quantum side builds Hadamard-test circuits from these data; the classical side reads the same list. No oracle.",
+    "Output and accuracy": "Classical energy estimate within additive error ε of the exact ground energy (the source's numerical criterion is ε = 1 mHartree), with constant success probability. The source gives no general accuracy guarantee.",
+    "Quantum primitive / cost": "Per iteration, O(N_C N_H N_p + N_p^2 N_A) Hadamard-test circuit executions, each of O(G_ansatz + n) gates, followed by a classical regularised solve of an N_p×N_p system costing O(N_p^3). The number of iterations T and the shot counts needed for accuracy ε are unbounded in the source, so U_Q is missing.",
+    "Classical comparator / cost": "Best documented electronic-structure methods (exact diagonalization or full CI, exponential in the number of orbitals; DMRG; selected CI; CCSD(T); AFQMC). None has a proven cost at accuracy ε on a defined family. Worst-case k-local ground energy is QMA-complete, so neither side has an efficient worst-case guarantee.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Heuristic hybrid route compared with classical electronic-structure methods, in end-to-end logical work. The quantum upper bound is missing because the iteration count, shot budget and ansatz expressivity are unbounded. No classical lower bound or published tight best-known cost exists at this accuracy on a defined family.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The source claims competitiveness with gradient-descent VQE (a quantum route against a quantum route) and says the 'VQE's exponential speedup' is preserved for polynomial N_p. Neither survives as a certified query-model or end-to-end speedup over classical computation. The exponential claim rests on unproven ansatz expressivity and convergence and on unestablished classical hardness for the instances.",
+    "Scientific cautions": "The energy-decrease guarantee (dE/dτ ≤ 0 for small step and PSD A) does not imply convergence to the ground state, and trapping occurs in toy system B (Fig. 1). A is ill-conditioned and needs regularisation; too strong a regularisation leads to non-ground states. The demonstrations (2-qubit H2, 8-qubit LiH) are trivially classically solvable. Lee et al. 2023 find no evidence of generic exponential quantum advantage in ground-state chemistry. Variational ITE coincides with the quantum natural gradient (cited, not consulted). LLM assessment, pending human review.",
+    "Audit status": "LLM assessment, pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1038/s41534-019-0187-2; arXiv:1804.03023",
+    "Speedup ceiling": "None established. A shared Ω(N_H) input read and an O(1)-depth readout give no useful ceiling against an exponential or heuristic classical cost.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (no oracle model applies)",
+    "Type evidence": "No U_Q, no L_C and no L_bk at the contract's accuracy, so g is undefined.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The source's open-ended ground-state task is fixed to additive energy error ε (1 mHartree, as in the source's numerics), explicit classical Pauli-coefficient input on both sides, and a classical scalar energy output."
+   },
+   "taxonomy": {
+    "task_family": "Ground-state / eigenvalue problems (Hamiltonian spectral estimation)",
+    "subfamily": "Variational ground-state energy estimation via projected imaginary-time evolution"
+   },
+   "nominal_claim": {
+    "statement": "Variational imaginary-time evolution is 'a competitive alternative to conventional classical optimisation routines' (gradient descent within VQE). It finds ground states of H2 and LiH with high probability, and for polynomial N_p it preserves the VQE's exponential speedup over classical methods.",
+    "source": "S1 (abstract; Results, resource discussion; Discussion). No catalogue nominal claim was provided (input field 7: not specified).",
+    "claimed_type": "Superpolynomial (implied exponential, inherited from VQE); against gradient descent, an empirical improvement in convergence only",
+    "claimed_resource": "Not specified (measurement count per iteration and convergence in iterations for the optimizer comparison)"
+   },
+   "contract": {
+    "task": "Ground-state energy estimation for qubit-encoded molecular Hamiltonians",
+    "claim_under_test": "An advantage of the variational ITE route over classical computation for ε-accurate ground-state energy estimation",
+    "input": {
+     "classical": "Explicit list of N_H (Pauli string, coefficient) pairs in memory; molecular integrals after the qubit mapping",
+     "quantum": "The same explicit list, compiled by the controller into ansatz, controlled-Pauli and Hadamard-test circuits; no coherent oracle or QRAM"
+    },
+    "output": "Classical scalar energy estimate (the ansatz parameters θ are an auxiliary classical output)",
+    "accuracy": "Additive error ε relative to the exact ground energy; the source's criterion is 1 mHartree",
+    "reliability": "Constant success probability (for example ≥ 2/3); the source reports success fractions over random initialisations, not a guarantee",
+    "instances": {
+     "N": "Number of qubits n (spin-orbitals); N_H = poly(n) Pauli terms; N_p = poly(n) ansatz parameters",
+     "family": "Molecular electronic Hamiltonians (demonstrated: H2 reduced to 2 qubits; LiH in an 8-qubit active space)",
+     "parameters_and_scaling": "ε is fixed (1 mHa). N_H is O(n^4) for molecular Hamiltonians. N_p depends on the ansatz (8 for H2, 137 for LiH) and is assumed polynomial. The step δτ, the iteration count T, the shots N_A and N_C, and the regularisation λ ∈ [1e-4, 1e-2] are unspecified as functions of n and ε. The spectral gap and the initial overlap are unspecified."
+    },
+    "workload": "M = 1: one energy estimate for one Hamiltonian; repetitions over random initialisations are not part of the source's guarantee",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations plus logical gates and measurements)",
+     "statistic": "Worst case over the instance family, expected cost on the worst-case input"
+    },
+    "comparator": "Best documented classical electronic-structure method for this contract (exact diagonalization or FCI, DMRG, selected CI, CCSD(T), AFQMC); none has a certified cost at ε on the family",
+    "route": "McArdle et al. variational ITE: McLachlan equation A θ̇ = C (Eqs. 4–5), A and C measured by ancilla circuits (Eqs. 6, 29–34, Fig. 5), Euler update (Eq. 7), Tikhonov or truncated-SVD regularisation (Eq. 44)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract, audit-restricted)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): read the N_H coefficients, Θ(N_H) word operations, which is shared with the quantum side. Building the Hamiltonian from molecular integrals is common to both sides and excluded.",
+     "number_of_runs": "R_C = 1 for deterministic methods (FCI, DMRG, CC); the number of samples is method-dependent for AFQMC",
+     "cost_per_run": "FCI or exact diagonalization: exponential in n (for example O(poly(n) 2^n) per Lanczos step on the state vector), an upper bound for a selected implementation. DMRG, CC and SCI: polynomial-cost heuristics with no proven accuracy-ε guarantee on the family. Sources: S3 (worst-case hardness), S4 (empirical analysis).",
+     "postprocessing": "0 for deterministic methods",
+     "total": "No certified bound. U_C = 2^{O(n)} poly(n) is an upper bound (exact diagonalization) and is trivial at the demonstrated sizes (n ≤ 8). No L_C or L_bk exists at ε for the family (own derivation from S3 and S4)."
+    },
+    "quantum": {
+     "construction": "Case (ii)/(iii): generate O(N_H N_p + N_p^2) distinct Hadamard-test circuits of O(G_ansatz + n) gates from the explicit data. The circuit structure is reusable across iterations while θ changes, so the cost is absorbed by execution.",
+     "number_of_runs": "T iterations × (N_C N_H N_p + N_p^2 N_A) shots, plus a final energy estimation of O((Σ|λ_α|)^2/ε^2) shots under standard sampling (own estimate). T, N_A and N_C are unbounded as functions of n and ε (S1 gives only numerics, e.g. 2000 iterations in Fig. 4).",
+     "cost_per_run": "Preparation: initialise n+1 qubits, O(n). Primitive: ansatz plus controlled derivative gates σ_k,i and controlled h_α, O(G_ansatz + n) logical gates. Measurement: one ancilla measurement per shot. No oracle; all costs are at implementation level.",
+     "postprocessing": "Per iteration: aggregate the shots into the estimates of A and C, O(N_C N_H N_p + N_p^2 N_A), and solve the regularised N_p×N_p linear system, O(N_p^3). Total O(T(N_p^3 + shots)).",
+     "total": "C_Q = O(T[(N_C N_H N_p + N_p^2 N_A)(G_ansatz + n) + N_p^3]) + final-estimate cost. This is not a valid U_Q for accuracy ε because T, N_A and N_C needed for ε, and ansatz expressivity, are unbounded (S1). Shared dependency: the Θ(N_H) coefficient read is charged once, in construction."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end advantage of variational ITE over classical computation for ε-accurate ground-state energy",
+     "comparator": "Best documented classical electronic-structure method (exact diagonalization/FCI, DMRG, SCI, CC, AFQMC)",
+     "L_C": null,
+     "U_C": "2^{O(n)} poly(n) via exact diagonalization (upper bound, selected implementation); heuristics without proven ε-guarantees",
+     "L_Q": "Ω(N_H) for reading the input (shared; Proposition 2 style, if every coefficient can change the energy beyond ε)",
+     "U_Q": null,
+     "inequality_for_S": "None available: U_Q is missing, and neither L_C nor L_bk exists",
+     "propositions_used": [
+      "Proposition 1 (considered: the interface lower bound Ω(N_H) is polynomial and gives no useful ceiling against exponential U_C)"
+     ],
+     "scope": "Specific heuristic route; molecular Hamiltonians; fixed ε",
+     "assumptions": "Explicit classical Hamiltonian input; polynomial N_p; constant success probability",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "S1 provides a per-iteration measurement count but no bound on iterations, shots or ansatz expressivity sufficient for ε, so there is no U_Q. Classical methods have no certified lower bound or published tight cost at ε on this family. Worst-case QMA-completeness (S3) excludes efficient guarantees on both sides. The comparison cannot be decided."
+    },
+    {
+     "claim": "Query-model comparison",
+     "comparator": "Not applicable (no oracle in the contract)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable",
+     "propositions_used": [],
+     "scope": "No designated oracle",
+     "assumptions": "None",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The algorithm acts on explicit data, and S1 defines no oracle model, so the query-model type cannot be determined."
+    },
+    {
+     "claim": "Source's comparison: variational ITE against gradient-descent VQE (quantum against quantum)",
+     "comparator": "Gradient-descent VQE on the same ansatz (S1, Eq. 9, Figs. 3–4)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "Per iteration: O(N_C N_H N_p + N_p^2 N_A) for ITE against O(N_C N_H N_p) for gradient descent (S1)",
+     "inequality_for_S": "Not applicable (not a classical comparator)",
+     "propositions_used": [],
+     "scope": "Numerical, on LiH (8 qubits, 137 parameters)",
+     "assumptions": "Simulated shot noise and 1e-4 gate error",
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both routes are quantum, and the classical optimizer is only the outer loop. This is a route-against-route empirical comparison and does not bear on advantage over classical computation. It is reported for completeness only."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation from explicit Pauli list)",
+      "cost": "O((N_H N_p + N_p^2)(G_ansatz + n)), once",
+      "S_j": null
+     },
+     {
+      "name": "Measurement of C (shots)",
+      "cost": "T · N_C N_H N_p · O(G_ansatz + n)",
+      "S_j": null
+     },
+     {
+      "name": "Measurement of A (shots)",
+      "cost": "T · N_p^2 N_A · O(G_ansatz + n)",
+      "S_j": null
+     },
+     {
+      "name": "Classical linear solve and shot aggregation",
+      "cost": "T · O(N_p^3 + N_C N_H N_p + N_p^2 N_A)",
+      "S_j": null
+     },
+     {
+      "name": "Final energy estimation",
+      "cost": "O((Σ|λ_α|)^2/ε^2 · (G_ansatz + n))",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "Shot-based estimation of A and C (T(N_C N_H N_p + N_p^2 N_A) circuit executions). Its size relative to C_C is unknown because T, N_A, N_C and C_C are unbounded or uncertified.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Interface (readout repetitions) is route-specific and potentially controlling, but undecided",
+     "Unfavorable scaling: the iteration count and conditioning of A are unknown as functions of n and ε",
+     "Classical competition: heuristics (DMRG, CC, SCI, AFQMC) are strong on chemistry instances (S4)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. McArdle, T. Jones, S. Endo, Y. Li, S. C. Benjamin, X. Yuan, Variational ansatz-based quantum simulation of imaginary time evolution, npj Quantum Inf. 5, 75 (2019)",
+     "identifier": "doi:10.1038/s41534-019-0187-2; arXiv:1804.03023",
+     "locator": "Eqs. 1–7 (ITE, McLachlan, A and C, Euler update); Eqs. 29–34 and Fig. 5 (measurement); Eq. 44 (Tikhonov); Results, resource discussion (O(N_C N_H N_p + N_p^2 N_A)); Figs. 1–4 (toy, H2, LiH, noise); Supplement, energy-decrease derivation; Discussion (ansatz expressivity 'difficult to prove', competitive alternative)",
+     "result": "Defines the route, its per-iteration measurement cost and its numerics; no convergence or iteration bound",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv full-text rendering; the Nature page redirected to a login)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Kitaev, A. Shen, M. Vyalyi, Classical and Quantum Computation (2002); J. Kempe, A. Kitaev, O. Regev, The complexity of the local Hamiltonian problem, SIAM J. Comput. 35, 1070 (2006)",
+     "identifier": "doi:10.1137/S0097539704445226 (KKR)",
+     "locator": "Main theorem (2-local Hamiltonian is QMA-complete)",
+     "result": "Worst-case hardness of ground-energy estimation for both quantum and classical computers",
+     "status": "Cited from knowledge, not consulted in this run"
+    },
+    {
+     "id": "S3",
+     "reference": "Same as S2 (worst-case hardness reference used in the costs)",
+     "identifier": "doi:10.1137/S0097539704445226",
+     "locator": "Main theorem",
+     "result": "Excludes efficient worst-case guarantees on an unrestricted family",
+     "status": "Cited, not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "S. Lee, J. Lee, H. Zhai, et al. (incl. G. K.-L. Chan, R. Babbush, J. Preskill), Evaluating the evidence for exponential quantum advantage in ground-state quantum chemistry, Nat. Commun. 14, 1952 (2023)",
+     "identifier": "doi:10.1038/s41467-023-37587-6; arXiv:2208.02199",
+     "locator": "Abstract and conclusions",
+     "result": "No evidence yet of generic exponential quantum advantage for ground-state chemistry; classical heuristics are competitive",
+     "status": "Existence and abstract-level conclusion verified by web search; full text not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "U_Q (quantum upper bound at accuracy ε)",
+     "reason": "S1 gives no bound on the iteration count T, the shots N_A and N_C, the step size, or the effect of regularisation on the final energy error",
+     "evidence_needed": "A convergence and error-propagation theorem linking T, N_A, N_C and λ to ε for a defined instance family"
+    },
+    {
+     "field": "Ansatz expressivity",
+     "reason": "S1 states it is difficult to prove that the ansatz represents the ground state",
+     "evidence_needed": "A proof that a poly(n)-parameter ansatz reaches the ground state within ε for the family, together with a non-trapping or initial-overlap condition"
+    },
+    {
+     "field": "L_C or L_bk",
+     "reason": "No classical lower bound or published tight cost of a best-known method at ε on a defined molecular family",
+     "evidence_needed": "A classical hardness result for the restricted family, or a published tight cost analysis of the best classical method at the same ε"
+    },
+    {
+     "field": "Instance family scaling",
+     "reason": "The spectral gap, the initial overlap and N_p as functions of n are unspecified",
+     "evidence_needed": "A declared family with parameter scaling"
+    },
+    {
+     "field": "Physical time",
+     "reason": "No hardware timing in S1",
+     "evidence_needed": "Gate and measurement durations, shot rate and classical-loop latency"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V41-1",
+   "field": "Comparator",
+   "change": "Replace the classical comparator with gradient-descent VQE on the same ansatz, as in the source's own comparison (Figs. 3–4)",
+   "expected_effect": "This is a quantum route against a quantum route. Per-iteration cost rises by an additive O(N_p^2 N_A) for ITE, offset by empirically fewer iterations. It does not bear on advantage over classical computation."
+  },
+  {
+   "based_on": "V41-1",
+   "field": "Output",
+   "change": "Gibbs (thermal) state preparation at temperature 1/τ, as proposed in the Discussion of S1, with an observable readout at stated accuracy",
+   "expected_effect": "A different task. Purification doubles the width, and an accuracy target for the thermal observable would need specifying. There are no numerics or bounds in S1."
+  },
+  {
+   "based_on": "V41-1",
+   "field": "Instances",
+   "change": "Restrict to finite demonstrated sizes (2-qubit H2, 8-qubit LiH)",
+   "expected_effect": "Exact diagonalization costs O(2^8) operations, so the classical cost is trivial and any quantum route with thousands of iterations and ~10^4 shots per element is far costlier. The expected result is no advantage at these sizes."
+  },
+  {
+   "based_on": "V41-1",
+   "field": "Comparator",
+   "change": "Use classical tensor-network or DMRG imaginary-time evolution (or classical simulation of the same ansatz when it is low-entanglement) as comparator on 1D or low-entanglement families",
+   "expected_effect": "Polynomial classical cost on gapped 1D families would likely remove any advantage there."
+  },
+  {
+   "based_on": "V41-1",
+   "field": "Route",
+   "change": "Replace the route with non-variational QITE (Motta et al., Nat. Phys. 16, 205 (2020)) or with phase estimation after state preparation",
+   "expected_effect": "Different cost accounts. Phase estimation gives a provable U_Q given an initial-overlap promise, which could enable a Conditional or named-hypothesis verdict."
+  },
+  {
+   "based_on": "V41-1",
+   "field": "Accuracy",
+   "change": "Let ε decrease with n (for example, chemical accuracy per extensive energy) instead of a fixed 1 mHa",
+   "expected_effect": "Shot costs scale as 1/ε^2 for sampling-based energy and matrix estimation, and A may grow more ill-conditioned, so quantum cost grows."
+  }
+ ]
+}

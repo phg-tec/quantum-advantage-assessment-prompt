@@ -1,0 +1,308 @@
+{
+ "written_assessment": "Record Z35-1 — Ambainis–Childs–Liu quantum bipartiteness tester for bounded-degree graphs (arXiv:1012.3174, RANDOM 2011). LLM assessment pending human review.\n\nVerdict: Established advantage, polynomial, in the query model of the adjacency-list oracle. The task is property testing of bipartiteness on N-vertex graphs with fixed maximum degree d and fixed proximity parameter ε: accept every bipartite graph and reject, with constant probability, every graph that is ε-far from bipartite, meaning Θ(εNd) edges must be changed. The comparison is against every classical randomized algorithm with the same oracle. The entry's speedup label is carried by several results. This record takes the first one the entry describes, the bipartiteness tester of [144]. In ACL Theorem 1 (Section 2; Appendix A, Theorem 10), the algorithm accepts bipartite graphs with certainty, rejects ε-far graphs with constant probability, and uses O(N^{1/3} poly(log N/ε)) oracle calls. It combines the Goldreich–Ron random-walk tester with derandomization: the Õ(√N) walks are generated from k-wise independent seeds. It then runs the element-distinctness quantum walk over the Õ(√N) walk endpoints, at cost |X|^{2/3} = Õ(N^{1/3}). ACL cites a classical lower bound of Ω(√N) queries for testing bipartiteness (Goldreich–Ron, Algorithmica 32, 2002). This bound covers every classical tester in the same incidence-list oracle model at constant ε and d. It matches the Goldreich–Ron upper bound of √N·poly(log N/ε) (Combinatorica 19, 1999), so classical query complexity is Θ̃(√N). Comparing this lower bound with the quantum upper bound gives S_queries ≥ Ω̃(N^{1/6}). The comparison covers the whole classical class because the lower bound holds for every admissible classical procedure. A 2026 preprint by Kayal, Sen and Szabó (arXiv:2610.01752; only the abstract was consulted, and it is not peer reviewed) proves a quantum query lower bound of Ω̃(N^{1/3}) for this problem. If that bound holds, S_queries = Θ̃(N^{1/6}). With C_C = Θ̃(N^{1/2}), the exponent is g = 1/3, so the query-model type is Polynomial with degree k = 1/(1−g) = 3/2.\n\nThese conclusions hold only in the query model. ACL states the bound as running time and charges each oracle call as one unit. The time bound also depends on the time analysis of the element-distinctness subroutine they cite (Theorem 9, quoted from Magniez et al.: O(|X|^{2/3} poly(log|Y|))). That walk maintains a data set of about N^{1/3} items with fast updates. ACL do not state the gate model behind it. As far as the analyst knows (this was not verified in this run), such polylog-overhead bounds assume quantum random-access gates over quantum memory. Without that primitive, the gate count of the route has not been established. The paper also does not specify how the adjacency-list oracle is implemented. The ACL time claim is therefore at most an advantage under unproven premises of kind (b): a unit-cost coherent oracle and random-access quantum gates. The end-to-end comparison on the reference machine is Indeterminate, and the end-to-end type is Not determined. The datum that would settle it is the per-call cost of a coherent adjacency-list oracle, together with a gate-level element-distinctness implementation for the assumed architecture.\n\nThe controlling cost for any end-to-end extension is the per-query cost of the coherent oracle, which only the quantum route pays. Suppose instead that the graph is supplied explicitly in classical memory and reaches the coprocessor only through controller-issued reads. Then Proposition 3 transfers the classical bound: every hybrid procedure needs Ω(√N) reads, while the Goldreich–Ron tester costs Õ(√N) on the word-RAM. The speedup would then be capped at a polylogarithmic factor. That is a different input contract and is listed as a candidate variant, not assessed. Against the nominal claim: the Zoo label \"Polynomial\" and the Õ(N^{1/3}) bound survive as a certified polynomial query-model separation, with exponent ratio 2/3 and k = 3/2. The polynomial label is not certified end to end. The Zoo entry quotes the classical Θ̃(√N) only for expansion, but the same classical bound also holds for bipartiteness. The other results in the entry (expansion testing, the Dürr–Heiligman–Høyer–Mhalla graph problems, the Cade–Montanaro–Belovs time- and space-efficient testers, and the minimum-cut results) are separate contracts and appear only as candidate variants.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z35-1",
+    "Algorithm": "Ambainis–Childs–Liu quantum bipartiteness tester for bounded-degree graphs (Goldreich–Ron random walks derandomized with k-wise independence, combined with the element-distinctness quantum walk), arXiv:1012.3174, RANDOM 2011, LNCS 6845:365–376",
+    "Family": "Graph Properties in the Adjacency List Model (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Property testing of bipartiteness: given an N-vertex graph of maximum degree d, accept if it is bipartite, and reject with constant probability if it is ε-far from bipartite (Θ(εNd) edge modifications needed).",
+    "Input access": "Adjacency-list (incidence-list) oracle f_G(v,i) giving the i-th neighbour of v, or * if none. The quantum side has a reversible unitary black box for f_G; the classical side has classical queries to f_G. Oracle implementation not specified.",
+    "Output and accuracy": "Decision bit. One-sided error: bipartite graphs are always accepted; ε-far graphs are rejected with constant probability (amplifiable by O(1) repetitions). ε and d are fixed constants.",
+    "Quantum primitive / cost": "Derandomized Goldreich–Ron walks (Õ(√N) walks of length poly(log N/ε)), generated from k-wise independent seeds, followed by element distinctness over walk endpoints, |X| = Õ(√N). Cost O(N^{1/3} poly(log N/ε)) queries (ACL Thm 1/Thm 10). ACL state the same bound as time, counting each oracle call as one unit and relying on the element-distinctness time bound (Thm 9, from Magniez et al.).",
+    "Classical comparator / cost": "Goldreich–Ron tester (Combinatorica 1999): √N·poly(log N/ε) queries and time (upper). Goldreich–Ron (Algorithmica 2002): Ω(√N) queries for every classical randomized tester at constant ε, d (lower, whole class). Classical query complexity is therefore Θ̃(√N).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model of the adjacency-list oracle, against all classical randomized testers (task-wide classical lower bound), for constant ε and d. S_queries ≥ Ω̃(N^{1/6}); S_queries = Θ̃(N^{1/6}) if the Kayal–Sen–Szabó lower bound holds. The end-to-end comparison is Indeterminate (oracle and random-access implementation unspecified). The time claim holds only under the premise of unit-cost coherent oracle access and random-access quantum gates (kind (b)).",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo label 'Polynomial' (Õ(N^{1/3}) quantum) survives as a certified query-model polynomial speedup, Õ(N^{1/3}) vs Θ̃(N^{1/2}), g = 1/3, k = 3/2. It is not certified end to end: per-query oracle cost and the random-access gate model of element distinctness are unaccounted. The Zoo quotes the classical Θ̃(√N) only for expansion; for bipartiteness the same classical Θ̃(√N) holds (Goldreich–Ron).",
+    "Scientific cautions": "(1) poly(log N/ε) factors are hidden. ε must stay constant for the Goldreich–Ron lower bound, and the ε-exponents of the two upper bounds have not been compared. (2) The ACL time bound inherits an element-distinctness time analysis that, to the analyst's knowledge (not verified here), assumes quantum random-access gates over a memory of ~N^{1/3} items. (3) With explicit classical storage of the graph, Proposition 3 transfers the Ω(√N) read bound to every hybrid procedure, so the speedup would be at most polylogarithmic. (4) The quantum lower bound Ω̃(N^{1/3}) for bipartiteness is from a 2026 preprint seen only as an abstract. (5) The Goldreich–Ron lower bound was verified through ACL's citation and a search snippet, not from its full text.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1012.3174; doi:10.1007/978-3-642-22935-0_31 (not verified in this run)",
+    "Speedup ceiling": "Query model: S_queries = O(√N polylog N / N^{1/3}) = Õ(N^{1/6}), if the Kayal–Sen–Szabó Ω̃(N^{1/3}) quantum lower bound (preprint) holds. End-to-end: no ceiling established for the coherent-oracle contract.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query complexity in the adjacency-list oracle model (bounded-degree property-testing model), worst-case input, constant success probability.",
+    "Type evidence": "Classical: L_C = Ω(√N) (Goldreich–Ron 2002, all randomized testers) and U_C = Õ(√N) (Goldreich–Ron 1999). Quantum: U_Q = Õ(N^{1/3}) (ACL Thm 1) and L_Q = Ω̃(N^{1/3}) (Kayal–Sen–Szabó 2026 preprint). Hence S = Θ̃(N^{1/6}), g = (1/6)/(1/2) = 1/3, k = 3/2. The lower end g ≥ 1/3 follows from L_C/U_Q alone.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Proximity parameter ε and maximum degree d are fixed constants (ACL Theorem 1 leaves ε free; the classical Ω(√N) lower bound is stated for constant ε and d)."
+   },
+   "taxonomy": {
+    "task_family": "Graph problems / property testing",
+    "subfamily": "Bipartiteness testing in the bounded-degree adjacency-list model (decision output)"
+   },
+   "nominal_claim": {
+    "statement": "Given the promise that G is bipartite or far from bipartite, the quantum complexity of deciding bipartiteness is Õ(N^{1/3}) [144]; for expansion, quantum Õ(N^{1/3}) and Ω̃(N^{1/4}) vs classical Θ̃(√N).",
+    "source": "Quantum Algorithm Zoo, entry 'Graph Properties in the Adjacency List Model', citing [144] Ambainis–Childs–Liu",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Quantum (query) complexity in the adjacency-list oracle model; ACL additionally state running time"
+   },
+   "contract": {
+    "task": "Bipartiteness property testing for N-vertex graphs of maximum degree d",
+    "claim_under_test": "Quantum Õ(N^{1/3}) queries vs classical Θ̃(√N) queries: a polynomial speedup in the query model; the end-to-end status is also assessed",
+    "input": {
+     "classical": "Classical query access to the adjacency-list oracle f_G(v,i), each query charged one unit; oracle implementation not specified",
+     "quantum": "Reversible unitary black box U_{f_G}, each call charged one query; implementation not specified (coherent access)"
+    },
+    "output": "Decision bit (accept/reject)",
+    "accuracy": "Property-testing promise: bipartite vs ε-far (Θ(εNd) edge changes); intermediate graphs unconstrained",
+    "reliability": "One-sided: accept bipartite with probability 1; reject ε-far with constant probability (≥2/3 after O(1) repetitions)",
+    "instances": {
+     "N": "Number of vertices",
+     "family": "All graphs of maximum degree d satisfying the promise",
+     "parameters_and_scaling": "d fixed constant; ε fixed constant; δ fixed constant; output length 1 bit; M = 1; number of edges ≤ Nd/2 = O(N)"
+    },
+    "workload": "One test on one graph (M = 1), with O(1) repetitions for amplification",
+    "resource": {
+     "measure": "Query complexity (oracle calls); end-to-end logical work assessed as a secondary comparison",
+     "statistic": "Worst-case input, bounded error"
+    },
+    "comparator": "All classical randomized testers (Goldreich–Ron lower bound); best documented method is the Goldreich–Ron 1999 tester",
+    "route": "ACL Algorithm (Appendix A): derandomized random walks + element distinctness quantum walk"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, source contract restricted to constant ε, d)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None; case (i)/(iii) not applicable, since the oracle is given",
+     "number_of_runs": "O(1) for constant success probability",
+     "cost_per_run": "Goldreich–Ron tester: √N·poly(log N/ε) queries and word-RAM time, with oracle unit cost [S3]",
+     "postprocessing": "Included in run (cycle detection among walk endpoints, odd-cycle check)",
+     "total": "Θ̃(√N) queries (upper [S3], lower Ω(√N) for every classical tester [S2]); logical work Õ(√N) given unit-cost oracle",
+     "evidence": "S2, S3 (via S1 citations)"
+    },
+    "quantum": {
+     "construction": "Case (ii): instance-independent circuit for fixed N; k-wise independent seed generation is poly(log N/ε) per walk [S1]; no data-dependent construction under the oracle contract",
+     "number_of_runs": "O(1)",
+     "preparation": "Seed registers for walks; no data loading (input supplied by the oracle)",
+     "primitive": "Element-distinctness quantum walk on |X| = Õ(√N) endpoints, each endpoint evaluation being a walk of poly(log N/ε) oracle calls: O(N^{1/3} poly(log N/ε)) queries [S1 Thm 1/10]. Time per ACL also O(N^{1/3} poly(log N/ε)), using Thm 9 (Magniez et al.) for element distinctness. The gate model of the data structure (random-access gates) is not stated; oracle calls are charged as queries, not by implementation.",
+     "measurement": "Measurement of the collision found plus classical parity check: poly(log N/ε)",
+     "postprocessing": "Classical check of whether a found collision yields an odd cycle: poly(log N/ε)",
+     "total": "U_Q = O(N^{1/3} poly(log N/ε)) queries; L_Q = Ω̃(N^{1/3}) queries [S4, preprint]. End-to-end logical work: unknown (oracle cost per call × Õ(N^{1/3}) plus the random-access-gate implementation)",
+     "evidence": "S1, S4, S5"
+    },
+    "shared_dependencies": "Both sides query the same oracle f_G; the oracle's implementation cost would multiply the query counts on both sides but is not specified. No cost is charged twice: walk evaluation is inside the oracle-call accounting of the primitive."
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial query-complexity speedup for bipartiteness testing",
+     "comparator": "All classical randomized testers in the adjacency-list oracle model",
+     "L_C": "Ω(√N) queries [S2], constant ε, d (whole class, lower)",
+     "U_C": "√N·poly(log N/ε) queries [S3] (selected implementation, upper)",
+     "L_Q": "Ω̃(N^{1/3}) queries [S4] (preprint, every quantum procedure)",
+     "U_Q": "O(N^{1/3} poly(log N/ε)) queries [S1 Thm 1]",
+     "inequality_for_S": "Ω̃(N^{1/6}) ≤ S_queries ≤ Õ(N^{1/6})",
+     "propositions_used": "Evidence-to-claim matrix: L_C/U_Q for the certificate, U_C/L_Q for the ceiling",
+     "scope": "Oracle/query model; all classical algorithms; worst-case input, constant ε, d, δ",
+     "assumptions": "Unit-cost oracle calls on both sides",
+     "verdict": "Established advantage",
+     "ceiling": "Õ(N^{1/6}), conditional on the preprint lower bound",
+     "type": "Polynomial",
+     "g": "1/3 (g ≥ 1/3 from L_C/U_Q alone; exactly 1/3 with L_Q)",
+     "k": "3/2",
+     "justification": "The Goldreich–Ron lower bound covers every classical randomized tester, and ACL's tester uses Õ(N^{1/3}) queries, so the ratio diverges as N^{1/6} up to polylogs. With C_C = Θ̃(N^{1/2}), log S / log C_C → 1/3."
+    },
+    {
+     "claim": "Running-time speedup as stated by ACL (oracle charged one unit per call)",
+     "comparator": "Goldreich–Ron tester; classical time ≥ classical queries ≥ Ω(√N)",
+     "L_C": "Ω(√N) (time ≥ queries)",
+     "U_C": "Õ(√N) time",
+     "L_Q": "Ω̃(N^{1/3}) (time ≥ queries, preprint)",
+     "U_Q": "O(N^{1/3} poly(log N/ε)) time per ACL, under the element-distinctness time model (random-access gates assumed, not stated by ACL)",
+     "inequality_for_S": "S_time ≥ Ω̃(N^{1/6}) under the premise",
+     "propositions_used": "Evidence-to-claim matrix",
+     "scope": "Specific ACL route; unit-cost oracle",
+     "assumptions": "Premise (b): quantum random-access gates with polylog cost over a quantum memory of ~N^{1/3} items",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "Õ(N^{1/6})",
+     "type": "Polynomial (hypothesis-qualified)",
+     "g": "1/3 under the premise",
+     "k": "3/2 under the premise",
+     "justification": "The quantum time upper bound depends on the time analysis of the element-distinctness subroutine, which needs fast random-access updates of quantum memory. Without that primitive the gate count of the route is not established by the source."
+    },
+    {
+     "claim": "End-to-end logical work on the reference machine",
+     "comparator": "Goldreich–Ron tester with the same oracle implementation",
+     "L_C": "Ω(√N) × (per-call oracle cost, unknown)",
+     "U_C": "Õ(√N) × (per-call classical oracle cost, unknown)",
+     "L_Q": null,
+     "U_Q": "Õ(N^{1/3}) × (per-call coherent oracle cost, unknown) + element-distinctness memory-access cost (unknown)",
+     "inequality_for_S": "Not determinable",
+     "propositions_used": "Proposition 3 noted for the explicit-data variant only (not this contract)",
+     "scope": "Coherent-oracle contract",
+     "assumptions": "None adopted",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Neither the classical nor the coherent oracle implementation, nor a gate-level random-access implementation, is given. An unknown cost is not zero, so the ratio cannot be fixed."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle calls (query count)",
+      "cost": "O(N^{1/3} poly(log N/ε)) queries",
+      "S_j": "Θ̃(N^{1/6}) in queries"
+     },
+     {
+      "name": "Element-distinctness memory/data-structure operations",
+      "cost": "Õ(N^{1/3}) under random-access gates; unknown otherwise",
+      "S_j": "Θ̃(N^{1/6}) under premise; undetermined otherwise"
+     },
+     {
+      "name": "Per-call oracle implementation",
+      "cost": "Unknown (not specified)",
+      "S_j": "Undetermined"
+     },
+     {
+      "name": "Classical seed generation and post-check",
+      "cost": "poly(log N/ε) per walk, inside the walk evaluation",
+      "S_j": "Not limiting"
+     }
+    ],
+    "dominant_component": "Oracle calls in the query model, Õ(N^{1/3}) vs classical Θ̃(√N). End to end, the coherent oracle and random-access implementation would be controlling but are uncosted.",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Interface bottleneck (per-query coherent oracle access, quantum-specific; uncosted)",
+     "Quantum overhead (random-access gates for the element-distinctness data structure; uncosted)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Ambainis, A. M. Childs, Y.-K. Liu, Quantum property testing for bounded-degree graphs, RANDOM 2011, LNCS 6845:365–376",
+     "identifier": "arXiv:1012.3174 (v3)",
+     "locator": "Abstract; Section 1 (model); Theorem 1 (Section 2) = Theorem 10 (Appendix A.2); Theorem 7 (classical GR tester); Theorem 9 (element distinctness time); Theorem 2 (expansion lower bound)",
+     "result": "Quantum bipartiteness tester O(N^{1/3} poly(log N/ε)) queries/time, one-sided error; cites Ω(√N) classical lower bound [21]",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv full text via summarizer)"
+    },
+    {
+     "id": "S2",
+     "reference": "O. Goldreich, D. Ron, Property testing in bounded degree graphs, Algorithmica 32(2), 2002",
+     "identifier": null,
+     "locator": "Cited as [21] in S1; lower bound section (theorem number not verified)",
+     "result": "Ω(√N) classical query lower bound for testing bipartiteness (and expansion) in bounded-degree graphs, constant ε, d",
+     "status": "Not provided; seen through the S1 citation and a search snippet; direct fetch failed"
+    },
+    {
+     "id": "S3",
+     "reference": "O. Goldreich, D. Ron, A sublinear bipartiteness tester for bounded degree graphs, Combinatorica 19(3), 1999",
+     "identifier": "doi:10.1007/s004930050060",
+     "locator": "Main theorem (cited as Theorem 7 in S1)",
+     "result": "Classical tester with √N·poly(log N/ε) queries and time",
+     "status": "Not provided; seen through S1 and a search snippet"
+    },
+    {
+     "id": "S4",
+     "reference": "C. Kayal, S. Sen, D. Szabó, Near-optimal quantum query lower bounds on bipartiteness and expansion testing in the bounded-degree graph model, preprint 2026",
+     "identifier": "arXiv:2610.01752",
+     "locator": "Abstract",
+     "result": "Ω̃(N^{1/3}) quantum query lower bound for bipartiteness and expansion testing; restates classical Θ̃(√N)",
+     "status": "Not provided; abstract consulted; not peer reviewed"
+    },
+    {
+     "id": "S5",
+     "reference": "A. Ambainis, Quantum walk algorithm for element distinctness",
+     "identifier": "arXiv:quant-ph/0311001",
+     "locator": "Abstract",
+     "result": "O(N^{2/3}) query element distinctness; the abstract gives no time model",
+     "status": "Not provided; abstract consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "Quantum Algorithm Zoo, entry 'Graph Properties in the Adjacency List Model'",
+     "identifier": "https://quantumalgorithmzoo.org",
+     "locator": "Entry text as supplied in the input",
+     "result": "Nominal claim (Polynomial)",
+     "status": "Provided in input; not fetched"
+    },
+    {
+     "id": "S7",
+     "reference": "Other entry references [34] Dürr et al.; [317] Cade–Montanaro–Belovs; [569] Apers–Lee; [709] Apers–Gawrychowski–Lee; [570] Apers–Auza–Lee; [710] Lu–Ren–Liu",
+     "identifier": "quant-ph/0401091; 1610.00581; 2011.09823; 2111.01378; 2110.15587; 2611.17845",
+     "locator": null,
+     "result": "Other contracts of the entry (candidate variants only)",
+     "status": "Provided as citations; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end quantum cost",
+     "reason": "Implementation of the coherent adjacency-list oracle not specified",
+     "evidence_needed": "Per-call gate cost of U_{f_G} for a declared data architecture (e.g., QRAM or structured graph)"
+    },
+    {
+     "field": "Gate model of the element-distinctness subroutine",
+     "reason": "ACL quote a time bound without stating whether random-access quantum gates are assumed",
+     "evidence_needed": "Gate-level implementation of the walk's data structure (with or without QRAM) and its cost for memory of ~N^{1/3} items"
+    },
+    {
+     "field": "ε and d dependence",
+     "reason": "poly(log N/ε) factors unspecified in exponent; classical lower bound stated for constant ε",
+     "evidence_needed": "Explicit ε-exponents of both upper bounds and an ε-dependent classical lower bound"
+    },
+    {
+     "field": "Goldreich–Ron lower-bound locator",
+     "reason": "Full text could not be fetched",
+     "evidence_needed": "Theorem number and exact statement in Algorithmica 32 (2002)"
+    },
+    {
+     "field": "Quantum lower bound verification",
+     "reason": "Only the abstract of arXiv:2610.01752 was consulted; preprint",
+     "evidence_needed": "Full text and peer review of the Ω̃(N^{1/3}) bound"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z35-1",
+   "field": "Input",
+   "change": "Graph stored explicitly in classical memory (adjacency lists of N·d words); the coprocessor receives data only through controller-issued reads",
+   "expected_effect": "Proposition 3 transfers the classical Ω(√N) query lower bound to reads by every hybrid procedure; with the Õ(√N) Goldreich–Ron upper bound, the speedup is capped at polylog N. A route that loads the full graph pays Θ(N)."
+  },
+  {
+   "based_on": "Z35-1",
+   "field": "Route",
+   "change": "Element-distinctness subroutine implemented without quantum random-access gates (active-circuit memory access)",
+   "expected_effect": "Each data-structure update may cost poly(N^{1/3}) gates, which can erode or remove the Õ(N^{1/6}) gate-level ratio"
+  },
+  {
+   "based_on": "Z35-1",
+   "field": "Instances",
+   "change": "ε decreasing with N (e.g., ε = N^{-a})",
+   "expected_effect": "poly(1/ε) factors on both sides become polynomial in N; the separation depends on the relative ε-exponents"
+  },
+  {
+   "based_on": "Z35-1",
+   "field": "Output",
+   "change": "Expansion testing (same entry, ACL Thm 13): α-expander vs ε-far",
+   "expected_effect": "Quantum Õ(N^{1/3+3μ}) vs classical Θ̃(√N); quantum lower bound Ω̃(N^{1/4}) [S1], Ω̃(N^{1/3}) [S4]; similar polynomial query separation with extra parameters"
+  },
+  {
+   "based_on": "Z35-1",
+   "field": "Resource",
+   "change": "Time and space (Cade–Montanaro–Belovs [317]: Õ(N√d) time with O(log N) qubits for bipartiteness/st-connectivity/forest)",
+   "expected_effect": "Different contract (exact decision, not property testing); comparison against classical linear-time algorithms with logarithmic space"
+  },
+  {
+   "based_on": "Z35-1",
+   "field": "Output",
+   "change": "Other entry contracts: MST, connectivity, shortest paths (Dürr et al. [34]); global and s-t minimum cut (Apers–Lee [569], Apers–Gawrychowski–Lee [709], Apers–Auza–Lee [570], Lu–Ren–Liu [710])",
+   "expected_effect": "Query separations of the form Θ(√(NM)) vs Θ(M), and Õ(√(MN)) vs Ω(M) for minimum cut. Min-cut time claims depend on QRAM [709], and the s-t postprocessing in [710] can take exponential time."
+  }
+ ]
+}

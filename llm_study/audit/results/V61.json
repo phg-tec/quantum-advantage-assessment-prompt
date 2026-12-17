@@ -1,0 +1,310 @@
+{
+ "written_assessment": "V61-1: Szegedy quantum-walk search, source contract (detecting a marked set under a symmetric Markov chain in Szegedy's black-box subroutine-cost model). This is an LLM assessment pending human review.\n\nVerdict: Conditional advantage. It holds in the source's black-box subroutine-cost (query) model, for the task of deciding whether the marked set G is empty or has |G| ≥ εn under a symmetric Markov chain P on n states with eigenvalue gap δ. The comparator is the best documented classical black-box methods. These are the classical walk algorithms of Szegedy (arXiv quant-ph/0401053, Sec. 7, Eq. 10) and of Magniez–Nayak–Roland–Santha (MNRS, Prop. 1), plus the baseline MNRS mentions of repeatedly drawing uniform samples. The quantum route uses ℘0 for one coherent preparation of the stationary state u = n^{-1/2} Σ √P[i,j]|i⟩|j⟩, and at most 1000/√(δε) applications of the walk reflections (℘1 each) and of the marked-element phase check (℘2 each). Its one-sided error is: output 0 with certainty when G = ∅, and output 1 with probability at least 1/1000 when |G| ≥ εn (Theorem 2, Sec. 8). A constant number of repetitions brings this to bounded error, so U_Q = O(℘0 + (℘1+℘2)/√(δε)). The published classical walk algorithms run a fixed number of steps on negative instances. Their worst-case costs are therefore tight: Θ(℘0 + (℘1+℘2)/(δε)) for Szegedy's algorithm and Θ(℘0 + (1/ε)(℘1/δ + ℘2)) for MNRS Search Algorithm 1. Resampling costs Θ((℘0+℘2)/ε); this expression is my own, from the baseline MNRS describes.\n\nThe source leaves free the parameters that decide the comparison: δ, ε, and the relative subroutine costs ℘0, ℘1, ℘2. The speedup is certified only within a regime. In regime R1 (℘2 = O(℘1), ℘1/δ = O(℘0) = O(℘1/√(δε)), δε → 0), mixing by walking is no cheaper than resampling and setup does not dominate the quantum cost. In R1 the best-known classical cost is Θ(℘1/(δε)) and the quantum cost is Θ(℘1/√(δε)). This gives S ≥ Ω(1/√(δε)). Counting subroutine calls at unit cost, the result is a quadratic speedup (g = 1/2, k = 2), relative to those classical procedures. Outside R1 the comparison can reverse. With cheap setup, resampling costs O(1/ε) calls, which beats the quantum walk's 1/√(δε) whenever δ < ε. With expensive checking (℘2 ≫ ℘1), the walk's (℘2)/√(δε) exceeds MNRS's ℘2/ε when δ < ε.\n\nA task-wide statement needs a lower bound for every classical algorithm in this model. The sources supply none. My own derivation gives Ω(1/ε) IsMarked calls, from a uniformly random marked set that is independent of P. This certifies a diverging ratio Ω(√(δ/ε)) against all classical algorithms only when δ/ε → ∞ and checking costs as much as updating. With δ = Θ(1) (Grover/expander, source Theorem 4) the speedup is quadratic task-wide.\n\nAll of this is proven only in the query model. Szegedy charges each coherent subroutine the same ℘ as its classical counterpart. These are the coherent stationary-state preparation, the clean coherent update |x⟩|0⟩ ↦ |x⟩Σ√p_xy|y⟩ with its inverse, and the phase oracle. That equality is part of the oracle model, not a derived fact. No implementation cost on the reference machine is given, so the end-to-end type is Not determined. The controlling quantum cost in R1 is the Θ(1/√(δε)) walk-step term. Its implementation, the coherent update, is specific to the quantum route: a classical sampler with garbage does not supply it at the same cost.\n\nThe source's nominal claim is a 'quadratic speed-up' over the classical Markov-chain algorithm, generalizing Grover and Ambainis (FOCS 2004 abstract; arXiv abstract). That claim survives as a quadratic query-model speedup only within R1 and only relative to the classical walk/resampling procedures. It is not established against all classical algorithms for general (P, δ, ε), and not end to end. The difference arises from the classical baseline (resampling and the absence of a general classical lower bound) and from the free cost parameters. The result covers detection only; finding came in later work (MNRS 2007; Krovi–Magniez–Ozols–Roland 2016). I could not consult the FOCS full text, so the √HT hitting-time version of the theorem is recorded only as a candidate variant. Three data would sharpen the result: implementations of the coherent oracles with gate counts, task-wide classical lower bounds for specific chain families, and quantum lower bounds giving a ceiling.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V61-1",
+    "Algorithm": "Szegedy quantum-walk search (quantized symmetric Markov chain; detection of marked elements, sqrt(delta*epsilon) rule)",
+    "Family": "Quantum walk search",
+    "Record class": "Documented",
+    "In 100-case sample": "not documented",
+    "Task": "Given a symmetric Markov chain P on n states with eigenvalue gap delta and a marked set G promised to be empty or of size at least epsilon*n, decide which case holds (detection only).",
+    "Input access": "Black-box subroutines. Classical side: PickUniform (cost p0), ApplyChain (one random transition, cost p1) and IsMarked (cost p2). Quantum side: coherent preparation of u = n^{-1/2} sum sqrt(P[i,j])|i>|j> (cost p0), reflections 2C-I and 2R-I (cost p1 each) and a marked-phase oracle (cost p2). The coherent subroutine costs are assumed equal to the classical ones as part of the oracle model.",
+    "Output and accuracy": "Decision bit with one-sided bounded error. The quantum route outputs 0 with certainty when G is empty and 1 with probability >= 1/1000 when |G| >= epsilon*n, amplified by O(1) repetitions.",
+    "Quantum primitive / cost": "Szegedy walk W = (2R-I)(2C-I), perturbed by the marking oracle, applied K times with K uniform in [1, 1000/sqrt(delta*epsilon)]. Cost O(p0 + (p1+p2)/sqrt(delta*epsilon)) in the subroutine-cost model (source Theorem 2, Sec. 7-8).",
+    "Classical comparator / cost": "Best documented classical black-box methods. (a) MNRS Search Algorithm 1: Theta(p0 + (1/epsilon)(p1/delta + p2)), worst-case tight on negative instances. (b) Szegedy's simple walk: Theta(p0 + (p1+p2)/(delta*epsilon)) (Eq. 10). (c) Resampling from the uniform distribution, a baseline described by MNRS: Theta((p0+p2)/epsilon), expression is own derivation. In regime R1 the minimum is Theta(p1/(delta*epsilon)).",
+    "Verdict": "Conditional advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Subroutine-cost (query) model of the source. The comparison is procedure-relative against the best documented classical black-box walk and resampling methods, in regime R1: p2 = O(p1), p1/delta = O(p0) = O(p1/sqrt(delta*epsilon)), delta*epsilon -> 0. There S >= Omega(1/sqrt(delta*epsilon)), which is quadratic (g = 1/2) when calls are unit cost. A task-wide (all classical algorithms) divergence Omega(sqrt(delta/epsilon)) holds only via an own-derived Omega(1/epsilon) IsMarked lower bound, when delta/epsilon -> infinity and p1 = O(p2). With delta = Theta(1) it is task-wide quadratic (Grover/expander case). End-to-end: not determined.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The source claims a 'quadratic speed-up' over the classical Markov-chain algorithm for symmetric ergodic chains. It survives as a quadratic query-model speedup only in regime R1 and only relative to the classical walk/resampling procedures. It is not established against all classical algorithms for general (P, delta, epsilon), and not end to end. Causes: the classical baseline (resampling competes when setup is cheap; no general classical lower bound) and the free subroutine-cost parameters.",
+    "Scientific cautions": "(1) Detection only; finding a marked element needs MNRS (2007) or Krovi et al. (2016). (2) The equal-cost assumption for the coherent update, coherent stationary-state preparation and phase oracle is a model premise; clean coherent updates can cost more than classical sampling (garbage/uncomputation). (3) When delta < epsilon, cheap-setup resampling or MNRS Algorithm 1 can beat the quantum walk. A Grover-over-setup quantum route costs O((p0+p2)/sqrt(epsilon)). (4) The FOCS 2004 hitting-time form (O(sqrt(HT)) steps) was not verified from full text; HT is an expected time, and the bounded-error cost of a classical walk can be below HT in general. (5) The success constant 1/1000 implies large constant factors; there are no finite-size statements.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1109/FOCS.2004.53; arXiv:quant-ph/0401053 (related preprint)",
+    "Speedup ceiling": "No task-wide ceiling established: no quantum lower bound for the generic black-box model was consulted. Route-versus-procedure ratio is Theta(1/sqrt(delta*epsilon)) in R1.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Number of black-box subroutine calls weighted by p0, p1, p2 (query/subroutine-cost model), worst-case cost for bounded one-sided error",
+    "Type evidence": "In R1 with unit-cost calls: best-known classical cost Theta(1/(delta*epsilon)) (tight, published fixed-length walk algorithms); quantum route cost Theta(1/sqrt(delta*epsilon)) (Theorem 2, random K, O(1) repetitions). So g = 1/2, k = 2, relative to the best documented classical procedures. If p1 grows with the instance, g < 1/2.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Search and detection",
+    "subfamily": "Marked-element detection by quantized Markov chains (decision output)"
+   },
+   "nominal_claim": {
+    "statement": "Generic quantization of random-walk algorithms gives a quadratic speed-up, in particular for ergodic chains with symmetric transition matrix, generalizing Grover and Ambainis's element distinctness. The quantum cost is O(p0 + (p1+p2)/sqrt(delta*epsilon)) versus the classical O(p0 + (p1+p2)/(delta*epsilon)).",
+    "source": "Szegedy FOCS 2004 abstract (via QIP 2005 abstract page); arXiv:quant-ph/0401053 abstract",
+    "claimed_type": "Quadratic (polynomial, k = 2)",
+    "claimed_resource": "Black-box subroutine costs / walk steps (query model)"
+   },
+   "contract": {
+    "task": "Decide whether marked set G of a symmetric Markov chain is empty or has |G| >= epsilon*n",
+    "claim_under_test": "The quantum walk detects with O(p0 + (p1+p2)/sqrt(delta*epsilon)) cost versus the classical walk's O(p0 + (p1+p2)/(delta*epsilon)), a quadratic speed-up",
+    "input": {
+     "classical": "PickUniform (p0), ApplyChain (p1), IsMarked (p2) as black-box subroutines",
+     "quantum": "Coherent preparation of u (p0), reflections 2C-I, 2R-I (p1), controlled marking phase (p2); costs equal to classical by model assumption"
+    },
+    "output": "Decision bit (G empty or not)",
+    "accuracy": "Exact decision under the promise (gap promise |G| = 0 vs |G| >= epsilon*n)",
+    "reliability": "One-sided error; constant success probability (1/1000 per run, amplified to >= 2/3 by O(1) repetitions)",
+    "instances": {
+     "N": "n = number of states of the chain",
+     "family": "Symmetric (ergodic) Markov chains P with eigenvalue gap delta, arbitrary marked set satisfying the promise",
+     "parameters_and_scaling": "delta, epsilon, p0, p1, p2 free and independent in the source. Verdict regime R1: p2 = O(p1), p1/delta = O(p0) = O(p1/sqrt(delta*epsilon)), delta*epsilon -> 0. Task-wide regime R2: p1 = O(p2), p0 = O(p2/sqrt(delta*epsilon)), delta/epsilon -> infinity."
+    },
+    "workload": "M = 1, single detection instance",
+    "resource": {
+     "measure": "Weighted subroutine-call cost (query model); end-to-end work not available",
+     "statistic": "Worst-case cost (negative instances) for bounded one-sided error; quantum route uses random K, expected and worst-case both Theta(1/sqrt(delta*epsilon)) calls"
+    },
+    "comparator": "Best documented classical black-box methods: MNRS Search Algorithm 1, Szegedy's simple walk (Eq. 10), uniform resampling",
+    "route": "Szegedy perturbed bipartite walk FindMarked(K), K uniform in [1, 1000/sqrt(delta*epsilon)], O(1) repetitions"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None per instance; subroutines are supplied as black boxes (case (i), instance-independent; implementation not specified)",
+     "number_of_runs": "O(1) sequential repetitions for constant one-sided error (MNRS Sec. 1.2) [S4]",
+     "cost_per_run": "MNRS Search Algorithm 1: p0 + t2(t1*p1 + p2), t1 = Theta(1/delta), t2 = Theta(1/epsilon) [S4 Prop. 1(1)]. Szegedy's simple walk: p0 + 1000(p1+p2)/(delta*epsilon) [S3 Eq. 10]. Resampling: (p0+p2) per sample, Theta(1/epsilon) samples (own derivation from the baseline described in S4 Sec. 1.2).",
+     "postprocessing": "O(1) word operations (decision)",
+     "total": "Theta(min{(p0+p2)/epsilon, p0 + p1/(delta*epsilon) + p2/epsilon}). In R1 this is Theta(p1/(delta*epsilon)). Worst case is tight because the walk runs are fixed-length on negative instances. Unit: subroutine-cost units. Evidence: S3, S4, own algebra."
+    },
+    "quantum": {
+     "construction": "Coherent subroutines supplied as oracles (case (i)); their circuit implementation and any data-structure construction are not specified",
+     "number_of_runs": "O(1): per-run success >= 1/1000 on positive instances, about 1100 runs for failure 1/3; constant",
+     "cost_per_run": {
+      "preparation": "p0: one coherent preparation of u = n^{-1/2} sum sqrt(P[i,j])|i>|j> plus ancilla [S3 Sec. 6-7, Lemma 1]",
+      "primitive": "K <= 1000/sqrt(delta*epsilon) applications of the two-step walk (2 reflections, O(p1)) interleaved with the controlled IsMarked phase (p2): O((p1+p2)/sqrt(delta*epsilon)). Classical control samples K: O(log(1/(delta*epsilon))) word operations [S3 Sec. 7, Theorem 2]",
+      "measurement": "O(1) measurement of the control/ancilla register to produce the decision bit [S3 Sec. 7-8]"
+     },
+     "oracle_charging": "Charged as subroutine calls at costs p0, p1, p2 (query model); no implementation cost given",
+     "postprocessing": "O(1) (OR of run outcomes)",
+     "total": "O(p0 + (p1+p2)/sqrt(delta*epsilon)); tight for this route because K is uniform on [1, 1000/sqrt(delta*epsilon)]. Unit: subroutine-cost units. Evidence: S3 Theorem 2; S4 Theorem 2 (restatement)."
+    },
+    "shared_dependencies": "Setup p0 is paid once by both sides (classical sample vs coherent state). The p1 and p2 units are nominally equal across sides by model assumption, so no cost is double counted. Repetitions are counted in number_of_runs only."
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic speedup in the subroutine-cost model against the best documented classical black-box methods",
+     "comparator": "MNRS Search Algorithm 1 / Szegedy simple walk / resampling (procedure-relative)",
+     "L_C": null,
+     "U_C": "O(min{(p0+p2)/epsilon, p0 + p1/(delta*epsilon) + p2/epsilon})",
+     "L_bk": "Omega(p1/(delta*epsilon)) in R1: tight worst-case cost of the published fixed-length walk algorithms [S3 Eq. 10; S4 Prop. 1]. In R1, resampling costs >= p0/epsilon >= p1/(delta*epsilon), so the published walk is best-known up to constants.",
+     "L_Q": null,
+     "U_Q": "O(p0 + (p1+p2)/sqrt(delta*epsilon)) = O(p1/sqrt(delta*epsilon)) in R1 [S3 Theorem 2]",
+     "inequality_for_S": "S >= L_bk/U_Q = Omega(1/sqrt(delta*epsilon)) in R1",
+     "propositions_used": [
+      "Evidence-to-claim matrix: best-known L_bk with quantum U_Q"
+     ],
+     "scope": "Procedure-relative (best documented classical black-box methods); regime R1; query/subroutine-cost model",
+     "assumptions": "Coherent subroutines cost the same as classical ones (oracle model of the source); symmetric P; promise |G| = 0 or >= epsilon*n",
+     "verdict": "Conditional advantage",
+     "ceiling": "Not established (no quantum lower bound for the generic model)",
+     "type": "Polynomial",
+     "g": "1/2 for unit-cost calls (p1 = Theta(1)); smaller if p1 grows",
+     "k": "2",
+     "justification": "The published classical walk algorithms run Theta(1/(delta*epsilon)) update steps on negative instances, so their worst-case cost is tight. In R1, resampling is no cheaper than walking and setup does not dominate the quantum cost. The quantum route needs Theta(1/sqrt(delta*epsilon)) calls (Theorem 2). The ratio diverges as delta*epsilon -> 0, with classical cost Theta(1/(delta*epsilon)) versus quantum Theta(1/sqrt(delta*epsilon)), so g = 1/2."
+    },
+    {
+     "claim": "Divergence against all classical algorithms in the black-box model",
+     "comparator": "All classical algorithms using PickUniform/ApplyChain/IsMarked",
+     "L_C": "Omega(p2/epsilon). Own derivation: for G uniformly random of size epsilon*n independent of P, q IsMarked calls detect with probability <= q*epsilon, so bounded error requires q >= 1/(3*epsilon).",
+     "U_C": "O((p0+p2)/epsilon) (resampling)",
+     "L_bk": null,
+     "L_Q": null,
+     "U_Q": "O(p0 + (p1+p2)/sqrt(delta*epsilon))",
+     "inequality_for_S": "S >= L_C/U_Q = Omega(sqrt(delta/epsilon)) in R2 (p1 = O(p2), p0 = O(p2/sqrt(delta*epsilon)))",
+     "propositions_used": [
+      "Evidence-to-claim matrix: classical L_C with quantum U_Q"
+     ],
+     "scope": "Task-wide in the black-box model, regime R2 only",
+     "assumptions": "Same oracle model; adversarial marked set allowed by the promise",
+     "verdict": "Conditional advantage",
+     "ceiling": "Not established",
+     "type": "Not determined in general. With delta = Theta(1) and p0 = O(p2), C_C = Theta(p2/epsilon) and C_Q = O(p2/sqrt(epsilon)), which is quadratic (Grover/expander case, S3 Theorem 4).",
+     "g": "1/2 when delta = Theta(1); otherwise not determined",
+     "k": "2 when delta = Theta(1)",
+     "justification": "Any classical procedure learns membership only through IsMarked, so Omega(1/epsilon) checks are necessary. The quantum route beats this only when sqrt(delta*epsilon) >> epsilon, i.e. delta >> epsilon. For general delta the walk speedup is relative to walk-based classical methods, not task-wide."
+    },
+    {
+     "claim": "End-to-end advantage on the reference machine",
+     "comparator": "Same",
+     "L_C": null,
+     "U_C": null,
+     "L_bk": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not available",
+     "propositions_used": [],
+     "scope": "Reference-machine logical work",
+     "assumptions": "Requires gate-level implementations of the coherent update, stationary-state preparation and marking oracle",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source charges the coherent subroutines abstractly; no implementation cost on the reference machine is given. The comparison therefore stays in the query model and the end-to-end status is Indeterminate."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Setup (coherent preparation of u)",
+      "cost": "p0 (once per run, O(1) runs)",
+      "S_j": "C_C/p0; >= Omega(1/sqrt(delta*epsilon)) in R1 since p0 = O(p1/sqrt(delta*epsilon))"
+     },
+     {
+      "name": "Walk steps (reflections, coherent update)",
+      "cost": "Theta(p1/sqrt(delta*epsilon))",
+      "S_j": "Theta(1/sqrt(delta*epsilon)) in R1"
+     },
+     {
+      "name": "Marking phase checks",
+      "cost": "Theta(p2/sqrt(delta*epsilon))",
+      "S_j": ">= Omega(1/sqrt(delta*epsilon)) in R1 (p2 = O(p1))"
+     },
+     {
+      "name": "Measurement and classical control",
+      "cost": "O(1) measurements; O(log(1/(delta*epsilon))) control per run",
+      "S_j": "Much larger than the other components; not limiting"
+     }
+    ],
+    "dominant_component": "Walk steps: Theta(p1/sqrt(delta*epsilon)) against classical Theta(p1/(delta*epsilon)) in R1",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Unfavorable scaling: outside R1 (delta < epsilon, or setup or checking dominating) the ratio is bounded or reversed",
+     "Classical competition: resampling and MNRS Algorithm 1 are cheaper than Szegedy's simple walk when p2 >> p1 or setup is cheap",
+     "Interface: coherent update/preparation implementation cost is not specified (route-specific)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "M. Szegedy, Quantum Speed-Up of Markov Chain Based Algorithms, FOCS 2004, pp. 32-41",
+     "identifier": "doi:10.1109/FOCS.2004.53",
+     "locator": "Abstract only (full text not consulted)",
+     "result": "Nominal claim of quadratic speed-up for symmetric ergodic chains; hitting-time form reported by secondary sources",
+     "status": "Provided; full text not consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "M. Szegedy, QIP 2005 talk abstract (same title)",
+     "identifier": "https://web.mit.edu/qip2005/talks/abs-szegedy.html",
+     "locator": "Abstract",
+     "result": "Statement of the nominal claim",
+     "status": "Consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "M. Szegedy, Spectra of Quantized Walks and a sqrt(delta*epsilon) rule",
+     "identifier": "arXiv:quant-ph/0401053",
+     "locator": "Abstract; Sec. 3 Def. 1; Sec. 6 Lemma 1; Sec. 7 Eq. 10; Sec. 8 Theorem 2, Lemmas 2-3; Sec. 9 Theorem 3, Corollary 1, Theorem 4",
+     "result": "Black-box model (p0, p1, p2); classical cost p0 + 1000(p1+p2)/(delta*epsilon); quantum O(p0 + (p1+p2)/sqrt(delta*epsilon)) with one-sided success >= 1/1000; applications (collision O(|X|^{2/3}), expander search)",
+     "status": "Consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S4",
+     "reference": "F. Magniez, A. Nayak, J. Roland, M. Santha, Search via quantum walk (STOC 2007, pp. 575-584)",
+     "identifier": "arXiv:quant-ph/0608026",
+     "locator": "Sec. 1.2 Prop. 1 and Search Algorithms 1-2; Sec. 1.3 Theorem 2 (Szegedy); Sec. 1.4-1.5 (detection vs finding); Sec. 2 Def. 1, Theorem 4",
+     "result": "Classical costs S + (1/epsilon)(U/delta + C) and S + (U+C)/(delta*epsilon); restatement of Szegedy detection S + (U+C)/sqrt(delta*epsilon); sqrt(HT) remark; detection-only limitation; quantum S, U, C definitions",
+     "status": "Consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S5",
+     "reference": "H. Krovi, F. Magniez, M. Ozols, J. Roland, Quantum walks can find a marked element on any graph, Algorithmica 74(2):851-907 (2016)",
+     "identifier": "arXiv:1002.2419",
+     "locator": "Abstract",
+     "result": "Finding (not only detecting) in O(sqrt(HT)) for reversible chains (single marked vertex)",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S6",
+     "reference": "Own derivation: Omega(1/epsilon) classical IsMarked lower bound for a random marked set; resampling cost (p0+p2)/epsilon; regime algebra R1/R2",
+     "identifier": null,
+     "locator": "comparisons[1], costs.classical",
+     "result": "Task-wide L_C and the U_C of resampling",
+     "status": "Own derivation"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end costs",
+     "reason": "Coherent update, stationary-state preparation and marking oracle are abstract subroutines with costs assumed equal to classical ones",
+     "evidence_needed": "Gate-level implementations (including uncomputation of garbage) for a concrete chain family, with their costs on the reference machine"
+    },
+    {
+     "field": "Task-wide classical lower bound for general (P, delta, epsilon)",
+     "reason": "Only walk-based procedure costs and an own-derived Omega(1/epsilon) check bound are available",
+     "evidence_needed": "Classical lower bounds in the black-box model, or family-specific bounds (e.g. element distinctness Omega(N) queries)"
+    },
+    {
+     "field": "Speedup ceiling",
+     "reason": "No quantum lower bound for the generic detection model was consulted",
+     "evidence_needed": "Quantum lower bound in the setup/update/check model (e.g. Omega(1/sqrt(epsilon)) checks via BBBV for the Grover case)"
+    },
+    {
+     "field": "FOCS 2004 hitting-time theorem",
+     "reason": "Full text of doi:10.1109/FOCS.2004.53 not accessible; only the abstract and secondary restatements were consulted",
+     "evidence_needed": "Exact theorem statement and locator for the O(sqrt(HT)) detection bound and its conditions"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V61-1",
+   "field": "Instances",
+   "change": "Restrict to complete graph / expanders with delta = Theta(1) (Grover-type search, source Theorem 4)",
+   "expected_effect": "Classical Theta(1/epsilon) is task-wide (check lower bound), quantum Theta(1/sqrt(epsilon)) with a BBBV quantum lower bound; could support an Established quadratic advantage in the query model"
+  },
+  {
+   "based_on": "V61-1",
+   "field": "Instances",
+   "change": "Johnson-graph instance for element distinctness/collision (source Theorem 3, Corollary 1) under a coherent query oracle",
+   "expected_effect": "Quantum O(N^{2/3}) queries against the classical randomized Theta(N) query complexity; task-wide polynomial query separation (g = 1/3) once classical lower-bound sources are verified"
+  },
+  {
+   "based_on": "V61-1",
+   "field": "Input",
+   "change": "Element distinctness with explicit data in classical memory instead of a coherent oracle",
+   "expected_effect": "Common-witness sensitivity gives L_in = Omega(N) (Prop. 2) against classical O(N log N) sorting or O(N) hashing; bounded or polylogarithmic ceiling (shared-interface bottleneck)"
+  },
+  {
+   "based_on": "V61-1",
+   "field": "Output",
+   "change": "Find a marked element instead of detecting (MNRS 2007; Krovi et al. 2016; later finding results)",
+   "expected_effect": "Quantum costs change (extra log factors or extended hitting time HT+); classical walk costs unchanged; needs separate source verification"
+  },
+  {
+   "based_on": "V61-1",
+   "field": "Instances",
+   "change": "Hitting-time parameterization of the FOCS version: quantum O(sqrt(HT)) walk steps versus classical hitting time HT",
+   "expected_effect": "The classical bounded-error walk cost can be below the expected HT, so a lower bound on the classical walk is required before any procedure-relative certificate"
+  },
+  {
+   "based_on": "V61-1",
+   "field": "Resource",
+   "change": "End-to-end gate/logical work with explicit implementations of the coherent update and setup",
+   "expected_effect": "Coherent update and clean state preparation may exceed classical sampling costs; the quadratic query type could shrink or be lost end to end (route-specific interface/overhead)"
+  },
+  {
+   "based_on": "V61-1",
+   "field": "Route",
+   "change": "Amplitude amplification over setup plus check (quantum cost O((p0+p2)/sqrt(epsilon))) instead of the walk",
+   "expected_effect": "Better quantum route when setup is cheap or delta < epsilon; changes the regime boundary of the advantage"
+  }
+ ]
+}

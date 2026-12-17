@@ -1,0 +1,32 @@
+{
+  "title": "Quantum-advantage assessment prompt: frozen prompt, scripts and study",
+  "upload_type": "software",
+  "version": "1.0.0",
+  "description": "<p>A prompt that writes the end-to-end cost model and assessment framework of the article <em>An End-to-End Cost Model and Evidence Framework for Quantum Advantage</em> as instructions for a language-model agent, with the scripts that run it and the complete study that applied the frozen prompt to the 96 entries of the Quantum Algorithm Zoo and to the 100 records of the authors' manual audit (inputs, every session result, manifests, analysis, prompt versions and SHA-256 hashes).</p><p>The prompt, schema, audit workbook and study results are licensed under CC BY 4.0; the code in scripts/ under the MIT License. The text of the Quantum Algorithm Zoo is not included: scripts/build_zoo_entries.py rebuilds the frozen Zoo inputs from an Internet Archive capture and checks their SHA-256.</p><p>Supported by the project Serverless4HPC (Grant PID2023-152804OB-I00), funded by MICIU/AEI/10.13039/501100011033 and by the European Regional Development Fund (ERDF/EU).</p>",
+  "creators": [
+    {
+      "name": "Herrero Gómez, Pablo",
+      "affiliation": "Universidad de Alicante"
+    },
+    {
+      "name": "Jimeno Morenilla, Antonio",
+      "affiliation": "Universidad de Alicante"
+    },
+    {
+      "name": "Pujol-López, Francisco",
+      "affiliation": "Universidad de Alicante"
+    },
+    {
+      "name": "Mora, Higinio",
+      "affiliation": "Universidad de Alicante"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": [
+    "quantum advantage",
+    "end-to-end cost model",
+    "quantum algorithms",
+    "computational complexity",
+    "language-model agent"
+  ]
+}

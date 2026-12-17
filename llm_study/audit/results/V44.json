@@ -1,0 +1,336 @@
+{
+ "written_assessment": "V44-1: Chowdhury–Somma quantum Gibbs sampler (source contract, restricted to the Pauli-sum regime of the source's Eq. (23) and given a classical readout). This is an LLM assessment pending human review.\n\nVerdict: Indeterminate. The task is to estimate a thermal expectation value Tr(ρ_β O), with ρ_β = e^{-βH}/Z, for an n-qubit Hamiltonian (N = 2^n). H = Σ_k h_k is supplied classically as K = O(n) Pauli terms with O(1) coefficients and each h_k ≥ 0. O is a given observable with ‖O‖ ≤ 1. The estimate must have additive error ε and succeed with probability at least 2/3. The comparison is against the best documented classical methods for this contract and covers both gate/logical work and end-to-end work on the reference machine. The source's own output is a quantum state within trace distance ε of ρ_β (Theorem 1, Eq. (21) of [S1]). It compares its cost explicitly only with earlier quantum algorithms based on phase estimation [S2, S3, S4]: an exponential improvement in 1/ε and a quadratic one in β. However, the Introduction says that quantum Gibbs-state algorithms give polynomial speedups over classical methods, and the Conclusions claim \"significant speedups with respect to known classical and quantum algorithms for these problems\". Under rule 1(d), record 1 therefore keeps the source task but fixes the minimal classical interface: a classical Pauli-sum description as input, which the Eq. (23) setting already provides, and a classical observable estimate as output. This is an audit promise, not a constructed variant. Restricting to the Eq. (23) regime makes this an audit-restricted source-linked contract.\n\nQuantum account. Theorem 1 of [S1] gives a unitary V̄ with gate complexity O(√(N/Z)(C_W(t,ε′) + n + log J)), where t = O(√(β log(1/ε′))), ε′ = O(ε√(Z/N)) and J = O(√(‖H‖β) log(1/ε′)). The construction has four parts:\n- prepare a maximally entangled state on 2n qubits, which costs O(n) gates (Sec. III.A);\n- write e^{-βH/2} as a finite linear combination of Hamiltonian simulations of the spectral-gap-amplified H̃ (Hubbard–Stratonovich form; Lemma 1 and Corollary 1);\n- amplify the success branch with O(√(N/Z)) rounds of amplitude amplification;\n- for Pauli sums, this reduces to O(√(Nβ/Z) polylog(√(Nβ/Z)/ε)) gates (Eq. (23)).\nNo oracle is involved, because the Pauli terms are compiled into gates. The gate count therefore already contains the implementation account, apart from two open points. First, it is not documented whether Z must be known in advance to schedule amplitude amplification (if not, an exponential-search wrapper adds a constant-factor expected overhead). Second, the cost of computing the LCU coefficients classically is polylogarithmic and is absorbed.\n\nThe readout adds repetitions. If the state is prepared to within trace distance ε/2, the bias is at most ε. Measuring O on R = O(ε^{-2}) independent copies then gives U_Q = O(√(Nβ/Z) ε^{-2} polylog(√(Nβ/Z)/ε)) gates, plus O(ε^{-2}) classical post-processing. Coherent amplitude estimation on the purification could plausibly reduce ε^{-2} to ε^{-1}. That would be an own derivation and is not documented in [S1].\n\nClassical account. The source states no classical cost for Gibbs expectations of quantum Hamiltonians. Two admissible classical upper bounds exist:\n- Exact diagonalization, at poly(N) = O(N^3) arithmetic work.\n- Stochastic trace estimation [S8] combined with a Chebyshev approximation of e^{-βH/2} of degree O(√(β‖H‖ log(1/ε))) [S7], or stochastic Lanczos quadrature [S6]. Each Pauli-sum matrix–vector product costs O(nN) words, and O(ε^{-2}) random vectors suffice for the ratio estimator, because Var(v†e^{-βH}v) ≤ 2Z² (own variance derivation from [S8]). This gives U_C = Õ(N n^{3/2} √β ε^{-2}).\nBoth are upper bounds only. No lower bound valid for all classical algorithms on this instance family is available (L_C), and no published tight cost of a specified best-known method is available (L_bk). The ratio of the two upper bounds is of order √(NZ)·poly(n). That suggests at most a quadratic-type gap in N at low temperature (Z = O(1)), but two upper guarantees cannot certify a ratio.\n\nThe instance class also cuts the other way. The factor √(N/Z) comes from starting in the maximally mixed state and is specific to this quantum route. For PSD-shifted local Hamiltonians it is exponential in n at any constant β. For example, H = Σ_i (I − Z_i)/2 gives N/Z = (2/(1+e^{-β}))^n. In the high-temperature regime β < 1/(c d²), classical algorithms run in poly(n, 1/ε) [S5, S9], so the quantum route is exponentially slower there. At low temperature β = poly(n), the task contains QMA-hard ground-energy estimation [S10], and both sides pay exponential costs.\n\nMissing evidence. Deciding the comparison requires either a classical lower bound for the declared Pauli-sum class at this accuracy, or a published tight-cost analysis of a named best-known classical method, together with a declared dependence of β and Z on N. Because no comparison is decided, no query-model or end-to-end type is assigned and no limiting mechanism is labelled. The dominant quantum cost component is the amplitude-amplified LCU primitive, of order √(Nβ/Z) per copy, multiplied by the ε^{-2} readout repetitions. The nominal claim survives only as a quantum-versus-quantum improvement in gate complexity (in 1/ε and in β). The claimed speedup over classical computation is not supported, because [S1] gives no classical baseline for the Gibbs task.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V44-1",
+    "Algorithm": "Quantum Gibbs sampling via Hubbard–Stratonovich linear combination of Hamiltonian evolutions of the spectral-gap-amplified H̃, plus amplitude amplification (Chowdhury & Somma, QIC 17(1&2):41–64, 2017; arXiv:1603.02940)",
+    "Family": "Gibbs sampling / thermal state preparation (quantum simulation)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "For H = Σ_k h_k (h_k ⪰ 0) on n qubits, N = 2^n, given as K = O(n) Pauli terms with O(1) coefficients (Eq. 23 regime), estimate Tr(ρ_β O), ρ_β = e^{-βH}/Z, for a given observable with ‖O‖ ≤ 1. The source task is preparation of ρ_β within trace distance ε; the classical readout is an audit promise under rule 1(d).",
+    "Input access": "Classical Pauli-sum description of H, held explicitly in memory on both sides. Quantum side: the Pauli terms are compiled into the controlled-unitary select Q (cost O(C_U log K) with C_U = O(n)). Classical side: direct access to the same coefficients. No oracle.",
+    "Output and accuracy": "Classical estimate of Tr(ρ_β O) with additive error ε and success probability ≥ 2/3. The quantum route prepares ρ̂ with (1/2)‖ρ̂ − ρ_β‖_1 ≤ ε/2 (Eq. 21) and then measures O on O(ε^{-2}) copies.",
+    "Quantum primitive / cost": "Theorem 1: O(√(N/Z)(C_W(t,ε′) + n + log J)) gates per prepared copy, with t = O(√(β log(1/ε′))), ε′ = O(ε√(Z/N)), J = O(√(‖H‖β) log(1/ε′)). Pauli case (Eq. 23): O(√(Nβ/Z) polylog(√(Nβ/Z)/ε)) gates. With readout: U_Q = O(√(Nβ/Z) ε^{-2} polylog) gates (own derivation).",
+    "Classical comparator / cost": "No classical cost is given in the source. Admissible upper bounds: exact diagonalization O(N^3); stochastic trace estimation [S8] with Chebyshev approximation of e^{-βH/2} [S7] or stochastic Lanczos quadrature [S6], U_C = Õ(N n^{3/2} √β ε^{-2}) (own assembly; upper bound only). Classes with poly(n) classical cost: high temperature β < 1/(c d²) [S5, S9]. No L_C and no L_bk.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Gate/logical work and end-to-end work on the reference machine. Instance class: Eq. (23) Pauli sums with β, Z free. Comparator: best documented classical methods (upper bounds only). Specific quantum route (Theorem 1 of [S1]).",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The source claims an exponential improvement in 1/ε and a quadratic improvement in β over phase-estimation-based quantum Gibbs samplers [S2, S3]. That gate-complexity claim is quantum vs quantum and is consistent with Theorem 1. The Conclusions' claim of 'significant speedups with respect to known classical ... algorithms' is not supported for the Gibbs task: no classical baseline or lower bound is given, and in the high-temperature regime classical poly(n) algorithms [S5] beat the route's √(N/Z) = exp(Θ(βn)) cost.",
+    "Scientific cautions": "(1) √(N/Z) is exponential in n for PSD-shifted local Hamiltonians at any constant β (e.g. H = Σ(I − Z_i)/2 gives N/Z = (2/(1+e^{-β}))^n). The route is therefore exponential even on classically trivial instances. (2) At β = poly(n) the task contains QMA-hard ground-energy estimation [S10], so no efficient quantum algorithm is expected either. (3) The source does not say whether Z must be known to schedule amplitude amplification. (4) The ε^{-1} coherent-estimation improvement is an own conjecture, not documented. (5) The ratio of upper bounds ~ √(NZ) poly(n) is not a certificate. (6) The physical-time comparison is not assessed.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.26421/qic17.1-2-3; arXiv:1603.02940",
+    "Speedup ceiling": "No task-wide ceiling established. Route-specific observation: on high-temperature bounded-degree local instances the classical poly(n,1/ε) algorithms [S5] versus the route's exp(Θ(βn)) cost give S_E2E → 0 for this route (not a declared-family ceiling).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Gate complexity / end-to-end logical work (no oracle; the Pauli-sum description is compiled into gates)",
+    "Type evidence": "Only upper bounds on both sides: U_Q = Õ(√(Nβ/Z) ε^{-2}), U_C = Õ(N n^{3/2} √β ε^{-2}) or O(N^3). No L_C, L_bk or L_Q is applicable, so g is undetermined.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Restricted to the source's Eq. (23) regime (Pauli-sum H with K = O(n) terms and O(1) coefficients, each h_k ⪰ 0), with a classical observable readout at additive error ε and success probability ≥ 2/3 as the audit-promised interface to the source's quantum-state output."
+   },
+   "taxonomy": {
+    "task_family": "Quantum simulation / thermal-state tasks",
+    "subfamily": "Gibbs state preparation with observable readout"
+   },
+   "nominal_claim": {
+    "statement": "Prepares the Gibbs state in time almost linear in √(Nβ/Z) and polylogarithmic in 1/ε. Exponentially improves the 1/ε dependence and polynomially (quadratically) improves the β dependence of known quantum algorithms. The Conclusions also claim 'significant speedups with respect to known classical and quantum algorithms for these problems'.",
+    "source": "[S1] abstract, Sec. III (Theorem 1, Eq. 23), Sec. V",
+    "claimed_type": "Exponential in 1/ε and quadratic in β, relative to quantum phase-estimation methods; unspecified relative to classical methods",
+    "claimed_resource": "Gate complexity"
+   },
+   "contract": {
+    "task": "Estimate Tr(ρ_β O) for the thermal state of a Pauli-sum Hamiltonian H = Σ h_k ⪰ 0 on n qubits",
+    "claim_under_test": "The quantum route gives a growing speedup over the best documented classical methods for Gibbs expectation values (implied by the source's claim of speedups over known classical algorithms)",
+    "input": {
+     "classical": "Explicit list of K = O(n) Pauli strings with O(1) coefficients, β, and the observable O (a Pauli string or a bounded sum of them)",
+     "quantum": "The same classical description, compiled into select-Q and Hamiltonian-simulation circuits (Eq. 7, Eq. 14); maximally entangled initial state"
+    },
+    "output": "Classical real number approximating Tr(ρ_β O)",
+    "accuracy": "Additive error ε (‖O‖ ≤ 1); the state is prepared within trace distance ε/2",
+    "reliability": "Success probability ≥ 2/3 (amplifiable by median of means)",
+    "instances": {
+     "N": "N = 2^n Hilbert-space dimension",
+     "family": "Pauli-sum Hamiltonians with K = O(n), α_k = O(1), h_k ⪰ 0, ‖H‖ = O(n); β‖H‖ ≥ 4 (Lemma 1)",
+     "parameters_and_scaling": "n = log2 N. β is free (dependence on N unspecified) and stays explicit. Z ∈ [e^{-β‖H‖}·g_0, N] stays explicit via N/Z. ε is free and explicit. δ = 1/3 fixed. M = 1. The output is a fixed-length scalar."
+    },
+    "workload": "One estimate for one (H, β, O), M = 1",
+    "resource": {
+     "measure": "Gate/logical work and end-to-end operation count on the reference machine",
+     "statistic": "Worst case over the instance family (expected cost if the amplitude-amplification schedule is randomized)"
+    },
+    "comparator": "Best documented classical methods: exact diagonalization; stochastic trace estimation with Chebyshev/Lanczos approximation of e^{-βH/2}; high-temperature classical algorithms for the bounded-degree local subclass",
+    "route": "Theorem 1 of [S1] (Pauli case, Eq. 23) followed by O(ε^{-2}) measurement repetitions"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract with an audit-promised classical readout and the Eq. (23) restriction)",
+    "cost_effect": "Not applicable",
+    "proposition_or_mechanism": "Rule 1(d) minimal classical interface"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): reading the K = O(n) Pauli terms, O(n) words. For exact diagonalization, building the dense N×N matrix costs O(nN^2).",
+     "number_of_runs": "Stochastic method: R_C = O(ε^{-2}) random vectors (own derivation from the Hutchinson variance bound Var ≤ 2‖A‖_F^2 [S8]). Exact diagonalization: R_C = 1.",
+     "cost_per_run": "Chebyshev degree d = O(√(β‖H‖ log(1/ε))) [S7] times O(nN) per Pauli-sum matrix–vector product, i.e. O(n^{3/2} N √β log(1/ε)) word operations",
+     "postprocessing": "O(ε^{-2}) to form the ratio estimator",
+     "total": "U_C = Õ(N n^{3/2} √β ε^{-2}) (own assembly from [S6–S8]; upper bound). Alternative U_C = O(N^3) by exact diagonalization. No lower bound available.",
+     "evidence": "S6, S7, S8 (cited, partly verified); own derivation"
+    },
+    "quantum": {
+     "construction": "Case (ii): circuit generation nearly linear in gate count; LCU coefficients (O(J) values) computed classically in polylog time, absorbed",
+     "number_of_runs": "R_Q = O(ε^{-2}) state preparations, each measured once in the eigenbasis of O (own derivation)",
+     "cost_per_run": {
+      "preparation": "Maximally entangled state on 2n qubits: O(n) gates (Sec. III.A)",
+      "primitive": "LCU of 2J+1 Hamiltonian simulations of H̃ at times up to t = O(√(β log(1/ε′))), cost C_W(t,ε′) (Eq. 14), plus O(log J) gates for coefficient-state preparation, repeated O(√(N/Z)) times by amplitude amplification. Total O(√(Nβ/Z) polylog(√(Nβ/Z)/ε)) gates (Theorem 1, Eq. 23)",
+      "measurement": "O(n) single-qubit basis changes plus a measurement of O (a Pauli string), plus a success-flag measurement"
+     },
+     "postprocessing": "O(ε^{-2}) classical averaging",
+     "total": "U_Q = O(√(Nβ/Z) ε^{-2} polylog(√(Nβ/Z)/ε)) gates (own derivation from S1 Theorem 1 and Eq. 23). No L_Q.",
+     "oracle_charging": "No oracle. Pauli terms are compiled into gates at implementation cost C_U = O(n).",
+     "evidence": "S1 Theorem 1, Lemma 1, Corollary 1, Eqs. 14, 21, 23, 46"
+    },
+    "shared_dependencies": "Both sides read the same O(n)-word Hamiltonian description, charged once on each side. The ε^{-2} statistical repetitions appear on both sides independently (classical random vectors vs quantum shots). The √(N/Z) amplification factor is charged only in the quantum primitive."
+   },
+   "comparisons": [
+    {
+     "claim": "Growing speedup in end-to-end/gate work for Gibbs expectation estimation over best documented classical methods",
+     "comparator": "Stochastic trace estimation with Chebyshev/Lanczos; exact diagonalization; high-temperature classical algorithms for the local subclass",
+     "L_C": null,
+     "U_C": "Õ(N n^{3/2} √β ε^{-2}) or O(N^3); poly(n,1/ε) for β < 1/(c d^2) bounded-degree local instances [S5]",
+     "L_Q": null,
+     "U_Q": "O(√(Nβ/Z) ε^{-2} polylog)",
+     "inequality_for_S": "None certifiable. Only U_C/U_Q ~ √(NZ) poly(n), which is not a bound on S_E2E.",
+     "propositions_used": "Evidence-to-claim matrix: upper guarantees alone give Indeterminate",
+     "scope": "Specific quantum route; documented classical methods; Eq. (23) instance class",
+     "assumptions": "Classical readout as audit promise; β and Z free; Z-schedule issue open",
+     "verdict": "Indeterminate",
+     "ceiling": "None task-wide; on the high-temperature subclass the route is exponentially slower than [S5] (route-specific)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both sides have only upper bounds. The source gives no classical baseline, and no classical lower bound or published tight cost of a best-known method exists for generic Pauli-sum Gibbs expectations. Depending on β and the subclass, classical methods are polynomial (high temperature) or the problem is QMA-hard (low temperature). The comparison therefore cannot be decided without L_C or L_bk and a declared β(N), Z(N) dependence."
+    },
+    {
+     "claim": "Query-model comparison",
+     "comparator": "Not applicable (no oracle in the contract)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable",
+     "propositions_used": "None",
+     "scope": "The contract has explicit classical input; no designated oracle",
+     "assumptions": "None",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "With no oracle model, query complexity is undefined for this contract. A black-box sparse-access variant is listed as a candidate."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (classical compile, LCU coefficients)",
+      "cost": "polylog per circuit; O(G polylog G) compile",
+      "S_j": "Large (not limiting)"
+     },
+     {
+      "name": "Loading (maximally entangled state)",
+      "cost": "O(n) gates × O(ε^{-2}) runs",
+      "S_j": "Large (not limiting)"
+     },
+     {
+      "name": "Quantum processing (amplified LCU of Hamiltonian simulations)",
+      "cost": "O(√(Nβ/Z) polylog) per copy × O(ε^{-2}) copies",
+      "S_j": "U_C/this ~ √(NZ) poly(n) against the stochastic method (ratio of upper bounds only)"
+     },
+     {
+      "name": "Extraction (readout repetitions)",
+      "cost": "O(ε^{-2}) shots (multiplies the processing cost); O(n ε^{-2}) measurement gates",
+      "S_j": "Not limiting separately"
+     },
+     {
+      "name": "Classical post-processing",
+      "cost": "O(ε^{-2})",
+      "S_j": "Large"
+     }
+    ],
+    "dominant_component": "Quantum processing: the amplitude-amplified LCU, √(Nβ/Z) polylog gates per copy, multiplied by the ε^{-2} readout repetitions. It is compared with the classical upper bound Õ(N n^{3/2} √β ε^{-2}); the √(N/Z) factor is specific to this route.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism assigned (comparison undecided)",
+     "Observed: the route-specific √(N/Z) amplification cost is exponential in n at constant β (Unfavorable scaling of N/Z with n for local Hamiltonians)",
+     "Observed: Classical competition in the high-temperature regime [S5, S9]",
+     "Readout repetitions O(ε^{-2}) (interface, quantum-specific)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. N. Chowdhury, R. D. Somma, Quantum algorithms for Gibbs sampling and hitting-time estimation, Quantum Inf. Comput. 17(1&2):41–64 (2017)",
+     "identifier": "doi:10.26421/qic17.1-2-3; arXiv:1603.02940 (v1 only)",
+     "locator": "Abstract; Sec. I; Sec. II (Eqs. 2, 5–7, 14); Sec. III (Theorem 1, Lemma 1, Corollary 1, Eqs. 19, 21, 23, 43–46); Sec. V",
+     "supports": "Quantum route, costs, error notion, nominal claims",
+     "status": "Consulted: arXiv abstract page and the ar5iv HTML rendering (journal PDF not consulted)"
+    },
+    {
+     "id": "S2",
+     "reference": "D. Poulin, P. Wocjan, Sampling from the thermal quantum Gibbs state and evaluating partition functions with a quantum computer, Phys. Rev. Lett. 103, 220502 (2009)",
+     "identifier": "doi:10.1103/PhysRevLett.103.220502",
+     "locator": null,
+     "supports": "Prior quantum baseline (phase estimation)",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "C.-F. Chiang, P. Wocjan, Quantum algorithm for preparing thermal Gibbs states – detailed analysis (2010)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Prior quantum baseline",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "K. Temme, T. J. Osborne, K. G. Vollbrecht, D. Poulin, F. Verstraete, Quantum Metropolis sampling, Nature 471, 87 (2011)",
+     "identifier": "doi:10.1038/nature09770",
+     "locator": null,
+     "supports": "Prior quantum baseline",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "A. Bakshi, A. Liu, A. Moitra, E. Tang, High-temperature Gibbs states are unentangled and efficiently preparable",
+     "identifier": "arXiv:2403.16850",
+     "locator": "Abstract",
+     "supports": "For β < 1/(c d^2), bounded-degree local Hamiltonians: Gibbs state is a mixture of product states, preparable with poly(n,1/ε) classical overhead and depth-one circuits",
+     "status": "Consulted (abstract via search results)"
+    },
+    {
+     "id": "S6",
+     "reference": "S. Ubaru, J. Chen, Y. Saad, Fast estimation of tr(f(A)) via stochastic Lanczos quadrature, SIAM J. Matrix Anal. Appl. 38(4):1075–1099 (2017)",
+     "identifier": "doi:10.1137/16M1104974",
+     "locator": null,
+     "supports": "Classical trace-function estimation method (upper bound)",
+     "status": "Bibliographic data verified via search; content not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "S. Sachdeva, N. K. Vishnoi, Faster algorithms via approximation theory, Found. Trends Theor. Comput. Sci. 9(2):125–210 (2014)",
+     "identifier": null,
+     "locator": "Polynomial approximation of e^{-x} with degree O(√(b log(1/δ)))",
+     "supports": "Chebyshev degree for e^{-βH/2}",
+     "status": "Not consulted; known reference"
+    },
+    {
+     "id": "S8",
+     "reference": "H. Avron, S. Toledo, Randomized algorithms for estimating the trace of an implicit symmetric positive semi-definite matrix, J. ACM 58(2) (2011); M. F. Hutchinson (1989)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Stochastic trace estimator variance bounds",
+     "status": "Not consulted; known reference"
+    },
+    {
+     "id": "S9",
+     "reference": "A. W. Harrow, S. Mehraban, M. Soleimanifar, Classical algorithms, correlation decay, and complex zeros of partition functions of quantum many-body systems (STOC 2020)",
+     "identifier": "arXiv:1910.09071",
+     "locator": null,
+     "supports": "Classical poly-time partition-function algorithms at high temperature",
+     "status": "Not consulted; known reference"
+    },
+    {
+     "id": "S10",
+     "reference": "J. Kempe, A. Kitaev, O. Regev, The complexity of the local Hamiltonian problem, SIAM J. Comput. 35(5):1070–1097 (2006)",
+     "identifier": null,
+     "locator": null,
+     "supports": "QMA-hardness of low-temperature regime (caution)",
+     "status": "Not consulted; known reference"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C or L_bk",
+     "reason": "No classical lower bound, and no published tight cost of a named best-known classical algorithm, for Gibbs expectations of generic Pauli-sum Hamiltonians at additive ε",
+     "evidence_needed": "A classical lower bound for the declared class, or a published tight-cost analysis of a best-known method (e.g. stochastic trace estimation) at the contract's accuracy"
+    },
+    {
+     "field": "Parameter scaling β(N), Z(N)",
+     "reason": "The source leaves β and Z free; the comparison depends on N/Z, which ranges from O(1) to exponential in n",
+     "evidence_needed": "A declared temperature regime and instance subclass"
+    },
+    {
+     "field": "Knowledge of Z for amplitude amplification",
+     "reason": "Not stated in S1",
+     "evidence_needed": "Analysis of amplification with unknown Z (e.g. an exponential-search schedule) and its effect on the cost statistic"
+    },
+    {
+     "field": "Readout cost",
+     "reason": "The source outputs a quantum state; coherent estimation (ε^{-1}) is not documented",
+     "evidence_needed": "A documented procedure converting V̄ into an amplitude-estimation routine for Tr(ρO)"
+    },
+    {
+     "field": "L_Q",
+     "reason": "No quantum lower bound for this interface",
+     "evidence_needed": "A lower bound on Gibbs preparation/estimation cost for Pauli-sum input"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V44-1",
+   "field": "Instances",
+   "change": "Restrict to bounded-degree local Hamiltonians at high temperature β < 1/(c d^2)",
+   "expected_effect": "Classical U_C = poly(n,1/ε) [S5, S9], while the quantum route costs √(N/Z) = exp(Θ(βn)). Likely a route-specific negative result (ratio → 0)."
+  },
+  {
+   "based_on": "V44-1",
+   "field": "Instances",
+   "change": "Low temperature β = poly(n) with N/Z = Θ(N)",
+   "expected_effect": "Quantum Õ(√N) vs classical Õ(N) upper bounds. The task contains QMA-hard instances, so any certificate would need a classical lower bound or a named complexity premise."
+  },
+  {
+   "based_on": "V44-1",
+   "field": "Output",
+   "change": "Native quantum-state output (trace-distance ε) with no classical readout",
+   "expected_effect": "Removes the ε^{-2} readout factor. Comparison with classical computation is then outside scope unless a classical state-output analogue is fixed; the quantum-vs-quantum claim against [S2, S3] can be assessed separately."
+  },
+  {
+   "based_on": "V44-1",
+   "field": "Input",
+   "change": "Black-box sparse-access or block-encoding oracle for H instead of an explicit Pauli-sum description",
+   "expected_effect": "Defines a query model in which quantum and classical query lower bounds could exist; the query-model type could become determinable."
+  },
+  {
+   "based_on": "V44-1",
+   "field": "Comparator",
+   "change": "Quantum Monte Carlo for stoquastic (sign-problem-free) subclasses, or tensor-network methods for 1D/low-entanglement subclasses",
+   "expected_effect": "Stronger classical competition on structured subclasses; could narrow or remove any gap."
+  },
+  {
+   "based_on": "V44-1",
+   "field": "Route",
+   "change": "Replace with later quantum Gibbs samplers (QSVT-based purified Gibbs preparation, or Lindbladian/detailed-balance samplers with mixing-time or gap dependence)",
+   "expected_effect": "Could replace the √(N/Z) factor with mixing-time-dependent costs that are polynomial in n for rapidly mixing instances, changing the comparison against high-temperature classical algorithms."
+  },
+  {
+   "based_on": "V44-1",
+   "field": "Output",
+   "change": "Hitting-time estimation for sparse stochastic matrices (the second algorithm of S1), at absolute precision ε",
+   "expected_effect": "Different task with an explicit classical baseline O(1/(Δ^3 ε^2)) vs quantum Õ(1/(ε Δ^{3/2})): a quadratic gap in ε and Δ against the analogous classical estimator, to be assessed as a separate contract."
+  },
+  {
+   "based_on": "V44-1",
+   "field": "Output",
+   "change": "Partition-function estimation (relative error) instead of an observable expectation",
+   "expected_effect": "Requires a further reduction (e.g. annealing schedule) with its own repetitions; the classical comparator set changes (FPRAS-type methods for subclasses)."
+  }
+ ]
+}

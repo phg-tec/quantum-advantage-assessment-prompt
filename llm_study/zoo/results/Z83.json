@@ -1,0 +1,339 @@
+{
+ "written_assessment": "Record Z83-1: Path in the Hypercube with an edge oracle (Ambainis, Balodis, Iraids, Kokainis, Prūsis and Vihrovs, SODA 2019, arXiv:1807.05209, Theorem 4). LLM assessment pending human review.\n\nVerdict: Advantage under a named hypothesis, of type (b), an unproven interface or hardware assumption. The task is to decide, with success probability at least 2/3, whether a subgraph G of the directed n-dimensional hypercube Q_n contains a monotone path from 0^n to 1^n. Both sides access G through an edge oracle P_edge, which the source states can be evaluated in poly(n) time. The comparator is classical dynamic programming at O(n·2^n) (source Table 1). The record follows the nominal claim, which is stated in running time. In that resource, the source's bound O*(1.817^n) (γ = 2^0.861483) holds only in the QRAM model. That model assumes polylogarithmic-cost superposition access to a classical dynamic-programming table of about γ^n words, which is filled by the classical preprocessing (S1, Section 2 'Model'; Section 3 and Section 3.1). The reference machine has no native QRAM. On it, a direct active-circuit lookup into a γ^n-word table costs Θ(γ^n) operations per access. The Grover layer over the middle level makes about √C(n,n/2) ≈ 2^{n/2} accesses. The evaluated route would therefore cost at least about 2^{(0.5+0.86)n}, which exceeds the classical 2^n. The end-to-end advantage, of Polynomial type with g = 1 − 0.8615 ≈ 0.1385 and degree k ≈ 1.161, is thus recorded only under the QRAM premise. Neither the source nor the follow-up papers consulted give a QRAM-free route below 2^n. Caroppo et al. (arXiv:2604.02233) and Dallant (arXiv:2607.12374) reduce the required QRAM to 1.315^n and 1.430^n respectively, but do not remove it.\n\nThe query model is unconditional. Glos, Kokainis, Mori and Vihrovs (MFCS 2021, arXiv:2104.14384, Section 3) show that the classical deterministic and randomized query complexity of the lattice-path problem is Θ̃((D+1)^n). The proof embeds OR over the edges between two adjacent weight levels; for D = 1 this gives L_C = Ω(|E_{n/2}|) = Ω(√n·2^n) queries for every classical procedure (own specialization of that argument). The edge-query count of Ambainis et al. is O*(γ^n) and does not depend on QRAM. The ratio L_C/U_Q = Ω̃((2/1.817)^n) therefore certifies a task-wide Polynomial query-model separation (Established advantage in queries). For the evaluated route, g ≈ 0.1385. The reason is that the route's classical preprocessing reads every edge below weight α_1 n ≈ 0.2845n, and C(n, α_1 n) = 2^{0.8615n}/poly(n) (own derivation). The same paper gives a quantum lower bound of Ω̃(2^{n/2}) queries (via BBBV). This caps any query-model speedup at Õ(2^{n/2}), i.e. g ≤ 1/2. The exact quantum query complexity of the problem lies between Ω̃(1.414^n) and O(1.784^n) (Dallant 2026); it remains open. Each black-box query costs at least one operation and P_edge costs poly(n). The classical end-to-end lower bound Ω̃(2^n) therefore carries over to every classical procedure restricted to black-box oracle access. The only missing piece of the end-to-end certificate is the cost of the quantum memory access.\n\nDiagnosis. In the QRAM model, the route's cost splits into two parts of the same order, Θ*(γ^n): the classical construction of the partial DP table, and the quantum recursive Grover layer. The cost that limits the end-to-end extension is the per-access cost of the QRAM table. It is a memory-access interface cost specific to the quantum route, not a cost the classical comparator also pays. So the Polynomial label of the Quantum Algorithm Zoo is confirmed unconditionally as a query-model type. In end-to-end work it holds only under the QRAM interface assumption. The source of the discrepancy is the interface cost. The Zoo describes O*(2^n) as only the 'fastest known' classical algorithm; in the oracle model it is optimal up to polynomial factors, so the query separation is stronger than the catalogue states. The Zoo's derived application claims are not assessed here. Some face stronger classical competition: for Treewidth there is a classical O*(1.735^n) algorithm, which the source itself cites, and for undirected TSP there is Björklund's O*(1.657^n·L) algorithm. These are listed as candidate variants. One further variant needs separate treatment: if G is supplied explicitly as n·2^{n−1} bits, Proposition 3 transfers the Ω̃(2^n) randomized query lower bound to every hybrid procedure. That would leave at most a polylogarithmic ceiling in the input size.\n\nSources consulted: S1 (full text via ar5iv), S2 (full text via ar5iv, Section 3 and Sections 5–6), and the abstracts of S3 and S4. The Zoo page was only partly readable, so the entry text supplied in the INPUT was used. BW02, BBBV97, Bellman/Held–Karp and Giovannetti–Lloyd–Maccone were seen only as citations.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z83-1",
+    "Algorithm": "Ambainis–Balodis–Iraids–Kokainis–Prūsis–Vihrovs quantum dynamic programming for Path in the Hypercube (Algorithm 1 / Theorem 4, k = 6 recursion levels, γ ≈ 1.816905), arXiv:1807.05209, SODA 2019",
+    "Family": "Quantum dynamic programming (Quantum Algorithm Zoo entry 'Quantum Dynamic Programming for path-in-the-hypercube')",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Decide whether a subgraph G of the directed hypercube Q_n (edges x→y flipping one 0 to 1) contains a path from 0^n to 1^n.",
+    "Input access": "Edge oracle P_edge(x→y) for G, evaluable in poly(n) time (S1 Sec. 3); classical: classical queries; quantum: coherent queries plus QRAM superposition access to a classically computed partial DP table of ~γ^n words (S1 Sec. 2 'Model').",
+    "Output and accuracy": "Decision bit (path exists or not); exact decision with bounded error, success probability ≥ 2/3 (S1 Table 1).",
+    "Quantum primitive / cost": "Classical DP over vertices of weight ≤ α_1 n (cost C(n,≤α_1 n)) + recursive Grover search over the middle level and intermediate layers A_i using QRAM table lookups; O*(1.817^n) time in QRAM model; O*(1.817^n) edge queries (S1 Thm 4, Sec. 3.1).",
+    "Classical comparator / cost": "Classical dynamic programming over all 2^n vertices, O(n·2^n) time (S1 Table 1); classical randomized query complexity Θ̃(2^n) for every classical procedure (S2 Sec. 3, OR embedding on a cut between weight levels).",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Task-wide in the edge-oracle query model (Established: L_C = Ω(√n·2^n) for all classical procedures vs U_Q = O*(1.817^n)); end-to-end on the reference machine only under premise (b): QRAM with polylog(n)-cost superposition reads of an ~1.817^n-word classically written table. Hypothesis-qualified end-to-end type Polynomial, g ≈ 0.1385, k ≈ 1.161. Worst-case instances, success probability 2/3, M = 1, N = 2^n.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "Zoo label 'Polynomial' (O*(1.817^n) vs O*(2^n) time) survives unconditionally as a query-model type (and the classical baseline is in fact query-optimal, Θ̃(2^n), stronger than 'fastest known'); as an end-to-end time claim it survives only under the QRAM interface assumption (interface cost). Minor numeric differences in derived application claims (Zoo TSP/FAS 1.729 vs paper 1.728; bandwidth 2.946 in Table 1 vs 2.945 in Theorem 6).",
+    "Scientific cautions": "(1) QRAM of exponential size (~γ^n words) is an unproven hardware/interface assumption; without it the active-lookup route costs ≳2^{(0.5+0.86)n} ≫ 2^n. (2) Exponential space for both procedures. (3) Classical lower bound is black-box; for white-box instantiations (explicit graphs in NP-hard problems) no classical lower bound exists and problem-specific classical algorithms can beat 1.817^n (e.g. Treewidth O*(1.735^n), cited by S1; undirected TSP Björklund O*(1.657^n·L)). (4) Quantum query lower bound only Ω̃(2^{n/2}); the true quantum complexity is open, later route improved to 1.784^n (S4). (5) O* hides poly(n) factors, including O(log n)-depth recursion error reduction; g computed from exponential parts only. (6) Polynomial routing over an exponentially large physical memory is part of the QRAM premise.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Query model (task-wide): S ≤ Õ(2^n)/Ω̃(2^{n/2}) = Õ(2^{n/2}), i.e. g ≤ 1/2 (S2 Sec. 3, BBBV-based lower bound). End-to-end on reference machine without QRAM (evaluated route, active lookup): S → 0. No task-wide end-to-end ceiling established.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query-model type: edge-oracle queries, worst case, bounded error; certified by L_C = Ω(√n·2^n) (all classical procedures) vs route cost Θ*(γ^n). End-to-end: reference-machine logical work; hypothesis-qualified only (QRAM premise).",
+    "Type evidence": "g_query(route) = 1 − log2(1.816905) = 1 − 0.861483 ≈ 0.1385, k = 1/0.861483 ≈ 1.161 (S1 Sec. 3.1 γ = 2^{0.861483}; S2 Sec. 3 classical Θ̃(2^n)); task-wide g_query ∈ [0.1385 (or ≈0.164 with S4's 1.784^n), 0.5]. End-to-end under QRAM premise: same g ≈ 0.1385 (hypothesis-qualified, not certified).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Decision problems on implicitly given exponential-size graphs (exact combinatorial search / dynamic programming)",
+    "subfamily": "Monotone reachability in the Boolean hypercube (Path in the Hypercube), decision output"
+   },
+   "nominal_claim": {
+    "statement": "Path-in-the-hypercube solved in O*(1.817^n) quantum time vs fastest known classical O*(2^n); applications to vertex ordering, bandwidth, TSP, feedback arc set, set cover.",
+    "source": "Quantum Algorithm Zoo entry 'Quantum Dynamic Programming for path-in-the-hypercube', citing [409] Ambainis et al., SODA 2019, arXiv:1807.05209",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Running time (QRAM model in the primary source)"
+   },
+   "contract": {
+    "task": "Decide whether directed-hypercube subgraph G ⊆ Q_n contains a 0^n→1^n path",
+    "claim_under_test": "Quantum running time O*(1.817^n) vs classical O*(2^n), asymptotic in n",
+    "input": {
+     "classical": "Classical query access to edge oracle P_edge (poly(n) cost per call); classical RAM",
+     "quantum": "Coherent edge oracle P_edge (poly(n) gates per call) plus QRAM superposition access to classically computed DP table (S1 Sec. 2); on the reference machine QRAM must be implemented or assumed"
+    },
+    "output": "Single decision bit",
+    "accuracy": "Exact decision",
+    "reliability": "Success probability ≥ 2/3 (amplifiable at O(log 1/δ) cost)",
+    "instances": {
+     "N": "N = 2^n hypercube vertices (n = dimension)",
+     "family": "All subgraphs of directed Q_n (worst case)",
+     "parameters_and_scaling": "n grows; N = 2^n; edges n·2^{n−1}; ε = 0 (exact); δ = 1/3 fixed; oracle cost poly(n) = polylog N; DP table size ~γ^n = N^{0.8615}; register width poly(n) plus QRAM of size ~N^{0.8615}"
+    },
+    "workload": "M = 1, one instance",
+    "resource": {
+     "measure": "Primary: end-to-end logical work (time) on reference machine; also edge-oracle query count",
+     "statistic": "Worst case over instances, bounded-error"
+    },
+    "comparator": "Classical dynamic programming O(n·2^n) (S1 Table 1), query-optimal up to poly(n) among all classical procedures (S2 Sec. 3)",
+    "route": "S1 Algorithm 1 with k = 6, α ≈ (0.28448, 0.28453, 0.28470, 0.28628, 0.29604, 0.34174), QRAM model"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable (no instance-dependent construction beyond reading oracle)",
+      "evidence": "S1"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic DP)",
+      "evidence": "S1 Sec. 1.1"
+     },
+     "cost_per_run": {
+      "expression": "O(n·2^n) operations including ≤ n·2^{n−1} oracle calls at poly(n) each → O*(2^n)",
+      "unit": "reference-machine operations; queries: ≤ n·2^{n−1}",
+      "conditions": "black-box edge oracle",
+      "evidence": "S1 Table 1 (source result); per-call cost poly(n) S1 Sec. 3"
+     },
+     "postprocessing": "0",
+     "total": {
+      "upper": "U_C = O*(2^n) work; O(n2^n) queries",
+      "lower": "L_C = Ω(|E_{⌊n/2⌋}|) = Ω(√n·2^n) queries for every classical randomized procedure (S2 Sec. 3, own specialization to D = 1); hence ≥ Ω̃(2^n) work for black-box procedures (each query ≥ 1 operation)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Classical DP table r(x) for all x with |x| ≤ α_1 n (and symmetric side), C(n,≤α_1 n) = 2^{0.8615n}/poly(n) operations and queries, plus writing ~γ^n words into QRAM",
+      "case": "(iii) data-dependent construction (memory initialization), charged once and reused across all Grover iterations",
+      "evidence": "S1 Sec. 3, 3.1; own evaluation H(0.28448) ≈ 0.8615"
+     },
+     "number_of_runs": {
+      "expression": "O(1) for success 2/3 (recursion-level error reduction inside O*)",
+      "evidence": "S1 Thm 4"
+     },
+     "cost_per_run": {
+      "preparation": "Uniform superposition over middle level / layer vertices: poly(n) gates per iteration",
+      "primitive": "Recursive Grover search: √C(n,n/2)·T_{k+1} with exponential part γ^n; oracle calls charged at implementation cost poly(n) each; QRAM table lookups charged at polylog cost under premise (b); without QRAM, active lookup Θ(γ^n) per access",
+      "measurement": "Measure one decision outcome per run; O(1)",
+      "expression": "O*(γ^n) under QRAM premise",
+      "evidence": "S1 Sec. 3.1"
+     },
+     "postprocessing": "O(1)",
+     "total": {
+      "upper": "U_Q = O*(1.817^n) logical work assuming QRAM; O*(1.817^n) edge queries unconditionally",
+      "lower": "Route: Ω*(γ^n) (preprocessing reads all low-weight edges in worst case, own derivation); task-wide quantum query lower bound Ω̃(2^{n/2}) (S2 Sec. 3 via BBBV97)",
+      "shared_dependencies": "Edge-oracle cost poly(n) appears once per call in both accounts; table construction counted once in construction, not again per lookup; QRAM access cost counted in primitive only"
+     }
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial speedup in edge-oracle queries",
+     "comparator": "All classical randomized query algorithms",
+     "L_C": "Ω(√n·2^n) queries (S2 Sec. 3)",
+     "U_C": "O(n·2^n) queries (DP, S1)",
+     "L_Q": "Ω̃(2^{n/2}) queries task-wide (S2 Sec. 3); route Ω*(γ^n)",
+     "U_Q": "O*(1.817^n) queries (S1 Thm 4)",
+     "inequality_for_S": "Ω̃((2/1.817)^n) ≤ S_query ≤ Õ(2^{n/2}); for the route S = Θ̃(2^n/γ^n)",
+     "propositions_used": [
+      "Evidence-to-claim matrix: L_C/U_Q lower ratio"
+     ],
+     "scope": "Task-wide classical lower bound in the black-box edge-oracle model; quantum route of S1",
+     "assumptions": "Black-box edge oracle; worst case; bounded error",
+     "verdict": "Established advantage",
+     "ceiling": "Õ(2^{n/2}) (g ≤ 1/2)",
+     "type": "Polynomial",
+     "g": "≈0.1385 for the route (task-wide g ∈ [0.1385, 0.5])",
+     "k": "≈1.161",
+     "justification": "S2 Sec. 3 proves classical randomized query complexity Θ̃((D+1)^n) via OR on |E_W| cut edges; for D = 1 this is Ω̃(2^n). S1's algorithm makes O*(1.817^n) queries irrespective of how the DP table is stored. The ratio diverges as 2^{0.1385n}, a polynomial speedup in the classical cost."
+    },
+    {
+     "claim": "Polynomial speedup in end-to-end running time (nominal claim)",
+     "comparator": "Classical DP O*(2^n); classical black-box lower bound Ω̃(2^n)",
+     "L_C": "Ω̃(2^n) operations for black-box classical procedures",
+     "U_C": "O*(2^n)",
+     "L_Q": "Route without QRAM (active lookup): ≥ 2^{n/2}·γ^n/poly(n) (own derivation); none task-wide",
+     "U_Q": "O*(1.817^n) only if QRAM access is polylog cost (premise b)",
+     "inequality_for_S": "Under QRAM premise: S ≥ Ω̃(2^n)/O*(γ^n) = Ω̃(1.1007^n); without premise, evaluated route S → 0",
+     "propositions_used": [
+      "Evidence-to-claim matrix",
+      "Active-lookup baseline for table access (step 4)"
+     ],
+     "scope": "Black-box oracle contract; reference machine with QRAM assumed",
+     "assumptions": "(b) QRAM with polylog-cost superposition reads of ~γ^n classically written words; P_edge poly(n) gates",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "No end-to-end ceiling for all procedures; route-specific S → 0 without QRAM",
+     "type": "Polynomial (hypothesis-qualified)",
+     "g": "≈0.1385 (hypothesis-qualified)",
+     "k": "≈1.161",
+     "justification": "The quantum end-to-end bound is proven only in the QRAM model (S1 Sec. 2). The reference machine charges table access through active circuits, Θ(γ^n) per lookup, which makes the route slower than classical. No QRAM-free route below 2^n was found (S3, S4 reduce but keep exponential QRAM). The favorable end-to-end result therefore rests on an unproven interface/hardware premise."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction: classical partial DP table and QRAM load",
+      "cost": "Θ*(2^{0.8615n})",
+      "S_j": "Θ̃(1.1007^n)"
+     },
+     {
+      "name": "Quantum processing: recursive Grover over layers incl. oracle calls",
+      "cost": "O*(2^{0.8615n})",
+      "S_j": "Ω̃(1.1007^n)"
+     },
+     {
+      "name": "QRAM table access per lookup",
+      "cost": "polylog per access under premise; Θ(γ^n) per access with active lookup → ≥ 2^{1.36n} total",
+      "S_j": "Ω̃(1.1007^n) under premise; → 0 without"
+     },
+     {
+      "name": "Measurement / classical post-processing",
+      "cost": "O(poly(n))",
+      "S_j": "Ω̃(2^n)"
+     }
+    ],
+    "dominant_component": "Construction and quantum processing balanced at Θ*(γ^n) under the QRAM premise; without QRAM the table-access component dominates and exceeds the classical cost",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Route-specific interface bottleneck (per-query memory access via QRAM) restricting end-to-end extension",
+     "Classical competition in white-box applications (candidate variants)"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Ambainis, K. Balodis, J. Iraids, M. Kokainis, K. Prūsis, J. Vihrovs, Quantum speedups for exponential-time dynamic programming algorithms, SODA 2019, pp. 1783–1793",
+     "identifier": "arXiv:1807.05209",
+     "locator": "Sec. 2 (Model: QRAM; Problems: query access); Sec. 3 Algorithm 1, Theorem 4; Sec. 3.1 (k = 6, γ ≈ 2^{0.861483}); Table 1; Sec. 1.1",
+     "result": "Quantum O*(1.817^n) bounded-error algorithm in QRAM model; classical DP O(n2^n); exponential space",
+     "status": "Provided and consulted (full text via ar5iv)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Glos, M. Kokainis, R. Mori, J. Vihrovs, Quantum speedups for dynamic programming on n-dimensional lattice graphs, MFCS 2021",
+     "identifier": "arXiv:2104.14384; doi:10.4230/LIPIcs.MFCS.2021.50",
+     "locator": "Sec. 3 (classical query complexity Θ̃((D+1)^n), quantum Ω̃(√((D+1)^n))); Sec. 5.3 (D = 1 recovers S1); Sec. 6 / Theorem 8 (QRAM model)",
+     "result": "Classical query lower bound Ω̃(2^n) and quantum query lower bound Ω̃(2^{n/2}) for hypercube path (D = 1 specialization)",
+     "status": "Consulted (full text via ar5iv, not provided)"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Caroppo, J. Vihrovs, D. Zajakina, A. Zajakins, Quantum Time-Space Tradeoffs for Exponential Dynamic Programming (ESA 2026)",
+     "identifier": "arXiv:2604.02233",
+     "locator": "Abstract",
+     "result": "Time–QRAM-space tradeoffs (e.g. TSP Õ(1.859^n) time with Õ(1.315^n) QRAM); QRAM not eliminated",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "J. Dallant, Quantum Space-Time Tradeoffs for TSP and Hypercube Path via Extremal Set Systems",
+     "identifier": "arXiv:2607.12374",
+     "locator": "Abstract",
+     "result": "Hypercube Path in 1.784^{n+o(n)} time with 1.430^{n+o(n)} QRAM space",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S5",
+     "reference": "Quantum Algorithm Zoo, entry 'Quantum Dynamic Programming for path-in-the-hypercube'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text as supplied in INPUT (web page only partially readable)",
+     "result": "Nominal claim: Polynomial",
+     "status": "Provided; page partially consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "H. Buhrman, R. de Wolf, Complexity measures and decision tree complexity: a survey (2002) [BW02]",
+     "identifier": null,
+     "locator": "Cited in S2 Sec. 3",
+     "result": "Classical Ω(N) randomized query bound for OR",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "C. Bennett, E. Bernstein, G. Brassard, U. Vazirani, Strengths and weaknesses of quantum computing (1997) [Ben+97]",
+     "identifier": null,
+     "locator": "Cited in S2 Sec. 3",
+     "result": "Quantum Ω(√N) lower bound for OR",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "V. Giovannetti, S. Lloyd, L. Maccone, Quantum random access memory (2008)",
+     "identifier": null,
+     "locator": "Cited in S1 Sec. 2",
+     "result": "QRAM model",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "R. Bellman (1962); M. Held, R. Karp (1962)",
+     "identifier": null,
+     "locator": "Cited in S1 Sec. 1, Table 1",
+     "result": "Classical DP O(n^2 2^n) for TSP",
+     "status": "Cited only, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum end-to-end cost without QRAM",
+     "reason": "S1 assumes QRAM; no QRAM-free route below 2^n found in S1–S4",
+     "evidence_needed": "A gate-level implementation of exponential-size table access with polylog cost (or a QRAM-free algorithm with time < 2^n), or a lower bound showing none exists on the reference machine"
+    },
+    {
+     "field": "Task-wide quantum query complexity",
+     "reason": "Only Ω̃(2^{n/2}) lower bound vs O(1.784^n) upper bound",
+     "evidence_needed": "Tighter quantum query lower bound for Path in the Hypercube"
+    },
+    {
+     "field": "Explicit constants and polynomial factors",
+     "reason": "Bounds are given in O* notation",
+     "evidence_needed": "Concrete poly(n) factors for finite-size crossover statements"
+    },
+    {
+     "field": "SODA DOI and Zoo section",
+     "reason": "Not verified from consulted pages",
+     "evidence_needed": "Publisher page for SODA 2019 chapter; full Zoo page"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z83-1",
+   "field": "Input",
+   "change": "Subgraph G supplied explicitly in classical memory as n·2^{n−1} edge bits instead of an oracle",
+   "expected_effect": "Proposition 3 transfers the Ω̃(2^n) randomized query lower bound (S2) to every hybrid procedure (L_in = Ω̃(2^n)); with U_C = O(n2^n) this gives a polylogarithmic ceiling in input size, i.e. no advantage beyond polylog (tier (iii) expected)."
+  },
+  {
+   "based_on": "Z83-1",
+   "field": "Input",
+   "change": "White-box edge predicate given as an explicit poly(n)-size description (e.g. a concrete NP-hard instance: vertex ordering, TSP, set cover) instead of a black-box oracle",
+   "expected_effect": "Black-box classical lower bound no longer applies; comparison falls back to best-known classical algorithms, likely Indeterminate or a best-known certificate only if a tight classical cost is documented."
+  },
+  {
+   "based_on": "Z83-1",
+   "field": "Comparator",
+   "change": "Problem-specific classical methods for applications: Treewidth/Minimum Fill-In O*(1.735^n) (cited in S1), undirected TSP Björklund O*(1.657^n·L), Set Cover O(1.227^{n+m})",
+   "expected_effect": "Classical competition: for Treewidth the classical bound beats quantum 1.817^n; for undirected TSP with small weights classical 1.657^n beats quantum 1.728^n."
+  },
+  {
+   "based_on": "Z83-1",
+   "field": "Route",
+   "change": "Dallant (arXiv:2607.12374) route: 1.784^{n+o(n)} time with 1.430^{n+o(n)} QRAM",
+   "expected_effect": "Improves query-model g to ≈1 − log2(1.784) ≈ 0.165; end-to-end still conditional on QRAM premise."
+  },
+  {
+   "based_on": "Z83-1",
+   "field": "Route",
+   "change": "Reference machine without QRAM (active-circuit table lookup) or reduced-QRAM tradeoffs (Caroppo et al., arXiv:2604.02233)",
+   "expected_effect": "With active lookup each table access costs Θ(table size), making the evaluated route slower than 2^n (route-specific negative, tier (i)); reduced-QRAM tradeoffs shrink but do not remove the premise."
+  },
+  {
+   "based_on": "Z83-1",
+   "field": "Resource",
+   "change": "Space (or space-time product) as the resource measure",
+   "expected_effect": "Both procedures use exponential space; quantum requires ~γ^n QRAM vs classical 2^n RAM; time-space product comparison changes the evaluation."
+  },
+  {
+   "based_on": "Z83-1",
+   "field": "Output",
+   "change": "Return an explicit 0^n→1^n path (certificate) instead of a decision bit",
+   "expected_effect": "Search-to-decision self-reduction or path reconstruction adds poly(n) factors on both sides; speedup type expected unchanged."
+  }
+ ]
+}

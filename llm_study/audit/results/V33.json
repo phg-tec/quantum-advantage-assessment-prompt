@@ -1,0 +1,380 @@
+{
+ "written_assessment": "Record V33-1 — Kerenidis–Prakash quantum interior-point method (QIPM) for dense semidefinite programs, source contract (LLM assessment pending human review).\n\nVerdict: Indeterminate. The task is to return a classical pair of n×n matrices (S, Y) that is ε-optimal (Tr(SY) ≤ ε) and ξ-approximately feasible, for a dense SDP with m = Θ(n²) constraints and normalized inputs (‖A^(k)‖₂, ‖B‖₂ ≤ 1). The classical comparator is the robust interior-point method of Huang, Jiang, Song, Tao and Zhang (arXiv:2101.08208), which costs Õ(m^ω) = Õ(n^{2ω}) ≈ n^{4.74} for m = Ω(n²) according to its abstract. That bound replaces the O(n⁶) and O(n^{6.5}) baselines quoted by the source. The resource is end-to-end logical work on the reference machine, with the source's QRAM running-time model kept as a secondary resource. In arXiv v1 (Abstract; Sec. 1.1; Thm 7.9), the source states a worst-case running time of Õ(n^{2.5} μ κ³ ξ⁻² log(1/ε)) for the relative-error guarantee. Here μ ≤ √2·n, κ bounds the condition numbers of the intermediate iterates and Newton systems, and the claim is a polynomial speedup \"when the intermediate matrices are well conditioned\", meaning Õ(n^{3.5}) against O(n⁶) or O(n^{6.5}). The source assumes that the matrices are already held in a QRAM data structure. Step 1(d) therefore fixes classical explicit input as an audit promise. The output (S, Y) is already classical because vector-state tomography (Thm 4.3) reads out every Newton direction. Both sides offer only upper guarantees, and the quantum guarantee itself is not established. For these reasons the comparison cannot be decided.\n\nHow the conditions enter the costs. In the source's own model (S1, Def. 1.1, Cor. 3.6, Sec. 7), each QRAM insertion costs O(log²) and each query has polylogarithmic cost. Each of the O(√n log(n/ε)) iterations involves the following:\n- an O(n^ω) classical computation of Y⁻¹ and νI − SY;\n- O(n²) QRAM updates;\n- tomography of a d = O(n² + m) = O(n²)-dimensional Newton direction at precision δ ≥ 2ξ/(γκ), which needs Õ(n²κ²/ξ²) runs of a quantum linear-system solver costing Õ(μκ) each.\n\nThis gives Õ(n^{ω+0.5} + n^{2.5}μκ³/ξ² log(1/ε)), or n³ in place of n^{2.5} for the absolute-error variant (γ = √T). The relative-error form requires ‖B⊕C‖_F ≥ √T. Charging the classical-input interface adds a data-dependent construction term (case iii): the route stores the full tensor of the A^(k), which for dense input means Θ̃(mn²) = Θ̃(n⁴) QRAM writes. That exceeds the source's worst-case quantum term of Õ(n^{3.5}κ³/ξ²) when κ and ξ are fixed. Even if the published bound holds and polylogarithmic QRAM access is granted, the end-to-end quantum upper bound is therefore Õ(n⁴ + n^{3.5}κ³ξ⁻² log(1/ε)). Since this route must pay Ω(n⁴) to load its data, its speedup over the Huang et al. bound is at most Õ(n^{2ω−4}) ≈ n^{0.74} (own derivation). This ceiling applies to this route only. It is not task-wide, because the common-witness sensitivity that Proposition 2 requires has not been verified for the ε-optimal, ξ-approximate output relation. If the QRAM premise is dropped, an active-circuit lookup over Θ(n⁴) stored words would cost polynomially per query, and the route would be worse than the classical method.\n\nWhy the result remains Indeterminate, and what would settle it. Four gaps remain.\n1. The quantum upper bound is disputed. Augustino, Nannicini, Terlaky and Zuluaga (Quantum 2023, arXiv:2112.06025, Sec. 1 and 4.1) report that the method \"may not converge when applied to SDOPs\". Their reasons are that the Newton solutions are not guaranteed to be symmetric, that the directions recovered by tomography are not orthogonal, and that the feasible-IPM analysis assumes exact Newton solves. In arXiv v1, the proof of the error-accumulation claim (Claim 7.8) is also deferred to a full version. The ACM TQC version (doi:10.1145/3406306) could not be accessed, so whether it resolves these points is unverified.\n2. κ is an instance-dependent quantity with no stated dependence on n or ε. Near optimality, interior-point iterates usually become ill-conditioned, and Dalzell et al. (PRX Quantum 2023) also identify conditioning and tomography as the dominant costs of QIPMs.\n3. Polylogarithmic QRAM access is an unproven hardware premise.\n4. No classical lower bound is available, and no published lower bound L_bk exists on the cost of the Huang et al. algorithm itself, so upper-versus-upper comparisons cannot certify a ratio.\n\nNo query-model or end-to-end speedup type is therefore certified. The nominal polynomial speedup of about n^{2.5} (n^{3.5} against n⁶) is reduced on every count. The updated classical baseline narrows it to n^{1.24} even in the source's own model. Charging the input interface narrows it further to a route ceiling of about n^{0.74}. And it is conditional on κ = O(1) and ξ = Θ(1), on the QRAM premise and on a repaired convergence proof. Several data would resolve the assessment:\n- a corrected convergence analysis of this route;\n- bounds on κ as a function of n and ε for a named instance family;\n- a costed QRAM implementation, or a classical-input loading account;\n- a classical lower bound, or a published L_bk for the best-known solver at the matched accuracy notion.\n\nCandidate variants are listed but not assessed: the LP specialization, the preloaded-QRAM input model, the corrected inexact-feasible QIPM route of Augustino et al., dequantized or first-order classical comparators, and an ε → 0 regime with growing κ.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V33-1",
+    "Algorithm": "Quantum interior-point method for SDPs (and LPs) of Kerenidis and Prakash (arXiv:1808.09266 v1; ACM TQC 1(1):1-32, 2020, doi:10.1145/3406306)",
+    "Family": "Optimization / quantum linear algebra (interior-point methods)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Dense SDP with n×n symmetric matrices and m = Θ(n²) constraints (min c^T x s.t. Σ x_k A^(k) ⪰ B, and dual), ‖A^(k)‖₂, ‖B‖₂ ≤ 1: return a classical ε-optimal, ξ-approximate primal-dual pair (S, Y).",
+    "Input access": "Audit promise (step 1(d)): explicit classical data (A^(k), B, c) in word-RAM memory, Θ(mn²) = Θ(n⁴) words for dense input; the quantum route builds the source's QRAM data structure (Def. 1.1, Cor. 3.6) from it and is assumed to query it at polylog cost (unproven hardware premise); the classical comparator reads the memory directly.",
+    "Output and accuracy": "Classical matrices (S, Y), positive definite, with Tr(SY) ≤ ε (ε-optimal, log(1/ε) dependence) and constraints satisfied up to ξ (ξ-approximate, ξ ≤ 0.01, relative-error form needs ‖B⊕C‖_F ≥ √T); success with high probability (1 − 1/poly(n) per step).",
+    "Quantum primitive / cost": "O(√n log(n/ε)) IPM iterations; per iteration O(n^ω) classical work for Y⁻¹ and νI − SY, O(n²) QRAM updates, and ℓ2 tomography of the (n²+m)-dimensional Newton direction to precision δ ≥ 2ξ/(γκ) using Õ(n²κ²/ξ²) runs of a block-encoded QLSA of cost Õ(μκ); total by the source Õ(n^{ω+0.5} log(n/ε) + n^{2.5}μκ³ξ⁻² log(1/ε)) (relative error) or n³ in place of n^{2.5} (absolute error), with μ ≤ √2·n; plus Θ̃(n⁴) QRAM construction under the classical-input interface. Correctness of the convergence analysis is disputed (Augustino et al. 2023).",
+    "Classical comparator / cost": "Robust IPM of Huang, Jiang, Song, Tao and Zhang (arXiv:2101.08208): Õ(m^ω) = Õ(n^{2ω}) ≈ n^{4.74} for m = Ω(n²) (upper bound for a selected algorithm, abstract-level verification; ε-dependence log(1/ε) not verified in the body). Also considered: Jiang–Kathuria–Lee–Padmanabhan–Song Õ(√n(mn² + m^ω + n^ω)) ≈ n^{5.24} (as cited in S2, S3), and the source's own baselines O(n⁶) and O(n^{6.5}). No classical lower bound and no published L_bk.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Specific quantum route (the KP QIPM) against the best documented classical IPM for dense SDPs with m = Θ(n²), in end-to-end logical work on the reference machine with explicit classical input. A secondary comparison is made in the source's preloaded-QRAM running-time model. Upper guarantees only. The quantum guarantee depends on κ (instance-dependent and unbounded), on fixed ξ, on polylog-cost QRAM, and on a convergence analysis disputed in the literature.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The source claims a polynomial speedup, Õ(n^{3.5}) against O(n⁶) or O(n^{6.5}) for well-conditioned SDPs. Neither a query-model nor an end-to-end speedup type is certified. The best documented classical bound is now Õ(n^{2ω}) ≈ n^{4.74} (classical baseline). The QRAM preload hides a Θ̃(n⁴) construction cost under explicit input (contract/interface), which reduces the route ceiling to about n^{0.74}. The claim requires κ = O(1) (varying parameter) and a convergence proof that Augustino et al. dispute.",
+    "Scientific cautions": "(1) Augustino et al. (S2, Sec. 1, 4.1) state that the KP method 'may not converge when applied to SDOPs': its Newton solutions are not guaranteed symmetric, its tomography-derived directions are not orthogonal, and the ξ feasibility tolerance differs from standard primal feasibility. (2) In arXiv v1 the proof of Claim 7.8 (summed tomography error) is deferred to a full version and relies on near-Gaussian error vectors; a union bound would add a √n factor. (3) κ is defined on intermediate iterates and Newton systems and is not bounded in n or ε; near-optimal IPM iterates typically become ill-conditioned (S2, S7). (4) The cost is quadratic in 1/ξ, against logarithmic accuracy dependence classically. (5) Polylogarithmic QRAM access to Θ(n⁴) stored words is an unproven hardware premise. (6) The ACM TQC version was not accessible; whether it differs from arXiv v1 is unverified. (7) Matching the classical outputs to KP's ξ-approximate notion is an own assumption.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1808.09266; doi:10.1145/3406306",
+    "Speedup ceiling": "Route-specific, own derivation, and conditional on the KP bound being valid: S_E2E ≤ Õ(n^{2ω}/n⁴) = Õ(n^{2ω−4}) ≈ n^{0.74} against the Huang et al. bound for dense explicit input. It follows from the route's Ω(mn²) = Ω(n⁴) QRAM construction. No task-wide ceiling is established, because common-witness sensitivity (Prop. 2) has not been verified.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the classical word-RAM with a quantum coprocessor (primary); source's QRAM running-time model (secondary)",
+    "Type evidence": "Only upper bounds are available: U_Q = Õ(n⁴ + n^{3.5}κ³ξ⁻² log(1/ε)), which is disputed and assumes QRAM, and U_C = Õ(n^{2ω}). There is no L_C, no L_bk and no valid L_Q beyond the route's own construction floor, so no g can be certified. At the upper-bound level, with κ and ξ constant, the exponent ratio would be at most about 0.74/4.74 ≈ 0.16 of the classical exponent. This figure is not a certificate.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None; m = Θ(n²) dense is the source's own regime, and the classical-input interface is an audit promise under step 1(d)."
+   },
+   "taxonomy": {
+    "task_family": "Optimization",
+    "subfamily": "Semidefinite/linear programming via interior-point methods with quantum linear-system solvers and tomography"
+   },
+   "nominal_claim": {
+    "statement": "Worst-case running time Õ(n^{2.5} ξ⁻² μ κ³ log(1/ε)) for SDPs and Õ(n^{1.5} ξ⁻² μ κ³ log(1/ε)) for LPs. When the intermediate matrices are well conditioned, this is a polynomial speedup over the best known classical SDP solvers and IPM-based LP solvers, which have worst-case running times of O(n⁶) and O(n^{3.5}) (Õ(n^{3.5}) against O(n^{6.5}) or O(n⁶) for SDPs; Õ(n²) against O(n^{3.5}) for LPs).",
+    "source": "Kerenidis & Prakash, arXiv:1808.09266 v1, Abstract and Sec. 1.1 (field 7 of the input: not specified; no catalogue entry)",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Worst-case running time in the QRAM data-structure model, conditional on well-conditioned intermediate matrices"
+   },
+   "contract": {
+    "task": "Approximately solve a dense SDP (n×n matrices, m = Θ(n²) constraints) by returning a classical primal-dual pair (S, Y).",
+    "claim_under_test": "Polynomial reduction of worst-case end-to-end work relative to the best classical SDP solver, for well-conditioned instances.",
+    "input": {
+     "classical": "Explicit A^(1..m), B ∈ R^{n×n}, c ∈ R^m in word-RAM memory (Θ(n⁴) words, dense)",
+     "quantum": "The same explicit memory; the route writes it into a QRAM data structure (O(log²) per entry, Def. 1.1) and queries the structure for block encodings and state preparation (Cor. 3.6, Thm 7.5), assuming polylog per-query cost"
+    },
+    "output": "Classical matrices (S, Y) obtained from tomographic readout of the Newton directions; no conversion is needed, because the classical comparator also outputs (S, Y).",
+    "accuracy": "Tr(SY) ≤ ε (log(1/ε) dependence) and ξ-approximate feasibility (solution of an SDP ξ-close to the original); ξ ≤ 0.01; relative-error form (γ = 1) requires ‖B⊕C‖_F ≥ √T",
+    "reliability": "With high probability (1 − 1/poly(n) per step; overall w.h.p. per Thm 7.9)",
+    "instances": {
+     "N": "n (matrix dimension); input size Θ(mn²) = Θ(n⁴) words",
+     "family": "Dense SDPs with m = Θ(n²), ‖A^(k)‖₂, ‖B‖₂ ≤ 1, strictly feasible start for the IPM",
+     "parameters_and_scaling": "m = Θ(n²) (source regime); ε free, entering log(1/ε); ξ fixed ≤ 0.01 (appears as ξ⁻²); μ ≤ √2·n worst case, possibly smaller; κ = instance-dependent bound on κ(Y⊕Y⁻¹) and κ(M₃M⁻¹), with no stated dependence on n or ε, kept explicit; T = O(√n log(n/ε)) iterations; tomography dimension d = O(n²); M = 1"
+    },
+    "workload": "One SDP instance (M = 1)",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (primary); source QRAM-model running time (secondary)",
+     "statistic": "Worst case over admissible instances at a given (n, ε, ξ, κ), with high-probability success"
+    },
+    "comparator": "Best documented classical method: Huang–Jiang–Song–Tao–Zhang robust IPM, Õ(m^ω) for m = Ω(n²)",
+    "route": "KP QIPM as in arXiv v1 Algorithm 1 / Thm 7.9 (relative-error version), with QRAM built from the explicit input"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable (input already in memory)",
+      "unit": "word-RAM operations",
+      "evidence": "Contract"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (randomized algorithm with high-probability or expected guarantee, not verified in detail)",
+      "evidence": "S3 abstract"
+     },
+     "cost_per_run": {
+      "expression": "Õ(m^ω log(1/ε)) = Õ(n^{2ω} log(1/ε)) ≈ n^{4.74} for m = Θ(n²), ω ≈ 2.37",
+      "unit": "arithmetic operations, polylog finite-precision overhead assumed",
+      "conditions": "m = Ω(n²); ε-accuracy of the robust IPM",
+      "direction": "Upper bound, selected implementation",
+      "evidence": "S3 (abstract: 'm^ω time' for m = Ω(n²)); the log(1/ε) factor and failure statistic were not verified in the body"
+     },
+     "alternatives": [
+      "JKLPS 2020: Õ(√n(mn² + m^ω + n^ω) log(1/ε)) ≈ n^{5.24}, upper bound (cited in S2, S3)",
+      "Source baselines: O(m³ + mn^ω + m²ns log(mn/ε)) ≈ O(n⁶), and the classical IPM O((n^{0.5}m³ + n^{2.5}m² + n^{3.5}m) log(1/ε)) ≈ O(n^{6.5}) (S1 Sec. 1)",
+      "Dequantized inexact-feasible IPM: Õ(n^{4.5}κ polylog(κ, 1/ε)) (S2 Sec. 1.2), which carries κ dependence",
+      "Arora–Kale MMW: O(mn² poly(Rr/ε)), a different error notion (S2 Sec. 1.1)"
+     ],
+     "postprocessing": {
+      "expression": "0",
+      "evidence": "Deterministic delivery of (S, Y) by the IPM"
+     },
+     "total": {
+      "expression": "U_C = Õ(n^{2ω} log(1/ε)) ≈ Õ(n^{4.74} log(1/ε))",
+      "lower_bound": "None published; Ω(n⁴) input reading would follow from Prop. 2 only if common-witness sensitivity were shown (not verified)",
+      "evidence": "S3"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Θ̃(mn²) = Θ̃(n⁴) QRAM writes of the tensor T = (A^(k)), plus B and c",
+      "case": "(iii) data-dependent construction from explicit data",
+      "unit": "word-RAM operations plus QRAM write operations at O(log²) each",
+      "conditions": "Dense explicit input; classical-input audit promise",
+      "evidence": "S1 Def. 1.1, Cor. 3.6 (QRAM insertion cost and tensor storage); own derivation of the total"
+     },
+     "number_of_runs": {
+      "expression": "T = O(√n log(n/ε)) IPM iterations; per iteration Õ(d/δ²) = Õ(n²κ²/ξ²) QLSA runs for tomography (δ ≥ 2ξ/(γκ)), with sample boosting for success probability 1 − 1/poly(n)",
+      "evidence": "S1 Sec. 4 (Thm 4.3), Sec. 7.3 (choice of δ), Thm 7.9"
+     },
+     "cost_per_run": {
+      "preparation": "Per QLSA run: state preparation and block encodings of M₁, M₂ through QRAM queries; charged at polylog cost under the QRAM premise (queries, not implementation; implementation unspecified). Per iteration: O(n²) QRAM updates of S, Y, Y⁻¹ and νI − SY.",
+      "primitive": "Per QLSA run: Õ(μκ) using a block encoding with normalisation μ(M₁)+μ(M₂)+μ(M₃) and condition factor κ(M₃M⁻¹); inner precision δ²/n³ enters only logarithmically. Per iteration: O(n^ω) classical computation of Y⁻¹ and νI − SY (charged as intra-run classical control).",
+      "measurement": "Per QLSA run: one computational-basis sample (plus controlled runs for sign estimation) feeding ℓ2 tomography; repeated Õ(n²κ²/ξ²) times per iteration",
+      "evidence": "S1 Algorithm 1, Thm 7.5, Cor. 7.7, Thm 4.3"
+     },
+     "postprocessing": {
+      "expression": "Tomographic reconstruction Õ(d/δ²) classical work per iteration, absorbed in the sample count; S and Y updates O(n²) per iteration",
+      "evidence": "S1 Sec. 4, Algorithm 1"
+     },
+     "total": {
+      "expression": "U_Q = Õ(n⁴ + n^{ω+0.5} log(n/ε) + n^{2.5}μκ³ξ⁻² log(1/ε)); with μ = O(n), U_Q = Õ(n⁴ + n^{3.5}κ³ξ⁻² log(1/ε)) (relative-error form; n³μ in place of n^{2.5}μ for the absolute-error form)",
+      "conditions": "QRAM with polylog access (hardware premise b); validity of S1's convergence analysis (disputed by S2); Claim 7.8 (proof deferred in v1); κ instance-dependent",
+      "route_lower_bound": "L_Q^route = Ω(mn²) = Ω(n⁴) for the construction of this route on dense explicit input (route-specific, not valid for all quantum procedures)",
+      "evidence": "S1 Thm 7.9, Sec. 7.3 remarks; own derivation for the n⁴ term"
+     },
+     "shared_dependencies": "The Θ(n⁴) input is read once by each procedure: the classical comparator's U_C already includes the reading, and the quantum account charges it once, inside construction. The QRAM construction is reused across all iterations and QLSA runs and is charged once. The per-iteration QRAM updates are charged once per iteration under preparation, not again under primitive. Classical Y⁻¹ computation is charged under primitive (intra-run control) only."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial reduction of end-to-end logical work for dense SDPs (m = Θ(n²)) with explicit classical input",
+     "comparator": "Huang–Jiang–Song–Tao–Zhang robust IPM (S3)",
+     "L_C": null,
+     "U_C": "Õ(n^{2ω} log(1/ε)) ≈ n^{4.74} (upper bound, selected algorithm)",
+     "L_Q": "Ω(n⁴) for this route only (QRAM construction)",
+     "U_Q": "Õ(n⁴ + n^{3.5}κ³ξ⁻² log(1/ε)); not established (convergence disputed, QRAM premise, κ unbounded)",
+     "inequality_for_S": "Route-specific: S_E2E ≤ U_C / L_Q^route = Õ(n^{2ω−4}) ≈ n^{0.74}. No lower ratio, because L_C and L_bk are missing.",
+     "propositions_used": [
+      "Proposition 1 (route-specific use of the construction floor only)",
+      "Proposition 2 considered but not applied (common-witness sensitivity unverified)"
+     ],
+     "scope": "KP route; dense explicit input; constant ξ; κ as an explicit parameter",
+     "assumptions": [
+      "Polylog-cost QRAM access (unproven hardware premise)",
+      "Validity of S1 Thm 7.9 (disputed in S2)",
+      "The classical IPM output satisfies KP's ξ-approximate accuracy notion (own assumption)"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "≈ n^{0.74} polylog (route-specific, conditional on the KP bound)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both sides have only upper bounds, and the quantum one depends on a disputed convergence analysis, an unbounded instance parameter κ and a QRAM premise. Upper-versus-upper comparisons cannot certify a ratio. The route's Ω(n⁴) loading cost against U_C = Õ(n^{2ω}) yields only a route-specific ceiling."
+    },
+    {
+     "claim": "Source-model claim: Õ(n^{3.5}κ³ξ⁻²) running time with preloaded QRAM against the best classical SDP solver",
+     "comparator": "Source baselines O(n⁶) or O(n^{6.5}); updated best documented Õ(n^{2ω}) (S3)",
+     "L_C": null,
+     "U_C": "Õ(n^{2ω}) ≈ n^{4.74}",
+     "L_Q": null,
+     "U_Q": "Õ(n^{ω+0.5} + n^{3.5}κ³ξ⁻² log(1/ε)) under QRAM (S1 Thm 7.9), disputed",
+     "inequality_for_S": "None certifiable. The upper-bound ratio n^{2ω−3.5} ≈ n^{1.24} at κ, ξ = O(1) is heuristic only.",
+     "propositions_used": [],
+     "scope": "QRAM running-time model, preloaded data",
+     "assumptions": [
+      "Preloaded QRAM with polylog access",
+      "κ = O(1), ξ = Θ(1)"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Even in the source's model, no classical lower bound or L_bk exists, κ has no stated scaling, and the convergence of the route is contested (S2). The nominal gap shrinks from n^{2.5} to about n^{1.24} with the updated classical baseline, but it is not certified."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "QRAM construction from explicit dense input",
+      "cost": "Θ̃(n⁴)",
+      "S_j": "Õ(n^{2ω−4}) ≈ n^{0.74} (relative to U_C)"
+     },
+     {
+      "name": "Classical per-iteration work (Y⁻¹, νI − SY) and QRAM updates",
+      "cost": "Õ(n^{ω+0.5} log(n/ε) + n^{2.5} log(n/ε))",
+      "S_j": "≈ n^{ω−0.5} ≈ n^{1.87}"
+     },
+     {
+      "name": "Quantum processing plus tomographic extraction (QLSA runs × samples)",
+      "cost": "Õ(n^{2.5}μκ³ξ⁻² log(1/ε)) ≤ Õ(n^{3.5}κ³ξ⁻² log(1/ε))",
+      "S_j": "≈ n^{2ω−3.5} ξ²/κ³ ≈ n^{1.24} ξ²/κ³"
+     }
+    ],
+    "dominant_component": "With κ and ξ constant and μ at its worst case, the QRAM construction (Θ̃(n⁴), compared with U_C ≈ n^{4.74}) dominates. If κ grows faster than n^{1/6} (κ³ > n^{0.5}), the tomography/QLSA component (extraction, with readout repetitions ∝ κ²/ξ²) dominates. Because the comparison is undecided, no type is assigned.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Unfavorable scaling: κ is unbounded and likely grows with n and 1/ε; the ξ⁻² accuracy dependence",
+     "Route-specific interface bottleneck: QRAM construction and per-query access (hardware premise), and tomographic readout repetitions Õ(n²κ²/ξ²) per iteration",
+     "Classical competition: the classical baseline improved from O(n⁶) to Õ(n^{2ω})",
+     "Correctness gap in the quantum route's convergence analysis (S2)"
+    ],
+    "nominal_discrepancy_source": "Varying parameter"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "I. Kerenidis, A. Prakash, A Quantum Interior Point Method for LPs and SDPs, arXiv:1808.09266 v1 (2018); ACM Trans. Quantum Comput. 1(1):1-32 (2020)",
+     "identifier": "arXiv:1808.09266; doi:10.1145/3406306",
+     "locator": "Abstract; Sec. 1, 1.1; Def. 1.1; Cor. 3.6; Thm 4.3; Thm 6.1; Algorithm 1; Thm 7.5; Cor. 7.7; Claim 7.8; Thm 7.9 (SDP); Thm 7.10 (LP); Sec. 7.3 remarks",
+     "result": "Quantum route, cost bounds, QRAM model, tomography cost, accuracy notions, cited classical baselines",
+     "status": "Provided; arXiv v1 consulted via ar5iv HTML. The ACM TQC version was provided but not accessible (HTTP 403), so differences between versions are unverified."
+    },
+    {
+     "id": "S2",
+     "reference": "B. Augustino, G. Nannicini, T. Terlaky, L. F. Zuluaga, Quantum Interior Point Methods for Semidefinite Optimization, Quantum 7, 1110 (2023)",
+     "identifier": "arXiv:2112.06025",
+     "locator": "Sec. 1, 1.1, 1.2, 2.1, 2.3, 4.1, 7.4",
+     "result": "Possible non-convergence of the KP method; critique of the ξ notion; κ as a Newton-system condition bound; corrected IF-QIPM Õ(n^{3.5}κ²/ε) QRAM accesses plus O(n^{4.5}) arithmetic; dequantized IF-IPM Õ(n^{4.5}κ); classical comparators JKLPS, cutting-plane and Arora–Kale",
+     "status": "Consulted (ar5iv HTML, first 100k characters)"
+    },
+    {
+     "id": "S3",
+     "reference": "B. Huang, S. Jiang, Z. Song, R. Tao, R. Zhang, Solving SDP Faster: A Robust IPM Framework and Efficient Implementation",
+     "identifier": "arXiv:2101.08208",
+     "locator": "Abstract",
+     "result": "Classical SDP solving in m^ω time for m = Ω(n²) (upper bound)",
+     "status": "Abstract consulted; body and venue not verified"
+    },
+    {
+     "id": "S4",
+     "reference": "S. Jiang, T. Kathuria, Y. T. Lee, S. Padmanabhan, Z. Song, A faster interior point method for semidefinite programming (FOCS 2020)",
+     "identifier": null,
+     "locator": "As cited in S2 Sec. 1.1 and the S3 abstract",
+     "result": "Õ(√n(mn² + m^ω + n^ω)) classical SDP bound",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "S5",
+     "reference": "M. B. Cohen, Y. T. Lee, Z. Song, Solving Linear Programs in the Current Matrix Multiplication Time, J. ACM 68(1), Art. 3 (2021)",
+     "identifier": "arXiv:1810.07896",
+     "locator": "Abstract (via search summary)",
+     "result": "Classical LP O*(n^ω log(n/δ)) (expected time) — for the LP candidate variant",
+     "status": "Abstract-level information from search results"
+    },
+    {
+     "id": "S6",
+     "reference": "J. van den Brand, A deterministic linear program solver in current matrix multiplication time",
+     "identifier": "arXiv:1910.11957",
+     "locator": "Abstract (via search summary)",
+     "result": "Deterministic version of the S5 bound",
+     "status": "Seen in search results only"
+    },
+    {
+     "id": "S7",
+     "reference": "A. M. Dalzell et al., End-to-end resource analysis for quantum interior point methods and portfolio optimization, PRX Quantum 4, 040325 (2023)",
+     "identifier": "arXiv:2211.12489",
+     "locator": "Abstract",
+     "result": "QIPM costs dominated by condition numbers and tomography; no asymptotic speedup conclusion; fundamental improvements required",
+     "status": "Abstract consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "Z. Song, R. Zhang, A Matrix Lee-Sidford Barrier and Faster Semidefinite Programming",
+     "identifier": "arXiv:2611.30757",
+     "locator": "Abstract",
+     "result": "Classical SDP (n^{ω+o(1)} + n²m^{3/2+o(1)}) polylog(1/ε) for m ≤ n — not applicable to the m = Θ(n²) regime",
+     "status": "Abstract consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "B. Huang, S. Jiang, Z. Song, R. Tao, R. Zhang, A Faster Quantum Algorithm for Semidefinite Programming via Robust IPM Framework",
+     "identifier": "arXiv:2207.11154",
+     "locator": null,
+     "result": "Later quantum SDP route (candidate variant)",
+     "status": "Seen in search results only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "U_Q (validity)",
+     "reason": "S2 reports that the KP method may not converge on SDPs (non-symmetric Newton solutions, non-orthogonal tomographic directions); arXiv v1 defers the proof of Claim 7.8",
+     "evidence_needed": "A corrected convergence and error-accumulation analysis for this route, or verification that the ACM TQC version resolves these issues"
+    },
+    {
+     "field": "κ scaling",
+     "reason": "κ (κ(Y⊕Y⁻¹), κ(M₃M⁻¹)) is instance-dependent, with no bound in terms of n or ε; IPM iterates typically become ill-conditioned near optimality",
+     "evidence_needed": "Proven bounds on κ for a named instance family as functions of n and ε"
+    },
+    {
+     "field": "QRAM implementation cost",
+     "reason": "Polylog per-query access to Θ(n⁴) stored words is assumed, not implemented",
+     "evidence_needed": "A costed QRAM architecture on the reference machine, or an active-lookup account"
+    },
+    {
+     "field": "L_C / L_bk",
+     "reason": "No classical lower bound for this SDP task, and no published lower bound on the cost of the Huang et al. algorithm",
+     "evidence_needed": "A tight cost analysis of the best-known classical solver, or a task-wide classical lower bound at the matched accuracy"
+    },
+    {
+     "field": "Common-witness sensitivity (Prop. 2)",
+     "reason": "Needed to turn Ω(n⁴) input reading into a task-wide floor and a shared-interface ceiling",
+     "evidence_needed": "An instance x and per-entry perturbations that make the ε-optimal, ξ-approximate output sets disjoint"
+    },
+    {
+     "field": "Accuracy matching",
+     "reason": "KP's ξ-approximate feasibility (an SDP ξ-close to the original) differs from the accuracy notions of classical IPMs",
+     "evidence_needed": "A documented conversion between the KP accuracy notion and the classical solvers' accuracy guarantees"
+    },
+    {
+     "field": "Classical comparator details",
+     "reason": "Only the abstract of S3 was verified (m^ω); the ε-dependence, failure statistic and finite-precision model were not checked",
+     "evidence_needed": "S3 main theorem statement"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V33-1",
+   "field": "Instances",
+   "change": "LP specialization (diagonal matrices) from S1 Thm 7.10: quantum Õ(n^{1.5}μκ³ξ⁻² log(1/ε)), with μ ≤ √(2n), i.e. Õ(n²κ³/ξ²) worst case; best documented classical method Cohen–Lee–Song / van den Brand Õ(n^ω log(n/δ))",
+   "expected_effect": "With explicit input of size Θ(n²) for m = O(n), the route's loading cost matches the input size. The upper-bound ratio is at most about n^{ω−2} ≈ n^{0.37} at constant κ and ξ, and the same κ and convergence issues remain."
+  },
+  {
+   "based_on": "V33-1",
+   "field": "Input",
+   "change": "The source's preloaded-QRAM model: data already in QRAM, construction not charged",
+   "expected_effect": "Removes the Θ̃(n⁴) construction term. U_Q becomes Õ(n^{ω+0.5} + n^{3.5}κ³ξ⁻²), still disputed and still compared upper against upper with Õ(n^{2ω}). The result rests on an interface premise."
+  },
+  {
+   "based_on": "V33-1",
+   "field": "Route",
+   "change": "Replace the KP route with the inexact-feasible QIPM of Augustino et al. (S2): Õ(n^{3.5}κ²/ε) QRAM accesses plus O(n^{4.5}) arithmetic, with a corrected convergence proof",
+   "expected_effect": "Restores provable convergence, but the cost becomes polynomial in 1/ε and κ. S2 reports no overall speedup over its dequantized classical counterpart."
+  },
+  {
+   "based_on": "V33-1",
+   "field": "Comparator",
+   "change": "The dequantized inexact-feasible classical IPM of S2, Õ(n^{4.5}κ polylog(κ, 1/ε)), or later classical SDP solvers",
+   "expected_effect": "Gives a comparator with matched κ dependence, likely narrowing or reversing the gap for large κ."
+  },
+  {
+   "based_on": "V33-1",
+   "field": "Comparator",
+   "change": "First-order / matrix-multiplicative-weights classical SDP solvers (Arora–Kale, O(mn² poly(Rr/ε))) at constant accuracy",
+   "expected_effect": "At fixed ξ, near-input-linear classical cost could approach the Θ(n⁴) loading floor and remove the polynomial gap; this requires matching the error notions."
+  },
+  {
+   "based_on": "V33-1",
+   "field": "Accuracy",
+   "change": "ε → 0 polynomially in 1/n, with κ growing as the iterates approach a rank-deficient optimum",
+   "expected_effect": "The κ³ factor would add a polynomial factor in 1/ε to the quantum cost against log(1/ε) classically (unfavorable scaling), likely removing the speedup."
+  },
+  {
+   "based_on": "V33-1",
+   "field": "Instances",
+   "change": "Sparse regime m = O(n) (left as future work in S1), or m ≤ n with the Song–Zhang solver (S8)",
+   "expected_effect": "The classical cost drops toward n^ω-type bounds while the quantum tomography and classical Y⁻¹ costs remain, likely removing the speedup."
+  },
+  {
+   "based_on": "V33-1",
+   "field": "Route",
+   "change": "The faster quantum SDP algorithm via a robust IPM framework (arXiv:2207.11154)",
+   "expected_effect": "May change the quantum upper bound and its parameter dependence; this source was not consulted."
+  }
+ ]
+}

@@ -1,0 +1,326 @@
+{
+ "written_assessment": "Z26-1 — Quantum divide and conquer via adversary-bound composition (Childs, Kothari, Kovacs-Deak, Sundaram, Wang [582]), assessed on its k-Increasing Subsequence application (Theorem 6). LLM assessment, pending human review.\n\nVerdict: Established advantage in the quantum query model. The task is deciding whether a length-n string over a totally ordered alphabet, given through a coherent query oracle, has a strictly increasing subsequence of fixed length k ≥ 2 (bounded error 1/3). The comparison covers all classical randomized query algorithms. The divide-and-conquer framework is the first algorithm the Zoo entry describes, but by itself it fixes no task. Record 1 is therefore an audit-restricted, source-linked contract: it takes the k-IS instance that the defining paper states explicitly (Sec. 3.3). In [582], the quantum query complexity satisfies a recurrence in which the a subproblems contribute √a, because of the adversary-bound AND/OR composition (Lemma 1, Corollary 1) and Q = Θ(Adv) (Theorem 1). Theorem 6 then gives U_Q = O(√n · log^{3(k−1)/2} n) queries. [582] (Sec. 1.1) states that the classical randomized query complexity of every problem it considers is Ω(n). For k-IS this can be checked independently by reducing OR_n to 2-IS, which embeds the input bits as local swaps in a strictly decreasing sequence. A sequential scan that keeps the k−1 smallest possible tail values gives the matching classical upper bound of O(n) queries and O(n log k) comparisons. So L_C/U_Q = Ω(√n / log^{3(k−1)/2} n) holds against the whole classical class. The same OR reduction and the Ω(√n) quantum lower bound for search give L_Q = Ω(√n), which caps the speedup at O(√n). In queries, the speedup is therefore Θ̃(√n): a polynomial type with g = 1/2 and degree k = 2 (quadratic), matching the Zoo label \"Polynomial\".\n\nThe end-to-end comparison is not decided. The quantum route [582] exists only through the adversary bound and its span-program characterization. The source gives no time or gate count for the non-query part of the algorithm, no implementation of the string oracle, and no construction cost for the composed algorithm. Allcock et al. [577] say the CKK+22 framework uses specific properties of the query model and is unlikely to give time bounds directly. The classical side is Θ(n) word operations for fixed k when entries take O(log n) bits, but the quantum account has no upper bound. The end-to-end type is therefore Not determined, and the oracle calls stay charged as queries. A time-efficient route does exist in a different source: [577], Theorem 19, gives O(√(n log^{k−1} n)) queries and time O(√(n log^{k−1} n) · λ_k(n, QR_n)) when the input is accessed through read-only QRAM at cost QR_n. Changing the Route field to that implementation is listed as a candidate variant and is not assessed here.\n\nThe access model drives the result. The quadratic gain depends on a coherent oracle to the string. If the n entries are instead stored explicitly in classical memory and must be loaded by controller-issued reads, the sensitivity of k-IS transfers the Ω(n) randomized query lower bound to every hybrid procedure (Propositions 2–3). That would make the shared reading cost the limiting factor and cap the speedup at O(1). The parameter regime matters too: k must be constant. The polylogarithmic factor log^{3(k−1)/2} n grows with k, and for unbounded k (the LIS problem) [582] notes that the quantum query complexity is Ω(n). Nothing limits the supported query-model advantage, so the limiting mechanism is None. The Zoo's nominal polynomial speedup holds as a certified query-model type. What would sharpen the end-to-end result is either a gate-level implementation of the [582] route or an assessment of the explicit [577] time-efficient route, with a declared oracle or QRAM cost model.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z26-1",
+    "Algorithm": "Quantum divide and conquer via adversary-bound composition (Childs, Kothari, Kovacs-Deak, Sundaram, Wang, ACM TQC 6(2):17, 2025; arXiv:2210.06419), applied to k-Increasing Subsequence (Theorem 6)",
+    "Family": "Divide-and-Conquer Algorithms (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Decide whether a string x ∈ Σ^n over a totally ordered alphabet has a strictly increasing subsequence of fixed length k ≥ 2 (k-IS).",
+    "Input access": "Quantum: coherent query oracle i ↦ x_i (source query model, oracle implementation unspecified). Classical: query access to the same string (one query = one read of x_i).",
+    "Output and accuracy": "One decision bit, exact. Bounded error: failure probability ≤ 1/3.",
+    "Quantum primitive / cost": "Adversary-bound AND/OR composition with recursive halving (Corollary 1). Min-last/max-first auxiliary functions use randomized search and Grover-type search (App. A.2). O(√n · log^{3(k−1)/2} n) queries (Theorem 6). No gate or time count is given.",
+    "Classical comparator / cost": "Any classical randomized algorithm needs Ω(n) queries ([582] Sec. 1.1; own check by OR_n reduction). A sequential greedy scan keeping the k−1 smallest tail values uses O(n) queries and O(n log k) comparisons, so the bound is tight at Θ(n) queries; on a word-RAM this is O(n) word operations for fixed k and O(log n)-bit entries.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Quantum query model with a coherent string oracle. The comparison covers all classical randomized query algorithms (task-wide classical lower bound). Constant k ≥ 2, bounded error 1/3, arbitrary totally ordered alphabet. The certified speedup Θ̃(√n) holds in queries only; the end-to-end comparison is not decided.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's 'Polynomial' label holds as a certified query-model type (quadratic up to polylogarithmic factors: g = 1/2, k = 2). For this route ([582]) no end-to-end or gate-level type is established, because the source gives only query bounds. A time-efficient implementation exists in another source ([577], Thm 19, QRAM input model), which is a different route.",
+    "Scientific cautions": "(1) The k-IS restriction is chosen by the auditor; the framework itself is generic, and other applications (k-CS at Õ(n^{2/3}), minimal string rotation/suffix decision at Õ(√n), the regular language Σ*20*2Σ* at O(√(n log n))) have different exponents. (2) The polylogarithmic factor log^{3(k−1)/2} n grows with k. For unbounded k (LIS) the quantum query complexity is Ω(n) and the speedup disappears. (3) The quantum algorithm exists only through Q = Θ(Adv). No explicit gate-efficient circuit or construction cost is given, and [577] states that the CKK+22 framework is unlikely to yield time bounds directly. (4) With an explicit-data input, Propositions 2–3 would give every hybrid procedure Ω(n) reads, i.e. a bounded ceiling. (5) The classical Ω(n) lower bound is stated in [582] without the proof having been inspected here; the auditor checked it by an OR_n reduction. (6) Error reduction inside the recursion is handled within the logarithmic factors of Theorem 6 according to the source summary; the mechanism was not verified in detail.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:2210.06419; DOI:10.1145/3723884",
+    "Speedup ceiling": "Query model: S ≤ U_C/L_Q = O(n)/Ω(√n) = O(√n), from the Ω(√n) quantum lower bound valid for every quantum query algorithm (own derivation: OR_n reduction plus the search lower bound). End to end: no ceiling is stated for the oracle contract.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Quantum query complexity (oracle calls to x_i) against classical randomized query complexity, bounded error 1/3, worst-case input.",
+    "Type evidence": "Ω(√n / log^{3(k−1)/2} n) ≤ S_query ≤ O(√n), so S_query = Θ̃(√n) and C_C = Θ(n). Hence g = 1/2 and degree k = 1/(1−g) = 2 (quadratic). Sources: [582] Thm 6 and Sec. 1.1; own OR_n reductions.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The generic quantum divide-and-conquer framework of [582] is restricted to its stated k-IS application with constant k ≥ 2, a coherent string oracle and the query resource."
+   },
+   "taxonomy": {
+    "task_family": "Decision problems on strings / sequences (query model)",
+    "subfamily": "Pattern existence decision: fixed-length increasing subsequence via divide-and-conquer composition"
+   },
+   "nominal_claim": {
+    "statement": "Divide-and-conquer algorithms whose combination is search, minimization or Boolean-formula evaluation admit polynomial quantum speedups. Under suitable conditions the factor a in the classical recurrence becomes √a in a quantum query recurrence (adversary-bound composition [582]).",
+    "source": "Quantum Algorithm Zoo, entry 'Divide-and-Conquer Algorithms', citing [582], [588], [577], [583]–[587]",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Query complexity for the [582] framework; time for the [577], [583]–[586] implementations"
+   },
+   "contract": {
+    "task": "k-IS: decide whether there exist i1 < ... < ik with x[i1] < ... < x[ik], for x ∈ Σ^n.",
+    "claim_under_test": "Polynomial (near-quadratic) reduction in query complexity relative to every classical randomized algorithm.",
+    "input": {
+     "classical": "Query access to x_i (classical oracle or read). On a word-RAM the entries are assumed to be O(log n)-bit words (audit assumption for the logical-work statement).",
+     "quantum": "Coherent oracle O_x|i,b⟩ = |i, b ⊕ x_i⟩ (source query model). Its implementation cost is unspecified."
+    },
+    "output": "One classical decision bit.",
+    "accuracy": "Exact decision.",
+    "reliability": "Success probability ≥ 2/3 on every input (Q_{1/3}).",
+    "instances": {
+     "N": "n = length of the string",
+     "family": "All strings over a totally ordered alphabet Σ (|Σ| may be unbounded)",
+     "parameters_and_scaling": "k is a fixed constant ≥ 2. δ = 1/3 is fixed. Output length is 1 bit. Entry bit-length b is not specified by the source; b = O(log n) is assumed only for the word-RAM classical statement. M = 1."
+    },
+    "workload": "One decision on one input (M = 1).",
+    "resource": {
+     "measure": "Query complexity (main claim). End-to-end logical work is assessed and left undetermined.",
+     "statistic": "Worst-case input, bounded-error"
+    },
+    "comparator": "All classical randomized query algorithms (lower bound Ω(n), [582] Sec. 1.1). Explicit upper-bound procedure: greedy sequential scan with k−1 thresholds (patience-sorting type), Θ(n) queries.",
+    "route": "The [582] Theorem 6 algorithm, obtained from adversary-bound composition (Corollary 1) and Q = Θ(Adv) (Theorem 1)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, audit-restricted source contract).",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable (no instance construction is required)",
+      "evidence": "Own derivation"
+     },
+     "number_of_runs": "R_C = 1 (deterministic scan)",
+     "cost_per_run": {
+      "expression": "n queries plus O(n log k) comparisons and updates; O(n) word operations for fixed k and O(log n)-bit entries",
+      "unit": "queries; word-RAM operations",
+      "conditions": "k constant; entries fit in O(1) words",
+      "evidence": "Own derivation (greedy thresholds T_1 < ... < T_{k−1}, each element placed by binary search)"
+     },
+     "postprocessing": "0",
+     "total": {
+      "expression": "Θ(n) queries (tight: Ω(n) lower bound for every randomized classical algorithm). O(n) word operations.",
+      "unit": "queries / word operations",
+      "evidence": "[582] Sec. 1.1 (S1) for the lower bound; own derivation for the upper bound and the OR_n reduction check"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Not specified. The algorithm is guaranteed to exist through the adversary bound / span-program characterization (Theorem 1), with no explicit circuit-construction cost.",
+      "case": "(i) instance-independent in principle (one algorithm per n); its cost is unknown and not zero",
+      "evidence": "S1 Theorem 1, Corollary 1; S2 remarks"
+     },
+     "number_of_runs": "O(1) repetitions for success probability 2/3 (built into Q_{1/3})",
+     "cost_per_run": {
+      "preparation": "Register initialisation on O(log n + log|Σ|)-qubit registers. No count is given by the source.",
+      "primitive": "O(√n · log^{3(k−1)/2} n) oracle calls, charged as queries (oracle implementation unspecified). Non-query gates are not specified.",
+      "measurement": "Measurement of one decision qubit (O(1)).",
+      "evidence": "S1 Theorem 6 (Sec. 3.3)"
+     },
+     "postprocessing": "O(1) classical (read the outcome bit)",
+     "total": {
+      "expression": "U_Q = O(√n log^{3(k−1)/2} n) queries, L_Q = Ω(√n) queries. End-to-end gate or logical work is unknown.",
+      "unit": "queries",
+      "evidence": "S1 Thm 6; own lower-bound derivation (OR_n reduction plus the search lower bound)"
+     },
+     "shared_dependencies": "Both sides read the same string. Each classical query and each quantum oracle call is charged once in the query model. Oracle implementation costs are not added on either side, so nothing is double counted."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial reduction in query complexity for k-IS",
+     "comparator": "All classical randomized query algorithms",
+     "L_C": "Ω(n) queries (S1 Sec. 1.1; own OR_n reduction check)",
+     "U_C": "O(n) queries (greedy scan, own derivation)",
+     "L_Q": "Ω(√n) queries (own derivation: OR_n ≤ 2-IS ≤ k-IS by padding, plus the search lower bound)",
+     "U_Q": "O(√n log^{3(k−1)/2} n) queries (S1 Thm 6)",
+     "inequality_for_S": "Ω(√n / log^{3(k−1)/2} n) ≤ S_query ≤ O(√n)",
+     "propositions_used": "Evidence-to-claim matrix: L_C/U_Q lower ratio and U_C/L_Q upper ratio",
+     "scope": "Task-wide in the query model (classical lower bound valid for every classical randomized algorithm). Quantum upper bound for the [582] route.",
+     "assumptions": "k constant ≥ 2; bounded error 1/3; coherent string oracle charged as unit cost",
+     "verdict": "Established advantage",
+     "ceiling": "O(√n)",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "The classical lower bound Ω(n) is valid for every bounded-error classical algorithm. The quantum upper bound Õ(√n) holds for the specified route. The ratio diverges as Θ̃(√n), with log S / log C_C → 1/2, which gives a quadratic polynomial type in the query model."
+    },
+    {
+     "claim": "End-to-end logical-work speedup",
+     "comparator": "Greedy classical scan on a word-RAM, O(n) operations; every classical procedure reads Ω(n) items",
+     "L_C": "Ω(n) operations (each query is at least one operation)",
+     "U_C": "O(n) word operations for fixed k and O(log n)-bit entries",
+     "L_Q": "Ω(√n) (each query is at least one operation)",
+     "U_Q": null,
+     "inequality_for_S": "S_E2E ≤ O(n)/Ω(√n) = O(√n). No lower ratio is available.",
+     "propositions_used": "Partially specified costs → Indeterminate",
+     "scope": "The [582] route",
+     "assumptions": "The oracle implementation and the non-query gate count are unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": "O(√n)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "[582] gives only query complexity. The adversary-bound algorithm has no stated gate or time cost, so no U_Q exists in logical work and the end-to-end comparison stays undecided. The main record verdict refers to the declared query claim."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (primitive)",
+      "cost": "O(√n log^{3(k−1)/2} n) queries",
+      "S_j": "Ω(√n / log^{3(k−1)/2} n) against Θ(n) classical queries"
+     },
+     {
+      "name": "Non-query gates and construction",
+      "cost": "Unknown (not specified in S1)",
+      "S_j": "Unclassified"
+     },
+     {
+      "name": "Measurement / postprocessing",
+      "cost": "O(1)",
+      "S_j": "Θ(n)"
+     }
+    ],
+    "dominant_component": "Query-model account: oracle queries. End-to-end: undetermined, because the non-query gate count is unknown.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limits the query-model advantage",
+     "Potential quantum overhead: the non-constructive adversary-bound route has no gate count (end-to-end undetermined)",
+     "Unfavorable scaling if k grows (polylog exponent 3(k−1)/2; Ω(n) for unbounded k)",
+     "Interface: with an explicit-data input, a shared Ω(n) read cost would bound every hybrid procedure (candidate variant)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. M. Childs, R. Kothari, M. Kovacs-Deak, A. Sundaram, D. Wang, Quantum Divide and Conquer, ACM Transactions on Quantum Computing 6(2), Article 17, 2025",
+     "identifier": "arXiv:2210.06419; DOI:10.1145/3723884",
+     "locator": "Theorem 1, Lemma 1, Corollary 1 (Sec. 2); Sec. 1.1 (classical Ω(n) statement; LIS Ω(n) quantum); Sec. 3.3, Theorem 6 (k-IS); App. A.2",
+     "result": "Quantum query upper bound O(√n log^{3(k−1)/2} n) for k-IS; classical randomized query complexity Ω(n); query-only analysis",
+     "status": "Provided and consulted (arXiv abstract page and HTML full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "J. Allcock, J. Bao, A. Belovs, T. Lee, M. Santha, On the Quantum Time Complexity of Divide and Conquer, ICALP 2025, LIPIcs 334:9:1–9:20",
+     "identifier": "arXiv:2311.16401",
+     "locator": "Introduction (remarks on CKK+22); Sec. 2 model (QRAM/QRAG); Sec. 4, Theorem 19 (k-IS time)",
+     "result": "The CKK+22 framework is query-specific and unlikely to give time bounds directly. A time-efficient k-IS route exists: O(√(n log^{k−1} n)) queries, time O(√(n log^{k−1} n)·λ_k(n, QR_n)) in the QRAM-input model",
+     "status": "Provided and consulted (abstract and HTML)"
+    },
+    {
+     "id": "S3",
+     "reference": "P. Høyer, M. Mosca, R. de Wolf, Quantum Search on Bounded-Error Inputs, ICALP 2003, LNCS 2719, 291–299",
+     "identifier": "arXiv:quant-ph/0304052",
+     "locator": "Abstract",
+     "result": "O(√n) search over bounded-error subroutines without log-factor error reduction (background for error control in recursion)",
+     "status": "Provided and consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "S. Jeffery, G. Pass, Multidimensional Quantum Walks, Recursion, and Quantum Divide & Conquer, STACS 2025, LIPIcs 327, 54:1–54:16",
+     "identifier": "arXiv:2401.08355",
+     "locator": "Abstract",
+     "result": "Time-efficient quantum divide and conquer for Boolean-formula combinations; quadratic speedup of Savitch's algorithm",
+     "status": "Provided and consulted (abstract only)"
+    },
+    {
+     "id": "S5",
+     "reference": "Quantum Algorithm Zoo, entry 'Divide-and-Conquer Algorithms'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Divide-and-Conquer Algorithms'",
+     "result": "Nominal claim: speedup label 'Polynomial'",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "J. Vihrovs, Quantum Search on Computation Trees, SOSA 2026",
+     "identifier": "arXiv:2505.22405",
+     "locator": null,
+     "result": "Alternative time-efficient route for OR combinations (QRACM working memory)",
+     "status": "Provided, cited only (not consulted)"
+    },
+    {
+     "id": "S7",
+     "reference": "A. Cornelissen, Quantum algorithms through graph composition, 2025",
+     "identifier": "arXiv:2504.02115",
+     "locator": null,
+     "result": "Graph-composition time-efficient constructions assuming QROM",
+     "status": "Provided, cited only (not consulted)"
+    },
+    {
+     "id": "S8",
+     "reference": "A. Cornelissen, Quantum walks through generalized graph composition, 2025",
+     "identifier": "arXiv:2510.04973",
+     "locator": null,
+     "result": "Generalization to non-Boolean outputs and state conversion (query level)",
+     "status": "Provided, cited only (not consulted)"
+    },
+    {
+     "id": "S9",
+     "reference": "S. Fukuzawa, M. T. Goodrich, S. Irani, Quantum Combine and Conquer and Its Applications to Sublinear Quantum Convex Hull and Maxima Set Construction, SoCG 2025, LIPIcs 332, 51:1–51:15",
+     "identifier": "arXiv:2504.06376",
+     "locator": null,
+     "result": "Combine-and-conquer convex hull / maxima set in Õ(√(nh))",
+     "status": "Provided, cited only (not consulted)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum end-to-end cost (U_Q in logical work)",
+     "reason": "S1 gives only query complexity. The adversary-bound algorithm has no explicit gate count or construction procedure.",
+     "evidence_needed": "A gate-level implementation of the S1 Theorem 6 algorithm, or an assessment of the S2 Theorem 19 route as a Route variant with a declared oracle/QRAM cost QR_n"
+    },
+    {
+     "field": "Oracle implementation cost",
+     "reason": "The coherent string oracle is unit-cost in the source model",
+     "evidence_needed": "A declared implementation (structured circuit, QROM/QRAM architecture) and its per-call cost"
+    },
+    {
+     "field": "Entry bit-length b",
+     "reason": "The source allows an arbitrary ordered alphabet",
+     "evidence_needed": "A declared b (e.g. O(log n)) for the word-RAM classical cost and the quantum comparator circuits"
+    },
+    {
+     "field": "Verification of the classical Ω(n) lower-bound proof",
+     "reason": "S1 states it without the proof being inspected here; the auditor checked it by an OR_n reduction",
+     "evidence_needed": "Locator of the proof in S1, or a published randomized query lower bound for k-IS"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z26-1",
+   "field": "Route",
+   "change": "Replace the non-constructive S1 adversary-bound algorithm with the time-efficient Allcock et al. route (S2, Theorem 19): time O(√(n log^{k−1} n)·λ_k(n, QR_n)) with QRAM/oracle read cost QR_n",
+   "expected_effect": "Supplies a quantum end-to-end upper bound. If QR_n is polylogarithmic (an ordinary circuit oracle or an assumed QRAM), the end-to-end ratio against the Θ(n) classical cost would become Ω̃(√n). With QRAM the premise is an interface assumption."
+  },
+  {
+   "based_on": "Z26-1",
+   "field": "Input",
+   "change": "Explicit string stored in classical memory, loaded into the coprocessor only by controller-issued reads (no preloaded coherent oracle)",
+   "expected_effect": "Propositions 2–3 together with the Ω(n) randomized query complexity of k-IS give every hybrid procedure Ω(n) reads, against a classical O(n) upper bound. The result would be a bounded ceiling driven by a shared interface bottleneck."
+  },
+  {
+   "based_on": "Z26-1",
+   "field": "Instances",
+   "change": "Let k grow with n (up to unbounded k, i.e. the LIS decision problem)",
+   "expected_effect": "The log^{3(k−1)/2} n factor grows with k. For unbounded k, S1 notes that the quantum query complexity is Ω(n), so the polynomial speedup erodes and then disappears (unfavorable scaling)."
+  },
+  {
+   "based_on": "Z26-1",
+   "field": "Instances",
+   "change": "Assess the S1 k-Common Subsequence application (Theorem 7): O(n^{2/3} log^{k−1} n) quantum queries against Ω(n) classical",
+   "expected_effect": "Polynomial query-model speedup with g = 1/3 (degree 3/2). The end-to-end cost is not established in S1."
+  },
+  {
+   "based_on": "Z26-1",
+   "field": "Instances",
+   "change": "Assess the S1 Minimal String Rotation / Minimal Suffix decision application (Theorem 5) and the regular language Σ*20*2Σ* (Theorem 4)",
+   "expected_effect": "Near-quadratic query-model speedups (Õ(√n), O(√(n log n)) against Ω(n)). No circuit-time bounds are given in S1."
+  },
+  {
+   "based_on": "Z26-1",
+   "field": "Output",
+   "change": "Return a witness subsequence (indices) instead of a decision bit",
+   "expected_effect": "The S1 framework targets Boolean functions. The search version needs the S2 minimization/search framework; the output length stays O(k) words, so no output ceiling arises for constant k."
+  },
+  {
+   "based_on": "Z26-1",
+   "field": "Resource",
+   "change": "Physical time on a fault-tolerant machine with declared QRAM/oracle latency",
+   "expected_effect": "Requires operation durations and memory-access latency. Polynomial-width QRAM routing could add polynomial factors."
+  }
+ ]
+}

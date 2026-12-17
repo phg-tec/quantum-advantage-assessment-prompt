@@ -1,0 +1,357 @@
+{
+ "written_assessment": "V18-1. Rigorous quantum kernel speedup of Liu, Arunachalam and Temme (source contract; LLM assessment pending human review).\n\nVerdict: Advantage under a named hypothesis, premise of kind (a), a standard complexity hypothesis. The task is supervised learning of the discrete-logarithm concept class C = {f_s}. For a prime p and generator g of Z_p^*, with n = ceil(log2 p), the concept f_s(x) is +1 if log_g x lies in [s, s+(p-3)/2] and -1 otherwise. The input is poly(n) i.i.d. uniformly drawn examples (x_i, f_s(x_i)), held as explicit classical data. The output is a classifier whose test accuracy over uniform x is at least 0.99, delivered with probability at least 2/3, and whose training and evaluation both run in polynomial time. The resource is end-to-end logical work on the reference machine. The quantum route is SVM-QKE: a standard soft-margin support vector machine whose kernel entries K(x,x') = |<phi(x)|phi(x')>|^2 are estimated on a fault-tolerant coprocessor. The feature state is |phi(x)> = 2^{-k/2} sum_{i<2^k} |x g^i>, with k = n - t log n. It is prepared by Hadamards, a reversible modular-multiplication circuit and the inverse of a Shor-type discrete-log circuit, using O~(n^3) gates (ar5iv full text of [S1], App. D.1, Def. 10, Eq. D5). The source proves the following. The noisy-kernel SVM reaches test accuracy at least 0.99 with probability at least 2/3 in polynomial time (Theorem 2 in the main text; Theorem 22, App. D.3). It uses m = n^c training samples, t = c/3 and R = O(m^4) shots per kernel circuit (Lemma 19), and it tolerates additive, zero-mean shot noise of variance at most 1/R (Lemma 14). On the classical side, Theorem 1 / Theorem 8 builds on the Blum-Micali hard-core-bit lemma (Lemmas 4-5, citing [S2]). It shows that any efficient classical learner reaching accuracy 1/2 + 1/poly(n) with probability 2/3 gives a polynomial-time classical DLP algorithm: the learner is queried on y*g^(s-1). Lemma 7 shows that labelled examples can be generated classically without computing discrete logarithms. The premise is therefore that discrete logarithms in Z_p^* for the instance family of primes cannot be computed in classical (randomized) polynomial time. The source's published reduction transfers this premise to the learning task, so this is not a reduction constructed for this assessment.\n\nThe cost accounts are as follows. No oracle appears on either side: the quantum route accesses the data only through gates issued by the controller, which builds the circuits U(x_j)^dagger U(x_i) from explicitly stored x_i. The query-model type is therefore 'Not determined', and the account is kept in explicit gates. From the source's parameters, the following is my own derivation, not a stated total. Training needs about m^2/2 kernel circuits, each run R = O(m^4) times at O~(n^3) gates per run and O(n) measurements, plus a classical convex quadratic program in m variables whose cost is poly(m) and not specified in the source. Each test prediction needs m further kernel circuits with R shots each. The total is O~(m^6 n^3) + poly(m) = poly(n), with m = n^c. Generating the instance-dependent circuits costs O~(n^3) per circuit (case ii/iii) and is absorbed. The dominant quantum component is the repeated kernel estimation: the shots multiplied by the Shor-type circuit cost.\n\nOn the classical side, the best documented route that does not rely on the hypothesis is again my own derivation. It computes discrete logarithms of O(1) training points (for fixed accuracy and failure probability) to locate s, and one discrete logarithm per test point. Its cost is set by classical DLP algorithms for prime fields. One is the number field sieve, heuristic L_p[1/3, c] (Gordon 1993 [S4], seen only through a search listing). Another is the rigorous index-calculus algorithm of Pomerance (1987) [S5], L_p[1/2, c], with the constant unverified. Both are subexponential upper bounds. No published lower bound on the cost of these algorithms exists, and the number-field-sieve figure is a heuristic estimate, so neither supports a best-known-methods certificate. There is also no unconditional classical lower bound, and generic-group lower bounds do not apply to Z_p^*.\n\nScope, type and diagnosis: the supported claim is a hypothesis-qualified superpolynomial separation in end-to-end logical work. Under the DLP hypothesis, no classical polynomial-time learner exists, while the quantum learner runs in poly(n). Following the limsup-relative convention, this sets the Advantage type to Superpolynomial. The certified query-model and end-to-end type fields stay 'Not determined'. The hypothesis excludes only polynomial-time classical learners. The documented subexponential classical learners cap the speedup at exp(O~(n^{1/3})) under the heuristic bound, or exp(O~(n^{1/2})) under the rigorous bound. This ceiling, my own derivation, excludes an exponential separation of the form 2^{Omega(n)}, but since the quantum cost is polylogarithmic in that classical cost it still leaves g = 1.\n\nThe separation is in computation, not in samples. A computationally unbounded classical learner needs only O(n/epsilon) examples, because |C| = p-1 (standard finite-class bound, my own derivation). The SVM-QKE route uses m = n^c samples, so it has no sample-complexity advantage. The kernel route is also polynomially more expensive than a direct Shor-based learner, which is listed as a candidate route variant. The limiting-mechanism label is 'None' because the advantage is supported under a hypothesis.\n\nSeveral cautions restrict the claim. The robustness result covers only additive shot noise, so gate noise requires fault tolerance, whose overhead is outside the logical count. The quantum classifier needs the coprocessor at test time. The concept class is constructed so that its hardness is exactly that of DLP. Explicit constants for m, R and the gate counts are not given, so finite-size statements are not possible. No catalogue claim was supplied. The source's own claim of a 'rigorous' speedup survives exactly in its stated conditional form: 'rigorous' refers to a proof relative to the DLP hypothesis, not to an unconditional separation. Three data would sharpen the result: an unconditional or fine-grained classical lower bound for DLP on the chosen prime family, explicit constants for m, R and the gate counts, and a fault-tolerant resource estimate.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V18-1",
+    "Algorithm": "SVM with quantum kernel estimation (SVM-QKE) on the discrete-log concept class; rigorous quantum kernel speedup of Liu, Arunachalam and Temme (Nature Physics 17, 1013-1017, 2021; arXiv:2010.02174 v2)",
+    "Family": "Quantum machine learning / quantum kernel methods",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Supervised (PAC-style) learning of the concept class C = {f_s : s in Z_p^*}, where f_s(x) = +1 if log_g x is in [s, s+(p-3)/2] and -1 otherwise, for x in Z_p^* ⊆ {0,1}^n, n = ceil(log2 p). Given poly(n) labelled examples drawn uniformly at random, output an efficiently evaluable classifier with test accuracy >= 0.99.",
+    "Input access": "Explicit classical training set {(x_i, f_s(x_i))}, i = 1..m, m = poly(n), with x_i i.i.d. uniform on Z_p^*, stored in classical memory; p and g are public. The quantum coprocessor receives the data only through controller-issued gates (kernel circuits U(x_j)^dagger U(x_i) built from the stored x_i). No QRAM and no oracle are used. The classical learner gets the same samples, which it could also generate itself (Lemma 7 of S1).",
+    "Output and accuracy": "A classifier h with Pr_{x uniform}[h(x) = f_s(x)] >= 0.99, delivered with probability >= 2/3 over samples and shot noise. Training and per-point evaluation take polynomial time. Classical hardness is shown even for accuracy 1/2 + 1/poly(n).",
+    "Quantum primitive / cost": "Feature state |phi(x)> = 2^{-k/2} sum_{i<2^k} |x g^i>, k = n - t log n, prepared with O~(n^3) gates using the inverse of a Shor-type discrete-log circuit (S1 App. D.1). Kernel entries are estimated from all-zeros outcome frequencies with R = O(m^4) shots per circuit (S1 Lemma 19). Training uses about m^2/2 circuits; prediction uses m circuits per test point; m = n^c with t = c/3 (S1 Thm 22). Total O~(m^6 n^3) + poly(m) = poly(n) logical operations (own derivation from source parameters).",
+    "Classical comparator / cost": "Best documented classical route (own derivation): compute discrete logarithms of O(1) training points to locate s, and one discrete logarithm per test point. Its cost is that of classical DLP in prime fields: number field sieve L_p[1/3, c], heuristic (S4), or rigorous index calculus L_p[1/2, c] (S5, constant unverified). These are upper bounds only. No unconditional lower bound exists. Lower bound conditional on DLP hardness: superpolynomial for any classical learner reaching accuracy 1/2 + 1/poly(n) (S1 Thm 1/Thm 8 via the Blum-Micali reduction S2).",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Comparison against all classical polynomial-time learners (randomized), in end-to-end logical work on the reference machine, conditional on hypothesis (a): the discrete logarithm problem in Z_p^* for the instance family of primes is not solvable in classical (randomized) polynomial time. The premise is transferred to the learning task by the source's published reduction (S1 Thm 8; Blum-Micali hard-core bit, S1 Lemmas 4-5 / S2). Conditions: uniform input distribution; explicit classical samples; m = poly(n) samples; accuracy 0.99 with probability >= 2/3; fault-tolerant logical execution; noise model limited to additive i.i.d. shot noise on kernel entries. Evidence: S1 Thm 2/22 and Lemmas 14 and 19 (quantum upper bound); S1 Thm 1/8 (conditional classical hardness).",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "No catalogue claim was supplied. The source claims a 'rigorous and robust' end-to-end speedup for supervised classification under the widely believed hardness of DLP. That claim survives as stated, conditionally: 'rigorous' means proven relative to the DLP hypothesis, not unconditional. The query-model type does not apply (no oracle), and the certified end-to-end type remains 'Not determined' because the classical lower bound is hypothesis-based. The separation concerns computation time, not sample complexity.",
+    "Scientific cautions": "(1) The concept class is constructed so that learning it is as hard as DLP. The quantum feature map embeds a Shor-type circuit, so the advantage is inherited from Shor's algorithm rather than from generic kernel learning. (2) The hypothesis excludes only polynomial-time classical learners. Documented subexponential DLP algorithms give a classical learner of cost exp(O~(n^{1/3})) (heuristic NFS) or exp(O~(n^{1/2})) (rigorous index calculus, constant unverified) times poly(n). An exponential 2^{Omega(n)} separation is therefore excluded, but g = 1 is kept under the limsup convention. (3) No sample-complexity advantage: O(n/epsilon) samples suffice information-theoretically for |C| = p-1, while the route uses n^c samples. (4) Robustness is proven only for additive zero-mean shot noise of variance <= 1/R (Lemma 14). Gate noise requires fault tolerance, whose overhead is not in the logical account. (5) The quantum classifier needs the quantum coprocessor at prediction time (m kernel circuits with R shots per test point). (6) Constants for m, R and the gate counts are not stated, so no finite-size or crossover statement is possible. (7) The SVM-QKE route has polynomial overhead (about m^6 circuit runs) compared with a direct Shor-based learner.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1038/s41567-021-01287-z; arXiv:2010.02174",
+    "Speedup ceiling": "No polynomial ceiling. S_E2E <= U_C / L_Q, with U_C = exp(O~(n^{1/3})) poly(n) (heuristic NFS) or exp(O~(n^{1/2})) poly(n) (rigorous index calculus) and L_Q >= Omega(1). This excludes exponential 2^{Omega(n)} separations but not g = 1 (own derivation from S4/S5 and the learner construction).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the classical word-RAM plus quantum coprocessor reference machine (logical gates and measurements, fault-tolerant logical level); no oracle or query model applies",
+    "Type evidence": "Hypothesis-qualified, limsup-relative superpolynomial type. U_Q = poly(n) (S1 Thm 22, own total derivation). Under the DLP hypothesis, every classical learner reaching 1/2 + 1/poly(n) accuracy is superpolynomial along a subsequence (S1 Thm 8). g = 1 under the premise. No unconditional L_C and no L_bk certificate, because the NFS cost is heuristic and no lower bound is published for the specified algorithms.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Learning from classical data (supervised classification)",
+    "subfamily": "Kernel-based binary classification with a quantum-estimated kernel; discrete-logarithm concept class"
+   },
+   "nominal_claim": {
+    "statement": "A rigorous quantum speed-up for supervised classification using a general-purpose quantum learning algorithm that needs only classical access to data (SVM with fault-tolerant quantum kernel estimation). No classical learner beats random guessing by more than an inverse polynomial, assuming DLP hardness. The quantum classifier achieves high accuracy and is robust to additive errors in kernel estimation.",
+    "source": "S1 (abstract; Theorems 1 and 2)",
+    "claimed_type": "Superpolynomial (efficient quantum learner versus no efficient classical learner, under the DLP hardness assumption)",
+    "claimed_resource": "End-to-end polynomial-time computation (learning time including kernel estimation)"
+   },
+   "contract": {
+    "task": "Learn f_s in C from labelled uniform examples and output a classifier with test accuracy >= 0.99",
+    "claim_under_test": "A polynomial-time quantum learner (SVM-QKE) exists, while no classical polynomial-time learner reaches even 1/2 + 1/poly(n) accuracy, assuming classical hardness of DLP",
+    "input": {
+     "classical": "m = poly(n) explicit labelled examples (x_i, f_s(x_i)) in classical memory, x_i uniform on Z_p^*; public p and g",
+     "quantum": "The same explicit classical examples. The coprocessor gets data only through controller-issued gates implementing U(x_j)^dagger U(x_i); no coherent oracle and no QRAM."
+    },
+    "output": "An efficiently evaluable classifier h (for the quantum route: the dual coefficients alpha' plus the training points, evaluated with m quantum kernel estimates per test point)",
+    "accuracy": "Test accuracy Pr_x[h(x) = f_s(x)] >= 0.99 under the uniform distribution",
+    "reliability": "Success probability >= 2/3 over training samples and shot noise",
+    "instances": {
+     "N": "n = ceil(log2 p), bits per input point",
+     "family": "Primes p of growing bit length n with generator g; all concepts s in Z_p^*; uniform input distribution",
+     "parameters_and_scaling": "Training sample size m = n^c (varies with n). Margin Delta = O(n^{-t}) with k = n - t log n and t = c/3. Shots per kernel circuit R = O(m^4). Accuracy 0.99 and failure probability 1/3 are fixed. Output per prediction is one bit. M = 1 learning task."
+    },
+    "workload": "One learning task (M = 1): training on m samples plus evaluation of the classifier on a test point. Repetitions: R shots per kernel circuit.",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations plus logical quantum gates and measurements)",
+     "statistic": "Worst case over concepts s, with success probability >= 2/3 over samples and measurement noise; polynomial versus superpolynomial growth in n"
+    },
+    "comparator": "All classical polynomial-time learners (conditional class-wide statement via S1 Thm 8). Best documented concrete classical learner: DLP-based (NFS heuristic L_p[1/3] or rigorous index calculus L_p[1/2]).",
+    "route": "SVM-QKE: classical soft-margin SVM dual with quantum kernel estimation using Shor-type feature-state circuits (S1 App. C-D)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "not applicable (no compilation; p, g public)",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 deterministic or Las Vegas learning run, plus one DLP computation per test prediction",
+      "evidence": "own derivation"
+     },
+     "cost_per_run": {
+      "expression": "O(1) * T_DLP(n) + poly(n) for learning (discrete logs of O(log(1/delta)/epsilon) = O(1) training points to locate s), plus T_DLP(n) per prediction. T_DLP(n) = L_p[1/3, c] heuristic (NFS, S4) or L_p[1/2, c] rigorous (S5, constant unverified).",
+      "unit": "word-RAM operations",
+      "conditions": "Upper bound for a selected implementation; subexponential in n",
+      "evidence": "own derivation from S4/S5 (S4/S5 not consulted in full)"
+     },
+     "postprocessing": {
+      "expression": "O(poly(n)) to set the interval boundary and compare logs",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_C = exp(O~(n^{1/3})) heuristic or exp(O~(n^{1/2})) rigorous. Lower bound: none unconditional. Conditional on the DLP hypothesis: not polynomial (S1 Thm 8).",
+      "direction": "upper (selected implementation); conditional lower (all classical learners)",
+      "evidence": "S1, S2, S4, S5"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Generation of about m^2/2 instance-dependent kernel circuits U(x_j)^dagger U(x_i), O~(n^3) gates each: O~(m^2 n^3), plus m circuits per prediction. Circuits are reused across their R shots and charged once.",
+      "case": "(ii)/(iii): data-dependent circuit generation by a near-linear compiler, polylog-width circuits (O(n) qubits); absorbed by execution",
+      "evidence": "own derivation from S1 App. D.1"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = (m^2/2) * O(m^4) = O(m^6) training shots, plus m * O(m^4) = O(m^5) shots per test prediction",
+      "evidence": "S1 Lemma 19 (R = O(m^4)); total is own derivation"
+     },
+     "cost_per_run": {
+      "preparation": "Initialize |0^n>, apply H^{⊗k} and a reversible modular-multiplication circuit for x_i g^i: poly(n) gates",
+      "primitive": "Inverse Shor-type discrete-log circuit U_y^dagger and its forward counterpart: O~(n^3) logical gates per run (S1 App. D.1, Def. 10)",
+      "measurement": "n-qubit computational-basis measurement, O(n); the all-zeros indicator is recorded",
+      "oracle_charging": "No oracle; all data access is by explicit gates built from classical data, so everything is charged at gate level"
+     },
+     "postprocessing": {
+      "expression": "Averaging the shots, O(m^6); a classical convex QP (SVM dual) on an m x m kernel matrix, poly(m) (algorithm not specified in S1); prediction sum over m terms",
+      "evidence": "S1 App. C-D; the QP cost is not specified"
+     },
+     "total": {
+      "expression": "U_Q = O~(m^6 n^3) + poly(m) = poly(n) with m = n^c, plus O~(m^5 n^3) per prediction",
+      "unit": "logical operations on the reference machine",
+      "conditions": "Fault-tolerant logical execution; noise limited to shot noise; constants unspecified",
+      "evidence": "S1 Thm 2/22 (polynomial time); explicit total is own derivation"
+     },
+     "shared_dependencies": "Reading the m training examples (O(m n / log n) words) is shared by both sides and is negligible. The Shor-type circuit cost is counted once per run inside the primitive; circuit generation is counted once per distinct circuit, not per shot."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial reduction in end-to-end learning-plus-prediction work versus all classical learners",
+     "comparator": "All classical polynomial-time learners (conditional); best documented concrete learner: DLP via NFS or index calculus",
+     "L_C": "None unconditional. Conditional on DLP hardness: no poly(n) classical learner reaches 1/2 + 1/poly(n) accuracy (S1 Thm 1/8 via S2)",
+     "U_C": "exp(O~(n^{1/3})) heuristic (S4) or exp(O~(n^{1/2})) rigorous (S5), times poly(n) (own derivation)",
+     "L_Q": "Omega(1) trivially (no nontrivial quantum lower bound stated)",
+     "U_Q": "poly(n): O~(m^6 n^3) + poly(m), m = n^c (S1 Thm 22; total own derivation)",
+     "inequality_for_S": "Under the hypothesis, S_E2E >= superpolynomial along a subsequence (limsup). S_E2E <= U_C / L_Q = exp(O~(n^{1/2})).",
+     "propositions_used": "Evidence-to-claim matrix (upper guarantees alone give Indeterminate unless a named premise supplies the lower bound); named-hypothesis rule with a published reduction (S1 Thm 8 / Blum-Micali)",
+     "scope": "All classical polynomial-time learners, conditional; quantum route SVM-QKE",
+     "assumptions": "Classical hardness of DLP in Z_p^* for the chosen prime family (hypothesis kind (a)); fault-tolerant logical execution",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "No polynomial ceiling; subexponential ceiling exp(O~(n^{1/2})) excludes 2^{Omega(n)} separations",
+     "type": "Superpolynomial (hypothesis-qualified, limsup-relative)",
+     "g": "1 under the premise (not certified)",
+     "k": null,
+     "justification": "The quantum learner runs in poly(n) by S1 Thm 22. S1 Thm 8 reduces DLP to classical learning with 1/2 + 1/poly accuracy, so a polynomial classical learner would contradict the DLP hypothesis. Without the premise, only classical upper bounds (subexponential) are available, so the unconditional end-to-end type is not determined. The published reduction transfers the standard hypothesis to the task, giving the named-hypothesis verdict."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "Not applicable (no oracle in the contract)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable",
+     "propositions_used": "None",
+     "scope": "No designated oracle",
+     "assumptions": "None",
+     "verdict": "Not applicable to this resource; the record verdict is set by end-to-end work",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The contract supplies explicit classical data and no oracle, so no query complexity is defined. The type field stays 'Not determined'."
+    },
+    {
+     "claim": "Sample complexity (number of labelled examples)",
+     "comparator": "Computationally unbounded classical learner (finite-class consistent learner)",
+     "L_C": null,
+     "U_C": "O(log|C|/epsilon) = O(n) samples for fixed accuracy and confidence (standard finite-class bound, own derivation)",
+     "L_Q": "m = n^c samples for the evaluated route (route-specific)",
+     "U_Q": "n^c (S1 Thm 22)",
+     "inequality_for_S": "S_samples <= O(n)/n^c, which tends to 0 for c > 1, for the evaluated route",
+     "propositions_used": "Route-specific ceiling (evidence-to-claim matrix, U_C/L_Q)",
+     "scope": "SVM-QKE route only",
+     "assumptions": "Computationally unbounded classical learner",
+     "verdict": "No claimed advantage within scope (route-specific) for samples. The source claims none; the separation is computational.",
+     "ceiling": "O(1) route-specific",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The concept class has p-1 members, so O(n) samples suffice information-theoretically. The quantum route uses polynomially more, so no sample advantage exists; the claimed speedup concerns computation time."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Circuit construction (instance-dependent kernel circuits)",
+      "cost": "O~(m^2 n^3) = O~(n^{2c+3})",
+      "S_j": "Not determined (C_C is superpolynomial only under the hypothesis)"
+     },
+     {
+      "name": "Loading/preparation (H^{⊗k}, modular multiplication) times shots",
+      "cost": "poly(n) * O(m^6)",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Quantum processing (Shor-type circuits) times shots",
+      "cost": "O~(n^3) * O(m^6) = O~(n^{6c+3})",
+      "S_j": "Not determined; superpolynomial under the DLP hypothesis"
+     },
+     {
+      "name": "Extraction (n-qubit measurement per shot)",
+      "cost": "O(n m^6)",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Classical processing (shot averaging, SVM dual QP, prediction sums)",
+      "cost": "O(m^6) + poly(m)",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "Quantum processing times shot repetitions: O~(m^6 n^3) logical operations, compared with classical cost C_C that is superpolynomial under the DLP hypothesis and at most exp(O~(n^{1/2})) by documented classical algorithms",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism for the supported (hypothesis-qualified) advantage",
+     "Readout repetitions (R = O(m^4) shots per kernel entry) are a route-specific polynomial overhead that does not change the superpolynomial type",
+     "Fault-tolerance overhead for gate noise is not covered by the robustness result"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Y. Liu, S. Arunachalam, K. Temme, A rigorous and robust quantum speed-up in supervised machine learning, Nature Physics 17(9), 1013-1017 (2021)",
+     "identifier": "doi:10.1038/s41567-021-01287-z; arXiv:2010.02174 (v2, 30 Nov 2020)",
+     "locator": "Abstract; main text Eq. 2-3, Theorems 1-2; App. A Def. 3, Lemmas 4-5; App. B Def. 6, Lemma 7, Theorem 8; App. D.1 Def. 10, Eq. D5, D9; App. D.2-D.3 Lemmas 13-19, Theorem 22",
+     "result": "Concept class, quantum SVM-QKE upper bound (poly time, 0.99 accuracy, probability 2/3, R = O(m^4) shots), noise robustness, and classical hardness via a reduction from DLP",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "M. Blum, S. Micali, How to generate cryptographically strong sequences of pseudo-random bits, SIAM J. Comput. 13(4), 850-864 (1984)",
+     "identifier": "doi:10.1137/0213053",
+     "locator": "Hard-core bit of the discrete logarithm (cited as [43, Thm 3] in S1 Lemma 4)",
+     "result": "Predicting the most significant bit of log_g x with advantage 1/poly is as hard as DLP",
+     "status": "Cited in S1; not consulted directly"
+    },
+    {
+     "id": "S3",
+     "reference": "P. W. Shor, Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer, SIAM J. Comput. 26(5), 1484-1509 (1997)",
+     "identifier": "doi:10.1137/S0097539795293172",
+     "locator": "Discrete-logarithm algorithm",
+     "result": "Polynomial-time quantum DLP, used to build the feature map (O~(n^3) gates per S1)",
+     "status": "Cited in S1; not consulted directly"
+    },
+    {
+     "id": "S4",
+     "reference": "D. M. Gordon, Discrete logarithms in GF(p) using the number field sieve, SIAM J. Discrete Math. 6(1), 124-138 (1993)",
+     "identifier": "doi:10.1137/0406010; https://www.dmgordon.org/papers/log.pdf",
+     "locator": "Main result (heuristic L_p[1/3, 9^{1/3}])",
+     "result": "Heuristic subexponential classical DLP in prime fields; upper-bound estimate, not a lower bound",
+     "status": "Seen only through web search listings (survey snippets); not consulted in full"
+    },
+    {
+     "id": "S5",
+     "reference": "C. Pomerance, Fast, rigorous factorization and discrete logarithm algorithms, in Discrete Algorithms and Complexity, Academic Press (1987)",
+     "identifier": null,
+     "locator": null,
+     "result": "Rigorous subexponential L_p[1/2, c] expected-time DLP in prime fields (constant unverified)",
+     "status": "Seen only cited in search results; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "Web search results: EPFL survey (infoscience.epfl.ch/record/221127/files/survey-9.pdf); arXiv:1604.03837",
+     "identifier": null,
+     "locator": "Survey listings of DLP complexities (Adleman L[1/2,2]; COS L[1/2,1]; Gordon NFS L[1/3])",
+     "result": "Context for the best-known classical DLP algorithms",
+     "status": "Consulted only as search snippets"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Unconditional classical lower bound",
+     "reason": "Classical hardness rests on the DLP hypothesis; no unconditional superpolynomial lower bound for DLP in Z_p^* is known",
+     "evidence_needed": "An unconditional (or fine-grained, model-specific) lower bound on classical DLP for the chosen prime family"
+    },
+    {
+     "field": "Best-known certificate L_bk",
+     "reason": "The NFS running time is heuristic, and no published lower bound on the cost of NFS or index calculus exists",
+     "evidence_needed": "A published tight analysis (lower bound) of a specified classical DLP algorithm on this instance family"
+    },
+    {
+     "field": "Explicit constants for m, R and gate counts",
+     "reason": "S1 gives polynomial bounds with unspecified constants (m = n^c, t = c/3, R = O(m^4), O~(n^3) gates)",
+     "evidence_needed": "Explicit constants for the accuracy-0.99 regime and a compiled logical gate count"
+    },
+    {
+     "field": "SVM dual QP solver cost",
+     "reason": "Not specified in S1",
+     "evidence_needed": "Named solver and its precision-dependent cost (polynomial in m)"
+    },
+    {
+     "field": "Prime family and generator selection",
+     "reason": "The hypothesis must hold for the specific family of p used; S1 states DLP hardness generically",
+     "evidence_needed": "Specification of the prime family (e.g., safe primes) and its hardness assumption"
+    },
+    {
+     "field": "Fault-tolerance overhead / physical time",
+     "reason": "The robustness result covers shot noise only; the paper assumes a fault-tolerant quantum computer",
+     "evidence_needed": "Fault-tolerant resource estimate and operation durations"
+    },
+    {
+     "field": "Full verification of S4/S5 constants",
+     "reason": "Only search snippets were available",
+     "evidence_needed": "Consultation of Gordon 1993 and Pomerance 1987 (and later NFS-DL analyses)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V18-1",
+   "field": "Route",
+   "change": "Replace SVM-QKE with a direct Shor-based learner: compute discrete logarithms of O(1) training points to locate s, then compute the logarithm of each test point",
+   "expected_effect": "Quantum cost drops from O~(m^6 n^3) to O~(n^3) per discrete logarithm (no kernel-shot overhead). Superpolynomial separation would remain under the same DLP hypothesis, showing the kernel route's polynomial overhead."
+  },
+  {
+   "based_on": "V18-1",
+   "field": "Output",
+   "change": "Require a classifier that can be evaluated in classical polynomial time (a classical description of the hypothesis)",
+   "expected_effect": "Under the DLP hypothesis, no procedure, quantum or classical, can output such a classifier with accuracy 1/2 + 1/poly (S1 Thm 8 reduction applies to the classifier itself). The advantage would vanish for this output contract."
+  },
+  {
+   "based_on": "V18-1",
+   "field": "Input",
+   "change": "Give the classical learner the discrete logarithms log_g x_i of the training points, or a discrete-log oracle",
+   "expected_effect": "Learning becomes classically trivial (interval learning), so the computational separation disappears; the comparison moves to the oracle model."
+  },
+  {
+   "based_on": "V18-1",
+   "field": "Comparator",
+   "change": "Compare against the specific best-known classical learner built on NFS-DL (heuristic L_p[1/3, (64/9)^{1/3}]) or rigorous index calculus",
+   "expected_effect": "Subexponential classical cost versus poly(n) quantum gives g = 1 but no certificate without a published lower bound on these algorithms. This bounds the speedup at exp(O~(n^{1/3})) or exp(O~(n^{1/2}))."
+  },
+  {
+   "based_on": "V18-1",
+   "field": "Instances",
+   "change": "Replace Z_p^* with an elliptic-curve group (EC-DLP concept class)",
+   "expected_effect": "The best-known classical cost becomes generic, about sqrt(p) = 2^{n/2}, while the quantum cost stays polynomial. The separation would remain hypothesis-based but with an exponential best-known gap."
+  },
+  {
+   "based_on": "V18-1",
+   "field": "Resource",
+   "change": "Physical time on noisy or fault-tolerant hardware, including error-correction overhead and gate noise",
+   "expected_effect": "Robustness covers only shot noise. Without fault tolerance the guarantee lapses; with fault tolerance, polylogarithmic or polynomial overheads and operation durations must be charged. Finite-size crossover would require constants."
+  },
+  {
+   "based_on": "V18-1",
+   "field": "Resource",
+   "change": "Sample complexity (number of labelled examples) instead of computation time",
+   "expected_effect": "No quantum advantage: O(n) samples suffice classically (information-theoretically) versus n^c for SVM-QKE."
+  }
+ ]
+}

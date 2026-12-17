@@ -1,0 +1,294 @@
+{
+ "written_assessment": "V65-1. Spatial search by continuous-time quantum walk (Childs and Goldstone, Phys. Rev. A 70, 022314 (2004); arXiv:quant-ph/0306054). Verdict: Established advantage, of Polynomial (quadratic) type, in the oracle/query model only. The task is to find the single marked vertex w of a known graph with N vertices. The graphs are the complete graph, the hypercube and periodic d-dimensional cubic lattices with fixed d ≥ 4. Membership is given only by an oracle and the output is w with constant success probability. The classical comparator is the whole class of classical (randomized) algorithms. Each of them needs Ω(N) oracle queries, and exhaustive search attains this bound, so the classical cost is Θ(N) [S1, Sec. I; S4]. A snake traversal that moves only between neighbouring lattice sites also costs O(N), so the spatial constraint does not change the classical cost. This record is an audit-restricted source-linked contract. The source leaves d free, and d decides the comparison: the source reports a full √N speedup for d > 4, √N·polylog N for d = 4 and no substantial speedup for d < 4 [S1, abstract and Secs. IV.4–IV.5]. Record 1 therefore fixes the regime in which the claim is made. The d = 2 and d = 3 cases, and the other quantum routes that work there, are listed as candidate variants.\n\nThe quantum route evolves the uniform superposition |s⟩ under H = −γL − |w⟩⟨w| (L is the graph Laplacian; the oracle Hamiltonian has unit strength) [S1, Sec. II, Eqs. 5, 7–8]. γ is tuned to its critical value: γN = 1 on the complete graph, about 2/n on the hypercube, and γ = I_{1,d} on lattices. The critical value depends only on the graph family, so it is an instance-independent precomputation, case (i). On the complete graph and the hypercube the walk reaches w with probability of order 1 in time of order √N [S1, Sec. III]. For d > 4 the spectral gap at criticality is of order N^{-1/2}. The success amplitude is about (I_{1,d}/√I_{2,d})|sin(I_{1,d} t/√(I_{2,d}N))|, which gives a constant success probability at T = √(I_{2,d}N)/I_{1,d} [S1, Sec. IV.4, Eqs. 94–97]. For d = 4, a run of length √(N log N) succeeds with probability of order 1/log N. O(log N) classical repetitions then give total time O(√N log^{3/2} N), and amplitude amplification gives O(√N log N) [S1, Eqs. 98–100 and footnote]. Each run is checked with one classical oracle query, and O(log 1/δ) repetitions reach failure probability δ. The source's resource is the evolution time under a unit-norm oracle Hamiltonian, which is a continuous-time query model. Cleve et al. show that a continuous-time query algorithm of total query time T can be simulated with O(T log T/log log T) discrete queries [S2, abstract]. This gives U_Q = O(√N log N/log log N) discrete queries for d > 4 and the hypercube (the complete-graph walk is Farhi–Gutmann search, which converts with the same overhead), and U_Q = O(√N log^{5/2} N/log log N) for d = 4. Against L_C = Ω(N), the speedup satisfies S ≥ Ω(√N log log N/log N), so g = 1/2 and k = 2. The polylogarithmic conversion and d = 4 factors do not change g. The ceiling also holds in the query model. The BBBV Ω(√N) discrete bound [S4] transfers to an Ω(√N log log N/log N) continuous-time bound for every quantum procedure [S2], and Farhi and Gutmann give Ω(√N) directly [S3, cited and not consulted]. Together with U_C = O(N), this gives S = O(√N) up to polylogarithmic factors. For d > 4 the walk is therefore optimal, and the speedup is exactly quadratic in the oracle model.\n\nThe verdict holds only in the oracle/query model. The end-to-end type is Not determined because the source does not specify how the marking oracle is implemented. The source notes only that H could be simulated in the circuit model with the standard Grover oracle [S1, Sec. II]. On the reference machine, e^{-iγLt} on a periodic lattice can be diagonalised with a quantum Fourier transform using polylog N gates. Even so, an end-to-end certificate needs three further ingredients: the gate cost of the marking predicate, the cost of simulating the sum H, and a classical lower bound in logical work for that implemented predicate. If instead the marked item is stored as explicit data in classical memory, Proposition 2 gives a shared Ω(N) reading floor and the ceiling becomes bounded. This is listed as a candidate variant. In the query model, the controlling cost is the oracle evolution time Θ(√N), in the primitive component. It is optimal for every quantum procedure, so no limiting mechanism is assigned. Field 7 gives no external nominal claim. The source's own claim (√N for d > 4, √N·polylog N for d = 4) survives unchanged as a query-model type. The physical-locality interpretation (a distributed memory with local moves, as in the quantum-robot or Aaronson–Ambainis setting) is a separate physical-time contract. It needs architecture assumptions and is not certified here. This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V65-1",
+    "Algorithm": "Spatial search by continuous-time quantum walk (Childs–Goldstone 2004), H = −γL − |w⟩⟨w| at critical γ",
+    "Family": "Quantum walk / spatial search (historical family label not supplied in input)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Find the unique marked vertex w of a known graph with N vertices (complete graph, hypercube, periodic d-dimensional lattice with fixed d ≥ 4), where moves are restricted to graph edges and membership is given by an oracle",
+    "Input access": "Quantum: continuous-time oracle Hamiltonian −|w⟩⟨w| of unit strength, added to a driving term −γL fixed by the known graph. Classical: membership oracle queried at vertices (in the spatial version, at the walker's current site after local moves). Oracle implementation not specified.",
+    "Output and accuracy": "Classical label of w (exact), with constant success probability per run, verified by one classical query; boosted to 1−δ by O(log 1/δ) repetitions",
+    "Quantum primitive / cost": "Evolution under H for T = √(I_{2,d}N)/I_{1,d} = Θ(√N) (d>4, hypercube; π√N/2 on the complete graph) with Θ(1) success probability; d=4: O(√N log^{3/2} N) with classical repetition or O(√N log N) with amplitude amplification. In discrete queries (Cleve et al.): O(√N log N/log log N) for d>4 and the hypercube.",
+    "Classical comparator / cost": "All classical randomized algorithms: Θ(N) queries (exhaustive search is optimal); a local lattice traversal is also O(N). Tight; valid for the whole class.",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle/query model (continuous-time Hamiltonian oracle converted to discrete queries); single marked vertex; complete graph, hypercube, periodic lattices with fixed d ≥ 4; classical comparator is every randomized classical algorithm; constant success probability; M=1. Not an end-to-end gate or physical-time statement.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "No catalogue nominal claim is supplied. The source's claim (full √N speedup for d>4, √N·polylog N for d=4, none for d<4) survives as a quadratic query-model speedup (g=1/2, k=2). The continuous-to-discrete conversion adds an O(log T/log log T) factor, which does not change the type. The end-to-end type is not determined because the oracle implementation is unspecified.",
+    "Scientific cautions": "The resource is continuous evolution time under a unit-norm oracle Hamiltonian; the comparison with discrete classical queries uses the Cleve et al. simulation. γ_c = I_{1,d} and T must be known in advance, which requires N and d (instance-independent precomputation). The success probability for d>4 is a constant below 1 (≈ I_{1,d}^2/I_{2,d}), so repetitions with classical verification are needed. The source treats only one marked item. The spatial-locality motivation (quantum robot, distributed memory) is not a cost of the reference machine; a physical-time claim needs architecture and topology assumptions. For d = 2, 3 this route gives no substantial speedup (source), while other quantum routes do. A marked item stored as an explicit N-entry table would impose a shared Ω(N) reading floor.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "Source identifiers only: doi:10.1103/PhysRevA.70.022314; arXiv:quant-ph/0306054 (no record identifiers assigned)",
+    "Speedup ceiling": "Query model: S = O(√N) up to polylog factors, from U_C = O(N) and the quantum lower bound Ω(√N) (Farhi–Gutmann, continuous time; or BBBV transferred via Cleve et al. as Ω(√N log log N/log N)). Combined with the lower ratio, S = Θ̃(√N).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle query model: classical randomized query complexity vs quantum continuous-time oracle-Hamiltonian evolution time, converted to discrete queries by Cleve et al. 2009",
+    "Type evidence": "L_C = Ω(N) (all classical procedures); U_Q = O(√N log N/log log N) discrete queries (d>4, hypercube) and O(√N log^{5/2} N/log log N) (d=4); L_Q = Ω̃(√N). S = Θ̃(√N), so g = 1/2 and k = 2 (quadratic).",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Instances are restricted to the graphs on which the source claims a √N-type speedup (complete graph, hypercube, periodic lattices with fixed d ≥ 4) with a single marked vertex; d = 2, 3, where the source reports no substantial speedup, are left to candidate variants."
+   },
+   "taxonomy": {
+    "task_family": "Search",
+    "subfamily": "Unstructured search under a locality (graph) constraint — spatial search returning the marked vertex"
+   },
+   "nominal_claim": {
+    "statement": "Source claim (field 7 not specified): the continuous-time quantum walk finds a marked item with a full √N speedup on periodic lattices for d > 4 and on the hypercube and complete graph, in √N·poly(log N) for d = 4, with no substantial speedup for d < 4; classical search requires of order N queries.",
+    "source": "Childs & Goldstone, PRA 70, 022314 (2004), abstract and Sec. I",
+    "claimed_type": "Quadratic (full √N speedup), up to polylog factors for d=4",
+    "claimed_resource": "Continuous-time evolution under an oracle Hamiltonian (oracle/query model)"
+   },
+   "contract": {
+    "task": "Given a known graph G (complete graph, hypercube or periodic d-dimensional lattice, d ≥ 4 fixed) with N vertices, one of which (w) is marked, output w.",
+    "claim_under_test": "Quantum oracle time/queries Õ(√N) versus classical Θ(N) queries, i.e. a quadratic speedup in the oracle model",
+    "input": {
+     "classical": "Membership oracle f(v) = [v = w], queried at vertices (locally reachable in the spatial version); graph structure known",
+     "quantum": "Continuous-time oracle Hamiltonian −|w⟩⟨w| of unit strength, with a freely applicable driving term −γL; equivalently (Cleve et al.) discrete phase-oracle queries; oracle implementation unspecified"
+    },
+    "output": "Classical vertex label w",
+    "accuracy": "Exact identification (verified by one query)",
+    "reliability": "Constant success probability per run (Θ(1) for d>4 and the hypercube; Θ(1/log N) per run for d=4 before boosting); failure probability δ after O(log 1/δ) verified repetitions",
+    "instances": {
+     "N": "Number of graph vertices (search-space size)",
+     "family": "Complete graph K_N; hypercube {0,1}^n with N = 2^n; periodic cubic lattice with N = L^d sites and fixed d ≥ 4; exactly one marked vertex",
+     "parameters_and_scaling": "d fixed (d≥4) for lattices, n = log2 N for the hypercube; ε = 0 (exact output); δ fixed constant; γ = γ_c fixed by the graph family (I_{1,d}, about 2/n, or 1/N); T = Θ(√N) (d>4) or Θ(√(N log N)) per run (d=4); output length log2 N bits; M = 1"
+    },
+    "workload": "One search instance (M=1); O(1) repetitions for d>4, O(log N) repetitions or amplitude amplification for d=4",
+    "resource": {
+     "measure": "Oracle queries (quantum: continuous oracle time converted to discrete queries; classical: queries)",
+     "statistic": "Worst case over the marked vertex, with constant success probability (bounded-error randomized/quantum query complexity)"
+    },
+    "comparator": "All classical randomized query algorithms (exhaustive search is optimal, Θ(N)); includes local classical traversal of the lattice",
+    "route": "Time-independent continuous-time quantum walk H = −γ_c L − |w⟩⟨w| from |s⟩, run for T, measure the vertex register, verify classically, repeat"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, audit-restricted to d ≥ 4 / complete graph / hypercube)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (graph known; no data-dependent construction)",
+      "case": "Not applicable",
+      "evidence": "S1 Sec. I"
+     },
+     "number_of_runs": "R_C = 1",
+     "cost_per_run": {
+      "expression": "Θ(N) oracle queries worst case (≤ N queries deterministic; Ω(N) expected for any randomized algorithm with constant success); a lattice snake traversal adds N−1 local moves, also O(N)",
+      "unit": "oracle queries (plus O(1) word operations per query)",
+      "conditions": "single marked vertex, constant success probability",
+      "evidence": "S1 Sec. I ('no classical algorithm can do better than exhaustive search, which takes of order N queries'); standard randomized query lower bound (S4 context)"
+     },
+     "postprocessing": "0",
+     "total": "Θ(N) queries (tight, valid for all classical procedures)"
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Compute γ_c (I_{1,d}, a lattice Green's-function integral; about 2/n for the hypercube; 1/N for the complete graph) and T from N, d",
+      "case": "(i) instance-independent, reported up front and outside the per-instance account",
+      "evidence": "S1 Sec. III.2 Eq. 12, Sec. IV.2 Eq. 36, Sec. IV.4"
+     },
+     "number_of_runs": "R_Q = O(log 1/δ) for d>4 and the hypercube (success probability ≈ I_{1,d}^2/I_{2,d} = Θ(1)); O(log N) runs for d=4 (or a single amplitude-amplified procedure)",
+     "cost_per_run": {
+      "preparation": "Uniform state |s⟩ over the vertices: no oracle cost; in gate terms a product of uniform states over the lattice coordinates (polylog N gates, own remark, not charged in the query model)",
+      "primitive": "e^{−iHT} with T = √(I_{2,d}N)/I_{1,d} = Θ(√N) (d>4), π√N/2 (complete graph), Θ(√N) (hypercube), Θ(√(N log N)) (d=4). Oracle charged as queries: continuous query time T, which is O(T log T/log log T) discrete queries by S2; driving operations e^{−iγLt} free in the query model",
+      "measurement": "One computational-basis measurement of the vertex register (log2 N qubits), plus one classical verification query",
+      "unit": "oracle query time / discrete queries",
+      "evidence": "S1 Sec. III, Sec. IV.4 Eqs. 94–100; S2 main theorem (abstract)"
+     },
+     "postprocessing": "O(1) per run: compare the verified candidate",
+     "total": "d>4 and hypercube: Θ(√N) oracle time, i.e. O(√N log N/log log N) discrete queries; d=4: O(√N log^{3/2} N) time (O(√N log N) with amplitude amplification), i.e. O(√N log^{5/2} N/log log N) discrete queries. End-to-end gates: not determined (oracle implementation unspecified).",
+     "shared_dependencies": "The verification query is counted once per run inside the measurement step; driving-Hamiltonian cost is not counted in the query model and would enter the gate account only once, per unit of evolution time"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic speedup in the oracle/query model",
+     "comparator": "All classical randomized query algorithms",
+     "L_C": "Ω(N) queries (all classical procedures; tight)",
+     "U_C": "O(N) queries (exhaustive search)",
+     "L_Q": "Ω(√N) oracle time (Farhi–Gutmann, S3, not consulted); Ω(√N log log N/log N) continuous time from the BBBV Ω(√N) discrete bound via S2 transfer — valid for every quantum procedure",
+     "U_Q": "O(√N log N/log log N) discrete queries (d>4, hypercube); O(√N log^{5/2} N/log log N) (d=4)",
+     "inequality_for_S": "Ω(√N log log N/log N) ≤ S ≤ O(√N) up to polylogarithmic factors (d>4); lower end Ω(√N log log N/log^{5/2} N) for d=4",
+     "propositions_used": "Evidence matrix (L_C with U_Q; U_C with L_Q); continuous-to-discrete query simulation (S2)",
+     "scope": "Oracle/query model; all classical algorithms; complete graph, hypercube, lattices d≥4; single marked item",
+     "assumptions": "Unit-norm oracle Hamiltonian; γ_c and T known; constant success probability with classical verification",
+     "verdict": "Established advantage",
+     "ceiling": "S = Õ(√N)",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "Every classical algorithm needs Ω(N) queries, while the walk uses Θ(√N) oracle time, which converts to O(√N log N/log log N) discrete queries [S1 Sec. IV.4; S2]. The lower ratio therefore diverges as Ω̃(√N), and the quantum lower bound caps it at Õ(√N). Hence log S/log C_C → 1/2."
+    },
+    {
+     "claim": "End-to-end logical work on the reference machine",
+     "comparator": "Classical exhaustive search with an implemented membership predicate",
+     "L_C": null,
+     "U_C": "O(N·G_f) for a predicate circuit of cost G_f (own derivation)",
+     "L_Q": null,
+     "U_Q": "Not determined: requires the oracle implementation cost G_f and the cost of simulating e^{−i(−γL−|w⟩⟨w|)T} (e^{−iγLt} is QFT-diagonalisable on periodic lattices in polylog N gates; own remark)",
+     "inequality_for_S": "None available",
+     "propositions_used": "Step 4 oracle-implementation accounting; Proposition 2 would apply only to an explicit-data variant",
+     "scope": "Reference machine, gate/logical work",
+     "assumptions": "Oracle implementation unspecified by the source",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source gives the oracle only as a Hamiltonian and notes that it could be simulated with the standard Grover oracle, without a cost. Without G_f, the Hamiltonian-simulation cost and a classical logical-work lower bound for the implemented predicate, no end-to-end ratio can be certified."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "construction (γ_c, T precomputation)",
+      "cost": "Instance-independent, up front (case (i)); excluded from the per-instance account",
+      "S_j": "Not applicable"
+     },
+     {
+      "name": "quantum processing (oracle evolution time)",
+      "cost": "Θ(√N) oracle time; O(√N log N/log log N) discrete queries",
+      "S_j": "Θ̃(√N)"
+     },
+     {
+      "name": "extraction (measurement + verification query)",
+      "cost": "O(1) queries per run × O(log 1/δ) runs",
+      "S_j": "Θ(N)"
+     }
+    ],
+    "dominant_component": "Quantum processing: oracle evolution time Θ(√N) (discrete O(√N log N/log log N)), compared with classical Θ(N) queries",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting in the query model (the quantum route is optimal up to polylog factors)",
+     "End-to-end extension blocked by an unspecified oracle implementation (missing data, not a limiting mechanism)",
+     "Unfavorable scaling outside scope: for d < 4 the route loses the speedup (source Secs. IV.3, IV.5)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. M. Childs, J. Goldstone, Spatial search by quantum walk, Phys. Rev. A 70, 022314 (2004)",
+     "identifier": "doi:10.1103/PhysRevA.70.022314; arXiv:quant-ph/0306054",
+     "locator": "Abstract; Sec. I; Sec. II Eqs. 5, 7–8; Sec. III.1–III.2 (Eq. 12–13); Sec. IV.2 Eq. 36, 43; Sec. IV.4 Eqs. 94–100 and footnote; Sec. IV.5 Eqs. 107–116",
+     "result": "Quantum walk route, critical γ, run times and success probabilities; classical Θ(N) statement",
+     "status": "Provided and consulted (arXiv abstract page and HTML full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "R. Cleve, D. Gottesman, M. Mosca, R. D. Somma, D. Yonge-Mallo, Efficient discrete-time simulations of continuous-time quantum query algorithms, STOC 2009",
+     "identifier": "arXiv:0811.4428",
+     "locator": "Abstract / main theorem",
+     "result": "Continuous query time T is simulable with O(T log T/log log T) discrete queries; discrete lower bounds transfer to continuous time as Ω(T log log T/log T)",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S3",
+     "reference": "E. Farhi, S. Gutmann, Analog analogue of a digital quantum computation, Phys. Rev. A 57, 2403 (1998)",
+     "identifier": "arXiv:quant-ph/9612026",
+     "locator": null,
+     "result": "Continuous-time Hamiltonian search (complete-graph case of S1); Ω(√N) time lower bound for the oracle Hamiltonian",
+     "status": "Cited by S1; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "C. H. Bennett, E. Bernstein, G. Brassard, U. Vazirani, Strengths and weaknesses of quantum computing, SIAM J. Comput. 26, 1510 (1997)",
+     "identifier": "doi:10.1137/S0097539796300933",
+     "locator": null,
+     "result": "Ω(√N) quantum query lower bound for search (cited by S1 for optimality)",
+     "status": "Cited by S1; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "S. Aaronson, A. Ambainis, Quantum search of spatial regions, Theory of Computing 1, 47 (2005); FOCS 2003",
+     "identifier": "arXiv:quant-ph/0303041",
+     "locator": null,
+     "result": "Discrete spatial search: √N for d ≥ 3, √N log² N for d = 2 (as summarised in S1)",
+     "status": "Cited by S1; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "A. M. Childs, J. Goldstone, Spatial search and the Dirac equation, Phys. Rev. A 70, 042312 (2004)",
+     "identifier": "arXiv:quant-ph/0405120",
+     "locator": null,
+     "result": "Modified continuous-time walk improving the low-dimensional cases",
+     "status": "Cited by S1 (reference list); not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end quantum cost",
+     "reason": "The oracle Hamiltonian −|w⟩⟨w| has no specified implementation, and the cost of simulating H in gates is not given",
+     "evidence_needed": "Gate cost G_f of the marking predicate and a Hamiltonian-simulation cost for −γL − |w⟩⟨w| over time Θ(√N)"
+    },
+    {
+     "field": "Classical end-to-end lower bound",
+     "reason": "The Ω(N) bound is a query bound; for an implemented (possibly structured) predicate no logical-work lower bound exists",
+     "evidence_needed": "A classical logical-work lower bound for the implemented predicate, or an explicit-data interface (Proposition 2)"
+    },
+    {
+     "field": "Farhi–Gutmann continuous-time lower bound locator",
+     "reason": "S3 not consulted",
+     "evidence_needed": "Theorem/equation locator in Farhi & Gutmann 1998 (the ceiling holds anyway via S2 + S4)"
+    },
+    {
+     "field": "Nominal claim (catalogue)",
+     "reason": "Field 7 not specified",
+     "evidence_needed": "Catalogue label, if a catalogue comparison is intended"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V65-1",
+   "field": "Instances",
+   "change": "Periodic lattices with d = 2 or d = 3",
+   "expected_effect": "For this route the source reports no substantial speedup: the d=3 time per success is at least of order N^{2/3}, and in d=2 the time per success is about N/log N (S1 Sec. IV.5). This would likely give a route-specific negative for this Hamiltonian, while other quantum routes reach Õ(√N)."
+  },
+  {
+   "based_on": "V65-1",
+   "field": "Route",
+   "change": "Replace the Laplacian walk with the Dirac-equation walk (Childs–Goldstone 2004b), the AKR discrete-time coined walk, or the Aaronson–Ambainis recursive algorithm, for d = 2, 3, 4",
+   "expected_effect": "Restores Õ(√N) quantum cost in low dimensions (√N·polylog N in d=2), so a quadratic query-model speedup could be expected"
+  },
+  {
+   "based_on": "V65-1",
+   "field": "Input",
+   "change": "Marked item stored as an explicit N-entry table in classical memory, loaded via controller-issued operations",
+   "expected_effect": "Proposition 2 or 3 gives a shared Ω(N) reading floor for every procedure. With U_C = O(N) the ceiling is bounded, so a negative tier (ii) is expected."
+  },
+  {
+   "based_on": "V65-1",
+   "field": "Resource",
+   "change": "End-to-end logical work with the marking oracle implemented by a polylog-size predicate circuit and e^{−iγLt} implemented by QFT diagonalisation",
+   "expected_effect": "The quantum cost would be about Õ(√N) gates, but certifying it requires a classical logical-work lower bound for the structured predicate. The likely outcome is Indeterminate or a named-hypothesis verdict."
+  },
+  {
+   "based_on": "V65-1",
+   "field": "Resource",
+   "change": "Physical time in a spatially distributed memory (quantum-robot / lattice-of-sites architecture with nearest-neighbour coupling)",
+   "expected_effect": "Needs a declared topology and operation durations. Width grows as N, and locality enters as an Ω(N^{1/d}) traversal-time cost. The source's lattice Hamiltonian already respects locality, but hardware assumptions would be needed."
+  },
+  {
+   "based_on": "V65-1",
+   "field": "Instances",
+   "change": "Multiple or unknown number of marked vertices",
+   "expected_effect": "Not treated by S1. Run time and stopping-time choice would change, and unknown-count strategies would add logarithmic or constant overheads."
+  },
+  {
+   "based_on": "V65-1",
+   "field": "Reliability",
+   "change": "Success probability close to 1 in d=4 by amplitude amplification rather than classical repetition",
+   "expected_effect": "Cost changes from O(√N log^{3/2} N) to O(√N log N) (S1 footnote). The quadratic type is unchanged."
+  }
+ ]
+}

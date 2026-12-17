@@ -1,0 +1,368 @@
+{
+ "written_assessment": "Z71-1 — BosonSampling (Aaronson and Arkhipov, \"The computational complexity of linear optics\", STOC 2011, arXiv:1011.3245; Zoo reference [473]). LLM assessment pending human review.\n\nVerdict: Advantage under a named hypothesis. The task is approximate BosonSampling: given the classical description of an m×n column-orthonormal matrix A (the first n columns of a Haar-random m×m interferometer, with n single photons and m polynomially larger than n), output one sample whose distribution is within total-variation distance ε of the ideal photon-count distribution D_A. The comparison is in end-to-end logical work on the reference machine, against the best documented classical sampler, the exact algorithm of Clifford and Clifford (arXiv:1706.01260), which runs in O(n·2^n + poly(m,n)) time. The favorable result rests on complexity hypotheses of kind (a). The first is that the polynomial hierarchy is infinite. Aaronson and Arkhipov show that exact polynomial-time classical sampling would give P^#P = BPP^NP and collapse PH to its third level. For the approximate, total-variation contract assessed here, the argument also needs the Permanent-of-Gaussians Conjecture and the Permanent Anti-Concentration Conjecture (arXiv abstract and the Theory of Computing abstract of [473], consulted). These two are task-specific average-case conjectures, not standard hypotheses, and neither has been proven. Bouland, Datta, Fefferman and Hernández (arXiv:2411.04566, consulted abstract) prove #P-hardness of additive-error estimation of Gaussian permanents only to error about e^{-n log n - n - O(n^δ)}. The conjecture needs O(log n) in place of O(n^δ). Their multiplicative-error sampling hardness still assumes anticoncentration. Under these premises, no classical algorithm samples within ε in poly(n,1/ε) time on most Haar instances, while a quantum route uses polynomial work. The hypothesis-qualified type is therefore Superpolynomial, as a limsup statement (g = 1 relative to classical cost). Both certified type fields remain \"Not determined\" because no unconditional classical lower bound exists.\n\nOn the quantum side, the source describes a photonic experiment, but the reference machine is a gate-based coprocessor, so the route charged here is my own derivation from standard components, not a cost published in [473]. In first quantization, n registers of ⌈log2 m⌉ qubits hold the photon mode labels. The symmetrized input state is prepared with O(n log n log m) gates using the symmetrization technique of Berry et al. (arXiv:1711.10460; cited from knowledge, not consulted). The single-particle unitary is decomposed classically into O(mn) Givens rotations at a cost of O(mn^2) arithmetic operations. This is data-dependent construction, case (iii), linear in the circuit description. The rotations are applied to each register at O(log m · polylog(mn/ε)) gates each, and every register is then measured, using O(n log m) measurements plus classical tallying. The total is U_Q = Õ(m n^2 · polylog(1/ε)) logical operations, polynomial in n for m = poly(n). There is no oracle: A is explicit classical input, and reading its mn entries is a cost shared by both sides. The output is a single sample of n log m bits on both sides, so the input and output interfaces cannot create a bottleneck that erodes the exponential gap. The accuracy notions match: the classical comparator is exact up to floating point, and the quantum route meets total-variation error ε through gate-synthesis error budgeting.\n\nQuery-model and end-to-end types are both Not determined. No query model applies, and the classical side has no lower bound: Clifford and Clifford give an upper bound, and no published tight cost was found that could serve as a best-known lower bound L_bk. A procedure-relative certificate against Clifford–Clifford would therefore need a published lower bound or tight analysis of that algorithm. An unconditional certificate would need a classical lower bound, which would separate complexity classes. The dominant quantum component is the interferometer primitive, Õ(mn^2). The limiting-mechanism label is None because the advantage is supported under the stated hypothesis. The catalogue's \"superpolynomial under complexity assumptions\" survives as a hypothesis-qualified claim. Its \"polynomial for some sampling tasks\" clause refers to a different task, log-concave sampling [475], which is listed as a candidate variant. Several facts restrict the scope. The hardness theorem as stated needs m ≳ n^5 log^2 n/δ (the hiding theorem, recalled via secondary sources as Theorem 35 of [473]; this locator was not checked against the primary PDF). Later work treats linear-mode regimes (arXiv:2312.00286, seen only in search results). The photonic experiments [718–720] are noisy physical devices with finite size, and their speedups are not established here. Under constant loss or per-gate noise, polynomial-time classical samplers exist (arXiv:2211.03999 and arXiv:2611.08444, abstracts consulted), so the noisy-device contract is a separate candidate variant.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z71-1",
+    "Algorithm": "BosonSampling (Aaronson–Arkhipov 2011, arXiv:1011.3245): n single photons through an m-mode Haar-random linear interferometer, non-adaptive photon-number measurement; executed on the reference machine via a gate-based first-quantized simulation",
+    "Family": "Probabilistic Sampling",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Approximate BosonSampling: given A ∈ C^{m×n} column-orthonormal (first n columns of an m×m Haar unitary, m = poly(n)), output one sample from a distribution within total-variation distance ε of D_A, where Pr[S] = |Per(A_S)|^2/∏ s_i!",
+    "Input access": "Explicit classical description of A (mn complex entries at b bits) in classical memory on both sides; no oracle; quantum side receives A only through controller-issued gates",
+    "Output and accuracy": "One classical sample (photon-count vector, n log m bits); total-variation error ε, cost allowed poly(n,1/ε); success over 1−δ fraction of Haar instances",
+    "Quantum primitive / cost": "Own derivation: symmetrized n-register first-quantized state O(n log n log m), O(mn) Givens rotations applied to each of n registers Õ(mn^2·polylog(1/ε)) gates, O(n log m) measurements; classical decomposition O(mn^2); total Õ(mn^2 polylog(1/ε)) logical operations",
+    "Classical comparator / cost": "Clifford & Clifford 2018 (arXiv:1706.01260) exact sampler: O(n·2^n + poly(m,n)) time, O(m) extra space (upper bound, specific implementation); no unconditional classical lower bound",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "All admissible classical samplers (conditional on hypotheses) for Haar-random instances with m ≳ n^5 log^2 n/δ, TV error ε, poly(n,1/ε) time; end-to-end logical work on the reference machine; premises (a): infinite polynomial hierarchy, Permanent-of-Gaussians Conjecture, Permanent Anti-Concentration Conjecture",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The superpolynomial claim survives only as a hypothesis-qualified, limsup-relative type; for approximate sampling the 'complexity assumptions' include two nonstandard, unproven permanent conjectures beyond PH non-collapse; the 'polynomial for some sampling tasks' clause concerns log-concave sampling [475], a different task; the quantum route on the reference machine is a gate simulation, not the photonic hardware",
+    "Scientific cautions": "No unconditional classical lower bound; no published tight cost of Clifford–Clifford, so no best-known certificate. Hiding theorem requires m polynomially larger than n (≈n^5 log^2 n/δ; locator recalled via secondary sources). Under constant loss or noise, classical polynomial-time samplers exist (arXiv:2211.03999 for random circuits; arXiv:2611.08444 for lossy boson/fermion sampling), so physical experiments [718–720] are outside this contract. Quantum gate count is an own derivation; finite-size crossovers are not determined. Sampling outputs are hard to verify classically.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "None established; no quantum lower bound or classical upper bound gives a ceiling below exponential; unconditionally S_E2E ≤ O(n 2^n + poly(m,n)) / Ω(n log m) (output-length floor)",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the word-RAM + quantum coprocessor reference machine; hypothesis-qualified limsup",
+    "Type evidence": "Under PH infinite + PGC + PACC, no classical poly(n,1/ε) sampler (S1); quantum U_Q = Õ(mn^2 polylog(1/ε)) (own derivation); g = 1 (limsup-relative, hypothesis-qualified); certified types not determined",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Sampling",
+    "subfamily": "Sampling from output distributions of quantum circuits (linear-optical BosonSampling)"
+   },
+   "nominal_claim": {
+    "statement": "Superpolynomial under complexity assumptions, and polynomial for some sampling tasks; exact classical sampling for BosonSampling or IQP on all instances collapses PH; approximate TV hardness uses additional average-case conjectures",
+    "source": "Quantum Algorithm Zoo, entry 'Probabilistic Sampling', refs [473],[712],[474],[713],[714],[715],[716],[717],[475]",
+    "claimed_type": "Superpolynomial (under complexity assumptions)",
+    "claimed_resource": "Classical computation time vs quantum (polynomial-time) sampling; not specified further"
+   },
+   "contract": {
+    "task": "Sample from D_A within TV distance ε for column-orthonormal A ∈ C^{m×n} drawn from the Haar measure (first n columns of Haar unitary)",
+    "claim_under_test": "Quantum polynomial-time sampling vs no classical poly(n,1/ε)-time sampler (superpolynomial separation) under complexity hypotheses",
+    "input": {
+     "classical": "Explicit matrix A (mn entries, b bits each) in memory",
+     "quantum": "Same explicit A, loaded via controller-issued gates after classical decomposition; no oracle or QRAM"
+    },
+    "output": "One classical sample S (occupation numbers over m modes)",
+    "accuracy": "Total-variation distance ≤ ε between output distribution and D_A; ε an input parameter with allowed cost poly(1/ε)",
+    "reliability": "Sampler correct for at least 1−δ fraction of Haar-random A (AA average-case formulation); sample distribution itself carries ε",
+    "instances": {
+     "N": "n = number of photons",
+     "family": "Haar-random m×m interferometers, input |1^n 0^{m−n}⟩, non-adaptive photon counting",
+     "parameters_and_scaling": "m = poly(n), in AA hardness regime m ≳ n^5 log^2(n/δ)/δ (conjectured m = Θ(n^2) suffices); ε free (poly(1/ε) allowed both sides); δ fixed; b = O(log n) bits per entry; output length n log m bits; M = 1"
+    },
+    "workload": "One sample on one instance (M = 1)",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations + logical gates/measurements) on reference machine",
+     "statistic": "Worst-case cost over instances in the admissible fraction; hardness is average-case over Haar A"
+    },
+    "comparator": "Best documented classical sampler: Clifford & Clifford 2018, O(n 2^n + poly(m,n)); scope of hypothesis: all classical poly-time samplers",
+    "route": "Gate-based first-quantized simulation of linear optics on the quantum coprocessor (own derivation), not photonic hardware"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(mn) reads of A",
+      "case": "(iii) data reading, shared",
+      "unit": "word operations",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": "R_C = 1 (one sample)",
+     "cost_per_run": {
+      "expression": "O(n 2^n + poly(m,n))",
+      "unit": "arithmetic operations (finite precision with polylog overhead)",
+      "conditions": "exact sampling, any A",
+      "evidence": "S2 abstract (upper bound, specific implementation)"
+     },
+     "postprocessing": "0",
+     "total": "U_C = O(n 2^n + poly(m,n)); L_C: none unconditional; conditional superpolynomial lower bound under PH+PGC+PACC (S1)"
+    },
+    "quantum": {
+     "construction": {
+      "expression": "O(mn^2) classical arithmetic for Givens decomposition of A into O(mn) two-level rotations, plus O(mn) reads of A",
+      "case": "(iii) data-dependent construction; instruction list length O(mn) ≤ execution cost",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": "R_Q = 1 (one sample; no amplification needed)",
+     "cost_per_run": {
+      "preparation": "O(n log m) to write labels 1..n plus O(n log n log m) symmetrization (Berry et al., arXiv:1711.10460, not consulted)",
+      "primitive": "n registers × O(mn) Givens rotations × O(log m · polylog(mn/ε)) gates = Õ(mn^2 polylog(1/ε)); gate-synthesis error budget ε/(gate count) via Solovay–Kitaev",
+      "measurement": "O(n log m) single-qubit measurements",
+      "oracle_charging": "No oracle; all data enters through explicit gates charged at implementation cost"
+     },
+     "postprocessing": "O(n log m) to convert mode labels into occupation numbers",
+     "total": "U_Q = Õ(m n^2 · polylog(1/ε)) logical operations (own derivation); L_Q ≥ Ω(n log m / log N) output writes",
+     "shared_dependencies": "Reading A (O(mn)) is counted once in construction on each side; decomposition counted in quantum construction only, not again in primitive"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup for approximate BosonSampling",
+     "comparator": "All classical samplers (conditional) / Clifford–Clifford (documented upper bound)",
+     "L_C": "Unconditional: none beyond Ω(mn) input reading is claimed task-wide; conditional: no poly(n,1/ε) algorithm under PH infinite + PGC + PACC (S1)",
+     "U_C": "O(n 2^n + poly(m,n)) (S2)",
+     "L_Q": "Ω(n log m) output (trivial)",
+     "U_Q": "Õ(mn^2 polylog(1/ε)) (own derivation)",
+     "inequality_for_S": "Conditionally S_E2E = superpolynomial along a subsequence (limsup); unconditionally only S_E2E ≤ U_C/L_Q",
+     "propositions_used": [
+      "Named complexity hypothesis (verdict rule)",
+      "Proposition 1 output bound (trivial)"
+     ],
+     "scope": "All classical algorithms, Haar-random instances, m ≳ n^5 log^2 n/δ",
+     "assumptions": "(a) PH infinite; (a) Permanent-of-Gaussians Conjecture; (a) Permanent Anti-Concentration Conjecture",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "None below exponential",
+     "type": "Superpolynomial (hypothesis-qualified)",
+     "g": "1 (limsup-relative, hypothesis-qualified)",
+     "k": null,
+     "justification": "AA show a classical poly(n,1/ε) TV-sampler for most Haar A would put |GPE|^2 in BPP^NP; with PGC this gives P^#P ⊆ BPP^NP and PH collapse. The quantum route is polynomial. Since the separation depends on unproven conjectures, the verdict is hypothesis-qualified; no certified type."
+    },
+    {
+     "claim": "Procedure-relative comparison with best-known classical sampler",
+     "comparator": "Clifford & Clifford 2018",
+     "L_C": "L_bk not available from published analysis (only O(n 2^n + poly(m,n)) upper bound verified)",
+     "U_C": "O(n 2^n + poly(m,n))",
+     "L_Q": null,
+     "U_Q": "Õ(mn^2 polylog(1/ε))",
+     "inequality_for_S": "Upper guarantees only",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone"
+     ],
+     "scope": "Specific classical implementation",
+     "assumptions": "None",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Two upper bounds do not certify a ratio; a published tight cost or lower bound of the Clifford–Clifford algorithm would give a best-known certificate with exponential ratio."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "Not applicable (explicit input, no oracle)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable",
+     "propositions_used": [],
+     "scope": "No oracle model defined by source",
+     "assumptions": null,
+     "verdict": "Not applicable",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The task is defined on an explicit matrix; no query complexity is stated."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (read A, Givens decomposition)",
+      "cost": "O(mn^2) classical",
+      "S_j": "C_C/O(mn^2): exponential under hypothesis"
+     },
+     {
+      "name": "Preparation (symmetrized input)",
+      "cost": "O(n log n log m)",
+      "S_j": "exponential under hypothesis"
+     },
+     {
+      "name": "Quantum processing (interferometer)",
+      "cost": "Õ(mn^2 polylog(1/ε))",
+      "S_j": "C_C/Õ(mn^2): dominant term, exponential under hypothesis"
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(n log m)",
+      "S_j": "exponential under hypothesis"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(n log m)",
+      "S_j": "exponential under hypothesis"
+     }
+    ],
+    "dominant_component": "Quantum processing Õ(mn^2 polylog(1/ε)) (tied in order with classical decomposition O(mn^2)), compared with C_C = O(n 2^n + poly(m,n)) upper bound and conditional superpolynomial lower bound",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting under the hypothesis; Classical competition arises in noisy/lossy variants (S4, S5); Unfavorable scaling if m must grow as n^5 for hardness (polynomial only)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. Aaronson, A. Arkhipov, The computational complexity of linear optics, STOC 2011; Theory of Computing 9(4):143–252, 2013",
+     "identifier": "arXiv:1011.3245",
+     "locator": "Abstract (arXiv and ToC v009a004 pages consulted); theorem numbers not verified (PDF not parseable); hiding theorem recalled as Theorem 35 via secondary sources",
+     "result": "Exact poly-time classical sampling ⇒ P^#P = BPP^NP; approximate sampling hardness under PGC and PACC",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S2",
+     "reference": "P. Clifford, R. Clifford, The classical complexity of boson sampling, SODA 2018",
+     "identifier": "arXiv:1706.01260",
+     "locator": "Abstract",
+     "result": "Exact classical sampler O(n 2^n + poly(m,n)) time, O(m) extra space",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S3",
+     "reference": "A. Bouland, I. Datta, B. Fefferman, F. Hernández, Exponential improvements to the average-case hardness of BosonSampling, FOCS 2025",
+     "identifier": "arXiv:2411.04566",
+     "locator": "Abstract",
+     "result": "#P-hardness of average-case permanent estimation to error e^{-n log n - n - O(n^δ)}; PGC still open (needs O(log n)); multiplicative-error sampling hardness assuming anticoncentration",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S4",
+     "reference": "D. Aharonov, X. Gao, Z. Landau, Y. Liu, U. Vazirani, A polynomial-time classical algorithm for noisy random circuit sampling, STOC 2023",
+     "identifier": "arXiv:2211.03999",
+     "locator": "Abstract",
+     "result": "Poly-time classical sampling of noisy anticoncentrating random circuits with constant noise per gate",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S5",
+     "reference": "A. Angrisani, H. Mhiri, Polynomial-time classical simulation of boson and fermion sampling under thermal loss (preprint 2026)",
+     "identifier": "arXiv:2611.08444",
+     "locator": "Abstract",
+     "result": "Poly-time inverse-polynomial-TV sampling under fixed nonzero thermal/pure loss for Haar-random interferometers (Fock BS, GBS with fixed squeezing, fermion sampling)",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S6",
+     "reference": "A. Bouland et al., Complexity-theoretic foundations of BosonSampling with a linear number of modes",
+     "identifier": "arXiv:2312.00286",
+     "locator": "Search snippet only",
+     "result": "Quotes AA hiding bound m ≥ (n^5/δ) log^2(n/δ) (AA Theorem 35); linear-mode regime",
+     "status": "Seen in search results only"
+    },
+    {
+     "id": "S7",
+     "reference": "D. W. Berry et al., Improved techniques for preparing eigenstates of fermionic Hamiltonians, npj Quantum Inf. 4:22 (2018)",
+     "identifier": "arXiv:1711.10460",
+     "locator": "not verified",
+     "result": "Symmetrization of n registers in O(n log n log m) gates (used in own derivation)",
+     "status": "Not consulted; cited from background knowledge"
+    },
+    {
+     "id": "S8",
+     "reference": "P. Clifford, R. Clifford, Faster classical boson sampling",
+     "identifier": "arXiv:2005.04214",
+     "locator": "not verified",
+     "result": "Average-case speedups for m = Θ(n)",
+     "status": "Not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "Quantum Algorithm Zoo, entry 'Probabilistic Sampling'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text as provided in input (page fetch truncated before entry)",
+     "result": "Nominal claim",
+     "status": "Provided; partially consulted"
+    },
+    {
+     "id": "S10",
+     "reference": "Cited only: Hamilton et al. GBS [712] arXiv:1612.01199; Shepherd–Bremner [474] arXiv:0809.0847; Bremner–Jozsa–Shepherd [713] arXiv:1005.1407; Bremner–Montanaro–Shepherd [714] arXiv:1504.07999; Bouland et al. [715] arXiv:1803.04402; Oszmaniec et al. [717] arXiv:2012.15825; Arute et al. [718]; Zhong et al. [719] arXiv:2012.01625; Madsen et al. [720]; Childs et al. [475] arXiv:2210.06539",
+     "identifier": "as listed",
+     "locator": null,
+     "result": "Related sampling schemes and experiments; candidate variants",
+     "status": "Provided, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Theorem locators in S1",
+     "reason": "PDF not machine-readable in this run",
+     "evidence_needed": "Verify Problem/Theorem numbers for BosonSampling definition, exact hardness, approximate hardness, and hiding theorem (m ≳ n^5 log^2 n/δ)"
+    },
+    {
+     "field": "Classical lower bound L_C / L_bk",
+     "reason": "No unconditional bound; no published tight cost of Clifford–Clifford",
+     "evidence_needed": "Published tight analysis (Θ(n 2^n)) of the best-known sampler for a best-known certificate, or proof of PGC/PACC to discharge hypothesis"
+    },
+    {
+     "field": "Quantum gate count",
+     "reason": "Source gives a photonic model; reference-machine cost is an own derivation",
+     "evidence_needed": "Published gate-level compilation of BosonSampling simulation on qubits with explicit constants"
+    },
+    {
+     "field": "Poly(m,n) term of Clifford–Clifford",
+     "reason": "Only abstract consulted",
+     "evidence_needed": "Exact polynomial term (e.g., O(mn^2)) for finite-size comparison"
+    },
+    {
+     "field": "Finite-size crossover",
+     "reason": "Constants unavailable",
+     "evidence_needed": "Quantitative costs with constants on both sides"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z71-1",
+   "field": "Route",
+   "change": "Physical noisy photonic device with fixed nonzero uniform loss (or noisy superconducting RCS) instead of noiseless logical coprocessor",
+   "expected_effect": "Polynomial-time classical samplers exist (arXiv:2611.08444; arXiv:2211.03999), removing the superpolynomial separation (Classical competition)"
+  },
+  {
+   "based_on": "Z71-1",
+   "field": "Accuracy",
+   "change": "Exact sampling (ε = 0) on worst-case instances",
+   "expected_effect": "Hardness needs only PH non-collapse (standard hypothesis), but a finite gate set cannot sample exactly; the quantum route must be redefined (exact gate set or infinite precision)"
+  },
+  {
+   "based_on": "Z71-1",
+   "field": "Instances",
+   "change": "Linear number of modes m = Θ(n)",
+   "expected_effect": "Faster classical average-case sampler O(n·1.69^n) (arXiv:2005.04214) and different hardness foundations (arXiv:2312.00286); still exponential under hypotheses"
+  },
+  {
+   "based_on": "Z71-1",
+   "field": "Input",
+   "change": "Gaussian (squeezed) input states: Gaussian BosonSampling [712]",
+   "expected_effect": "Probabilities become hafnians; analogous hypothesis-qualified hardness; classical competition under loss (S5)"
+  },
+  {
+   "based_on": "Z71-1",
+   "field": "Instances",
+   "change": "IQP circuits [474, 713, 714] or random circuit sampling [715]",
+   "expected_effect": "Different hardness conjectures; noisy RCS classically simulable in polynomial time (S4)"
+  },
+  {
+   "based_on": "Z71-1",
+   "field": "Input",
+   "change": "Fermion Sampling with magic input states [717]",
+   "expected_effect": "Hardness under analogous conjectures with claimed robustness; lossy version classically simulable (S5)"
+  },
+  {
+   "based_on": "Z71-1",
+   "field": "Output",
+   "change": "Sampling from log-concave densities with coherent function evaluation [475]",
+   "expected_effect": "Different task and oracle model; polynomial query-complexity improvement claimed (the 'polynomial for some sampling tasks' clause)"
+  },
+  {
+   "based_on": "Z71-1",
+   "field": "Output",
+   "change": "Verified/certified sampling (e.g., passing a cross-entropy or likelihood test)",
+   "expected_effect": "Verification cost may be exponential classically; changes the output contract and its comparability"
+  }
+ ]
+}

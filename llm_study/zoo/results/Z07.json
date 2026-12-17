@@ -1,0 +1,292 @@
+{
+ "written_assessment": "Z07-1 — Laarhoven–Mosca–van de Pol provable quantum saturation sieve (Grover-accelerated Pujol–Stehlé algorithm), Quantum Algorithm Zoo entry \"Exact Shortest Lattice Vector\". LLM assessment pending human review.\n\nSelection of the algorithm. The Zoo entry gives its \"Polynomial\" label to the whole entry. The first algorithms it describes are the \"early quantum algorithms [that] accelerate lattice sieving using Grover search or quantum walks [262, 536]\". The first of these, in order of citation, is Laarhoven, Mosca and van de Pol, PQCrypto 2013 (arXiv:1301.6176, DOI 10.1007/978-3-642-38616-9_6). That paper states two contracts. The first is provable: a shortest vector of an arbitrary lattice in quantum time 2^{1.799n+o(n)} (Theorem 2). The second is heuristic: 2^{0.312n+o(n)} for the Nguyen–Vidick sieve under heuristic assumptions. The Zoo task is exact SVP for an arbitrary basis of rank n, so only the provable contract matches it. Record 1 is therefore that provable contract. The heuristic contract, and the later algorithms [536], [723] and [724], are listed as candidate variants.\n\nVerdict: No claimed advantage within scope, negative tier (i) route-specific; limiting mechanism: Classical competition. The task is to return a shortest nonzero vector of an arbitrary rank-n lattice. The basis is supplied explicitly in classical memory with poly(n)-bit entries. The answer must be exact, with failure probability exponentially small. The resource is end-to-end logical work on the reference machine. I grant the source's own premise that Grover queries to \"quantumly addressable classical memory\" cost O(1) or polylog per lookup (Section 2 and Conclusion of [262]).\n\nThe quantum route modifies Algorithm 2 of Pujol and Stehlé. Grover search replaces the list searches at lines 9, 18 and 22. Its upper bounds are time 2^{1.799n+o(n)} and space 2^{1.286n+o(n)}. The time is the maximum of three exponents, c_g+3c_t/2, c_g+c_b/2+c_t/2 and c_g+c_b/2 (Lemma 6), with ξ≈0.9086 and R≈3.1376. The quantum route has no matching lower-bound analysis in the source. I derived one from the structure of Algorithm 2: the loop that builds the sample list S runs a number of iterations fixed in advance, N₂ = 2^{(c_g+c_b/2)n+o(n)} = 2^{1.286n+o(n)} (Eq. (5)). Each iteration samples and stores a vector at a cost of at least one operation. This gives L_Q(route) = 2^{1.286n+o(n)}, whatever a QRAM lookup costs.\n\nOn the classical side, Aggarwal, Dadush, Regev and Stephens-Davidowitz (STOC 2015, arXiv:1412.7994) solve SVP on arbitrary lattices in randomized 2^{n+o(n)} time and space. This is a peer-reviewed upper bound. The most competitive documented method is Hhan, Kim, Kim and Laarhoven (IACR ePrint 2026/2761). Its abstract states a worst-case randomized classical SVP algorithm in time 2^{0.409n+o(n)} and space 2^{0.259n+o(n)}, without heuristic assumptions. These classical upper bounds, combined with the route lower bound, give S_E2E ≤ U_C/L_Q:\n- S_E2E ≤ 2^{-0.877n+o(n)} against HKKL;\n- S_E2E ≤ 2^{-0.286n+o(n)} even against the 2015 algorithm.\nIn both cases the speedup tends to zero, so this quantum route has no advantage of any type.\n\nThis conclusion is route-specific. No classical lower bound on SVP is used, and the result says nothing about other quantum procedures. In particular, the later quantum algorithms in the same entry have smaller exponents: 2^{0.950n} for Aggarwal–Chen–Kumar–Shen [723] and 2^{0.247n} with QRAM for HKKL [724]. Their contracts are listed as candidate variants and are not assessed here.\n\nQuery model versus end to end. The source counts Grover list queries under a unit-cost quantumly addressable memory premise. Neither side has a designated oracle in which a query-model separation could be stated, because the input is an explicit basis. The query-model speedup type is therefore not determined. It is also not needed: the comparison fails even with the QRAM premise granted. If the premise is dropped and each lookup in a list of 2^{c_t n} ≈ 2^{1.026n} entries is implemented by an active-circuit scan, every Grover iteration costs Ω(2^{1.026n}). The route then loses even the gain the source claimed over Pujol–Stehlé. The working memory is exponentially wide, so the appendix proposition on gate sets and topology does not bound routing overhead either. These points only reinforce the negative verdict.\n\nThe controlling cost is the route's exponential list construction plus the Grover searches against the dummy list T (upper bound 2^{1.799n}). It is specific to the quantum route: the classical comparators do not pay it, and better quantum algorithms avoid it.\n\nNominal claim. The Zoo label \"Polynomial\" survives for this algorithm only against the baselines the source used in 2013:\n- against Pujol–Stehlé (2^{2.465n}): g ≈ 1−1.799/2.465 ≈ 0.27, k ≈ 1.37;\n- against Micciancio–Voulgaris (2^{2n}): g ≈ 0.10, k ≈ 1.11.\nIn 2013 this was a procedure-relative comparison with the best known algorithms, and even then it relied on the QRAM interface premise. The discrepancy comes from the classical baseline. The 2015 2^{n+o(n)} algorithm and the 2026 2^{0.409n+o(n)} algorithm put the classical cost below the quantum route's unavoidable 2^{1.286n} sampling cost, so the nominal speedup survives neither as a query-model type nor as an end-to-end type.\n\nCautions:\n- HKKL is an unrefereed 2026 preprint, and only its abstract was checked. The verdict does not depend on it, because the peer-reviewed ADRS15 bound already gives S → 0.\n- All exponents hide 2^{o(n)} factors and a polynomial dependence on the bit length of the basis.\n- The exact derivation of Theorem 2's \"probability exponentially close to 1\" from a per-run success probability of at least 1/16 is not spelled out in the source. Only a polynomial number of repetitions is involved, so the exponents are unaffected.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z07-1",
+    "Algorithm": "Laarhoven–Mosca–van de Pol provable quantum saturation sieve (Grover search inserted at lines 9, 18 and 22 of Pujol–Stehlé Algorithm 2), Theorem 2 of 'Solving the shortest vector problem in lattices faster using quantum search', PQCrypto 2013, arXiv:1301.6176",
+    "Family": "Lattice problems — Quantum Algorithm Zoo entry 'Exact Shortest Lattice Vector' (Zoo section heading not verified)",
+    "Record class": "Documented",
+    "In 100-case sample": "Not documented",
+    "Task": "Exact SVP: given a basis of a rank-n lattice, output a nonzero lattice vector of minimum Euclidean norm",
+    "Input access": "Explicit basis B (n×n, poly(n)-bit rational entries) in classical memory. The quantum route also assumes Grover-searchable 'quantumly addressable classical memory' (QRAM) for exponentially long lists of lattice vectors, at O(1)/polylog cost per lookup (source premise, granted favorably).",
+    "Output and accuracy": "An explicit shortest nonzero lattice vector (exact; no approximation factor)",
+    "Quantum primitive / cost": "Grover search over the lists T and S×S inside the Pujol–Stehlé saturation sieve. Time upper bound 2^{1.799n+o(n)}, space 2^{1.286n+o(n)} (Theorem 2, Lemma 6). Route lower bound 2^{1.286n+o(n)} from the fixed N₂ = 2^{(c_g+c_b/2)n+o(n)} sampling iterations (own derivation).",
+    "Classical comparator / cost": "Hhan–Kim–Kim–Laarhoven worst-case randomized SVP, time 2^{0.409n+o(n)}, space 2^{0.259n+o(n)} (ePrint 2026/2761, abstract; upper bound for the selected algorithm). Peer-reviewed fallback: Aggarwal–Dadush–Regev–Stephens-Davidowitz randomized 2^{n+o(n)} time and space (STOC 2015; upper bound).",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "End-to-end logical work on the reference machine, with QRAM lookups granted at unit/polylog cost. Worst-case cost over arbitrary rank-n lattices with poly(n)-bit bases; failure probability exponentially small (route) or o(1) (classical). The conclusion concerns the evaluated quantum route only (S_E2E ≤ U_C/L_Q(route)); no classical lower bound is used and no task-wide statement is made.",
+    "Limiting mechanism": "Classical competition",
+    "Nominal-claim discrepancy": "The Zoo label 'Polynomial' and the source's claim compare against Pujol–Stehlé 2^{2.465n} (g≈0.27, k≈1.37) or Micciancio–Voulgaris 2^{2n} (g≈0.10, k≈1.11). Against ADRS15 2^{n+o(n)} and HKKL 2^{0.409n+o(n)} the route's speedup tends to zero, so the nominal type survives neither as a query-model nor as an end-to-end type. Source of the discrepancy: classical baseline. The 2013 claim also depended on the QRAM interface premise.",
+    "Scientific cautions": "HKKL (2026) is an unrefereed preprint and only its abstract was checked; the verdict also holds against the peer-reviewed ADRS15 bound. Exponents hide 2^{o(n)} and poly(bit-length) factors. L_Q is an own derivation from the fixed loop count N₂ of Algorithm 2 (Eq. (5)) and bounds only this route. Without unit-cost QRAM, each Grover iteration over T (|T| up to ~2^{1.026n}) costs Ω(|T|) under active lookup, which worsens the route. Memory width is exponential, so the gate-set/topology proposition does not bound routing overhead. The heuristic 2^{0.312n} contract and the later quantum algorithms [536], [723], [724] are not assessed (see candidate variants). The amplification from per-run success ≥1/16 to exponentially small failure uses poly(n) repetitions and does not change the exponents.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "S_E2E ≤ 2^{0.409n+o(n)} / 2^{1.286n+o(n)} = 2^{-0.877n+o(n)} → 0 against HKKL. Against ADRS15: S_E2E ≤ 2^{-0.286n+o(n)} → 0. Route-specific.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (word-RAM + quantum coprocessor, QRAM lookups at unit/polylog cost per source premise). No designated oracle model exists for the explicit-basis task.",
+    "Type evidence": "No type is attained: S_E2E → 0 for this route (ratio of the classical upper bound to the route lower bound). Historical procedure-relative exponents against superseded baselines: g≈0.27 (vs 2^{2.465n}) and g≈0.10 (vs 2^{2n}).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None (record 1 takes the provable exact-SVP contract of the source, Theorem 2; the heuristic contract is listed as a candidate variant)."
+   },
+   "taxonomy": {
+    "task_family": "Algebraic / lattice problems with explicit classical input",
+    "subfamily": "Exact shortest vector problem (SVP) — explicit vector output"
+   },
+   "nominal_claim": {
+    "statement": "Quantum Algorithm Zoo, 'Exact Shortest Lattice Vector', speedup label 'Polynomial': early quantum algorithms accelerate lattice sieving using Grover search or quantum walks [262, 536]. Source [262]: provable quantum time 2^{1.799n+o(n)} vs classical 2^{2.465n+o(n)} (Pujol–Stehlé) and 2^{2n+o(n)} (Micciancio–Voulgaris); heuristic 2^{0.312n+o(n)} vs 2^{0.384n+o(n)}.",
+    "source": "Quantum Algorithm Zoo entry; Laarhoven, Mosca, van de Pol, PQCrypto 2013 (arXiv:1301.6176), abstract and Table 1",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Time (exponent of running time; Grover queries with unit-cost quantumly addressable classical memory)"
+   },
+   "contract": {
+    "task": "Given a basis of a rank-n lattice, output a shortest nonzero lattice vector",
+    "claim_under_test": "The quantum provable sieve of [262] (2^{1.799n+o(n)}) achieves a polynomial (exponent-reducing) speedup over the best documented classical method for exact SVP on arbitrary lattices",
+    "input": {
+     "classical": "Explicit basis B ∈ Q^{n×n} with poly(n)-bit entries in word-RAM memory",
+     "quantum": "Same explicit basis, read by the classical controller. Lists of lattice vectors produced by the algorithm are stored in quantumly addressable classical memory with unit/polylog lookup cost (source premise; an unproven interface assumption, granted for the comparison)."
+    },
+    "output": "Explicit nonzero lattice vector of minimum Euclidean norm (classical output on both sides)",
+    "accuracy": "Exact (norm equal to λ1(L))",
+    "reliability": "Quantum route: per-run success ≥1/16, amplified by poly(n) repetitions to exponentially small failure (Theorem 2). Classical: randomized with high success probability; equalizing via O(n) repetitions changes neither exponent.",
+    "instances": {
+     "N": "n = lattice rank (dimension)",
+     "family": "Arbitrary full-rank lattices given by a basis with poly(n)-bit entries (worst case)",
+     "parameters_and_scaling": "n grows. Bit length b = poly(n), absorbed in 2^{o(n)}. ε = 0 (exact). δ fixed small or exponentially small. Sieve parameters fixed: ξ≈0.9086, R≈3.1376, c_g≈0.260, c_b≈2.051, c_t≈1.026. Output length O(n) words. M = 1."
+    },
+    "workload": "One SVP instance (M = 1); repetitions for amplification included",
+    "resource": {
+     "measure": "End-to-end logical work (time) on the reference machine; exponent comparison up to 2^{o(n)}",
+     "statistic": "Worst case over instances (expected/high-probability over internal randomness)"
+    },
+    "comparator": "Most competitive documented classical method: Hhan–Kim–Kim–Laarhoven 2^{0.409n+o(n)} (ePrint 2026/2761). Peer-reviewed alternative: ADRS15 2^{n+o(n)}. Also considered: ACKS classical (SICOMP 2025), Micciancio–Voulgaris 2^{2n}, Pujol–Stehlé 2^{2.465n}.",
+    "route": "Grover-accelerated Pujol–Stehlé saturation (Algorithm 2 of [262]) with QRAM list access"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii)/(none): reading the explicit basis and poly-time preprocessing (e.g., basis reduction), poly(n, b) word operations; absorbed in 2^{o(n)}. Evidence: standard; own derivation.",
+     "number_of_runs": "R_C = O(1) to poly(n) repetitions for success amplification (randomized algorithms) [S3, S4]",
+     "cost_per_run": "HKKL: 2^{0.409n+o(n)} time, 2^{0.259n+o(n)} space [S4, abstract]. ADRS15: 2^{n+o(n)} time and space [S3, abstract].",
+     "postprocessing": "Select the shortest returned vector: poly(n) per run, absorbed",
+     "total": "U_C = 2^{0.409n+o(n)} (upper bound, selected algorithm, worst case; source result S4). Peer-reviewed U_C = 2^{n+o(n)} (S3). No classical lower bound used."
+    },
+    "quantum": {
+     "construction": "Case (iii): read basis and preprocess, poly(n, b); absorbed. Case (i): instance-independent circuit compilation for Grover diffusion is outside the account. Building the reusable QRAM-accessible lists T and S is charged within the run as list construction (one write per element).",
+     "number_of_runs": "R_Q = poly(n) repetitions to amplify per-run success ≥1/16 (Lemma 6, Theorem 2) [S2]",
+     "cost_per_run": "Preparation: sampling of x uniformly from B_n(0, ξμ) and reduction mod P(B), once per loop iteration. N₁ ≤ N₁^max = 2^{(c_g+c_t)n+o(n)} iterations building T, and N₂ = 2^{(c_g+c_b/2)n+o(n)} = 2^{1.286n+o(n)} iterations building S. Primitive: Grover search over T at lines 9 and 18 (≈√|T| iterations each, |T| ≤ 2^{c_t n}), giving terms 2^{(c_g+3c_t/2)n} and 2^{(c_g+c_b/2+c_t/2)n}, both ≈2^{1.799n}. Final Grover search over S×S at line 22, ≈|S| = 2^{1.286n}. Oracle calls are list lookups charged at unit/polylog cost under the source's QRAM premise (not at an active-lookup implementation cost). Measurement: Grover outcome measurements, poly(n) per search, included in the counts.",
+     "postprocessing": "Classical check of candidate pairs and output of s1−s2: poly(n) per run",
+     "total": "U_Q = 2^{1.799n+o(n)} time, space 2^{1.286n+o(n)} (Theorem 2, source result S2). L_Q(route) = 2^{1.286n+o(n)}: own derivation from the fixed N₂ sampling iterations (Eq. (5)), each costing ≥1 operation, independent of QRAM cost.",
+     "shared_dependencies": "Basis reading and preprocessing are common to both sides and are counted once per side. The list-sampling operations are counted in preparation only; Grover iterations are counted in primitive only."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial speedup in end-to-end logical work for exact SVP on arbitrary lattices",
+     "comparator": "HKKL 2026 classical worst-case SVP (fallback ADRS15)",
+     "L_C": null,
+     "U_C": "2^{0.409n+o(n)} (HKKL, upper, selected algorithm); 2^{n+o(n)} (ADRS15, upper, selected algorithm)",
+     "L_Q": "2^{1.286n+o(n)} (route-specific; own derivation from Algorithm 2's fixed N₂ loop)",
+     "U_Q": "2^{1.799n+o(n)} (Theorem 2 of [262], under the unit-cost QRAM premise)",
+     "inequality_for_S": "S_E2E ≤ U_C/L_Q(route) = 2^{-0.877n+o(n)} (HKKL) or 2^{-0.286n+o(n)} (ADRS15) → 0",
+     "propositions_used": [
+      "Evidence-to-claim matrix: classical U_C with route L_Q gives a route-specific ceiling"
+     ],
+     "scope": "Evaluated quantum route only; worst-case arbitrary lattices; QRAM unit-cost premise granted",
+     "assumptions": [
+      "QRAM lookups at O(1)/polylog cost (source premise, favorable to the quantum side)",
+      "HKKL abstract claims accepted as stated (unrefereed); verdict unchanged under ADRS15"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "S_E2E ≤ 2^{-0.877n+o(n)}",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Algorithm 2 of [262] samples and stores N₂ = 2^{(c_g+c_b/2)n+o(n)} = 2^{1.286n+o(n)} vectors, a count fixed by Eq. (5), so the route costs at least that much. Classical algorithms solve the same exact worst-case task in 2^{n+o(n)} (ADRS15) and 2^{0.409n+o(n)} (HKKL). The ratio of the classical upper bound to the route lower bound tends to zero, which excludes any speedup for this route. This is an end-to-end statement in logical work that holds even when QRAM is granted at unit cost."
+    },
+    {
+     "claim": "Query-model separation",
+     "comparator": "None in a designated oracle model",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "O(√|list|) list queries per search (source counting)",
+     "inequality_for_S": "Not applicable: the task has an explicit classical input and no designated oracle",
+     "propositions_used": [],
+     "scope": "Status record only",
+     "assumptions": [],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source's queries are lookups into lists the algorithm itself generates, not calls to an input oracle shared by both sides. No query-model contract is defined, so the query-model type stays Not determined. The end-to-end comparison above decides the record."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (read basis, preprocessing)",
+      "cost": "poly(n,b)",
+      "S_j": "2^{0.409n+o(n)} → ∞ (not limiting)"
+     },
+     {
+      "name": "Loading: sampling/storing S (N₂ iterations)",
+      "cost": "Θ(2^{1.286n+o(n)}) (lower bound by structure)",
+      "S_j": "≤ 2^{-0.877n+o(n)} → 0"
+     },
+     {
+      "name": "Quantum processing: Grover reductions against T while building T and S",
+      "cost": "≤ 2^{1.799n+o(n)} (upper bound; no matching lower bound since |T| is random)",
+      "S_j": "≥ 2^{-1.39n+o(n)} (from the upper bound); not certified"
+     },
+     {
+      "name": "Quantum processing: final Grover over S×S",
+      "cost": "≈2^{1.286n+o(n)}",
+      "S_j": "≈2^{-0.877n+o(n)}"
+     },
+     {
+      "name": "Extraction and classical postprocessing",
+      "cost": "poly(n) per run × poly(n) runs",
+      "S_j": "→ ∞ (not limiting)"
+     }
+    ],
+    "dominant_component": "Grover reductions against the dummy list T (upper bound 2^{1.799n+o(n)}). The certified ceiling rests on the list-sampling component, 2^{1.286n+o(n)}, compared with classical C_C = 2^{0.409n+o(n)}.",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Classical competition (controlling): ADRS15 and HKKL run below the route's unavoidable list-construction cost",
+     "Interface (secondary, route-specific): unit-cost QRAM premise; an active-lookup implementation would multiply each Grover iteration by Ω(|T|)",
+     "Quantum overhead (secondary): routing over exponentially wide memory is not bounded by the gate-set/topology proposition"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S0",
+     "reference": "Quantum Algorithm Zoo, entry 'Exact Shortest Lattice Vector'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text",
+     "result": "Nominal 'Polynomial' label; description and references [262, 536, 723, 724]",
+     "status": "Provided and consulted (web fetch)"
+    },
+    {
+     "id": "S1",
+     "reference": "T. Laarhoven, M. Mosca, J. van de Pol, Solving the shortest vector problem in lattices faster using quantum search, PQCrypto 2013, pp. 83–101",
+     "identifier": "arXiv:1301.6176; DOI 10.1007/978-3-642-38616-9_6",
+     "locator": "Abstract; Table 1",
+     "result": "Provable quantum 2^{1.799n+o(n)} vs classical 2^{2.465n}/2^{2n}; heuristic 2^{0.312n} vs 2^{0.384n}",
+     "status": "Provided and consulted (arXiv abstract and HTML full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "Same paper as S1, technical content",
+     "identifier": "arXiv:1301.6176v1 (HTML)",
+     "locator": "Section 2 (quantum search, quantumly addressable classical memory); Algorithm 2; Eq. (5); Lemmas 5–6; Theorem 2; Conclusion",
+     "result": "Route structure: N₂ = 2^{(c_g+c_b/2)n+o(n)}, time exponent max(c_g+3c_t/2, c_g+c_b/2+c_t/2, c_g+c_b/2), space 2^{1.286n}, per-run success ≥1/16, QRAM premise",
+     "status": "Consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "D. Aggarwal, D. Dadush, O. Regev, N. Stephens-Davidowitz, Solving the Shortest Vector Problem in 2^n Time via Discrete Gaussian Sampling, STOC 2015",
+     "identifier": "arXiv:1412.7994",
+     "locator": "Abstract",
+     "result": "Randomized 2^{n+o(n)} time and space SVP on n-dimensional lattices (classical upper bound)",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "M. Hhan, J. Kim, S. Kim, T. Laarhoven, Superlattice methods for the shortest vector problem and discrete Gaussian sampling, Cryptology ePrint Archive 2026/2761",
+     "identifier": "https://eprint.iacr.org/2026/2761",
+     "locator": "Abstract (incl. v2 note)",
+     "result": "Worst-case classical SVP in 2^{0.409n+o(n)} time and 2^{0.259n+o(n)} space; quantum 2^{0.247n+o(n)}",
+     "status": "Provided and consulted (abstract only; unrefereed preprint)"
+    },
+    {
+     "id": "S5",
+     "reference": "D. Aggarwal, Y. Chen, R. Kumar, Y. Shen, Improved Classical and Quantum Algorithms for the Shortest Vector Problem via Bounded Distance Decoding, SIAM J. Comput. 54(2):233–278, 2025",
+     "identifier": "arXiv:2002.07955",
+     "locator": "Abstract",
+     "result": "Provable quantum and classical SVP algorithms (Zoo: quantum 2^{0.950n}, or 2^{0.835n} with QRAM); kissing-number-dependent bounds",
+     "status": "Provided and consulted (abstract only)"
+    },
+    {
+     "id": "S6",
+     "reference": "A. Chailloux, J. Loyer, Lattice Sieving via Quantum Random Walks, Asiacrypt 2021",
+     "identifier": "arXiv:2105.05608",
+     "locator": null,
+     "result": "Heuristic quantum-walk sieving (candidate variant)",
+     "status": "Provided; cited only, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical comparator verification",
+     "reason": "Only the abstract of HKKL (ePrint 2026/2761) was checked; it is unrefereed",
+     "evidence_needed": "Theorem-level statement and proof of the 2^{0.409n+o(n)} worst-case bound (verdict unaffected thanks to ADRS15)"
+    },
+    {
+     "field": "Route lower bound",
+     "reason": "The source gives only an upper bound; L_Q is my own derivation from the fixed N₂ loop count",
+     "evidence_needed": "A published tight analysis of the quantum Algorithm 2 (e.g., a lower bound on |T|) to certify the 2^{1.799n} route cost"
+    },
+    {
+     "field": "QRAM implementation cost",
+     "reason": "The source assumes unit-cost quantumly addressable classical memory over exponentially large lists",
+     "evidence_needed": "Declared QRAM architecture and per-lookup cost (only relevant to variants; the negative verdict already holds with the premise granted)"
+    },
+    {
+     "field": "Amplification details",
+     "reason": "Theorem 2 states failure exponentially small but the amplification steps are not spelled out",
+     "evidence_needed": "Explicit repetition count (expected poly(n))"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z07-1",
+   "field": "Instances",
+   "change": "Heuristic contract of [262]: quantum Nguyen–Vidick sieve 2^{0.312n+o(n)} (space 2^{0.208n}) under heuristic assumptions on random lattices, compared with heuristic classical sieves (e.g., Becker–Ducas–Gama–Laarhoven 2^{0.292n})",
+   "expected_effect": "The comparator becomes the best heuristic classical sieve. 2^{0.292n} < 2^{0.312n} would likely remove this route's advantage. The premise is an unproven heuristic rather than a complexity or interface hypothesis."
+  },
+  {
+   "based_on": "Z07-1",
+   "field": "Route",
+   "change": "Aggarwal–Chen–Kumar–Shen quantum BDD + minimum-finding algorithm [723]: 2^{0.950n} time with 2^{0.5n} classical space, or 2^{0.835n} with 2^{0.293n} QRAM",
+   "expected_effect": "Its writes to 2^{0.5n} classical space exceed HKKL's 2^{0.409n}, and its upper bound exceeds both ADRS15 and HKKL, so classical competition likely persists."
+  },
+  {
+   "based_on": "Z07-1",
+   "field": "Route",
+   "change": "Hhan–Kim–Kim–Laarhoven quantum superlattice algorithm [724]: worst-case 2^{0.247n+o(n)} time and space with QRAM for the stored lists",
+   "expected_effect": "Against classical 2^{0.409n+o(n)} this could give a polynomial exponent ratio (k ≈ 0.409/0.247 ≈ 1.66 if both are tight). Since only upper bounds are available, the likely outcome is Indeterminate or Advantage under a named hypothesis (b), the QRAM premise."
+  },
+  {
+   "based_on": "Z07-1",
+   "field": "Route",
+   "change": "Chailloux–Loyer quantum-walk sieve [536] (heuristic)",
+   "expected_effect": "Heuristic exponent near 2^{0.257n} with quantum memory, to be compared with heuristic classical 2^{0.292n}. This is a heuristic contract with QRAM premises."
+  },
+  {
+   "based_on": "Z07-1",
+   "field": "Input",
+   "change": "Replace unit-cost QRAM with an active-circuit lookup over explicit lists (cost Θ(list length) per query)",
+   "expected_effect": "Each Grover iteration over T costs Ω(2^{c_t n}). The route's time rises above the classical Pujol–Stehlé cost, removing even the 2013 nominal gain."
+  },
+  {
+   "based_on": "Z07-1",
+   "field": "Resource",
+   "change": "Physical time with declared QRAM latency, parallelism (e.g., the 2^{1.470n} parallel variant) and fault-tolerance overheads",
+   "expected_effect": "Adds overheads to the quantum account; cannot reverse a ratio that already tends to zero."
+  }
+ ]
+}

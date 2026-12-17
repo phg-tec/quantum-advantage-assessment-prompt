@@ -1,0 +1,100 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "LLM assessment of quantum advantage (llm_assessment_prompt.txt)",
+  "type": "object",
+  "required": ["written_assessment", "cases", "candidate_variants"],
+  "properties": {
+    "written_assessment": {
+      "type": "string",
+      "description": "The written assessment of OUTPUT part 1, for every record, in the same order as cases."
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["record", "taxonomy", "nominal_claim", "contract", "variant", "costs",
+                     "comparisons", "diagnosis", "sources", "missing_data"],
+        "properties": {
+          "record": {
+            "type": "object",
+            "required": ["Case ID", "Algorithm", "Family", "Record class", "In 100-case sample", "Task",
+                         "Input access", "Output and accuracy", "Quantum primitive / cost",
+                         "Classical comparator / cost", "Verdict", "Advantage type", "Negative tier",
+                         "Logical scope", "Limiting mechanism", "Nominal-claim discrepancy",
+                         "Scientific cautions", "Audit status", "Source case ID", "BibTeX citation keys",
+                         "Machine-readable identifiers", "Speedup ceiling", "Query-model speedup type",
+                         "End-to-end speedup type", "Type resource model", "Type evidence",
+                         "Contract origin", "Contract restriction"],
+            "properties": {
+              "Record class": {"enum": ["Documented", "Controlled variant"]},
+              "Verdict": {"enum": ["Established advantage", "Advantage over best-known classical methods",
+                                   "Conditional advantage", "Advantage under a named hypothesis",
+                                   "No claimed advantage within scope", "Indeterminate",
+                                   "Outside comparison scope"]},
+              "Advantage type": {"enum": ["Bounded", "Subpolynomial", "Polynomial", "Superpolynomial",
+                                          "Not determined", "Not applicable"]},
+              "Negative tier": {"enum": ["Not applicable", "(i) route-specific", "(ii) universal",
+                                         "(ii) parameter-restricted", "(iii) conditional"]},
+              "Query-model speedup type": {"enum": ["Bounded", "Subpolynomial", "Polynomial",
+                                                    "Superpolynomial", "Not determined"]},
+              "End-to-end speedup type": {"enum": ["Bounded", "Subpolynomial", "Polynomial",
+                                                   "Superpolynomial", "Not determined"]},
+              "Limiting mechanism": {"enum": ["Shared-interface bottleneck", "Route-specific interface bottleneck",
+                                              "Quantum overhead", "Unfavorable scaling", "Classical competition",
+                                              "None", "Not applicable"]},
+              "Contract origin": {"enum": ["Source-derived task with stated audit promises",
+                                           "Audit-restricted source-linked contract",
+                                           "Constructed access/output/parameter variant",
+                                           "Source-based implementation/comparator assessment"]}
+            }
+          },
+          "taxonomy": {"type": "object"},
+          "nominal_claim": {
+            "type": "object",
+            "required": ["statement", "source", "claimed_type", "claimed_resource"]
+          },
+          "contract": {
+            "type": "object",
+            "required": ["task", "claim_under_test", "input", "output", "accuracy", "reliability",
+                         "instances", "workload", "resource", "comparator", "route"]
+          },
+          "variant": {
+            "type": "object",
+            "required": ["variant_of", "changed_fields", "change", "cost_effect", "proposition_or_mechanism"],
+            "properties": {
+              "changed_fields": {
+                "type": "array",
+                "items": {"enum": ["Input", "Output", "Accuracy", "Reliability", "Instances", "Workload",
+                                   "Resource", "Comparator", "Route"]}
+              }
+            }
+          },
+          "costs": {"type": "object", "required": ["classical", "quantum"]},
+          "comparisons": {"type": "array", "minItems": 1, "items": {"type": "object"}},
+          "diagnosis": {
+            "type": "object",
+            "required": ["components", "dominant_component", "limiting_cost_shared", "mechanisms",
+                         "nominal_discrepancy_source"],
+            "properties": {
+              "components": {"type": "array"},
+              "limiting_cost_shared": {"enum": ["Shared by both procedures", "Specific to the quantum route",
+                                                "Not applicable"]},
+              "nominal_discrepancy_source": {"enum": ["Classical baseline", "Contract or model", "Interface cost",
+                                                      "Varying parameter", "None", "Not applicable"]}
+            }
+          },
+          "sources": {"type": "array", "items": {"type": "object"}},
+          "missing_data": {"type": "array", "items": {"type": "object"}}
+        }
+      }
+    },
+    "candidate_variants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["based_on", "field", "change", "expected_effect"]
+      }
+    }
+  }
+}

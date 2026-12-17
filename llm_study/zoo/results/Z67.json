@@ -1,0 +1,295 @@
+{
+ "written_assessment": "Z67-1 — Knill–Laflamme quantum algorithm for the sign of a constrained quadratically signed weight enumerator (Problem 3 of arXiv:quant-ph/9909094; Inf. Process. Lett. 79(4):173–179, 2001). LLM assessment pending human review.\n\nVerdict: Advantage under a named hypothesis. The premise is a standard complexity hypothesis, kind (a): PromiseBQP ⊄ PromiseBPP. The task is to decide the sign of S(A, lwtr(A), k, l) = Σ_{c: Ac=0} (−1)^{cᵀ lwtr(A) c} k^{|c|} l^{n−|c|}. Here A is an explicitly given n×n matrix over Z₂ with diag(A) = I, and k, l are positive integers. The promise is |S| ≥ ½(k²+l²)^{n/2}. The output is one decision bit with bounded error. The comparison is against the best documented classical methods, and the resource is end-to-end logical work on the reference machine. The source ([S1], Sec. I, Problem 3; Theorem 11; Corollaries 12–13; checked in the ar5iv full text) proves that Problem 3 is polynomially equivalent to Problem 5. Problem 5 is the promise problem of deciding the sign of 2p−1 for a quantum network's output-qubit probability p, given |2p−1| ≥ ½. The source concludes that Problem 3 is BQP-complete under classical deterministic polynomial reductions. Problem 3 is therefore solvable in quantum polynomial time. The route is as follows: classical polynomial-time construction of a network from A (Sec. IV, with Lemma 10), then O(log 1/δ) shots that measure one qubit, then a majority vote. A promise gap |2p−1| ≥ ½ means a constant number of shots achieves any fixed failure probability. The source gives no explicit polynomial degree. An unverified own estimate puts it at about n Pauli-product rotations, i.e. O(n²) Clifford gates plus n non-Clifford rotations compiled by Solovay–Kitaev at polylog(n/ε) cost, plus O(n³) GF(2) linear algebra for construction. Hence U_Q = poly(n), with no oracle involved. The input is the explicit matrix A, so both procedures pay the same O(n²/w) word reads. The output is a single bit, so no readout or tomography cost limits the quantum side. The access and output conditions add no interface bottleneck. The gate set and the topology (width up to about n qubits) change logical cost by at most polylogarithmic or polynomial factors, which leave a polynomial-versus-superpolynomial gap intact.\n\nOn the classical side, the documented and admissible upper bounds are exponential. One is direct enumeration of ker A after Gaussian elimination, costing O(2^{n−rank A}·n²·poly(log(k+l))). With diag(A) = I the rank can be as low as 1 (for example, the all-ones matrix), so the worst case is 2^{n−1}·poly(n). This is an own derivation from the definition. Another is generic exponential-time, polynomial-space path-sum or state-vector simulation of the equivalent network, cited by [S1] in its introduction. Exact evaluation (Problem 1) is in #P ([S1], Sec. I). None of these yields an unconditional lower bound L_C. No published tight cost exists for a specified best-known classical algorithm on this family. Stronger generic simulators (tensor-network, stabilizer-rank) have no cost analysis for this family. A best-known certificate is therefore unavailable. Because Problem 3 is BQP-complete ([S1], Corollary 13), a classical polynomial-time algorithm for it would place every PromiseBQP problem in PromiseBPP. That includes factoring, which is in BQP by Shor's algorithm [S7, cited, not consulted]. The favorable comparison therefore rests on PromiseBQP ⊄ PromiseBPP, or on the stronger premise that factoring is not in BPP, which uses the published reduction chain Shor + Corollary 13. Under that premise, every classical algorithm exceeds every polynomial on infinitely many instance sizes, while U_Q = poly(n). Following the limsup convention, the hypothesis-qualified type is Superpolynomial. The certified query-model and end-to-end type fields remain Not determined. No oracle model applies: the task is an explicit-input decision problem, so the query model is not the relevant resource.\n\nThe comparison is limited by the lack of a classical lower bound, not by any quantum cost. All quantum components (construction, circuit execution, a constant number of single-qubit measurements, and a majority vote) are polynomial. No component makes the end-to-end ratio collapse, and the limiting-mechanism label is None. The Zoo's \"Superpolynomial\" label survives only under the named hypothesis. The discrepancy comes from the classical baseline: no unconditional or procedure-relative classical lower bound exists. Two cautions apply. First, hardness is anchored at fixed (k, l) = (4, 3) ([S1], Sec. I). Second, the subfamily k = l is classically tractable. By an own derivation, the weights become the constant kⁿ, and S reduces to a quadratic Gauss sum over the subspace ker A, which can be evaluated in polynomial time by standard GF(2) quadratic-form reduction [S8, cited, not consulted]. So the advantage is a worst-case statement over the family, not one that holds for every (k, l). The related works [S3]–[S6] concern Ising/Potts partition functions, hypergraph functions and cyclic-code weight enumerators. They do not change this contract and are listed as candidate variants. Two data would sharpen the result: an explicit polynomial degree for the quantum construction and circuit, and a fine-grained or unconditional classical lower bound (for example, under ETH-type or sampling-hardness premises tailored to this family).",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z67-1",
+    "Algorithm": "Knill–Laflamme quantum algorithm for deciding the sign of a constrained quadratically signed weight enumerator S(A, lwtr(A), k, l) under the promise |S| ≥ ½(k²+l²)^{n/2} (Problem 3, BQP-complete; Knill & Laflamme, arXiv:quant-ph/9909094, Inf. Process. Lett. 79(4):173–179, 2001)",
+    "Family": "Weight Enumerators (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an explicit n×n matrix A over Z2 with diag(A)=I and positive integers k, l, decide the sign of S(A, lwtr(A), k, l) = Σ_{c:Ac=0} (−1)^{cᵀ lwtr(A) c} k^{|c|} l^{n−|c|}, under the promise |S| ≥ ½(k²+l²)^{n/2}.",
+    "Input access": "Explicit classical data: A (n² bits) and k, l (binary integers) in classical memory, identical for both procedures; the quantum route builds a circuit from A classically; no oracle or QRAM.",
+    "Output and accuracy": "One decision bit (the sign of S); exact under the promise; bounded error δ < 1/2 (for example 1/3), amplifiable by majority vote.",
+    "Quantum primitive / cost": "Classical construction of a network whose output-qubit bias encodes S/(k²+l²)^{n/2} (Theorem 11 / Corollary 13 equivalence with Problem 5; Lemma 10), then O(log 1/δ) single-qubit-measurement shots (promise |2p−1| ≥ ½). Total poly(n) logical operations; the source gives no explicit degree. Own unverified estimate: O(n³) construction plus O(n² polylog n) gates per shot.",
+    "Classical comparator / cost": "Best documented: exponential-time exact evaluation. Kernel enumeration after Gaussian elimination costs O(2^{n−rank A} n² poly log(k+l)) ≤ 2^{n−1} poly(n) in the worst case (own derivation). Generic path-sum or state-vector simulation of the equivalent network costs 2^{O(n)} poly(n) ([S1] intro). No unconditional lower bound; no published tight cost for a best-known algorithm on this family.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Against all classical (probabilistic, polynomial-time) algorithms for the promise problem, worst case over the instance family, end-to-end logical work. Premise: kind (a) standard complexity hypothesis, PromiseBQP ⊄ PromiseBPP; equivalently it suffices to assume factoring ∉ BPP via Shor plus [S1] Corollary 13. Limsup (infinitely-often) statement.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's unqualified 'Superpolynomial' survives only as a hypothesis-qualified limsup type under PromiseBQP ⊄ PromiseBPP. No classical lower bound or best-known certificate exists, so the query-model and end-to-end types are not certified. Discrepancy source: classical baseline.",
+    "Scientific cautions": "(1) The polynomial degree of the quantum route is not stated in [S1]; the O(n³) / O(n² polylog n) figures are unverified own estimates. (2) Hardness is shown for fixed (k,l) = (4,3); the subfamily k = l is classically polynomial (own derivation: S = kⁿ × a GF(2) quadratic Gauss sum over ker A), so the advantage is a worst-case family statement. (3) Instances with low-treewidth or near-Clifford structure may be classically easy; no family-specific classical analysis was found. (4) The ar5iv rendering of [S1] did not show the explicit circuit construction for the Problem 3 → Problem 5 direction; membership in BQP is taken from Theorem 11 / Corollary 13 as stated. (5) Related QWGT/Ising/Potts results [S3–S6] concern different contracts.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:quant-ph/9909094; arXiv:quant-ph/0309064; arXiv:0801.4833; arXiv:cs/0703129; arXiv:quant-ph/0703023",
+    "Speedup ceiling": "None established: no quantum lower bound of the order of the classical cost and no classical polynomial upper bound. Trivially S_E2E ≤ U_C/L_Q ≤ 2^{n} poly(n)/Ω(n²/w).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the word-RAM + quantum coprocessor reference machine (explicit input; no oracle, so the query model does not apply to this task).",
+    "Type evidence": "U_Q = poly(n) ([S1] Theorem 11, Corollary 13). Under PromiseBQP ⊄ PromiseBPP, the classical cost exceeds every polynomial infinitely often, giving a limsup g = 1 (hypothesis-qualified Superpolynomial). Unconditionally, no L_C or L_bk exists, so certified g is undetermined. The documented classical upper bound 2^{Θ(n)} would give g = 1 if it were tight, but tightness is unproven.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Decision and promise problems: estimation of combinatorial / partition-function sums",
+    "subfamily": "Sign of a quadratically signed weight enumerator (BQP-complete promise problem); single-bit decision output"
+   },
+   "nominal_claim": {
+    "statement": "Given the promise |S(A,lwtr(A),k,l)| ≥ ½(k²+l²)^{n/2}, determining the sign of S(A,lwtr(A),k,l) is BQP-complete (Knill and Laflamme); speedup label Superpolynomial.",
+    "source": "Quantum Algorithm Zoo, entry 'Weight Enumerators', citing [65] Knill & Laflamme 2001, with related [67] Lidar 2004, [45] Geraci 2008, [46] Geraci & Van Bussel 2007",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Decide the sign of S(A, lwtr(A), k, l) for A ∈ Z2^{n×n} with diag(A)=I and positive integers k, l, under the promise |S| ≥ ½(k²+l²)^{n/2} (Problem 3 of [S1]).",
+    "claim_under_test": "A quantum polynomial-time algorithm solves the task, while classical algorithms need superpolynomial time (Zoo label Superpolynomial).",
+    "input": {
+     "classical": "A stored explicitly as n² bits (O(n²/w) words); k, l as binary integers.",
+     "quantum": "Same explicit classical data; the controller builds the quantum network from A by classical computation and issues it to the coprocessor; no coherent oracle or QRAM."
+    },
+    "output": "One classical decision bit: sign(S) ∈ {+, −}.",
+    "accuracy": "Exact decision under the promise gap ½(k²+l²)^{n/2}.",
+    "reliability": "Success probability ≥ 1 − δ with constant δ < 1/2 (BQP / BPP convention), amplifiable by repetition.",
+    "instances": {
+     "N": "n = code length (number of columns of A; number of rotation gates in the equivalent network)",
+     "family": "All square Z2 matrices with unit diagonal and positive integers k, l satisfying the promise; hardness is anchored at fixed (k,l) = (4,3) [S1 Sec. I].",
+     "parameters_and_scaling": "n grows. The input has n² bits. k, l are fixed (for example 4, 3) or have O(log) bit length. The promise gap is a fixed relative ½. Width ≤ about n+1 qubits (own estimate). M = 1. δ is fixed."
+    },
+    "workload": "Single instance, M = 1; O(log 1/δ) shots for the quantum route.",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations plus logical gates and measurements) on the reference machine",
+     "statistic": "Worst case over admissible instances (bounded-error randomized)"
+    },
+    "comparator": "Best documented classical methods: exact evaluation by kernel enumeration or path-sum / state-vector simulation (exponential). Against the whole classical class, only under the named hypothesis.",
+    "route": "Knill–Laflamme reduction of Problem 3 to Problem 5 (network output-bias sign), executed on a gate-model quantum computer with Solovay–Kitaev gate approximation, followed by a majority vote."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): reading A costs O(n²/w) word reads; Gaussian elimination over GF(2) to find a basis of ker A costs O(n³) bit operations (O(n³/w) word operations). Own derivation.",
+     "number_of_runs": "R_C = 1 (deterministic exact evaluation)",
+     "cost_per_run": "Enumerate the 2^{d} codewords, d = n − rank(A) ≤ n − 1. For each, evaluate cᵀ lwtr(A) c and |c| in O(n²/w), and accumulate a signed term of O(n log(k+l)) bits. Total O(2^{d}(n² + n log(k+l))) word operations. Own derivation from the definition; alternatively 2^{O(n)} poly(n) via path-sum / state-vector simulation ([S1] intro).",
+     "postprocessing": "Read the sign of the accumulated integer: O(n log(k+l)/w).",
+     "total": "U_C = O(2^{n−rank A} · n² · poly log(k+l)), worst case 2^{n−1} poly(n) (upper bound, selected implementation, own derivation). No lower bound beyond trivial input reading; no published tight cost of a best-known method on this family."
+    },
+    "quantum": {
+     "construction": "Case (iii) / (ii): classical computation of the network from A (inverse of the Sec. IV encoding, using Lemma 10 for full-rank H matrices). Polynomial in n per [S1] Theorem 11; own unverified estimate O(n³) GF(2) linear algebra plus O(n polylog(n/ε)) Solovay–Kitaev synthesis for the rotations with cos θ = k/√(k²+l²). Shared dependency: reading A (O(n²/w)) is common with the classical side and charged once here.",
+     "number_of_runs": "R_Q = O(log 1/δ) shots; constant for fixed δ because the promise gives |2p−1| ≥ ½.",
+     "cost_per_run": "preparation: initialize ≤ about n+1 qubits to |0…0⟩, O(n). primitive: about n Pauli-product rotations of weight ≤ n, i.e. O(n²) Clifford gates plus n approximated non-Clifford rotations at polylog(n) each, so O(n² + n polylog n) (own unverified estimate; [S1] states only polynomial). measurement: one qubit, O(1). No oracle calls: everything is charged at the implementation level.",
+     "postprocessing": "Majority vote over R_Q bits: O(R_Q).",
+     "total": "U_Q = poly(n) end-to-end ([S1] Theorem 11 + Corollary 13); own estimate O(n³ + log(1/δ)·n² polylog n). L_Q: only trivial Ω(n²/w) if every entry of A must be read (not proven here)."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup for deciding sign(S) under the promise",
+     "comparator": "All classical bounded-error algorithms (under hypothesis); best documented: kernel enumeration / path-sum simulation",
+     "L_C": null,
+     "U_C": "O(2^{n−rank A} n² poly log(k+l)) ≤ 2^{n−1} poly(n) (upper bound, selected implementation, own derivation; [S1] intro for path-sum simulation)",
+     "L_Q": "Trivial Ω(n²/w) at most (input reading; common-witness sensitivity not established)",
+     "U_Q": "poly(n) ([S1] Theorem 11, Corollary 13); own estimate O(n³)",
+     "inequality_for_S": "No unconditional bound. Under PromiseBQP ⊄ PromiseBPP: for every polynomial p, C_C^E2E(n) > p(n) for infinitely many n, while C_Q^E2E = poly(n), so limsup log S_E2E / log C_C^E2E = 1.",
+     "propositions_used": "Evidence-to-claim matrix (upper guarantees alone give Indeterminate unless a named premise applies); BQP-completeness reduction ([S1] Corollary 13); Shor (factoring ∈ BQP) for the alternative premise. Interface propositions are not limiting (explicit input shared; 1-bit output).",
+     "scope": "Whole classical class, conditional on the premise; worst case over the instance family; end-to-end logical work.",
+     "assumptions": "Named premise (a): PromiseBQP ⊄ PromiseBPP (or factoring ∉ BPP). Fault-tolerant logical gates; gate-set and topology changes give at most polynomial overhead.",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "None established",
+     "type": "Superpolynomial (hypothesis-qualified, limsup)",
+     "g": "1 (limsup, under the hypothesis)",
+     "k": null,
+     "justification": "[S1] proves Problem 3 is BQP-complete, so a poly(n) quantum route exists. A classical polynomial-time algorithm would collapse PromiseBQP into PromiseBPP. Without the premise, only classical and quantum upper bounds are available, which by themselves would give Indeterminate. No published best-known cost on this family provides L_bk."
+    },
+    {
+     "claim": "End-to-end certified speedup type (without hypothesis)",
+     "comparator": "Best documented classical methods",
+     "L_C": null,
+     "U_C": "2^{n−1} poly(n)",
+     "L_Q": null,
+     "U_Q": "poly(n)",
+     "inequality_for_S": "Not derivable: upper guarantees on both sides only",
+     "propositions_used": "Evidence-to-claim matrix",
+     "scope": "Procedure-relative",
+     "assumptions": "None",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "No unconditional classical lower bound and no published tight cost of a best-known algorithm exist, so the end-to-end type cannot be certified. The query model is not applicable (explicit input, no oracle)."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Classical construction of the network from A (including reading A)",
+      "cost": "poly(n); own estimate O(n³)",
+      "S_j": "Unbounded under the hypothesis; vs U_C = 2^{Θ(n)} it would be exponential if U_C were tight"
+     },
+     {
+      "name": "Quantum processing (circuit execution, O(log 1/δ) shots)",
+      "cost": "O(log(1/δ)·n² polylog n) (own estimate)",
+      "S_j": "Unbounded under the hypothesis"
+     },
+     {
+      "name": "Measurement / extraction (one qubit per shot)",
+      "cost": "O(log 1/δ)",
+      "S_j": "Unbounded under the hypothesis"
+     },
+     {
+      "name": "Classical postprocessing (majority vote)",
+      "cost": "O(log 1/δ)",
+      "S_j": "Unbounded under the hypothesis"
+     }
+    ],
+    "dominant_component": "Not determined: construction and circuit execution are both polynomial; the source gives no degrees (own estimate: construction O(n³)). The classical comparison cost is 2^{Θ(n)} (upper bound only).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting quantum-side mechanism: interface costs are shared and polynomial (explicit A; 1-bit output); gate-synthesis and routing overhead is polynomial at most.",
+     "The advantage is limited only by the absence of an unconditional classical lower bound (complexity premise).",
+     "Parameter caution: k = l is classically easy (own derivation), so hardness relies on k ≠ l, for example (4,3)."
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "E. Knill and R. Laflamme, Quantum computation and quadratically signed weight enumerators, Information Processing Letters 79(4):173–179, 2001",
+     "identifier": "arXiv:quant-ph/9909094",
+     "locator": "Sec. I (Eq. 1, Problems 1–4, Problem 1 in #P, restriction k=4, l=3); Sec. III (Problems 5–6, Theorem 7); Theorem 11; Corollaries 12–13; Theorem 14; Lemma 10; Sec. IV Eqs. 16–19 (amplitudes as QWGT sums; Solovay–Kitaev approximation); introduction (exponential-time path-sum simulation)",
+     "result": "BQP-completeness of Problem 3; poly-time quantum solvability; exponential classical path-sum simulation",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv full-text rendering; the PDF could not be parsed)"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Weight Enumerators'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Weight Enumerators'",
+     "result": "Nominal claim: Superpolynomial",
+     "status": "Entry text provided in the input; the site was fetched, but the entry fell beyond the fetched portion"
+    },
+    {
+     "id": "S3",
+     "reference": "D. A. Lidar, On the quantum computational complexity of the Ising spin glass partition function and of knot invariants, New J. Phys. 6, 167 (2004)",
+     "identifier": "arXiv:quant-ph/0309064",
+     "locator": "Abstract",
+     "result": "±J Ising spin glass partition functions are special cases of QWGTs; suggested connection to quantum computation",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "J. Geraci, A new connection between quantum circuits, graphs and the Ising partition function, Quantum Inf. Process. 7(5):227–242 (2008)",
+     "identifier": "arXiv:0801.4833; DOI 10.1007/s11128-008-0084-7",
+     "locator": "Abstract",
+     "result": "BQP-complete additive approximation of a hypergraph function related to the Ising partition function (different contract)",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "J. Geraci and F. Van Bussel, A theorem on the quantum evaluation of weight enumerators for a certain class of cyclic codes with a note on cyclotomic cosets",
+     "identifier": "arXiv:cs/0703129",
+     "locator": "Abstract",
+     "result": "Exact quantum evaluation of weight enumerators for a restricted class of cyclic codes in O(k^{2s}(log q)²); no classical bound stated (different contract)",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "J. Geraci and D. A. Lidar, On the exact evaluation of certain instances of the Potts partition function by quantum computers, Commun. Math. Phys. 279, 735 (2008)",
+     "identifier": "arXiv:quant-ph/0703023",
+     "locator": "Abstract (via search result)",
+     "result": "Quantum exact evaluation for graphs from irreducible cyclic codes using Gauss-sum estimation; claimed speedup over best known classical (different contract)",
+     "status": "Not provided; seen only in search results"
+    },
+    {
+     "id": "S7",
+     "reference": "P. W. Shor, Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer, SIAM J. Comput. 26(5):1484–1509 (1997)",
+     "identifier": "arXiv:quant-ph/9508027",
+     "locator": "Main theorem",
+     "result": "Factoring ∈ BQP (used for the alternative named premise via [S1] Corollary 13)",
+     "status": "Cited from background knowledge; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "J. Dehaene and B. De Moor, Clifford group, stabilizer states, and linear and quadratic operations over GF(2), Phys. Rev. A 68, 042318 (2003)",
+     "identifier": "arXiv:quant-ph/0304125",
+     "locator": null,
+     "result": "Poly-time evaluation of exponential sums of GF(2) quadratic forms (supports the caution that k = l is classically easy)",
+     "status": "Cited from background knowledge; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "U_Q explicit degree",
+     "reason": "[S1] states polynomial equivalence (Theorem 11) without explicit gate or qubit counts for the Problem 3 → network direction in the consulted rendering",
+     "evidence_needed": "Explicit construction of the network from A, with qubit count, gate count and construction cost"
+    },
+    {
+     "field": "L_C (unconditional or fine-grained)",
+     "reason": "No classical lower bound for Problem 3 exists; BQP-completeness gives hardness only relative to PromiseBQP ⊄ PromiseBPP",
+     "evidence_needed": "An unconditional lower bound, or a fine-grained bound (for example ETH-based) on classical time for this promise problem"
+    },
+    {
+     "field": "L_bk (best-known classical certificate)",
+     "reason": "No published tight cost analysis exists for the most competitive classical simulators (tensor network, stabilizer rank, path sum) on this instance family",
+     "evidence_needed": "A published analysis of the best classical method's cost on worst-case Problem 3 instances"
+    },
+    {
+     "field": "Instance hardness distribution",
+     "reason": "Hardness is shown at (k,l) = (4,3); easy subfamilies (k = l; low treewidth) exist",
+     "evidence_needed": "Characterization of the parameter regimes in which the reduction from BQP produces instances"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z67-1",
+   "field": "Instances",
+   "change": "Restrict to k = l",
+   "expected_effect": "S = kⁿ × a quadratic Gauss sum over ker A, which can be evaluated classically in poly(n) (own derivation, [S8]). The classical cost becomes polynomial; the speedup is expected to be bounded or polynomial at most, which removes the superpolynomial claim for this subfamily."
+  },
+  {
+   "based_on": "Z67-1",
+   "field": "Output",
+   "change": "Exact evaluation of S(A, lwtr(A), k, l) (Problem 1) instead of the sign under a promise",
+   "expected_effect": "The task is in #P and presumably #P-hard, and it is not known to be in BQP. The quantum polynomial upper bound no longer applies, so no superpolynomial advantage is expected."
+  },
+  {
+   "based_on": "Z67-1",
+   "field": "Input",
+   "change": "Unconstrained B (Problem 2), or the more constrained form [A; Aᵀ] (Problem 4)",
+   "expected_effect": "Problem 2 may be harder than BQP, so the quantum upper bound may be lost. Problem 4 is solvable by one-clean-qubit (DQC1) computers ([S1] Theorem 14), so its advantage would rest on a DQC1-hardness premise rather than PromiseBQP ⊄ PromiseBPP."
+  },
+  {
+   "based_on": "Z67-1",
+   "field": "Route",
+   "change": "One-clean-qubit (DQC1) route for the Problem 4 constrained instances",
+   "expected_effect": "Quantum width and noise requirements shrink. The verdict would depend on the hypothesis that DQC1 is not efficiently classically simulable."
+  },
+  {
+   "based_on": "Z67-1",
+   "field": "Accuracy",
+   "change": "Replace the ½ promise gap with 1/X, where X is polynomial and given in unary (Sec. IV remark of [S1])",
+   "expected_effect": "Quantum shots grow as O(X² log 1/δ). Since that is only polynomial, the hypothesis-qualified superpolynomial type is expected to be unchanged."
+  },
+  {
+   "based_on": "Z67-1",
+   "field": "Comparator",
+   "change": "Tensor-network or stabilizer-rank simulators for instances of bounded treewidth or few non-Clifford (k ≠ l) structures",
+   "expected_effect": "The classical cost becomes exp(treewidth) or exp(non-Clifford count) poly(n). The advantage could narrow to polynomial or bounded on such subfamilies."
+  },
+  {
+   "based_on": "Z67-1",
+   "field": "Instances",
+   "change": "Cyclic-code weight enumerators and Potts/Ising partition functions (Geraci–Van Bussel [S5], Geraci–Lidar [S6], Lidar [S3])",
+   "expected_effect": "These are different tasks (exact evaluation for special code families, or additive approximation). Each needs its own matched classical comparator, and [S5] states no classical bound."
+  }
+ ]
+}

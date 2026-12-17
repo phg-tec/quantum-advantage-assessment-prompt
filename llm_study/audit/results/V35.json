@@ -1,0 +1,324 @@
+{
+ "written_assessment": "V35-1: Grover Adaptive Search (GAS; Baritompa, Bulger and Wood, SIAM J. Optim. 15(4):1170-1184, 2005). LLM assessment pending human review.\n\nVerdict: Established advantage, Polynomial (quadratic, g = 1/2, k = 2) in the black-box oracle-query model. This is the model the source itself uses. The task is to find one of the s best points of an arbitrary objective f on a finite domain S with |S| = N, at fixed failure probability, along families with N/s -> infinity. Both sides are charged one unit per evaluation of f. The quantum side reaches f only through the threshold oracle h_Y(x) = [f(x) < Y], built from a reversible f-subcircuit and a comparator. The classical side evaluates f at points it chooses.\n\nThe classical comparator is the whole class of randomized algorithms with evaluation access. The best documented classical methods are exhaustive enumeration (N evaluations) and pure random search (about N/s expected evaluations). BBW Sec. 3 uses 'on average N/2 evaluations' as its classical reference for one marked point. A class-wide lower bound holds. Take the instance family where f = 0 on s uniformly placed points and f = 1 elsewhere. By Yao's principle, every randomized algorithm needs at least (N+1)/(s+1) expected evaluations on its worst instance. This bound is my own derivation from a standard argument, and it can be checked. Before the first hit every response is the same, so an adaptive strategy is just a fixed probing order. In a random order, the expected position of the first marked item is (N+1)/(s+1).\n\nOn the quantum side, BBW Theorem 2 (Sec. 6) applies to the Dürr-Høyer instance of GAS with lambda = 1.34. Its expected number of oracle queries to sample one of the s best points is at most 1.32 sqrt(N) * sum_{r=s+1}^{N} 1/(r sqrt(r-1)). The paper approximates this as 2.46 sqrt(N/s) for small s. The sum is at most 3/sqrt(s) for every s (my own bound), so the cost is O(sqrt(N/s)). Theorem 1 (Eq. 3) counts both finding and verifying a point. Theorem 2 depends on an Observation that is supported only numerically (Fig. 2): the Boyer et al. (BBHT) subroutine with lambda = 1.34 uses at most 1.32 sqrt(N/t) expected queries. The order O(sqrt(N/s)) does not need that constant. It follows analytically from Dürr-Høyer (O(c sqrt(N)) time with success probability at least 1 - 2^-c, for s = 1) and from BBHT's expected O(sqrt(N/t)) bound. The BBHT proof covers 1 < lambda < 4/3, which does not include 1.34; I did not verify that range in the primary text during this run. Theorem 2 bounds the expected effort until the target set is first sampled. GAS cannot tell that it has reached the target. A bounded-error output therefore needs a query budget, for example 3 x 3.96 sqrt(N/s) and Markov's inequality, and that budget requires s (or s = 1) to be known (my own derivation). On the quantum lower-bound side, BBHT prove optimality of Grover search to within a factor of about 2, and search reduces to minimisation (f = 0 on the marked items, 1 elsewhere). So every quantum algorithm in this oracle model needs Omega(sqrt(N/s)) queries. The query speedup is therefore tight: Omega(sqrt(N/s)) <= S_query <= O(sqrt(N/s)). Since the classical cost is C_C = Theta(N/s), this gives g = 1/2.\n\nThe end-to-end type is Not determined. BBW fix no function family and no circuit for f. Sec. 9 only states that running the objective code forward and then in reverse 'at most doubles the computational effort'. Suppose a reversible f-circuit of G_f gates is supplied. Each rotation then costs about 2G_f + O(b) for the comparator + O(log N) for the diffusion, and each run adds O(log N) gates for preparation and measurement plus one classical evaluation of f. That gives C_Q = O(sqrt(N/s)(G_f + b + log N)) logical operations. The ratio against brute-force or random search charged at G_f per evaluation stays Theta(sqrt(N/s)) whenever G_f = Omega(log N + b). Two pieces are missing for an end-to-end certificate on the word-RAM-plus-coprocessor machine. The first is a concrete oracle implementation. The second, and the decisive one, is a classical lower bound when f is supplied as explicit code: a classical algorithm with white-box access can exploit structure, so the Omega(N/s) bound holds only in the evaluation-access model. Bulger (quant-ph/0507193) notes that GAS 'quickly lags behind multistart' on moderately structured problems.\n\nNo mechanism limits the query-model verdict. The cost that restricts the end-to-end extension is the per-query cost of implementing the oracle (G_f). The classical side shares that cost per evaluation, but its size is not given. Three nominal-claim discrepancies remain:\n- The claimed quadratic gain survives only as a query-model type.\n- The 2.46 constant rests on a numerical observation.\n- In the source's own experiments (Sec. 8), the target fraction alpha = s/N is fixed at 1% or 0.2%. N/s is then constant, so the speedup is bounded (about 100 versus 24.6, and 500 versus 55.0 estimated effort units). That regime is listed as a candidate variant.\n\nBBW's own precomputed rotation schedule (Sec. 7, Eq. 5) beats Dürr-Høyer in the distinct-value experiments. It has no asymptotic guarantee, so it is listed as a Route candidate variant and is not the assessed route.\n\nSources consulted: BBW text obtained by extracting a hosted copy (file 'RGAS2004Revision'; the publisher page returned 403); the abstracts of Dürr-Høyer, BBHT and Gilliam-Woerner-Gonciulea; Bulger, quant-ph/0507193; Lara-Portugal-Lavor, arXiv:1301.4667; and the review arXiv:2612.14505. Seen cited but not consulted: BBBV, Zalka, Brooks and Bennett.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V35-1",
+    "Algorithm": "Grover Adaptive Search (GAS), Dürr-Høyer rotation-count schedule within the GAS framework (lambda = 1.34), as analysed by Baritompa, Bulger and Wood (2005)",
+    "Family": "Grover search / amplitude amplification applied to global optimisation",
+    "Record class": "Documented",
+    "In 100-case sample": "Not documented (new case)",
+    "Task": "Black-box discrete global minimisation: find one of the s best points of an arbitrary objective f: S -> R, |S| = N (s = 1 gives the global minimiser).",
+    "Input access": "f is accessed only by evaluation. Classical: one evaluation of f at a chosen point per query. Quantum: coherent threshold oracle h_Y(x) = [f(x) < Y], built from a reversible f-subcircuit plus a comparator. One Grover rotation is charged as one use of the f sub-oracle (BBW Sec. 3 cost axiom).",
+    "Output and accuracy": "A classical point x in the target set (one of the s best points) with its value. Exact (zero additive error on the target set); fixed failure probability delta <= 1/3, obtained by a query budget.",
+    "Quantum primitive / cost": "Sequence of BBHT-type Grover searches with random rotation counts r drawn from {0..ceil(m)-1}; m <- lambda*m on failure, m <- 1 on improvement; threshold updated after each classical check. Expected oracle queries <= 1.32 sqrt(N) sum_{r=s+1}^{N} 1/(r sqrt(r-1)), about 2.46 sqrt(N/s) for small s, always <= 3.96 sqrt(N/s) (BBW Theorem 2, conditional on the numerical Observation; O(sqrt(N/s)) holds analytically via Dürr-Høyer/BBHT). Gate level per rotation, not specified by the source: about 2 G_f + O(b) + O(log N).",
+    "Classical comparator / cost": "Every randomized classical algorithm with evaluation access. Documented best methods: exhaustive enumeration (N evaluations, deterministic) and pure random search (about N/s expected). Tight bound Theta(N/s) evaluations; lower bound (N+1)/(s+1) expected via Yao's principle (own derivation).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Task-wide in the black-box oracle (evaluation-access) model. Holds for every classical randomized algorithm and for arbitrary f with N/s -> infinity at fixed failure probability. The speedup is Theta(sqrt(N/s)) in queries, i.e. quadratic in the classical cost (g = 1/2, k = 2). It does not extend to white-box (explicit-code) access to f or to end-to-end logical work without an oracle implementation.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The source's O(sqrt(N/s)) versus N/2 evaluations claim (quadratic, implied but never called quadratic) survives as a query-model type only. The end-to-end type is not determined because the oracle implementation and a white-box classical lower bound are missing. The 2.46 and 1.32 constants rest on a numerical Observation (lambda = 1.34). In the source's own experiments with a fixed target fraction alpha = s/N, the speedup is bounded.",
+    "Scientific cautions": "(1) Theorem 2 bounds the expected effort until the target set is first sampled. GAS cannot recognise the target, so a bounded-error output needs a budget based on a known s (own derivation via Markov's inequality). (2) The constant 1.32 sqrt(N/t) for lambda = 1.34 is numerical (BBW Fig. 2). BBHT's analytic proof covers 1 < lambda < 4/3 (this range was not verified in the primary text during this run), so the asymptotic claim should rely on a lambda in that range or on Dürr-Høyer's own analysis. (3) BBW Sec. 9 says reversible evaluation 'at most doubles' the cost. That statement is unproven here: Bennett-type reversible simulation keeps O(G_f) gates but may need O(G_f) ancillas. (4) For structured f, classical heuristics such as multistart or branch-and-bound may dominate (Bulger quant-ph/0507193). (5) BBW's own Sec. 7 schedule has only numerical support. (6) The consulted text is a hosted revision ('RGAS2004Revision'), and its locators may differ from the published version.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1137/040605072 (source); no catalogue identifier assigned",
+    "Speedup ceiling": "Query model: S = O(sqrt(N/s)), from the quantum lower bound Omega(sqrt(N/s)) for every oracle-model procedure (BBHT optimality plus a reduction from search) and the classical upper bound O(N/s). The ceiling is tight. End-to-end: no ceiling established.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle queries (evaluations of f, including verification evaluations), expected count on the worst-case instance at fixed failure probability, black-box model.",
+    "Type evidence": "L_C = (N+1)/(s+1) (own Yao derivation), U_C = N (enumeration). U_Q = O(sqrt(N/s)) (BBW Thm 2; Dürr-Høyer; BBHT), L_Q = Omega(sqrt(N/s)) (BBHT; BBBV). S = Theta(sqrt(N/s)) = Theta(C_C^{1/2}), so g = 1/2 and k = 2.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The target fraction s/N tends to 0 along the family, s (or a lower bound on it) is known to set the query budget, and failure probability is fixed at 1/3; the source leaves s free and its Sec. 8 experiments fix s/N instead."
+   },
+   "taxonomy": {
+    "task_family": "Search and optimisation",
+    "subfamily": "Black-box discrete minimisation (minimum finding / adaptive search), classical point output"
+   },
+   "nominal_claim": {
+    "statement": "GAS (the Dürr-Høyer instance) finds one of the s best points with expected oracle queries <= 1.32 sqrt(N) sum 1/(r sqrt(r-1)), about 2.46 sqrt(N/s) ('O(sqrt(N/s)) complexity, inherited from Grover'). A conventional program needs on average N/2 evaluations for one marked point.",
+    "source": "Baritompa, Bulger, Wood 2005 (S1), Sec. 3, Sec. 6 Theorem 2, Sec. 8; field 7 of the input: not specified",
+    "claimed_type": "Quadratic (implied; the source does not use the word)",
+    "claimed_resource": "Oracle queries / objective-function evaluations"
+   },
+   "contract": {
+    "task": "Given black-box f on finite S (|S| = N), output a point among the s points with the lowest values.",
+    "claim_under_test": "Quadratic reduction in expected objective-function evaluations, O(sqrt(N/s)) versus Theta(N/s), asymptotically.",
+    "input": {
+     "classical": "Evaluation access to f: one call returns f(x) for a chosen x.",
+     "quantum": "Coherent threshold oracle h_Y built from a reversible f-subcircuit plus a comparator. One rotation equals one f sub-oracle use. A classical evaluation of each measured output is also charged (BBW Sec. 3 axiom: r rotations cost r+1 evaluations)."
+    },
+    "output": "Classical point x (with f(x)) belonging to the target set.",
+    "accuracy": "Exact membership in the target set (top-s points).",
+    "reliability": "Success probability >= 2/3, obtained by a query budget (quantum: about 3 x 3.96 sqrt(N/s); classical: about (N/s) ln 3 random evaluations, or N for enumeration).",
+    "instances": {
+     "N": "|S|, number of domain points (BBW: usually a power of 2)",
+     "family": "Arbitrary f: S -> R; s points strictly better than the rest (ties handled by ranks in Theorem 2).",
+     "parameters_and_scaling": "N grows. s is free, with s/N -> 0 required for a growing speedup; for global minimisation s = 1. Value bit-length b and f-circuit size G_f are unspecified and stay explicit. delta is fixed. The output is one point (log N bits). M = 1."
+    },
+    "workload": "One minimisation on one f (M = 1).",
+    "resource": {
+     "measure": "Oracle queries (objective evaluations); end-to-end logical work also examined",
+     "statistic": "Expected cost on the worst-case instance at fixed failure probability"
+    },
+    "comparator": "All classical randomized evaluation-access algorithms (tight Theta(N/s)); documented methods are enumeration and pure random search.",
+    "route": "GAS with the Dürr-Høyer schedule (lambda = 1.34 in BBW; 1 < lambda < 4/3 for the analytic BBHT guarantee)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract, audit-restricted on s/N -> 0 and known s)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None: f is supplied as an evaluation black box. Case not applicable; any compilation of f is shared and lies outside the query model.",
+     "number_of_runs": "R_C = 1",
+     "cost_per_run": "Pure random search with budget T_C = ceil((N/s) ln(1/delta)) evaluations, or deterministic enumeration of N evaluations; O(1) word operations per evaluation for tracking the minimum. Unit: evaluations of f (end-to-end: times G_f). Evidence: S1 Sec. 3 (N/2 for s = 1); S4 (pure random search baseline); own derivation.",
+     "postprocessing": "O(1): return the best point seen.",
+     "total": "Theta(N/s) evaluations, tight: upper bound N (enumeration), lower bound (N+1)/(s+1) for every randomized algorithm (own Yao derivation). End-to-end: Theta((N/s)(G_f + O(1))) against these methods; for white-box f no class-wide lower bound is available."
+    },
+    "quantum": {
+     "construction": "Reversible circuit for f plus a comparator on b-bit values plus the Grover diffusion. Case (i) if f's code is fixed for the family, or (ii) if it is compiled per instance (nearly linear in circuit size, so absorbed). Cost not specified by the source; BBW Sec. 9 asserts reversible evaluation costs at most twice a conventional one.",
+     "number_of_runs": "R_Q = number of GAS iterations (one Grover search, one measurement and one classical check each). Expected number of improvements is about 1 + ln N for a unique optimum (S1 Sec. 4, citing PAS theory); the total across runs is bounded through the query count below.",
+     "cost_per_run": {
+      "preparation": "Uniform superposition: O(log N) Hadamards per run (gates; not counted in the query model).",
+      "primitive": "r_n rotations, each with one f sub-oracle use (charged as one query in the query model; at gate level about 2G_f + O(b) + O(log N), with the implementation unspecified). Classical control: draw r_n and update m, O(1) word operations.",
+      "measurement": "O(log N) single-qubit measurements per run, plus one classical evaluation of f at the output (charged as a query; counted in Theorem 1's find-and-verify count)."
+     },
+     "postprocessing": "Threshold update and best-point bookkeeping: O(1) word operations per run.",
+     "total": "Query model: E[queries] <= 1.32 sqrt(N) sum_{r=s+1}^{N} 1/(r sqrt(r-1)) <= 3.96 sqrt(N/s) (S1 Thm 2, conditional on the Observation; O(sqrt(N/s)) analytic via S2/S3). Bounded error: budget about 12 sqrt(N/s) via Markov (own). End-to-end: O(sqrt(N/s)(G_f + b + log N)) logical operations under an assumed reversible f-circuit; not established by the source.",
+     "shared_dependencies": "The verification evaluation is counted once, inside the query total (not again in postprocessing). The f implementation cost G_f multiplies both totals and is counted once per query on each side."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic query reduction for black-box minimisation",
+     "comparator": "All classical randomized evaluation-access algorithms",
+     "L_C": "(N+1)/(s+1) expected evaluations (own derivation via Yao's principle; valid for the whole class)",
+     "U_C": "N (enumeration); about (N/s) ln(1/delta) (random search)",
+     "L_Q": "Omega(sqrt(N/s)) for every oracle-model quantum procedure (S3 optimality of search, S8; reduction from search to minimisation)",
+     "U_Q": "<= 3.96 sqrt(N/s) expected (S1 Thm 2 with Observation); O(sqrt(N/s)) analytically (S2, S3)",
+     "inequality_for_S": "Omega(sqrt(N/s)) = L_C/U_Q <= S_query <= U_C/L_Q = O(sqrt(N/s))",
+     "propositions_used": "Evidence-to-claim matrix (L_C with U_Q; U_C with L_Q); query-model lower bound for search",
+     "scope": "Black-box oracle model, task-wide, worst-case expected statistic, s/N -> 0",
+     "assumptions": "Coherent threshold oracle with an inverse; unit cost per f-use; s known for the budget",
+     "verdict": "Established advantage",
+     "ceiling": "O(sqrt(N/s))",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "The classical lower bound (N+1)/(s+1) holds for every randomized algorithm on the marked-set family. The GAS/Dürr-Høyer upper bound is O(sqrt(N/s)). The ratio is therefore Theta(C_C^{1/2}), so g = 1/2. The matching quantum lower bound makes the range tight."
+    },
+    {
+     "claim": "Quadratic reduction in end-to-end logical work",
+     "comparator": "Enumeration / random search charged at G_f per evaluation; class-wide lower bound for white-box f unavailable",
+     "L_C": null,
+     "U_C": "O((N/s) G_f)",
+     "L_Q": null,
+     "U_Q": "O(sqrt(N/s)(G_f + b + log N)) under an assumed reversible f-circuit (own derivation; G_f unspecified)",
+     "inequality_for_S": "Only upper guarantees on both sides: indeterminate",
+     "propositions_used": "Step 4 (oracle charged at implementation cost); appendix proposition on gate sets (width polylog if G_f = polylog N)",
+     "scope": "Selected implementations only",
+     "assumptions": "Bennett-type reversible implementation; per-instance compilation nearly linear in size",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source specifies neither the f family nor the oracle circuit. If f is supplied as code, no class-wide classical lower bound exists, because structure may be exploited. The end-to-end status is therefore not determined, even though the ratio against brute force is Theta(sqrt(N/s)) whenever G_f = Omega(log N + b)."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Quantum processing: oracle uses in Grover rotations",
+      "cost": "O(sqrt(N/s)) queries (about 2.46 sqrt(N/s) for small s)",
+      "S_j": "Theta(sqrt(N/s))"
+     },
+     {
+      "name": "Verification evaluations (one per run)",
+      "cost": "R_Q evaluations (lower order; included in Theorem 1's count)",
+      "S_j": ">= Theta(sqrt(N/s))"
+     },
+     {
+      "name": "Preparation, diffusion and measurement gates",
+      "cost": "O(log N) per rotation/run; outside the query model",
+      "S_j": "Not counted in the query model"
+     },
+     {
+      "name": "Classical control and threshold updates",
+      "cost": "O(1) word operations per run",
+      "S_j": "Not limiting"
+     }
+    ],
+    "dominant_component": "Oracle uses in Grover rotations: O(sqrt(N/s)) queries against classical Theta(N/s) evaluations",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None for the query-model verdict",
+     "End-to-end extension blocked by the unspecified per-query oracle implementation cost G_f (interface; paid per evaluation on both sides but unquantified)",
+     "Unfavorable scaling if s/N is fixed (Sec. 8 regime): bounded speedup",
+     "Classical competition for structured f (multistart, problem-specific solvers)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "W. P. Baritompa, D. W. Bulger, G. R. Wood, Grover's quantum algorithm applied to global optimization, SIAM J. Optim. 15(4):1170-1184 (2005)",
+     "identifier": "doi:10.1137/040605072",
+     "locator": "Sec. 2 (setup); Sec. 3 Eqs. (1)-(2), cost axiom, N/2 classical; Sec. 4 GAS pseudocode; Sec. 6 Theorem 1 Eq. (3), Observation (Fig. 2), Theorem 2, Remark; Sec. 7 Eq. (5); Sec. 8 Figs. 3-5; Sec. 9",
+     "supports": "Task, oracle model, U_Q, nominal claim, numerical regime",
+     "status": "Provided; consulted via text extraction of a hosted revision (files.batistalab.com, 'RGAS2004Revision'). The publisher page returned 403."
+    },
+    {
+     "id": "S2",
+     "reference": "C. Dürr, P. Høyer, A quantum algorithm for finding the minimum (1996)",
+     "identifier": "arXiv:quant-ph/9607014",
+     "locator": "Abstract",
+     "supports": "O(c sqrt(N)) minimum finding with success >= 1 - 2^-c",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S3",
+     "reference": "M. Boyer, G. Brassard, P. Høyer, A. Tapp, Tight bounds on quantum searching, Fortschr. Phys. 46 (1998)",
+     "identifier": "arXiv:quant-ph/9605034",
+     "locator": "Abstract (unknown-t search algorithm; lower bound within a factor of about 2); Theorem 3 lambda range not verified",
+     "supports": "U_Q order O(sqrt(N/t)); L_Q",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "D. W. Bulger, Quantum basin hopping with gradient-based local optimisation",
+     "identifier": "arXiv:quant-ph/0507193",
+     "locator": "Introduction and conclusion (ar5iv)",
+     "supports": "Pure random search baseline; GAS lags behind multistart on structured problems",
+     "status": "Consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "A. Gilliam, S. Woerner, C. Gonciulea, Grover Adaptive Search for Constrained Polynomial Binary Optimization, Quantum 5, 428 (2021)",
+     "identifier": "arXiv:1912.04088",
+     "locator": "Abstract",
+     "supports": "Oracle costs in Toffoli gates and ancillas are significant",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S6",
+     "reference": "P. Lara, R. Portugal, C. Lavor, A new hybrid classical-quantum algorithm for continuous global optimization problems",
+     "identifier": "arXiv:1301.4667",
+     "locator": "Sections reviewing DH and BBW",
+     "supports": "Secondary summary: 2.46 sqrt(N); DH budget 22.5 sqrt(N) + 1.4 log^2 N",
+     "status": "Consulted (secondary)"
+    },
+    {
+     "id": "S7",
+     "reference": "Grover's Algorithm at Thirty: From Oracle Queries to Verified Answers",
+     "identifier": "arXiv:2612.14505",
+     "locator": "Secs. 3, 5.3",
+     "supports": "Secondary description of GAS schedule; per-predicate cost comparison",
+     "status": "Consulted (secondary)"
+    },
+    {
+     "id": "S8",
+     "reference": "C. H. Bennett, E. Bernstein, G. Brassard, U. Vazirani, Strengths and weaknesses of quantum computing, SIAM J. Comput. 26 (1997)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Omega(sqrt(N)) quantum search lower bound",
+     "status": "Not consulted (background)"
+    },
+    {
+     "id": "S9",
+     "reference": "C. Zalka, Grover's quantum searching algorithm is optimal, Phys. Rev. A 60 (1999)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Optimality of Grover search",
+     "status": "Seen cited in S6/S7; not consulted"
+    },
+    {
+     "id": "S10",
+     "reference": "C. H. Bennett, Logical reversibility of computation, IBM J. Res. Dev. 17 (1973)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Reversible simulation overhead (background for the oracle cost)",
+     "status": "Not consulted (background)"
+    },
+    {
+     "id": "S11",
+     "reference": "D. Bulger, W. P. Baritompa, G. R. Wood, Implementing pure adaptive search with Grover's quantum algorithm, J. Optim. Theory Appl. 116(3) (2003)",
+     "identifier": null,
+     "locator": null,
+     "supports": "GAS as an implementation of pure adaptive search",
+     "status": "Seen in search results; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation (G_f, b, width)",
+     "reason": "The source treats f as a black-box circuit and only asserts at most a 2x reversible overhead",
+     "evidence_needed": "A concrete function family with a reversible circuit and its gate/ancilla count"
+    },
+    {
+     "field": "Classical end-to-end lower bound",
+     "reason": "If f is supplied as explicit code, no class-wide Omega(N/s) bound applies",
+     "evidence_needed": "A lower bound or a named hypothesis for the white-box family (e.g. a SETH-type premise for circuit minimisation)"
+    },
+    {
+     "field": "Analytic constant for lambda = 1.34",
+     "reason": "The 1.32 sqrt(N/t) bound is numerical (Fig. 2), and the BBHT analytic range was not verified",
+     "evidence_needed": "Verification of BBHT Theorem 3 range, or an analytic proof for lambda = 1.34"
+    },
+    {
+     "field": "Stopping rule / reliability",
+     "reason": "Theorem 2 gives the expected time to first hit; termination needs a known s",
+     "evidence_needed": "A source-level bounded-error statement for unknown s"
+    },
+    {
+     "field": "Published-version locators",
+     "reason": "The publisher page was inaccessible; the locators come from a hosted revision",
+     "evidence_needed": "Check against the SIAM version"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V35-1",
+   "field": "Instances",
+   "change": "Fixed target fraction alpha = s/N (the regime of BBW Sec. 8 experiments, 1% or 0.2%)",
+   "expected_effect": "Both costs become O(1) in N (about 1/alpha versus about 2.46/sqrt(alpha)), so the speedup is bounded."
+  },
+  {
+   "based_on": "V35-1",
+   "field": "Route",
+   "change": "BBW's precomputed rotation schedule (Sec. 7, Eq. 5) instead of Dürr-Høyer",
+   "expected_effect": "No asymptotic query bound is proven, only numerical CDFs, so the asymptotic claim would likely be indeterminate."
+  },
+  {
+   "based_on": "V35-1",
+   "field": "Input",
+   "change": "f supplied as explicit classical code or circuit on the reference machine (white-box), with the oracle charged at its reversible implementation cost",
+   "expected_effect": "The classical lower bound is no longer unconditional, and structured solvers become admissible comparators. The outcome would be a named-hypothesis verdict or classical competition."
+  },
+  {
+   "based_on": "V35-1",
+   "field": "Input",
+   "change": "N values of f stored explicitly in classical memory (table lookup or QRAM)",
+   "expected_effect": "Proposition 2 gives L_in = (1-2delta)N for every procedure (common-witness sensitivity holds for argmin), and the classical scan is O(N), so the ceiling is O(1). Active lookup would also make each query cost O(N)."
+  },
+  {
+   "based_on": "V35-1",
+   "field": "Comparator",
+   "change": "Problem-specific classical solvers (multistart, branch-and-bound, QUBO solvers) for structured f",
+   "expected_effect": "Could narrow or remove the advantage (classical competition), as Bulger quant-ph/0507193 notes for multistart."
+  },
+  {
+   "based_on": "V35-1",
+   "field": "Resource",
+   "change": "Physical time on fault-tolerant hardware with a specific f oracle (e.g. a CPBO oracle as in Gilliam et al.)",
+   "expected_effect": "Adds the oracle, comparator and error-correction overhead; the ratio keeps its quadratic form but the constant factors could set a large crossover size."
+  }
+ ]
+}

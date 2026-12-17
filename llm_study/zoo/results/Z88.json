@@ -1,0 +1,385 @@
+{
+ "written_assessment": "Z88-1 — Chen–de Wolf quantum Frank–Wolfe algorithm for Lasso (ℓ1-constrained least squares), arXiv:2110.13086 / ICALP 2023. LLM assessment pending human review.\n\nIdentifying the algorithm. The Zoo entry's label is \"Polynomial query speedups; runtime depends on data access\". The entry first describes least-squares fitting [169,359], linear prediction [338], Gaussian-process regression [339] and coefficient-output regression [642]. Those sources claim polylogarithmic (exponential-type) dependence on the data size, or they make no query-model claim. The first algorithm the entry describes that carries a polynomial query speedup is the norm-constrained regression algorithm of Chen and de Wolf [497]. The source gives several contracts: Lasso for a fixed sample set S (Thm 3.7), Lasso for a distribution D (Cor. 3.8), a variant without QRAM (Cor. 3.9) and Ridge. The nominal speedup is carried by Lasso, so record 1 is Lasso for a fixed sample set. The task is as follows. The input is X ∈ R^{N×d} with ‖x_i‖∞ ≤ 1, |y_i| ≤ 1. The output is a classical description of θ in the ℓ1 unit ball satisfying L_S(θ) − min L_S ≤ ε, with success probability at least 9/10. The declared size is the dimension d. The parameter ε is fixed or varies independently, and N is arbitrary. The source takes quantum read-only-memory (QROM) access to classical data (oracles O_X, O_y) and claims an advantage over classical computation. Step 1(d) therefore requires record 1 to fix the minimal classical interface as an audit promise: X and y are stored explicitly in the classical memory of the reference machine, and the coprocessor receives data only through operations issued by the controller.\n\nVerdict: No claimed advantage within scope, tier (iii) conditional. The bound concerns end-to-end logical work on the reference machine, against the best documented classical method: stochastic exponentiated-gradient / attribute-efficient Lasso (Hazan–Koren 2012, Thm 3.4, cited in Chen–de Wolf Table 1). The argument has two parts:\n- **Classical upper bound.** Hazan–Koren run with full rows (k = d) use O(log d/ε²) uniformly sampled rows, each costing O(d) reads and O(d) update work. This gives U_C = O(d log d/ε²) word operations, independent of N. The guarantee holds in expectation; by Markov's inequality, running it at accuracy ε/10 gives success probability 9/10. The instantiation and the Markov step are my own derivation from the cited theorem.\n- **Universal lower bound.** Chen–de Wolf (§4.2 and Appendix B) prove a classical randomized query lower bound of Ω̃(d/ε²) for Lasso, which they call tight up to logarithmic factors. Combined with the generalization bound of Thm 2.7, it applies to the fixed-sample task on instances with N = Θ(log d/ε²) drawn from their hard distribution. Because the data are explicit and reach the coprocessor only through controller-issued operations, Proposition 3 transfers this bound to every hybrid procedure: each must perform Ω̃(d/ε²) memory reads in the worst case.\n\nHence S_E2E ≤ U_C / L_in = O(polylog(d, 1/ε)). Since log C_C = Ω(log d), this excludes every polynomial (N^c-type, g > 0) speedup in d for every quantum procedure with this interface. The controlling cost is reading Ω̃(d/ε²) input entries. The classical method pays the same cost, so it is a shared-interface bottleneck. The concrete quantum route makes this worse. Building a QROM over the explicit table costs Θ(Nd) writes, which is already Ω̃(d/ε²) on the hard family. An active-circuit lookup instead costs O(Nd) gates per call, multiplied by Õ(√d/ε²) calls, so the ratio tends to zero.\n\nThe query-model claim stands, but in a different access model. With X and y preloaded in a QROM and queried coherently (the source's own model, Sec. 2.1), the costs are:\n- Quantum upper bound: Õ(√d/ε²) queries and time (Thm 3.7). The algorithm runs O(1/ε) Frank–Wolfe iterations; each uses quantum minimum-finding over d gradient coordinates, with each coordinate estimated by amplitude estimation to precision ε. The sparse iterate is kept in a KP-tree in Õ(1/ε) bits of QRAM.\n- Quantum lower bound: Ω(√d/ε^1.5) for every quantum algorithm (Cor. 4.11, for 2/d < ε < 1/100).\n- Classical cost: Θ̃(d/ε²) queries, tight.\n\nThe query-model speedup therefore lies between Ω̃(√d) and Õ(√(d/ε)). It is an established quadratic speedup in d (g = 1/2, k = 2 for fixed ε) and stays polynomial when ε = d^(−a) with a < 1. Running time inherits this speedup only under the unproven hardware premise of a preloaded, unit-cost QROM/QRAM, which is a named interface assumption of kind (b). Without QRAM, Cor. 3.9 costs Õ(√d/ε³) queries, which still beats the classical Θ̃(d/ε²) only when ε ≫ d^(−1/2).\n\nRelative to the Zoo's nominal claim: the polynomial query speedup survives as a query-model type in the coherent-QROM model. It does not survive end to end once the dataset is supplied as classical data, because the interface cost of reading the data is shared by both procedures. This supports the Zoo's caveat that the runtime depends on data access. The coherent-QROM contract, the distributional (D) version, the Ridge version and the newer data-fitting algorithms in the entry are listed as candidate variants and were not assessed.\n\nRemaining evidence that would sharpen the record:\n- The exact statement of the Appendix B classical lower bound: hidden logarithmic factors, admissible ε range and statistic. The consulted HTML rendering was truncated there.\n- The explicit polylogarithmic factors in Thm 3.7.\n- A cost model for any QROM architecture, if the time-model claim is to be evaluated.\n\nConsulted sources: Chen–de Wolf (arXiv abstract, LIPIcs landing page, ar5iv full text) and Hazan–Koren (ar5iv full text). The other references in the entry were provided but not consulted.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z88-1",
+    "Algorithm": "Chen–de Wolf quantum Frank–Wolfe algorithm for Lasso (ℓ1-constrained linear regression), using quantum minimum-finding over gradient coordinates estimated by amplitude estimation, with the iterate stored in a KP-tree in QRAM (arXiv:2110.13086v2, Thm 3.7; ICALP 2023, LIPIcs 261:38)",
+    "Family": "Regression and Data Fitting (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Lasso for a fixed sample set: given X ∈ R^{N×d} with ‖x_i‖∞ ≤ 1 and y ∈ R^N with |y_i| ≤ 1, output θ with ‖θ‖_1 ≤ 1 and L_S(θ) − min_{‖θ'‖_1≤1} L_S(θ') ≤ ε, where L_S(θ) = (1/N)‖Xθ − y‖².",
+    "Input access": "Audit promise (step 1(d)): X and y are stored explicitly as classical words in the memory of the reference machine, and the coprocessor receives data only through controller-issued operations. The source's model, in which the input is preloaded into a QROM queried coherently via O_X|i,j,0⟩=|i,j,X_ij⟩ and O_y, is replaced by this classical interface. Classical side: reads of entries.",
+    "Output and accuracy": "Classical sparse description of θ (O(1/ε) nonzero coordinates in the quantum route). Additive excess-loss error ε. Success probability ≥ 9/10.",
+    "Quantum primitive / cost": "O(1/ε) Frank–Wolfe iterations × quantum minimum-finding over d coordinates (O(√d) steps) × amplitude estimation of each gradient entry to precision ε (Õ(1/ε)) gives Õ(√d/ε²) calls to O_X, O_y and QRAM (Thm 3.7), with time Õ(√d/ε²) when QROM/QRAM calls cost one unit. On the reference machine with classical input: building the QROM costs Θ(Nd) writes, or an active lookup costs O(Nd) gates per call. Universal floor (Prop. 3): Ω̃(d/ε²) memory reads for every hybrid procedure.",
+    "Classical comparator / cost": "Stochastic exponentiated-gradient / attribute-efficient Lasso (Hazan–Koren 2012, AELR, Thm 3.4) with full rows (k = d): O(log d/ε²) sampled rows × O(d) work gives O(d log d/ε²) word operations, independent of N. Chen–de Wolf Table 1 cites this as Õ(d/ε²). Classical lower bound Ω̃(d/ε²) queries (Chen–de Wolf §4.2, App. B), tight up to logarithmic factors.",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(iii) conditional",
+    "Logical scope": "Every hybrid quantum–classical procedure whose input is explicit classical data reaching the coprocessor only via controller operations. Worst-case end-to-end logical work. Bounded error 9/10. Declared size d, with ε fixed or varying independently within the range of the Appendix B lower bound. In the source's coherent-QROM query model, by contrast, a quadratic query separation in d is established for all algorithms; see comparisons.",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "The Zoo's 'polynomial query speedups' survives as a query-model type (quadratic in d) only in the coherent preloaded-QROM model. Under classical explicit data, every hybrid procedure needs Ω̃(d/ε²) reads, matching the classical Õ(d/ε²) up to polylog factors, so no polynomial end-to-end speedup exists. A runtime speedup holds only under the unproven unit-cost preloaded-QROM/QRAM hardware premise. The difference is produced by the input interface cost, consistent with the Zoo's 'runtime depends on data access'.",
+    "Scientific cautions": "(1) The Appendix B classical lower bound was seen only as a summary statement (Ω̃(d/ε²), 'optimal up to log factors'); the exact log factors, ε range and statistic were not verified because the rendering was truncated. (2) Transferring the bound to the fixed-sample task via Thm 2.7 and applying Prop. 3 is my own derivation. (3) The Hazan–Koren guarantee holds in expectation; the 9/10 reliability uses a Markov argument at accuracy ε/10 (own derivation). (4) The Õ in Thm 3.7 hides unspecified polylog(N, d, 1/ε) factors. (5) The quantum query lower bound Ω(√d/ε^1.5) leaves an ε^(1/2) gap to the upper bound. (6) For instance families with very small N, the costs differ; the verdict concerns the worst-case statistic over the declared family. (7) The Ridge version shows no speedup in d (quantum lower bound Ω(d/ε)).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:2110.13086; doi:10.4230/LIPIcs.ICALP.2023.38",
+    "Speedup ceiling": "End to end (classical input, every hybrid procedure): S_E2E ≤ O(d log d/ε²)/Ω̃(d/ε²) = O(polylog(d,1/ε)), which excludes g > 0 since log C_C = Ω(log d). Source QROM query model: Ω̃(√d) ≤ S_query ≤ Õ(√(d/ε)).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query-model type: queries to the preloaded coherent QROM (O_X, O_y), the source's oracle model, against classical entry queries. End-to-end type: total logical work on the reference machine with classical explicit input, which record 1 adopts as its audit interface.",
+    "Type evidence": "Query model: L_C = Ω̃(d/ε²) (Chen–de Wolf App. B, all classical algorithms) and U_Q = Õ(√d/ε²) (Thm 3.7) give S ≥ Ω̃(√d); U_C = Õ(d/ε²) and L_Q = Ω(√d/ε^1.5) (Cor. 4.11) give S ≤ Õ(√(d/ε)). For fixed ε, S = Θ̃(√d) and C_C = Θ̃(d), so g = 1/2 and k = 2 (quadratic). For ε = d^(−a) with 0 ≤ a < 1, g lies in [1/(2+4a), (1+a)/(2+4a)], which is still polynomial. End to end: only an O(polylog) ceiling; Θ(1) or a growing polylog ratio are not certified, so the type is not determined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None. Audit promise per step 1(d): classical explicit input replaces the source's preloaded QROM access."
+   },
+   "taxonomy": {
+    "task_family": "Regression and data fitting (two-level taxonomy not supplied; assigned by task and output)",
+    "subfamily": "Norm-constrained least squares (Lasso), ε-minimizer with classical sparse output",
+    "note": "Historical Family label kept separately in record.Family"
+   },
+   "nominal_claim": {
+    "statement": "Polynomial query speedups; runtime depends on data access. Norm-constrained regression admits polynomial quantum query speedups with corresponding lower bounds [497].",
+    "source": "Quantum Algorithm Zoo, entry 'Regression and Data Fitting' (text supplied in input); Chen & de Wolf [497]: quadratic speedup in d for Lasso, Õ(√d/ε²) versus classical Õ(d/ε²)",
+    "claimed_type": "Polynomial (quadratic in d)",
+    "claimed_resource": "Queries (and time in the QRAM model)"
+   },
+   "contract": {
+    "task": "Find an ε-minimizer of the ℓ1-constrained squared loss L_S for the given sample set S = (X, y).",
+    "claim_under_test": "Quadratic (polynomial) quantum speedup in d over the best classical method for Lasso, as stated by Chen–de Wolf and the Zoo label, evaluated end to end with classical input data (step 1(d)) and reported separately in the source's query model.",
+    "input": {
+     "classical": "X ∈ R^{N×d} (entries in [−1,1]) and y ∈ [−1,1]^N stored explicitly in word-RAM memory, O(log)-bit words; random access to entries.",
+     "quantum": "Same classical memory (audit promise); the coprocessor gets data only via controller-issued operations after reads. The source's route uses a QROM with coherent oracles O_X, O_y plus Õ(1/ε) bits of QRAM; on this machine these must be constructed (Θ(Nd) writes) or emulated by active lookup."
+    },
+    "output": "Classical description of θ ∈ B_1^d (sparse vector).",
+    "accuracy": "L_S(θ) − min L_S ≤ ε (additive, on the empirical loss).",
+    "reliability": "Success probability ≥ 9/10 (bounded error, Chen–de Wolf §2.1).",
+    "instances": {
+     "N": "Declared size d = dimension (number of features). The number of rows N_rows is arbitrary; hard instances use N_rows = Θ(log d/ε²).",
+     "family": "All X, y with ‖x_i‖∞ ≤ 1, |y_i| ≤ 1; constraint radius B = 1.",
+     "parameters_and_scaling": "ε fixed or independent (the source requires ε ∈ (0, 0.5) for Thm 3.7 and ε ∈ (2/d, 1/100) for the quantum lower bound; the classical lower-bound range is unverified). δ = 1/10 fixed. Number of rows N_rows independent; entry precision b = O(log) bits; workload M = 1; output length O(1/ε) nonzeros."
+    },
+    "workload": "One Lasso instance (M = 1).",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (primary); queries in the source's QROM model and time in the QRAM model reported as secondary comparisons",
+     "statistic": "Worst case over the instance family, with bounded error"
+    },
+    "comparator": "Best documented classical method: Hazan–Koren AELR / stochastic exponentiated gradient, O(d log d/ε²), backed by the Chen–de Wolf classical lower bound Ω̃(d/ε²) for all classical algorithms.",
+    "route": "Chen–de Wolf Thm 3.7 (quantum Frank–Wolfe with amplitude estimation and minimum-finding, KP-tree in QRAM); on the reference machine with the QROM built from explicit data, or with active lookup."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract; the classical-input interface is an audit promise per step 1(d)).",
+    "cost_effect": "Not applicable",
+    "proposition_or_mechanism": "Proposition 3 (classical-access transfer) and Proposition 1 (interface ceiling) apply because of the audit promise."
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable (data already in memory; no compilation)",
+      "evidence": "Contract"
+     },
+     "number_of_runs": {
+      "expression": "1",
+      "conditions": "Expected-loss guarantee converted to probability 9/10 by Markov's inequality at accuracy ε/10 (own derivation)",
+      "evidence": "S2 Thm 3.4"
+     },
+     "cost_per_run": {
+      "expression": "O(m·d) with m = O(log d/ε²) uniformly sampled rows (k = d attributes each): O(d log d/ε²) word operations, including reads, gradient estimate and exponentiated-gradient update",
+      "unit": "word-RAM operations",
+      "conditions": "‖x‖∞ ≤ 1, |y| ≤ 1, B = 1; uniform row sampling makes D the empirical distribution of S",
+      "evidence": "S2 Thm 3.4 (AELR) instantiated with k = d (own derivation); S1 Table 1 cites Õ(d/ε²) [HK12]"
+     },
+     "postprocessing": {
+      "expression": "O(d) to output the averaged iterate (absorbed in the run)",
+      "evidence": "S2"
+     },
+     "total": {
+      "expression": "U_C = O(d log d/ε²), independent of N_rows; L_C = Ω̃(d/ε²) queries for every classical algorithm",
+      "unit": "word operations / entry reads",
+      "evidence": "S2 Thm 3.4; S1 §4.2 and App. B (lower bound; exact statement not verified)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Route A (QROM built from explicit data): Θ(N_rows·d) word writes, which is Ω̃(d/ε²) on the hard family with N_rows = Θ(log d/ε²). Route B (active lookup): 0 construction, but each call costs O(N_rows·d·b) gates.",
+      "case": "(iii) data-dependent construction",
+      "evidence": "Reference-machine accounting; S1 §2.1 assumes the input already sits in QROM (construction excluded by the source)"
+     },
+     "number_of_runs": {
+      "expression": "1 (internal amplification gives bounded error 9/10)",
+      "evidence": "S1 Thm 3.7"
+     },
+     "cost_per_run": {
+      "preparation": "Uniform superpositions over row and coordinate indices O(log N_rows + log d) gates per call; θ-state preparation from the KP-tree polylog(d) (S1 Thm 2.12); per-call data access via O_X, O_y counted as queries in the source.",
+      "primitive": "T = O(1/ε) Frank–Wolfe iterations; each uses quantum minimum-finding over d gradient coordinates (O(√d) evaluations), each evaluation by amplitude estimation to precision ε (Õ(1/ε) calls). Total Õ(√d/ε²) calls to O_X, O_y and QRAM. In the source these are charged as unit-cost queries; on the reference machine they are charged by implementation: unit-cost passive QROM (unproven hardware assumption) or O(N_rows·d·b) gates per call (active lookup).",
+      "measurement": "O(1/ε) index readouts of O(log d) bits plus amplitude-estimation measurements, Õ(log d/ε) in total.",
+      "oracle_charging": "Source result in the query/QRAM model; end to end charged by implementation (Route A: Θ(N_rows·d) build + unit-cost passive access assumption; Route B: active lookup)"
+     },
+     "postprocessing": {
+      "expression": "Classical Frank–Wolfe step-size and KP-tree updates: Õ(1/ε) (S1 Thm 2.11)",
+      "evidence": "S1"
+     },
+     "total": {
+      "expression": "Source QROM model: U_Q = Õ(√d/ε²) queries and time; L_Q = Ω(√d/ε^1.5) queries (all quantum algorithms, Cor. 4.11). Reference machine: Route A Θ(N_rows·d) + Õ(√d/ε²) (with the passive-access assumption); Route B Õ(√d·N_rows·d/ε²). Universal floor for every hybrid procedure: Ω̃(d/ε²) reads (Prop. 3).",
+      "unit": "queries / logical operations",
+      "evidence": "S1 Thm 3.7, Cor. 4.11, App. B; methodology Prop. 3"
+     },
+     "shared_dependencies": "The Ω̃(d/ε²) read floor is the same randomized query complexity R_δ(f) that bounds the classical comparator. It is counted once as a floor, not added to the build cost. The QROM build (Route A) subsumes the reads of the entries it writes."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end polynomial speedup in d for Lasso with classical explicit input (record 1, main)",
+     "comparator": "Hazan–Koren AELR, O(d log d/ε²); classical lower bound Ω̃(d/ε²)",
+     "L_C": "Ω̃(d/ε²) reads (S1 App. B, all classical algorithms; transfer to the fixed-sample task via S1 Thm 2.7, own derivation)",
+     "U_C": "O(d log d/ε²) word operations (S2 Thm 3.4, k = d; own instantiation)",
+     "L_Q": "Ω̃(d/ε²) reads for every hybrid procedure (Prop. 3 applied to R_δ(f) from S1 App. B; own derivation)",
+     "U_Q": "Route A: Θ(N_rows·d) + Õ(√d/ε²) under the passive-access assumption; trivially also O(d log d/ε²) by running the classical method on the controller",
+     "inequality_for_S": "S_E2E ≤ U_C / L_Q = O(polylog(d, 1/ε))",
+     "propositions_used": [
+      "Proposition 3 (classical-access transfer)",
+      "Proposition 1 (interface ceiling)"
+     ],
+     "scope": "Every procedure on the reference machine with explicit classical input; worst-case; bounded error 9/10",
+     "assumptions": "The App. B lower bound is a bounded-error randomized (distributional) query bound valid in the ε range of interest; the coprocessor has no preloaded data",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(polylog(d,1/ε)) — tier (iii) conditional",
+     "type": "Not determined",
+     "g": "Not determined; g > 0 excluded",
+     "k": null,
+     "justification": "A universal read lower bound and a classical upper bound match up to polylogarithmic factors, so every hybrid procedure has S_E2E ≤ polylog. Because log C_C = Ω(log d), no polynomial speedup is possible. The limiting cost (reading the data) is paid by both procedures."
+    },
+    {
+     "claim": "Polynomial query speedup in d (source's coherent QROM oracle model)",
+     "comparator": "All classical algorithms with entry-query access",
+     "L_C": "Ω̃(d/ε²) (S1 §4.2, App. B)",
+     "U_C": "Õ(d/ε²) (S1 Table 1, citing HK12; S2 Thm 3.4)",
+     "L_Q": "Ω(√d/ε^1.5) for 2/d < ε < 1/100 (S1 Cor. 4.11, all quantum algorithms)",
+     "U_Q": "Õ(√d/ε²) (S1 Thm 3.7)",
+     "inequality_for_S": "Ω̃(√d) ≤ S_query ≤ Õ(√d/√ε)",
+     "propositions_used": [
+      "Evidence-to-claim matrix: L_C/U_Q and U_C/L_Q"
+     ],
+     "scope": "Query complexity in the preloaded-QROM oracle model; task-wide within that oracle model",
+     "assumptions": "Input preloaded in QROM, queried coherently; the cost of the oracle implementation is not charged",
+     "verdict": "Established advantage",
+     "ceiling": "Õ(√(d/ε))",
+     "type": "Polynomial",
+     "g": "1/2 for fixed ε; in [1/(2+4a), (1+a)/(2+4a)] for ε = d^(−a), 0 ≤ a < 1",
+     "k": "2 for fixed ε",
+     "justification": "The classical lower bound and the quantum upper bound give a diverging ratio Ω̃(√d). The matching classical upper bound and quantum lower bound cap it at Õ(√(d/ε)). Against C_C = Θ̃(d) for fixed ε, this is g = 1/2."
+    },
+    {
+     "claim": "Running-time speedup with unit-cost QROM/QRAM (source's time model)",
+     "comparator": "All classical algorithms (time ≥ entry queries)",
+     "L_C": "Ω̃(d/ε²) time",
+     "U_C": "O(d log d/ε²)",
+     "L_Q": "Ω(√d/ε^1.5)",
+     "U_Q": "Õ(√d/ε²) time with Õ(1/ε) QRAM bits (S1 Thm 3.7)",
+     "inequality_for_S": "S_time ≥ Ω̃(√d) under the premise",
+     "propositions_used": [
+      "Evidence-to-claim matrix"
+     ],
+     "scope": "Time model with a preloaded QROM and unit-cost QRAM access",
+     "assumptions": "Named premise (b), an unproven interface/hardware assumption: the input is preloaded in a passive QROM with unit-cost coherent access, and QRAM writes and reads cost one unit",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "Õ(√(d/ε))",
+     "type": "Polynomial (hypothesis-qualified)",
+     "g": "1/2 for fixed ε, under the premise",
+     "k": "2",
+     "justification": "The source's time bound counts QROM/QRAM accesses as unit operations. The separation holds only if such hardware exists with the data preloaded at no charge; otherwise comparison 1 applies."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction / input loading (QROM built from explicit data; universal read floor)",
+      "cost": "Θ(N_rows·d) writes for Route A; at least Ω̃(d/ε²) reads for any procedure",
+      "S_j": "≤ O(polylog(d,1/ε)) (universal floor); → 0 when N_rows·d ≫ d/ε²"
+     },
+     {
+      "name": "Per-query data access (QROM calls)",
+      "cost": "Õ(√d/ε²) unit-cost calls (passive assumption) or Õ(√d·N_rows·d/ε²) gates (active lookup)",
+      "S_j": "Θ̃(√d) under the passive assumption; → 0 with active lookup"
+     },
+     {
+      "name": "Quantum processing (amplitude estimation, minimum-finding, KP-tree state preparation)",
+      "cost": "Õ(√d/ε²) gates",
+      "S_j": "Ω̃(√d)"
+     },
+     {
+      "name": "Extraction (index readouts)",
+      "cost": "Õ(log d/ε)",
+      "S_j": "Ω̃(d/ε)"
+     },
+     {
+      "name": "Classical processing (Frank–Wolfe and KP-tree updates)",
+      "cost": "Õ(1/ε)",
+      "S_j": "Ω̃(d/ε)"
+     }
+    ],
+    "dominant_component": "Construction / input loading: Ω̃(d/ε²) reads of explicit data (Θ(N_rows·d) for the QROM build), compared with classical C_C = O(d log d/ε²)",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (reading the explicit dataset; Prop. 3 floor matching the classical cost)",
+     "Route-specific interface cost (QROM construction Θ(N_rows·d) or active-lookup per-query cost), which aggravates the route",
+     "Unfavorable scaling in ε (quantum ε^-2 versus lower bound ε^-1.5; the no-QRAM route ε^-3) affects the query-model ratio only"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Y. Chen and R. de Wolf, Quantum Algorithms and Lower Bounds for Linear Regression with Norm Constraints, ICALP 2023, LIPIcs 261, 38:1–38:21",
+     "identifier": "arXiv:2110.13086 (v2); doi:10.4230/LIPIcs.ICALP.2023.38",
+     "locator": "§2.1 (computational model, QROM/QRAM, bounded error 9/10); §2.3.1 (Lasso setup, Thm 2.7); Thm 3.7 (Õ(√d/ε²)); Cor. 3.8 (distribution D); Cor. 3.9 (no QRAM, Õ(√d/ε³)); Cor. 4.11 (Ω(√d/ε^1.5), ε ∈ (2/d,1/100)); §4.2 classical paragraph and App. B (Ω̃(d/ε²)); Cor. 5.7 (Ridge Ω(d/ε)); Table 1",
+     "supports": "Task definition, quantum upper and lower bounds, classical lower bound, access model",
+     "status": "Provided and consulted (arXiv abstract, LIPIcs landing page, ar5iv HTML full text; App. B theorem statement truncated in rendering)"
+    },
+    {
+     "id": "S2",
+     "reference": "E. Hazan and T. Koren, Linear Regression with Limited Observation, ICML 2012",
+     "identifier": "arXiv:1108.4559",
+     "locator": "Thm 3.4 (AELR Lasso, m = O(d log d/(kε²)) examples, in expectation); Thm 3.1 (Ridge); Thm 2.1, 2.2, B.1 (lower bounds)",
+     "supports": "Classical upper bound U_C",
+     "status": "Consulted (ar5iv HTML); cited by S1 as [HK12], not in the Zoo reference list"
+    },
+    {
+     "id": "S3",
+     "reference": "Quantum Algorithm Zoo, entry 'Regression and Data Fitting'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text as supplied in the input",
+     "supports": "Nominal claim and reference list",
+     "status": "Provided in the input; website fetched but the entry was not reached in the truncated fetch"
+    },
+    {
+     "id": "S4",
+     "reference": "N. Wiebe, D. Braun, S. Lloyd, Quantum data-fitting, PRL 109, 050505 (2012)",
+     "identifier": "arXiv:1204.5242",
+     "locator": null,
+     "supports": "Candidate variant (other algorithm in the entry)",
+     "status": "Provided, not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "I. Kerenidis and A. Prakash, Quantum gradient descent for linear systems and least squares, PRA 101, 022316 (2020)",
+     "identifier": "arXiv:1704.04992",
+     "locator": null,
+     "supports": "Candidate variant",
+     "status": "Provided, not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "C. Liu and Z. Ji, Accelerating Regression Tasks with Quantum Algorithms, ICML 2026",
+     "identifier": "arXiv:2509.24757",
+     "locator": null,
+     "supports": "Candidate variant",
+     "status": "Provided, not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "Gilyén–Song–Tang (Quantum 6, 754, 2022); Chia et al. (ISAAC 2020); Bakshi–Tang (SODA 2024)",
+     "identifier": "arXiv:2009.07268; arXiv:2303.01492",
+     "locator": null,
+     "supports": "Dequantized comparators for low-rank least-squares variants",
+     "status": "Provided, not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "Schuld et al. PRA 94:022342 (2016); Zhao et al. PRA 99, 052331 (2019); G. Wang PRA 96, 012335 (2017)",
+     "identifier": "arXiv:1601.07823; arXiv:1512.03929; arXiv:1402.0660",
+     "locator": null,
+     "supports": "Other entry algorithms (candidate variants)",
+     "status": "Provided, not consulted"
+    },
+    {
+     "id": "M",
+     "reference": "Methodology (Sections II–III and appendix of the project paper, as restated in the prompt)",
+     "identifier": null,
+     "locator": "Propositions 1 and 3; step 1(d)",
+     "supports": "Interface ceiling and transfer of classical-access lower bounds",
+     "status": "Restated in the prompt; paper not attached"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound (L_C, L_Q via Prop. 3)",
+     "reason": "The exact App. B theorem (hidden log factors, ε range, success-probability statistic) was not visible in the consulted rendering",
+     "evidence_needed": "Full statement of the App. B theorem in arXiv:2110.13086v2"
+    },
+    {
+     "field": "U_Q polylog factors",
+     "reason": "Thm 3.7 is stated with Õ; the polylog(N_rows, d, 1/ε) factors were not extracted",
+     "evidence_needed": "Explicit gate and query count for Thm 3.7"
+    },
+    {
+     "field": "QROM/QRAM implementation cost",
+     "reason": "The source assumes a preloaded QROM and unit-cost QRAM; no architecture cost is given",
+     "evidence_needed": "Declared QROM architecture with construction and per-access costs (needed for the time-model claim)"
+    },
+    {
+     "field": "High-probability classical guarantee",
+     "reason": "Hazan–Koren guarantees hold in expectation; conversion to 9/10 is my own derivation via Markov's inequality",
+     "evidence_needed": "Published high-probability bound (optional; affects only constants)"
+    },
+    {
+     "field": "Finite-size crossover",
+     "reason": "No constants are given for either side",
+     "evidence_needed": "Explicit constants for Thm 3.7 and the classical method"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z88-1",
+   "field": "Input",
+   "change": "Source's own access model: X and y preloaded in a QROM with coherent oracles O_X, O_y (construction excluded), against classical entry queries",
+   "expected_effect": "The query-model separation becomes the main claim: L_C = Ω̃(d/ε²) and U_Q = Õ(√d/ε²) give a quadratic speedup in d established in the oracle model. Running time would then depend on the named premise of a unit-cost QROM."
+  },
+  {
+   "based_on": "Z88-1",
+   "field": "Instances",
+   "change": "Lasso with respect to an unknown distribution D (Cor. 3.8): Õ(log d/ε²) i.i.d. d-dimensional samples supplied classically",
+   "expected_effect": "Storing the samples costs Õ(d/ε²) reads and writes, matching the classical cost; with classical sample delivery the ceiling is expected to stay polylogarithmic."
+  },
+  {
+   "based_on": "Z88-1",
+   "field": "Route",
+   "change": "No-QRAM route (Cor. 3.9): Õ(√d/ε³) queries with Õ(1/ε) classical bits",
+   "expected_effect": "In the oracle model the speedup is S ≈ √d·ε, which grows only when ε ≫ d^(−1/2). A conditional regime would follow."
+  },
+  {
+   "based_on": "Z88-1",
+   "field": "Accuracy",
+   "change": "ε = d^(−a) varying with d (0 < a < 1)",
+   "expected_effect": "The query-model g drops from 1/2 to the interval [1/(2+4a), (1+a)/(2+4a)]; still polynomial in the oracle model."
+  },
+  {
+   "based_on": "Z88-1",
+   "field": "Instances",
+   "change": "Ridge (ℓ2-constrained) regression instead of Lasso",
+   "expected_effect": "The quantum lower bound Ω(d/ε) (Cor. 5.7) against classical Θ̃(d/ε²) excludes any speedup in d; at most a gain in ε, which is unresolved."
+  },
+  {
+   "based_on": "Z88-1",
+   "field": "Route",
+   "change": "Wiebe–Braun–Lloyd quantum data fitting [169] or Kerenidis–Prakash [359], with quantum-state output and QRAM/sparse-oracle input",
+   "expected_effect": "This requires a classical readout and classical input interface. Quantum-inspired comparators [678,644,677] under sampling access remove exponential separations for low-rank instances; the polylogarithmic dependence on data size alone gives no advantage."
+  },
+  {
+   "based_on": "Z88-1",
+   "field": "Route",
+   "change": "Liu–Ji leverage-score / importance-sampling regression [643] with coherent data queries and QRAM workspace",
+   "expected_effect": "Up to a quadratic improvement in the number of data points in the oracle model. Loading a newly supplied dataset can erase the improvement (interface bottleneck)."
+  },
+  {
+   "based_on": "Z88-1",
+   "field": "Resource",
+   "change": "Physical time with a declared QROM latency, parallelism and communication model",
+   "expected_effect": "Could change constants or the polynomial factor through the QROM access latency; requires hardware data."
+  }
+ ]
+}

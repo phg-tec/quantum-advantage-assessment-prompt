@@ -1,0 +1,335 @@
+{
+ "written_assessment": "Z62-1. Poulin–Wocjan thermal Gibbs-state preparation (PRL 103, 220502, 2009; arXiv:0905.2199), the headline algorithm of the Quantum Algorithm Zoo entry \"Thermal States and Gibbs Sampling\". Verdict: Indeterminate. The task is to prepare the Gibbs state ρ_β = e^{-βH}/Z(β) of an explicitly given k-local Hamiltonian on n qudits (Hilbert-space dimension D = d^n) for an arbitrary inverse temperature β, then read it out classically as an additive-ε estimate of a bounded local observable with constant failure probability. The source outputs a mixed quantum state and compares against classical Monte Carlo, so by rule 1(d) this audit adds that readout as a stated promise. The resource is end-to-end logical work on the reference machine, taken as the worst case over the family. The comparator is the best documented classical method for general local Hamiltonians: exact or Krylov/stochastic-trace evaluation of Tr(O e^{-βH})/Tr(e^{-βH}). The Zoo entry names Poulin–Wocjan first, so this record uses it. The Zoo label (\"Polynomial for some methods …\") is shared by several entries; this choice is the audit's reading of the entry order. The source itself does not run on a black-box oracle. H is a list of poly(n) local terms, and the needed time evolution e^{-iHt} is built from poly(n) one- and two-qubit gates per unit of time. So the costs are end-to-end, not query counts.\n\nThe Poulin–Wocjan (PW) route works as follows. It applies phase estimation to H on half of a maximally entangled state, rotates an ancilla by e^{-βE/2}, and amplifies that ancilla over a cooling schedule of length ℓ = βE_max/log 2. The ar5iv rendering of arXiv:0905.2199 gives its thermalization time as T_th(β) = O(√(D/Z(β)) · (βE_max/δ) log(1/δ) [log(1/δ) + βE_max]) with δ = ε/ℓ. Here √(D/Z) = D^α, and α = h(β)/(2 log d) ≤ 1/2 when energies are measured from the ground energy. Adding Hamiltonian-simulation gates and R = O(ε^{-2} log(1/δ_fail)) repetitions for the readout gives U_Q = √(D/Z(β)) · poly(n, β, 1/ε) · ε^{-2}. The α ≤ 1/2 bound assumes the energy shift E* is close to the true ground energy. That is not given in general and is itself hard to compute; if E* lies below E_0, D/Z gains a factor up to e^{β(E_0−E*)}. On the classical side, a dense eigendecomposition gives a deterministic upper bound U_C = Õ(D^3). Stochastic Lanczos quadrature or kernel-polynomial trace estimation on the sparse D×D matrix gives an assembled upper bound of roughly Õ(D · poly(n) · βE_max · ε^{-2}) (Ubaru–Chen–Saad, SIAM J. Matrix Anal. Appl. 38:1075, 2017). The error analysis for the ratio of traces is the audit's own derivation, so this bound serves as U_C but not as L_bk. No classical lower bound for this task is documented, and no published tight cost (L_bk) of a best-known classical method is available. The evidence is therefore upper guarantees on both sides, which by the rules is Indeterminate. The nominal \"polynomial\" (at best quadratic, √D against D) speedup over generic dimension-scaling methods is not certified, either in a query model (the source defines none, so the query-model type is Not determined) or end to end. Harrow–Mehraban–Soleimanifar (STOC 2020) report worst-case NP-hardness below the thermal transition point. That excludes efficient classical algorithms only under P ≠ NP, it applies equally to the quantum route, and it does not fix the polynomial degree of the gap. So it does not supply the missing bound.\n\nThe diagnosis depends on the instance regime, and the cost that controls the comparison is the amplification factor √(D/Z(β)). This cost is specific to the quantum route. At any fixed β > 0 this factor is e^{Θ(n)}, because α > 0 whenever the free-energy density is positive. Combining the classical upper bound with the route's own Θ(√(D/Z)) amplification count gives a route-specific ceiling S_E2E ≤ Õ(√(D·Z(β))·poly). At low temperature (Z = O(1)) this excludes, for the PW route, any speedup above quadratic relative to the Õ(D) classical upper bound. In structured subfamilies, classical methods win outright. For β < 1/(c𝔡²) on bounded-degree graphs, Bakshi–Liu–Moitra–Tang (FOCS 2024) prepare or sample the Gibbs state with poly(n, 1/ε) classical work. In 1D with β = o(log n), Kuwahara–Alhambra–Anshu (PRX 11, 011047) build an MPO/MPS approximation in quasi-linear time. In both regimes the PW route's exponential cost makes the ratio tend to zero: classical competition, specific to this route. Three data would sharpen the result: a classical lower bound, or a published tight cost of the best-known worst-case method, for low-temperature Gibbs observables of general local Hamiltonians; the cost of obtaining the shift E*; and a declared β(n) regime. The Chowdhury–Somma route (Õ(√(Dβ/Z)) polylog(1/ε)), the partition-function contract with relative error, and the commuting-Hamiltonian sampling contracts that carry the \"superpolynomial under complexity assumptions\" part of the label are listed as candidate variants and were not assessed. This record is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z62-1",
+    "Algorithm": "Poulin–Wocjan quantum thermal Gibbs-state preparation (phase estimation + e^{-βE/2} ancilla rotation + amplitude amplification along a cooling schedule), PRL 103, 220502 (2009), arXiv:0905.2199v2",
+    "Family": "Thermal States and Gibbs Sampling (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Prepare the Gibbs state ρ_β = e^{-βH}/Z(β) of an explicitly given k-local Hamiltonian on n qudits at inverse temperature β, read out as an additive-ε estimate of Tr(ρ_β O) for a bounded local observable O (audit-stated classical readout).",
+    "Input access": "Classical: explicit list of poly(n) local terms h_j (bounded norm), β, O, energy shift E* and bound E_max. Quantum: the same classical description, compiled into Trotterized e^{-iHt} with poly(n) gates per unit time; no black-box oracle.",
+    "Output and accuracy": "Classical estimate of Tr(ρ_β O) within additive ε‖O‖, failure probability ≤ δ_fail (constant, e.g. 1/3). The quantum state is prepared to O(ε) trace distance (PW: fidelity 1−O(βE_max ε)).",
+    "Quantum primitive / cost": "PW thermalization time T_th = O(√(D/Z) (βE_max/δ) log(1/δ)[log(1/δ)+βE_max]), δ = ε/ℓ, ℓ = βE_max/log 2, times poly(n) gates per unit of evolution time; readout repetitions O(ε^{-2} log(1/δ_fail)). U_Q = √(D/Z(β))·poly(n,β,1/ε)·ε^{-2}; ≤ √D·poly when E* ≈ E_0 (Z ≥ 1).",
+    "Classical comparator / cost": "Best documented general-purpose methods: dense exact diagonalization, Õ(D^3) deterministic (standard numerical linear algebra; upper bound), and stochastic Lanczos quadrature / kernel-polynomial trace estimation for Tr(O e^{-βH}) and Tr(e^{-βH}), about Õ(D·poly(n)·βE_max·ε^{-2}) (assembled upper bound, own derivation using Ubaru–Chen–Saad 2017). No classical lower bound or published tight cost (L_bk) is available. In structured regimes: poly(n,1/ε) for β < 1/(c𝔡²) (Bakshi et al. 2024); quasi-linear in n for 1D, β = o(log n) (Kuwahara–Alhambra–Anshu 2021).",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work, worst case over k-local Hamiltonians on n qudits and β (no oracle model in the source). Comparator scope: best documented general-purpose classical methods (upper bounds only). Only upper guarantees exist on both sides, so no task-wide or procedure-relative certificate.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The Zoo's 'Polynomial for some methods' (for PW, at best √D·poly against D·poly generic classical methods) survives neither as a query-model type (no oracle model) nor as an end-to-end type: no classical lower bound or published L_bk exists. In high-temperature and 1D families, classical poly or quasi-linear algorithms beat the PW route's e^{Θ(n)} cost. The superpolynomial part of the label concerns other algorithms and contracts (commuting-Hamiltonian sampling [694,695]).",
+    "Scientific cautions": "(1) α ≤ 1/2 (cost ≤ √D·poly) requires E* close to the ground energy E_0; computing E_0 is hard in general, and an underestimate inflates D/Z by e^{β(E_0−E*)}. (2) For any fixed β>0, √(D/Z) = D^α with α>0, i.e. exponential in n. (3) E_max = poly(n) for local Hamiltonians, so βE_max factors are polynomial but not constant. (4) Worst-case NP-hardness below the thermal transition (Harrow–Mehraban–Soleimanifar) limits both sides and gives no polynomial-degree separation. (5) The classical typicality/SLQ error analysis for the ratio of traces is an audit derivation, not a source result. (6) The Zoo label is shared by several algorithms; PW was chosen as the first described. (7) LLM assessment pending human review.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:0905.2199; doi:10.1103/PhysRevLett.103.220502",
+    "Speedup ceiling": "No task-wide ceiling (no quantum lower bound valid for all procedures). Route-specific: S_E2E ≤ U_C/L_Q,route = Õ(D·poly)/Ω(√(D/Z)) = Õ(√(D·Z(β))·poly(n,β,1/ε)). For Z = O(1) this excludes g > 1/2 for the PW route relative to the Õ(D) classical upper bound. For β < 1/(c𝔡²) or 1D with β = o(log n), the route ratio tends to 0.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (word-RAM + coprocessor), worst case over instances; no query model defined by the source.",
+    "Type evidence": "Only upper bounds: U_Q = √(D/Z)·poly(n,β,1/ε)·ε^{-2} [S1]; U_C = Õ(D^3) (exact diagonalization) and Õ(D·poly(n)·β E_max·ε^{-2}) (SLQ/typicality, own derivation) [S7]. No L_C or L_bk, so g is undetermined; route ceiling g ≤ 1/2 when Z = O(1), relative to the Õ(D) classical upper bound.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None (audit promise: classical readout of a bounded local observable at additive accuracy ε with constant failure probability, replacing the quantum-state output)."
+   },
+   "taxonomy": {
+    "task_family": "Quantum simulation / thermal-state preparation",
+    "subfamily": "Gibbs-state preparation with observable readout (general local Hamiltonians)"
+   },
+   "nominal_claim": {
+    "statement": "Polynomial for some methods, superpolynomial for some sampling problems under complexity assumptions. PW: universal upper bound D^α (α ≤ 1/2) on thermalization time; partition function in time ∝ thermalization time and ε^{-2}; quadratic speed-up in relative accuracy for partition functions.",
+    "source": "Quantum Algorithm Zoo, 'Thermal States and Gibbs Sampling' [S2]; Poulin–Wocjan 2009 [S1]",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Running time / gate count (not specified as query or end-to-end)"
+   },
+   "contract": {
+    "task": "Gibbs-state preparation of explicit k-local H at inverse temperature β, followed by additive-ε estimation of a bounded local observable.",
+    "claim_under_test": "Polynomial (up to quadratic, √(D/Z) vs D) end-to-end speedup over the best documented classical methods for generic local Hamiltonians.",
+    "input": {
+     "classical": "Explicit list of m = poly(n) local terms with bounded norm, β, O, E*, E_max in memory.",
+     "quantum": "Same classical description; controller compiles Trotter/product-formula circuits for e^{-iHt}, t = π/(4E_max), plus phase estimation and amplification circuits."
+    },
+    "output": "Classical scalar estimate of Tr(ρ_β O) (audit-stated readout of the source's mixed-state output).",
+    "accuracy": "Additive ε‖O‖ (state within trace distance O(ε)).",
+    "reliability": "Success probability ≥ 2/3 (amplifiable by median of O(log 1/δ_fail) runs).",
+    "instances": {
+     "N": "n = number of qudits (D = d^n)",
+     "family": "k-local Hamiltonians H = Σ_j h_j, ‖h_j‖ = O(1), m = poly(n) terms, shifted so 0 ≤ H − E* ≤ E_max",
+     "parameters_and_scaling": "d, k fixed; E_max = poly(n) (typically Θ(n)); β free (explicit in bounds); ε free (explicit); Z(β) ∈ [e^{-β(E_0−E*)}, D] instance-dependent; for fixed β>0, D/Z = e^{Θ(n)}; output length O(1) words; M = 1."
+    },
+    "workload": "M = 1: one observable on one (H, β) instance; R = O(ε^{-2} log 1/δ_fail) state preparations on the quantum side.",
+    "resource": {
+     "measure": "End-to-end logical work (gates + classical word operations)",
+     "statistic": "Worst case over the instance family"
+    },
+    "comparator": "Best documented classical method: exact diagonalization (Õ(D^3)) and stochastic Lanczos/kernel-polynomial trace estimation (Õ(D·poly)); regime-specific classical poly-time methods noted.",
+    "route": "Poulin–Wocjan construction with Trotterized Hamiltonian simulation, phase estimation (median of η runs), fixed-point amplification along cooling schedule, and repeated sampling of O."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract with audit-stated readout).",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "Build sparse D×D matrix of H: O(D·m·poly(k)) = O(D·poly(n)) word operations; case (iii) data-dependent construction (dense: O(D^2) storage).",
+      "unit": "word operations",
+      "conditions": "Explicit local terms",
+      "evidence": "Own derivation"
+     },
+     "number_of_runs": "Exact diagonalization: 1. SLQ/typicality: R_C = O(ε^{-2} log 1/δ_fail) random vectors (own derivation; Z(2β) ≤ Z(β)^2 bounds the relative variance).",
+     "cost_per_run": "Exact diagonalization: Õ(D^3) arithmetic with poly(n)-bit precision. SLQ: O(K) sparse matvecs at O(D·poly(n)) each, K = Õ(βE_max + log 1/ε) Lanczos/Chebyshev steps.",
+     "postprocessing": "O(R_C) averaging of numerator and denominator estimates, ratio.",
+     "total": "U_C = min{Õ(D^3), Õ(D·poly(n)·βE_max·ε^{-2})}. Upper bounds only; no L_C or L_bk. Regime-specific: poly(n,1/ε) for β < 1/(c𝔡²) [S4]; quasi-linear in n for 1D, β = o(log n) [S5]."
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Generating the Trotter/phase-estimation/amplification circuit: poly(n)·T_th gate descriptions, case (ii) (nearly linear compilation of an instance-dependent circuit of polylog(D) = poly(n) width), absorbed in execution; E* and the estimate of Z for the Grover count are assumed supplied (unknown cost, not zero).",
+      "unit": "word operations",
+      "conditions": "E* close to E_0 assumed by the source",
+      "evidence": "S1 (source assumption); own classification"
+     },
+     "number_of_runs": "R_Q = O(ε^{-2} log 1/δ_fail) state preparations for the observable readout (incoherent sampling).",
+     "cost_per_run": {
+      "preparation": "Maximally entangled state on 2n qudits + ancilla registers: O(n) gates.",
+      "primitive": "T_th(β) = O(√(D/Z)·(βE_max/δ) log(1/δ)[log(1/δ)+βE_max]), δ = ε/ℓ, in units of e^{-iHt} with t = π/(4E_max); each unit implemented by poly(n) gates (Trotter). Oracle-free: Hamiltonian simulation charged at implementation cost.",
+      "measurement": "Measure O on the system register (O(1) gates for local O) and discard the purifying register.",
+      "total_per_run": "√(D/Z(β))·poly(n, β, 1/ε)"
+     },
+     "postprocessing": "O(R_Q) classical averaging.",
+     "total": "U_Q = √(D/Z(β))·poly(n, β, 1/ε)·ε^{-2}·log(1/δ_fail); ≤ √D·poly when Z ≥ 1. Route lower bound (own derivation from algorithm structure): Ω(√(D/Z)) amplification rounds per run.",
+     "shared_dependencies": "The D-dependence of the classical account (matrix construction/matvecs) and the √(D/Z) amplification of the quantum account are distinct operations; the Hamiltonian description (poly(n)) is read once by each side. Readout repetitions are charged only in R_Q."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial end-to-end speedup (quadratic in D at low temperature) for Gibbs observable estimation",
+     "comparator": "Exact diagonalization / stochastic Lanczos trace estimation",
+     "L_C": null,
+     "U_C": "Õ(D·poly(n)·βE_max·ε^{-2}) (assembled, own derivation) and Õ(D^3) (exact diagonalization)",
+     "L_Q": "Route only: Ω(√(D/Z)) amplification rounds (own derivation); no task-wide quantum lower bound",
+     "U_Q": "√(D/Z(β))·poly(n,β,1/ε)·ε^{-2} [S1]",
+     "inequality_for_S": "Only S_E2E ≤ U_C/L_Q,route = Õ(√(D·Z)·poly) for the PW route; no lower bound on S.",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone → Indeterminate",
+      "Route-specific ceiling U_C/L_Q"
+     ],
+     "scope": "General k-local Hamiltonians, arbitrary β, worst case; end-to-end logical work",
+     "assumptions": [
+      "E* ≈ E_0 for α ≤ 1/2",
+      "Trotterized simulation with poly(n) gates per unit time",
+      "Incoherent readout O(ε^{-2})"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "Route-specific Õ(√(D·Z)·poly); route ratio → 0 for β < 1/(c𝔡²) and for 1D with β = o(log n)",
+     "type": "Not determined",
+     "g": "Undetermined; route ceiling g ≤ 1/2 when Z = O(1), relative to Õ(D) classical upper bound",
+     "k": null,
+     "justification": "Both sides have only upper bounds; the best documented classical methods have no published tight cost, and no classical lower bound exists for general low-temperature local Hamiltonians, so no lower ratio on S can be formed. NP-hardness below the transition gives no polynomial-degree separation and also binds the quantum route. The quantum cost √(D/Z) is exponential at every fixed β>0, and classical poly or quasi-linear methods exist for high-temperature and 1D families."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "None (no oracle model in source)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable",
+     "propositions_used": [],
+     "scope": "The source uses an explicit Hamiltonian; Hamiltonian-simulation cost is charged as gates",
+     "assumptions": [],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "No designated oracle defines a query count for the task; the comparison is held in end-to-end logical work."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation, E*, Z estimate)",
+      "cost": "poly(n)·T_th for circuit generation (absorbed); E* and Z-estimate cost unknown",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Preparation",
+      "cost": "O(n) per run × R_Q",
+      "S_j": "Large (not limiting)"
+     },
+     {
+      "name": "Quantum processing (amplification × Hamiltonian simulation)",
+      "cost": "√(D/Z(β))·poly(n,β,1/ε) per run",
+      "S_j": "U_C/(√(D/Z)·poly) = Õ(√(D·Z)) at most; → 0 in high-T and 1D families"
+     },
+     {
+      "name": "Measurement / readout repetitions",
+      "cost": "R_Q = O(ε^{-2} log 1/δ_fail) multiplicative factor",
+      "S_j": "Shared ε^{-2} factor with stochastic classical estimation"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(R_Q)",
+      "S_j": "Large (not limiting)"
+     }
+    ],
+    "dominant_component": "Quantum processing: the √(D/Z(β)) amplitude-amplification factor times poly(n,β,1/ε) Hamiltonian-simulation gates, compared with Õ(D·poly(n)) classical (generic) or poly(n,1/ε) classical (high T / 1D).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No comparison decided (Indeterminate): missing classical lower bound or L_bk",
+     "Unfavorable scaling: √(D/Z) = D^α with α>0 at any fixed β (exponential in n), and dependence on E* ≈ E_0",
+     "Classical competition (route-specific) in high-temperature (Bakshi et al.) and 1D (Kuwahara–Alhambra–Anshu) families"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. Poulin and P. Wocjan, Sampling from the thermal quantum Gibbs state and evaluating partition functions with a quantum computer, PRL 103, 220502 (2009)",
+     "identifier": "arXiv:0905.2199; doi:10.1103/PhysRevLett.103.220502",
+     "locator": "abstract; main text thermalization-time expression T_th(β); α = h(β)/(2 log d); partition-function cost O(D^α β^5 E_max^5/ε^2); App. B–C perturbation bounds",
+     "supports": "Quantum route, its cost U_Q, assumptions (E*, E_max, phase-estimation median), comparison with Markov chains and Monte Carlo",
+     "status": "Consulted (arXiv abstract page and ar5iv HTML rendering)"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Thermal States and Gibbs Sampling'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "entry text (speedup label and description)",
+     "supports": "Nominal claim; ordering of algorithms",
+     "status": "Consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "A. N. Chowdhury and R. D. Somma, Quantum algorithms for Gibbs sampling and hitting-time estimation, QIC 17, 41–64 (2017)",
+     "identifier": "arXiv:1603.02940",
+     "locator": "abstract",
+     "supports": "Improved quantum route Õ(√(Nβ/Z)) polylog(1/ε) (candidate variant)",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Bakshi, A. Liu, A. Moitra, E. Tang, High-Temperature Gibbs States are Unentangled and Efficiently Preparable, FOCS 2024",
+     "identifier": "arXiv:2403.16850",
+     "locator": "abstract",
+     "supports": "Classical poly(n,1/ε) sampling and state preparation for β < 1/(c𝔡²)",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S5",
+     "reference": "T. Kuwahara, Á. M. Alhambra, A. Anshu, Improved Thermal Area Law and Quasilinear Time Algorithm for Quantum Gibbs States, PRX 11, 011047 (2021)",
+     "identifier": "arXiv:2007.11174",
+     "locator": "abstract",
+     "supports": "Classical quasi-linear-time MPS/MPO for 1D Gibbs states, β = o(log n)",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S6",
+     "reference": "A. Harrow, S. Mehraban, M. Soleimanifar, Classical algorithms, correlation decay, and complex zeros of partition functions of quantum many-body systems, STOC 2020, 378–386",
+     "identifier": "arXiv:1910.09071",
+     "locator": "abstract",
+     "supports": "Quasi-polynomial classical partition-function algorithm above the transition; worst-case NP-hardness below it",
+     "status": "Consulted (abstract only); not cited by the Zoo entry"
+    },
+    {
+     "id": "S7",
+     "reference": "S. Ubaru, J. Chen, Y. Saad, Fast estimation of tr(f(A)) via stochastic Lanczos quadrature, SIAM J. Matrix Anal. Appl. 38(4), 1075–1099 (2017)",
+     "identifier": "doi:10.1137/16M1104974",
+     "locator": "bibliographic record via search; theorems not verified",
+     "supports": "Method basis for the assembled classical upper bound Õ(D·poly) (own derivation)",
+     "status": "Bibliographic data seen via search; full text not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "Other Zoo references [281, 307, 491, 533, 132, 502, 688, 546, 697, 698, 282, 457, 500, 619, 689, 690, 691, 692, 694, 695, 699]",
+     "identifier": "as listed in input",
+     "locator": null,
+     "supports": "Context and candidate variants",
+     "status": "Cited only (not consulted), except as summarised by the Zoo entry"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C or L_bk",
+     "reason": "No classical lower bound, and no published tight cost of a best-known classical method, for low-temperature Gibbs observables of general local Hamiltonians",
+     "evidence_needed": "A published tight cost analysis of the best worst-case classical method (e.g. Θ(D·poly) for a specified trace-estimation algorithm at additive ε) or a conditional lower bound tied to a named hypothesis via a published reduction"
+    },
+    {
+     "field": "Cost of E* (ground-energy shift) and of the Z estimate used for the Grover count",
+     "reason": "PW assumes E* close to E_0 and an approximate Z; neither is charged",
+     "evidence_needed": "Cost analysis of obtaining E* within O(1/β) and Z within constant factor, or a variant of the route that removes these assumptions"
+    },
+    {
+     "field": "β(n) regime",
+     "reason": "The source leaves β free; the comparison flips between regimes (classical poly at high T, both exponential at low T)",
+     "evidence_needed": "A declared temperature regime and the corresponding classical and quantum bounds"
+    },
+    {
+     "field": "Classical error analysis for the trace ratio",
+     "reason": "The SLQ/typicality additive-ε guarantee for Tr(Oe^{-βH})/Tr(e^{-βH}) is an audit derivation",
+     "evidence_needed": "Published theorem with locator for stochastic estimation of thermal expectation values"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z62-1",
+   "field": "Route",
+   "change": "Replace PW with Chowdhury–Somma [307]: Õ(√(Dβ/Z)) polylog(1/ε) per preparation",
+   "expected_effect": "Better β and ε dependence on the quantum side; same √(D/Z) factor, so the comparison status likely does not change"
+  },
+  {
+   "based_on": "Z62-1",
+   "field": "Output",
+   "change": "Partition-function estimation to relative error ε (PW's second result, O(D^α β^5 E_max^5/ε^2)); for classical Hamiltonians, compare with classical annealing Monte Carlo",
+   "expected_effect": "PW claims a quadratic improvement in relative accuracy over classical Monte Carlo; this is a different contract and needs a Monte Carlo comparator with matched schedule and spectral-gap assumptions"
+  },
+  {
+   "based_on": "Z62-1",
+   "field": "Instances",
+   "change": "High temperature β < 1/(c𝔡²) on bounded-degree graphs",
+   "expected_effect": "Classical poly(n,1/ε) [696/S4]; the PW route stays exponential, so the ratio tends to 0 (route-specific negative)"
+  },
+  {
+   "based_on": "Z62-1",
+   "field": "Instances",
+   "change": "1D short-range spin chains at fixed β",
+   "expected_effect": "Classical quasi-linear MPO [693/S5] against polylog-depth quantum circuits [692]: at most a bounded or polylog separation expected"
+  },
+  {
+   "based_on": "Z62-1",
+   "field": "Instances",
+   "change": "Commuting local Hamiltonians at constant temperature with computational-basis sampling output [694, 695]",
+   "expected_effect": "Superpolynomial separation under shallow-circuit/complexity conjectures (the second half of the Zoo label); named-hypothesis verdict expected"
+  },
+  {
+   "based_on": "Z62-1",
+   "field": "Comparator",
+   "change": "Classical Hamiltonians with Markov-chain comparator of spectral gap δ (Yung–Aspuru-Guzik [688]: 1/δ → 1/√δ)",
+   "expected_effect": "Quadratic speedup in gap dependence relative to classical MCMC, procedure-relative; requires gap bounds"
+  },
+  {
+   "based_on": "Z62-1",
+   "field": "Accuracy",
+   "change": "Coherent readout of O via amplitude estimation (O(1/ε) instead of O(1/ε²) preparations)",
+   "expected_effect": "Improves the quantum ε-dependence quadratically; it does not affect the D-dependence"
+  },
+  {
+   "based_on": "Z62-1",
+   "field": "Comparator",
+   "change": "Random Ising spin-glass q-sampling by DQI vs classical Prange-decoding sampler [699]",
+   "expected_effect": "Classical sampler matches DQI's temperature range; expected no superpolynomial advantage for that contract"
+  },
+  {
+   "based_on": "Z62-1",
+   "field": "Input",
+   "change": "E* not supplied (only the trivial bound −Σ‖h_j‖)",
+   "expected_effect": "D/Z grows by up to e^{β(E_0−E*)}, possibly removing the √D worst-case bound for the PW route"
+  }
+ ]
+}

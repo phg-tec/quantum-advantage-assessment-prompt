@@ -1,0 +1,255 @@
+{
+ "written_assessment": "V20-1: Farhi–Neven quantum neural-network (QNN) classifier, source contract. This is an LLM assessment pending human review.\n\nVerdict: Outside comparison scope. The source task is supervised binary classification of n-bit strings, and in an exploratory extension of quantum states. The model is a parameterized circuit U(θ) = U_L(θ_L)…U_1(θ_1), with each factor exp(iθΣ) for a few-qubit Pauli product Σ. It acts on the basis-state encoding |z,1⟩, and the predicted label comes from the expectation of Y on a readout qubit. Training uses stochastic gradient descent on the sample loss 1 − l(z)⟨Y⟩ (arXiv:1802.06002, Secs. 1–3, consulted through the arXiv abstract page and the ar5iv full text). The task is defined, but the source does not fix the elements a cost comparison needs:\n- No generalization or categorical-error target, and no margin requirement for the readout.\n- No convergence or iteration bound for training, so the number of SGD steps T is unspecified.\n- No resource claim in queries, gates or end-to-end work.\n\nThe only stated comparison with classical computation is about empirical quality at one fixed size. On MNIST 3-versus-6 images downsampled to 4×4 (16 data bits, 17 qubits, about 6,031 training strings), the best 96-parameter QNN reached about 2% categorical error. A classical 10-neuron network with 174 parameters reached under 1% (Sec. 3.3). The authors say explicitly that their numerics do not make a case for quantum advantage in supervised learning (Secs. 3–4). No nominal claim is supplied, and the source makes none, so the assessment and the source agree: neither claims an advantage. The nominal-discrepancy source is therefore \"None\". Because no task contract is matched, Advantage type, Negative tier and Limiting mechanism are \"Not applicable\", and both certified type fields remain \"Not determined\".\n\nAccess, output and accuracy determine the costs as follows; these are own derivations from the source's statements, not source theorems.\n- Input. Each n-bit example is read classically and loaded with at most n single-qubit X gates. This is Θ(n) work, shared with any classical classifier that reads the whole input.\n- Primitive. One forward pass applies L Pauli exponentials. On a fixed finite gate set, each costs O(|Σ|) Clifford/CNOT gates plus a rotation synthesized to precision ε_s with O(log(1/ε_s)) gates (an assumption from standard synthesis, not from the source).\n- Readout. The source states that estimating the loss to accuracy δ with 99% probability needs about 2/δ² measurements, and that finite-difference gradients need about η^-3 measurements per component (Sec. 3). Classifying a single input therefore costs O(log(1/δ_fail)/μ²) shots at margin μ = |⟨Y⟩|. Training costs T × P × (gradient shots) circuit runs for P parameters, with T unspecified.\n\nOn the classical side, the most competitive documented method for the stated instances is the source's own classical neural network, whose cost per inference is linear in its 174 parameters. Exact state-vector simulation of the QNN costs O(L·2^(n+1)). For the published instance (n = 16), every cost on both sides is a constant, so no asymptotic statement can be made. No query-model or end-to-end comparison is certified.\n\nThe representation results do not support an advantage either. Subset parity is represented by at most n commuting two-qubit gates. The source argues that it becomes unlearnable at large n because gradients vanish exponentially (Sec. 3.1). Classically, subset parity with noiseless labels is learned from O(n) examples by Gaussian elimination in polynomial time. That is a standard result and was not consulted here. The quantum benefit for parity that the source mentions applies only to labeled superposition data, which is a different input contract (Sec. 3.4, attributed there to prior work that was not consulted).\n\nTo turn this record into a comparable contract, the following must be fixed:\n- an accuracy target, either a test or generalization error or a readout margin;\n- a training-convergence or iteration bound;\n- an instance family that grows with n;\n- if quantum data is the claim, the classical interface to that data (for example classical descriptions of the product states in the Hamiltonian-sign task of Sec. 3.5).\n\nThe candidate variants list these changes without assigning verdicts. The DOI provided (10.37686/qrl.v1i2.80) redirects to scholarchain.eu, whose host could not be resolved. That version could not be consulted, so its identity with arXiv:1802.06002v2 is unverified.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V20-1",
+    "Algorithm": "Quantum neural-network classifier (Farhi–Neven): a parameterized circuit of Pauli-product exponentials, with the label read from the expectation of Y on a readout qubit and training by SGD",
+    "Family": "Quantum machine learning (variational / near-term classifiers)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Supervised binary classification. Learn parameters θ so that the sign of the readout expectation ⟨Y⟩ predicts the label l(z) ∈ {±1} of n-bit strings (MNIST 3 vs 6 downsampled to 16 bits; Boolean functions such as subset parity and subset majority), plus exploratory quantum-data labels.",
+    "Input access": "Labeled n-bit strings supplied classically. Each example is loaded as the computational basis state |z,1⟩ (≤ n X gates). Exploratory extensions use uniform superpositions of same-label strings and product quantum states (Secs. 3.4–3.5). The classical side reads the same bit strings.",
+    "Output and accuracy": "A predicted binary label per input, the sign of an estimated ⟨Y⟩ (or a trained parameter vector θ). The source states no categorical-error or generalization target and no margin target; the reported accuracy is empirical (about 2% test error on 3 vs 6).",
+    "Quantum primitive / cost": "Per forward pass: L gates exp(iθΣ) with Σ a few-qubit Pauli product. Readout ≈ 2/δ² shots for loss accuracy δ at 99% (source). Training uses SGD with ≈ η^-3 shots per gradient component (finite difference) or an auxiliary-qubit circuit of depth 2L+2; the number of SGD steps is not bounded. Instance: 17 qubits, 96 parameters.",
+    "Classical comparator / cost": "Source's own classical 10-neuron network with 174 parameters: under 1% error on the same 3-vs-6 task, O(174) operations per inference (most competitive documented method for this instance; upper bound, selected implementation). Exact classical simulation of the QNN costs O(L·2^(n+1)) (own derivation, upper bound). Subset parity is classically learnable in polynomial time by Gaussian elimination (standard result, not consulted).",
+    "Verdict": "Outside comparison scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Source contract: heuristic supervised learning with no stated accuracy, generalization or convergence guarantee and no stated resource claim. The only comparison is empirical accuracy at a fixed size (n = 16), where the classical network is better. No matched cost contract is established.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "No nominal claim was supplied, and the source explicitly states that its numerics do not make a case for quantum advantage (Secs. 3–4). No discrepancy.",
+    "Scientific cautions": "Results come from classical simulation of at most 17 qubits. Training cost is unbounded because the SGD iteration count is unspecified. Gradients vanish exponentially for subset parity (the source's own argument), and some Boolean labels need exponentially long circuits. Shot noise adds O(1/δ²) per loss estimate and about η^-3 per finite-difference gradient component. The superposition-batch experiment's test strings were included in the training superpositions (methodology flaw acknowledged by the source). The quantum parity benefit applies only to superposition (quantum-example) data, a different input contract. The provided DOI could not be resolved, so the arXiv v2 text was used.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1802.06002; DOI 10.48550/arXiv.1802.06002 (arXiv); provided DOI 10.37686/qrl.v1i2.80 (unverified)",
+    "Speedup ceiling": "Not determined. At the published instance size (n = 16) all costs are constants. Asymptotically, no quantum lower bound or classical upper bound at a matched accuracy target is available.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "No resource model declared by the source; end-to-end work on the reference machine assumed for the audit",
+    "Type evidence": "None. There is no accuracy target, no training-cost bound and no growing instance family; the source's empirical comparison favors the classical network.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Machine learning / supervised classification",
+    "subfamily": "Variational quantum classifier (parameterized circuit, classical basis-state input, single-qubit readout)"
+   },
+   "nominal_claim": {
+    "statement": null,
+    "source": "No nominal claim supplied (field 7 'not specified'). The source itself states that it cannot make a case for quantum advantage (arXiv:1802.06002, Secs. 3–4).",
+    "claimed_type": null,
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Binary classification of n-bit strings by a trained parameterized quantum circuit",
+    "claim_under_test": "Whether the QNN offers any advantage over classical methods for supervised binary classification. The source claims none; the only comparison is empirical test error at n = 16.",
+    "input": {
+     "classical": "Explicit labeled bit strings in memory (6,031 training strings in the MNIST 3-vs-6 experiment); a classical NN reads them directly",
+     "quantum": "Basis-state encoding |z,1⟩ prepared by the controller after reading z (≤ n X gates); exploratory superposition and product-state inputs"
+    },
+    "output": "Predicted label sign(⟨Y⟩) per input, or the trained θ",
+    "accuracy": "Not specified. Empirical categorical error about 2% (QNN) against under 1% (classical NN); no target tolerance or margin",
+    "reliability": "Not specified for classification. Loss estimates at 99% confidence with about 2/δ² shots",
+    "instances": {
+     "N": "n = number of input bits (16 in the MNIST experiment, 6–16 for subset parity)",
+     "family": "MNIST digit pairs downsampled to 4×4; Boolean labels (subset parity, subset majority); Hamiltonian-sign labels on 8-qubit product states",
+     "parameters_and_scaling": "n is fixed at the experimental sizes. Circuit length L and parameter count P (96 for MNIST) are chosen ad hoc. SGD steps T, readout margin μ and accuracy δ are unspecified, with no dependence on n declared."
+    },
+    "workload": "Training on one dataset plus classification of test inputs; not fixed as a single task with M = 1",
+    "resource": {
+     "measure": "Not declared by the source (audit default: end-to-end work)",
+     "statistic": "Not declared; empirical test error only"
+    },
+    "comparator": "Source's 10-neuron classical neural network (174 parameters)",
+    "route": "Farhi–Neven QNN: ZX/XX alternating layers, 96 parameters, 17 qubits, SGD (exact gradients in simulation)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Training the classical NN: cost not reported in the source (case iii, data-dependent; unknown, not zero)",
+     "number_of_runs": "1 forward pass per classification (deterministic)",
+     "cost_per_run": "O(number of parameters) = O(174) operations for n = 16; generally O(n·h) for h hidden neurons (own derivation, upper bound)",
+     "postprocessing": "0",
+     "total": "Inference O(n·h). Training cost not reported. Exact QNN simulation as an alternative costs O(L·2^(n+1)) per pass (own derivation).",
+     "evidence": "S1 Sec. 3.3"
+    },
+    "quantum": {
+     "construction": "Circuit structure is fixed (case i). Per-input basis encoding is ≤ n X gates after Θ(n) classical reads (case iii). Gate synthesis of each exp(iθΣ) to precision ε_s costs O(log(1/ε_s)) gates per rotation (assumption, standard synthesis; not from the source). Training: T SGD steps × P gradient components × shots, with T unspecified.",
+     "number_of_runs": "R = O(log(1/δ_fail)/μ²) shots per classification at margin μ (own derivation). Loss estimate: about 2/δ² shots (S1 Sec. 3). Finite-difference gradient: about η^-3 shots per component (S1 Sec. 3).",
+     "cost_per_run": {
+      "preparation": "≤ n X gates plus initialization of n+1 qubits (+1 auxiliary qubit for the analytic-gradient circuit)",
+      "primitive": "L Pauli-product exponentials, O(L·(|Σ| + log(1/ε_s))) gates; analytic gradient via an auxiliary qubit, depth 2L+2",
+      "measurement": "1 single-qubit Y measurement on the readout per shot",
+      "oracle_charging": "No oracle; the data are loaded explicitly, so costs are gate-level"
+     },
+     "postprocessing": "Averaging R outcomes, O(R); SGD parameter update O(P) per step",
+     "total": "Classification: O(n + R·L·log(1/ε_s)). Training: O(T·P·shots·L), unbounded because T is unspecified.",
+     "evidence": "S1 Secs. 1, 3; synthesis cost is an assumption",
+     "shared_dependencies": "Reading the n input bits is shared by both procedures and is charged once on each side. Synthesis overhead is charged inside the primitive only."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Advantage of the QNN classifier over classical classification (end-to-end work)",
+     "comparator": "Source's 10-neuron classical NN; exact state-vector simulation as an alternative upper bound",
+     "L_C": null,
+     "U_C": "O(n·h) per inference for the classical NN (upper bound, selected implementation); training not costed",
+     "L_Q": "Ω(n) input reads (shared)",
+     "U_Q": "O(n + R·L·log(1/ε_s)) per classification with R, L and ε_s unspecified as functions of n; training unbounded",
+     "inequality_for_S": "None applicable; no matched accuracy target",
+     "propositions_used": [],
+     "scope": "Fixed-size empirical comparison (n = 16) only",
+     "assumptions": "No accuracy, margin or convergence target is defined by the source",
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source defines no accuracy or generalization target and no resource claim, and it explicitly disclaims advantage. Its only comparison is empirical error at n = 16, where the classical network is better (under 1% vs about 2%). Without a common accuracy target and training-cost bound, no S_E2E bound can be formed. End-to-end status: not compared."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Input loading (basis encoding)",
+      "cost": "Θ(n) reads + ≤ n X gates per input",
+      "S_j": "Not determined (no matched contract)"
+     },
+     {
+      "name": "Quantum processing",
+      "cost": "O(L log(1/ε_s)) gates per shot",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Readout repetitions",
+      "cost": "O(1/μ²) shots per classification; 2/δ² per loss estimate",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Training (SGD)",
+      "cost": "T × P × η^-3 shots (finite difference), T unspecified",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "Not determined. Training with unbounded T and shot-based gradient estimation is the likely controlling cost, but it is not quantified.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No comparison decided. Observations: classical competition at the tested size (classical NN more accurate); route-specific readout and gradient-shot overhead; exponentially vanishing gradients for subset parity (source argument)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "E. Farhi, H. Neven, Classification with Quantum Neural Networks on Near Term Processors, arXiv:1802.06002 (v2, 2018)",
+     "identifier": "arXiv:1802.06002; doi:10.48550/arXiv.1802.06002",
+     "locator": "Sec. 1 (model, loss); Sec. 2 (representation, Reed-Muller, subset parity/majority); Sec. 3 (measurement counts 2/δ², η^-3; Secs. 3.1–3.5 experiments; 3.3 MNIST 3 vs 6, 17 qubits, 96 parameters, ~2% error vs classical NN <1%); Sec. 4 (conclusions, no advantage case)",
+     "result": "All quantum costs and the empirical comparison; the explicit statement that no quantum advantage is claimed",
+     "status": "Provided (as the DOI version) and consulted via the arXiv abstract page and the ar5iv HTML full text"
+    },
+    {
+     "id": "S2",
+     "reference": "E. Farhi, H. Neven, Classification with Quantum Neural Networks on Near Term Processors, Web of Open Science / Quantum Reports Letters (2020)",
+     "identifier": "doi:10.37686/qrl.v1i2.80",
+     "locator": null,
+     "result": "Provided version of record. The DOI redirects to scholarchain.eu/qrl/article/view/80, but the host could not be resolved, so the content was not consulted and its identity with S1 is unverified.",
+     "status": "Provided, not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "Google Research blog, Exploring Quantum Neural Networks",
+     "identifier": "https://research.google/blog/exploring-quantum-neural-networks/",
+     "locator": null,
+     "result": "Seen in search results only",
+     "status": "Seen, not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "Prior work cited in S1 Sec. 3.4 for the quantum parity method on superposition data (Hadamard-based)",
+     "identifier": null,
+     "locator": null,
+     "result": "Quantum benefit for parity with superposition examples",
+     "status": "Cited in S1, not identified or consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Accuracy",
+     "reason": "No categorical-error, generalization or margin target is stated",
+     "evidence_needed": "A fixed test or generalization error ε (or readout margin μ) as a function of n"
+    },
+    {
+     "field": "Training cost",
+     "reason": "The number of SGD iterations T and convergence are not bounded",
+     "evidence_needed": "A convergence or iteration bound, or a fixed training budget, with shot counts"
+    },
+    {
+     "field": "Instances",
+     "reason": "Only fixed small sizes (n ≤ 16); L and P not tied to n",
+     "evidence_needed": "An instance family growing with n, with L(n) and P(n)"
+    },
+    {
+     "field": "Comparator",
+     "reason": "Only a 10-neuron classical NN was evaluated; its training cost is not reported",
+     "evidence_needed": "The best classical classifier and its cost at the matched error target"
+    },
+    {
+     "field": "Resource",
+     "reason": "No resource measure is declared",
+     "evidence_needed": "A declared measure (gates, end-to-end work) and statistic"
+    },
+    {
+     "field": "Source version",
+     "reason": "The provided DOI host is unreachable",
+     "evidence_needed": "Access to the 10.37686/qrl.v1i2.80 text to confirm identity with arXiv v2"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V20-1",
+   "field": "Accuracy",
+   "change": "Fix a categorical test-error target ε and a readout margin μ for a growing family of n-bit inputs, with a training budget T(n)",
+   "expected_effect": "Allows the cost accounts to be completed. Quantum per-input cost O(n + L·log(1/ε_s)/μ²) against a classical classifier's cost; the verdict depends on whether any classical learner reaches ε cheaply (likely classical competition)."
+  },
+  {
+   "based_on": "V20-1",
+   "field": "Output",
+   "change": "Inference-only task: estimate ⟨Y⟩ of a fixed, given poly(n)-size QNN circuit on input z to additive error μ",
+   "expected_effect": "Becomes a circuit-expectation estimation task. Quantum cost O(L/μ²); classical simulation is exponential in general but BQP-hard in the worst case, so any advantage would rest on a named complexity hypothesis rather than a learning advantage."
+  },
+  {
+   "based_on": "V20-1",
+   "field": "Input",
+   "change": "Quantum examples: uniform superpositions of labeled strings for subset-parity learning (S1 Sec. 3.4)",
+   "expected_effect": "A Hadamard-based quantum learner needs O(1) examples (up to failure probability), against classical Θ(n) random examples with O(n^3) Gaussian elimination. Requires charging the preparation of quantum examples; a superposition-data interface has no classical counterpart without a conversion cost."
+  },
+  {
+   "based_on": "V20-1",
+   "field": "Instances",
+   "change": "Subset parity at large n with gradient-based QNN training",
+   "expected_effect": "Exponentially vanishing gradients (source argument) imply exponential shot counts for the quantum route, whereas classical Gaussian elimination is polynomial. Expected to exclude advantage for this route."
+  },
+  {
+   "based_on": "V20-1",
+   "field": "Input",
+   "change": "Hamiltonian-sign labels on product states (S1 Sec. 3.5) with classical descriptions of the product states supplied to the classical side",
+   "expected_effect": "For local H and product states, ⟨ψ|H|ψ⟩ is computable classically in O(number of terms). Expected to leave no advantage unless the states are given only as unknown quantum copies."
+  },
+  {
+   "based_on": "V20-1",
+   "field": "Workload",
+   "change": "Batch (superposition) learning sample complexity versus per-example SGD (S1 Sec. 3.4)",
+   "expected_effect": "Sample-count reduction (more than an order of magnitude, empirical) in a quantum-data model; needs state-preparation cost and a classical comparator with matching sample access."
+  }
+ ]
+}

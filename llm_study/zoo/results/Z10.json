@@ -1,0 +1,389 @@
+{
+ "written_assessment": "Z10-1: van Dam–Seroussi quantum estimation of Gauss sums over finite fields (source contract, restricted to an audit precision range). The verdict is Advantage under a named hypothesis. The hypothesis is a standard complexity hypothesis of kind (a): computing discrete logarithms in the multiplicative group of a finite field, with a given primitive element, has no classical polynomial-time (bounded-error) algorithm. The task is as follows. Given an explicit O(log q)-bit description of F_q with q = p^r, a primitive element g, a multiplicative character χ(g^j) = ζ_{q−1}^{αj} and an additive character e_β(x) = ζ_p^{Tr(βx)}, output an estimate of the angle γ of G(F_q, χ, β) = √q·e^{iγ} with expected error E|γ − γ̃| < ε. The resource is end-to-end logical work on the reference machine, and the input size is n = Θ(log N) bits with N = q. The comparator is the best documented classical method for this general task, which is direct summation of the q − 1 terms. This audit derived its cost, O(q·polylog q) word operations (an upper bound only), from the definition. The quantum upper bound is O(ε^{-1}·polylog q) \"time steps\" (van Dam–Seroussi, Theorem 1, Section 4). The steps are:\n- prepare the character state |χ⟩ using amplitude amplification, a QFT over Z/(q−1) and Shor's discrete-logarithm algorithm (Lemma 1);\n- apply the additive Fourier transform F_β and the diagonal phase χ²(y), which maps |χ⟩ to (G/√q)|χ⟩ (Algorithm 1);\n- run phase estimation (Fact 2).\n\nNo oracle appears: the input is explicit and only O(log q) bits long, so loading costs O(log q). The source counts time steps, not gates. Reading these as polylog(q) gates per run is an inference of this audit from the standard costs of Shor's discrete logarithm, the QFT and field arithmetic.\n\nThe favourable conclusion rests entirely on the hypothesis, transferred through a published reduction. Lemma 2 (Section 5.1) shows that an oracle ε-approximating γ for arbitrary β yields discrete logarithms classically. Since G(χ, x^k)/G(χ, 1) = e^{−2πikℓ/(q−1)} for x = g^ℓ, querying k = 1, 2, 4, … reveals ℓ bit by bit. The source states no explicit tolerance. This audit infers, without verifying it, that a fixed small ε together with median amplification of the expected-error guarantee suffices. That is why the record fixes ε below a small constant and at least 1/poly(log q). Within this range the quantum cost is poly(log q). Under the hypothesis, no classical procedure is polynomial in log q on the hard subsequence (prime fields, where the best known discrete-logarithm methods are subexponential). The resulting Superpolynomial label is hypothesis-qualified and limsup-relative. The query-model and end-to-end type fields stay \"Not determined\".\n\nWithout the premise, the evidence consists only of upper guarantees on both sides, so the end-to-end comparison is Indeterminate:\n- no classical lower bound for the task exists;\n- no published, tightly analysed best-known classical algorithm exists for general characters, so no best-known certificate is possible;\n- the only proven interface lower bound is Ω(log q) to read the input, which gives only an exponential and uninformative ceiling.\n\nThe source itself says the classical hardness is not proven. Section 5.3 supports it only heuristically (pseudorandom-walk sampling needs poly(p) samples), and Section 5.2 shows that the Galois-automorphism route is inefficient. No limiting mechanism applies. The controlling quantum component is the per-run primitive: discrete-logarithm-based preparation of |χ⟩ plus the Fourier transform, repeated O(1/ε) times. Its cost is polylogarithmic, against a classical cost presumed superpolynomial under the hypothesis.\n\nThe nominal Zoo claim of a \"Superpolynomial\" speedup survives only in this hypothesis-qualified form. The Zoo's statement that \"no polynomial time classical algorithm … is known\" is not a best-known certificate. The discrepancy therefore comes from the classical baseline, and secondarily from the precision regime: because the quantum cost is polynomial in 1/ε, precision ε = 1/poly(q) gives a quantum cost of poly(q), comparable to direct summation. Five further cautions apply:\n1. The reduction draws its hardness from the χ(β) factor that arbitrary β introduces. The source's conclusion leaves open whether estimating the phase of G(χ, 1) is classically hard even if discrete logarithms are easy.\n2. In small characteristic, discrete logarithms admit quasi-polynomial classical algorithms (heuristic in Barbulescu–Gaudry–Joux–Thomé; rigorous for fixed characteristic in Kleinjung–Wesolowski). These were recalled from background knowledge, not consulted in this run. The premise is therefore credible mainly for prime or large-characteristic fields.\n3. As summarised, Fact 2 claims expected error O(1/t) from t copies of a single-qubit state. With independent copies, only O(1/√t) is achievable. The O(1/ε) cost requires phase estimation with controlled powers of the eigen-unitary F_β·χ², which appears implementable at polylog(q) gates per power step (an inference of this audit). Otherwise the bound becomes O(ε^{-2}·polylog q), still polynomial.\n4. Classical methods for characters of small order m reconstruct Gauss or Jacobi sums up to a root of unity: Stickelberger-, Fincke–Pohst- or Lenstra–Silverberg-based methods. Examples are Nguyen–Schmidt (2009), seen only by title and introduction, and the use of Lenstra–Silverberg in Tal's ECCC report (abstract consulted). These can threaten the separation on restricted instance families and are listed as candidate variants, not assessed.\n5. The ring case (Theorem 2), the Potts-model application (Geraci–Lidar, not consulted) and the modular-factorial algorithms of Tal (2026; abstracts consulted) are different tasks. They are also listed as candidate variants.\n\nSources consulted: van Dam–Seroussi, arXiv:quant-ph/0207131 (arXiv abstract page and ar5iv HTML rendering); the Quantum Algorithm Zoo page; the abstracts of Tal, arXiv:2607.29453 and ECCC TR26-211. Sources seen only through citation or search snippets: Geraci–Lidar; Nguyen–Schmidt, Acta Arith. 140 (2009); the discrete-logarithm algorithm literature. The record is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z10-1",
+    "Algorithm": "van Dam–Seroussi quantum algorithm for estimating Gauss sums over finite fields (Lemma 1 + Algorithm 1 + phase estimation; Theorem 1 of arXiv:quant-ph/0207131)",
+    "Family": "Gauss Sums (Quantum Algorithm Zoo, algebraic and number-theoretic algorithms)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an explicit description of F_q (q = p^r) with primitive element g, a multiplicative character χ specified by (q, g, α) with χ(g^j) = ζ_{q−1}^{αj}, and an additive character e_β(x) = ζ_p^{Tr(βx)} with β ∈ F_q, estimate the angle γ of the Gauss sum G(F_q, χ, β) = Σ_x χ(x)e_β(x) = √q·e^{iγ} (nontrivial χ, β ≠ 0).",
+    "Input access": "Explicit classical input of O(log q) bits (q, g, α, β), available to both procedures. The quantum route receives it through controller-issued arithmetic circuits; there is no oracle and no data-loading bottleneck.",
+    "Output and accuracy": "Classical estimate γ̃ with expected absolute error E|γ − γ̃| < ε (source guarantee). Audit restriction: ε at most a small constant and at least 1/poly(log q). High-probability error ≤ 3ε is obtainable by Markov's inequality plus median-of-O(log 1/δ) (own derivation).",
+    "Quantum primitive / cost": "Per run: prepare |χ⟩ (amplitude amplification, QFT over Z/(q−1), Shor discrete logarithm, phase kickback; Lemma 1), apply F_β and the diagonal phase χ²(y) (Algorithm 1), then phase estimation (Fact 2). Total O(ε^{-1}·polylog q) time steps (Theorem 1). Gate-level polylog(q) per step is this audit's inference. If only independent copies are used, the cost is O(ε^{-2}·polylog q).",
+    "Classical comparator / cost": "Best documented general method: direct summation over the q − 1 powers g^j, accumulating ζ_{q−1}^{αj}·ζ_p^{Tr(βg^j)} at O(log(q/ε))-bit precision. U_C = O(q·polylog q) word operations (own derivation from the definition; upper bound only). No classical lower bound and no published tight analysis of a best-known method are available. The Galois-automorphism route (Section 5.2) is exponential, and random sampling (Section 5.3) heuristically needs poly(p) samples.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Comparator scope: all classical algorithms, conditional on the premise. Named premise, kind (a) standard complexity hypothesis: discrete logarithm in F_q^× (with given primitive element) has no classical polynomial-time bounded-error algorithm. It transfers to the task through the published reduction of van Dam–Seroussi, Lemma 2 (Section 5.1), which requires estimates for arbitrary β. Conditions: explicit O(log q)-bit input; precision ε between 1/poly(log q) and a small constant; worst case over the field family, with hard instances expected in prime or large-characteristic fields. Unconditionally, the end-to-end comparison is Indeterminate (upper guarantees only).",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo labels the speedup 'Superpolynomial' on the basis that no polynomial-time classical algorithm is known. That is not a certificate. The label survives only as a hypothesis-qualified, limsup-relative type under discrete-logarithm hardness, via the Lemma 2 reduction. No certified query-model or end-to-end type exists. 'Polynomial precision' must mean ε ≥ 1/poly(log q): at ε = 1/poly(q) the quantum cost becomes poly(q), comparable to classical direct summation.",
+    "Scientific cautions": "(1) The hardness transferred by Lemma 2 comes from the χ(β) = χ(g^ℓ) factor for arbitrary β. The source's conclusion leaves open whether Gauss sum estimation (for example, the phase of G(χ,1)) is classically hard even if factoring and discrete logarithm are easy. (2) The precision needed by Lemma 2 is not stated in the source. This audit infers, without verifying it, that a fixed small ε with median amplification suffices, using about log q oracle calls. (3) In small characteristic, finite-field discrete logarithm has quasi-polynomial classical algorithms (BGJT 2014 heuristic; Kleinjung–Wesolowski rigorous for fixed characteristic; not consulted in this run). The premise is credible mainly for prime or large-characteristic fields. (4) Fact 2, as summarised, claims expected error O(1/t) from t copies of a single-qubit state. Independent copies give only O(1/√t), so Heisenberg scaling requires controlled powers of the eigen-unitary. This changes only the polynomial dependence on 1/ε. (5) For characters of small order m, classical Stickelberger, Fincke–Pohst or Lenstra–Silverberg-type methods reconstruct Gauss or Jacobi sums up to a root of unity: Nguyen–Schmidt 2009 (complexity not verified) and Tal TR26-211 (abstract consulted). The separation may fail on such restricted families. (6) Time steps in the source are not a declared gate model. Gate constants and fault-tolerant overheads are not available, so no finite-size statement is possible. (7) The quantum route itself uses Shor's discrete logarithm. The supported separation is at least that of discrete logarithm, and the source offers only heuristics for any separation beyond it.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": "vanDam_Gauss (key shown on the Quantum Algorithm Zoo page for reference [90])",
+    "Machine-readable identifiers": "arXiv:quant-ph/0207131; DOI 10.48550/arXiv.quant-ph/0207131; HP Labs report HPL-2002-208",
+    "Speedup ceiling": "No informative ceiling. The only interface lower bound is L_in = Ω(log q) (reading the input), and with U_C = O(q·polylog q) this gives S_E2E = O(q·polylog q / log q), exponential in the input length n.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (classical word operations plus logical gates and measurements). The task has explicit input and no oracle, so no query model is defined.",
+    "Type evidence": "Hypothesis-qualified: under discrete-logarithm hardness, the classical cost is superpolynomial in log q on some instance subsequence, while U_Q = O(ε^{-1}·polylog q) = poly(log q) for ε ≥ 1/poly(log q). This gives limsup g = 1 relative to classical cost on that subsequence, which is not certified. Unconditionally, only upper bounds exist on both sides, so g is undetermined.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The precision, left free by the source ('for any ε > 0', cost polynomial in 1/ε), is fixed to 1/poly(log q) ≤ ε ≤ ε_0 (a small constant), so that the quantum route is polynomial and the Lemma 2 reduction applies."
+   },
+   "taxonomy": {
+    "task_family": "Algebraic and number-theoretic computation (classical-output estimation of an exponential-sum phase)",
+    "subfamily": "Character-sum (Gauss sum) phase estimation over finite fields"
+   },
+   "nominal_claim": {
+    "statement": "Gauss sums can be estimated to polynomial precision on a quantum computer in polynomial time; no polynomial-time classical algorithm for estimating Gauss sums is known; discrete log reduces to Gauss sum estimation.",
+    "source": "Quantum Algorithm Zoo, entry 'Gauss Sums', citing van Dam and Seroussi, arXiv:quant-ph/0207131 [90]",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Running time (polynomial quantum time against no known polynomial-time classical algorithm)"
+   },
+   "contract": {
+    "task": "Estimate the angle γ of G(F_q, χ, β) = √q·e^{iγ} for nontrivial χ given by (q, g, α) and β ∈ F_q^×.",
+    "claim_under_test": "Quantum poly(log q, 1/ε) end-to-end work against superpolynomial classical work, i.e. a superpolynomial speedup in the input length.",
+    "input": {
+     "classical": "Explicit bit strings: q = p^r with a field representation, primitive element g, character index α, and β. O(log q) bits.",
+     "quantum": "The same classical description, used by the controller to build arithmetic circuits (field multiplication, trace, discrete logarithm, QFTs). No coherent data oracle."
+    },
+    "output": "Classical real number γ̃ (an angle).",
+    "accuracy": "Expected absolute angle error E|γ − γ̃| < ε, with 1/poly(log q) ≤ ε ≤ ε_0.",
+    "reliability": "Source gives an expected-error guarantee and no separate success probability. Conversion to failure probability δ costs a factor O(log 1/δ) (own derivation).",
+    "instances": {
+     "N": "N = q (field size = number of summands); input length n = Θ(log N)",
+     "family": "All finite fields F_{p^r}, nontrivial multiplicative characters, nonzero β. Lemma 2 uses arbitrary β and a character with gcd(α, q−1) = 1.",
+     "parameters_and_scaling": "n = O(r log p) grows as log N; ε fixed or 1/poly(log N); r and p vary with N (no restriction to prime fields in the source); δ constant; output length a fixed-precision scalar; M = 1."
+    },
+    "workload": "One Gauss sum (M = 1); the O(1/ε) runs and any median repetitions are counted inside the task.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (word operations plus logical gates and measurements)",
+     "statistic": "Worst case over instances, expected cost for randomized procedures"
+    },
+    "comparator": "Best documented general classical method: direct summation, O(q·polylog q). Considered but inapplicable to general characters: Galois-automorphism method (Section 5.2, exponential), random-walk sampling (Section 5.3, heuristically poly(p) samples), and small-order Jacobi/Gauss-sum reconstruction (Nguyen–Schmidt 2009; Lenstra–Silverberg via Tal TR26-211), whose cost grows with the character order.",
+    "route": "van Dam–Seroussi: Lemma 1 state preparation (Shor discrete logarithm), Algorithm 1 eigen-relation F_β·χ², phase estimation (Fact 2), as in Theorem 1."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract with the stated precision restriction)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(r) field operations to precompute the trace functional and ζ constants",
+      "case": "(iii) data-dependent, negligible (input has O(log q) bits)",
+      "unit": "word operations",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic)",
+      "evidence": "own derivation"
+     },
+     "cost_per_run": {
+      "expression": "(q − 1) iterations × [one F_q multiplication + trace + complex accumulate at O(log(q/ε)) bits] = O(q·polylog q)",
+      "unit": "word operations",
+      "conditions": "general characters; upper bound only",
+      "evidence": "own derivation from the definition in S1 Section 2.1"
+     },
+     "postprocessing": {
+      "expression": "O(polylog q) to take the argument of the accumulated sum",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_C = O(q·polylog q); no L_C; no L_bk",
+      "unit": "word operations",
+      "evidence": "own derivation; S1 Section 5 states classical hardness is not proven"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Instance-dependent generation of polylog(q)-size arithmetic circuits (field multiplication with g, α, β as classical parameters)",
+      "case": "(ii) nearly-linear compilation of polylog-width circuits, absorbed by execution",
+      "evidence": "own inference"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = O(1/ε) phase-estimation samples or controlled powers (×O(log 1/δ) for a high-probability guarantee). O(1/ε²) if only independent copies are used.",
+      "evidence": "S1 Fact 2 and Theorem 1; own caution"
+     },
+     "cost_per_run": {
+      "preparation": {
+       "expression": "|χ⟩ via amplitude amplification, QFT over Z/(q−1), Shor discrete logarithm and phase kickback: polylog(q)",
+       "evidence": "S1 Lemma 1 (polylog time); gate-level reading is own inference from standard Shor/QFT costs"
+      },
+      "primitive": {
+       "expression": "Additive Fourier transform F_β over F_q plus diagonal χ²(y) phase (another discrete-logarithm evaluation): polylog(q) per application",
+       "evidence": "S1 Algorithm 1"
+      },
+      "measurement": {
+       "expression": "One qubit measured in a chosen basis per sample: O(1)",
+       "evidence": "S1 Fact 2"
+      },
+      "oracle_charging": "No oracle: all operations are charged at their circuit implementation (explicit input)."
+     },
+     "postprocessing": {
+      "expression": "O(1/ε) classical aggregation of outcomes into γ̃ (plus median), polylog factors",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_Q = O(ε^{-1}·polylog q) (source, time steps); L_Q = Ω(log q) (reading the input)",
+      "unit": "source: 'time steps'; audit: logical operations (inference)",
+      "evidence": "S1 Theorem 1"
+     },
+     "shared_dependencies": "Both sides read the same O(log q)-bit input once. The discrete-logarithm subroutine is counted inside preparation and primitive only, and the measurement is counted once per sample."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup for Gauss sum phase estimation",
+     "comparator": "All classical algorithms, under the named hypothesis",
+     "L_C": "Under the hypothesis: not polynomial in log q (via S1 Lemma 2 reduction from discrete logarithm); no unconditional bound",
+     "U_C": "O(q·polylog q) (direct summation, own derivation)",
+     "L_Q": "Ω(log q)",
+     "U_Q": "O(ε^{-1}·polylog q) = poly(log q) for ε ≥ 1/poly(log q)",
+     "inequality_for_S": "Under the hypothesis: S_E2E is superpolynomial in n = log q along a subsequence (limsup). Unconditionally: S_E2E ≤ U_C/L_Q = O(q·polylog q / log q), which is uninformative.",
+     "propositions_used": "Published reduction (S1 Lemma 2); verdict rule for a named hypothesis; Proposition 1 only for the trivial input-reading floor",
+     "scope": "Worst case over finite fields with nontrivial characters and arbitrary β; precision regime as restricted",
+     "assumptions": "Discrete logarithm in F_q^× is not classically polynomial-time (standard complexity hypothesis, kind (a)); Lemma 2 works at fixed small ε (audit inference)",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "None informative",
+     "type": "Superpolynomial (hypothesis-qualified, limsup-relative)",
+     "g": "1 in limsup under the hypothesis (not certified)",
+     "k": null,
+     "justification": "The quantum route is polynomial in log q and 1/ε (S1 Theorem 1). Any classical estimator meeting the contract for arbitrary β yields a classical discrete-logarithm algorithm with polylogarithmic overhead (S1 Lemma 2). So if discrete logarithm is not in classical polynomial time, neither is this task, and the ratio is superpolynomial along hard instances. No unconditional classical lower bound exists."
+    },
+    {
+     "claim": "Unconditional end-to-end comparison",
+     "comparator": "Best documented classical method (direct summation)",
+     "L_C": null,
+     "U_C": "O(q·polylog q)",
+     "L_Q": "Ω(log q)",
+     "U_Q": "O(ε^{-1}·polylog q)",
+     "inequality_for_S": "Only upper guarantees on both sides; no certified lower ratio",
+     "propositions_used": "Evidence-to-claim matrix: upper guarantees alone",
+     "scope": "Same contract",
+     "assumptions": "none",
+     "verdict": "Indeterminate",
+     "ceiling": "Uninformative (exponential)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Without a classical lower bound, or a published tight cost for a best-known classical algorithm, neither a task-wide nor a procedure-relative certificate is available."
+    },
+    {
+     "claim": "Query-model comparison",
+     "comparator": "Not applicable (no oracle in the contract)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not defined",
+     "propositions_used": "none",
+     "scope": "Explicit-input contract",
+     "assumptions": "none",
+     "verdict": "Not applicable as a separate resource; the main verdict is end-to-end",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The input is an explicit O(log q)-bit description, so no designated oracle exists and query complexity is undefined for this contract."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation)",
+      "cost": "polylog(q) once (absorbed)",
+      "S_j": "C_C / polylog q"
+     },
+     {
+      "name": "Loading (reading the O(log q)-bit input)",
+      "cost": "O(log q)",
+      "S_j": "C_C / log q"
+     },
+     {
+      "name": "Quantum processing (|χ⟩ preparation with Shor discrete logarithm, F_β, χ² phase, controlled powers)",
+      "cost": "O(ε^{-1}·polylog q)",
+      "S_j": "C_C / (ε^{-1} polylog q)"
+     },
+     {
+      "name": "Extraction (single-qubit measurements)",
+      "cost": "O(1/ε)",
+      "S_j": "C_C / ε^{-1}"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(ε^{-1}·polylog q)",
+      "S_j": "C_C / (ε^{-1} polylog q)"
+     }
+    ],
+    "dominant_component": "Quantum processing: O(ε^{-1}·polylog q) logical operations, compared with classical C_C. C_C is unknown unconditionally (U_C = O(q·polylog q)) and superpolynomial in log q under the discrete-logarithm hypothesis.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism for the supported (hypothesis-qualified) advantage",
+     "Unfavorable scaling if ε shrinks as 1/poly(q): quantum cost poly(q) against classical O(q·polylog q)",
+     "Possible classical competition on restricted families (small-order characters; small-characteristic fields for the discrete-logarithm premise)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "W. van Dam and G. Seroussi, Efficient quantum algorithms for estimating Gauss sums, 2002 (HPL-2002-208)",
+     "identifier": "arXiv:quant-ph/0207131",
+     "locator": "Section 2.1–2.2 (definitions and input specification); Lemma 1 (|χ⟩ preparation using Shor discrete logarithm); Algorithm 1 and Theorem 1, Section 4 (O(ε^{-1} polylog q), expected error); Fact 2 (phase estimation); Corollary 1, Section 4.1 (Jacobi sums); Lemma 2, Section 5.1 (discrete logarithm reduces to Gauss sum estimation); Sections 5.2–5.3 (heuristic classical difficulty); Theorem 2, Section 7 (rings); Section 8 (open question)",
+     "supports": "Quantum upper bound, task definition, published reduction, absence of a proven classical lower bound",
+     "status": "Consulted (arXiv abstract page and ar5iv HTML rendering; the PDF could not be parsed)"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Gauss Sums'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Gauss Sums', references [47], [90], [620], [621]",
+     "supports": "Nominal claim (Superpolynomial)",
+     "status": "Consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "Y. Tal, Quantum Algorithms for Modular Factorials, 2026",
+     "identifier": "arXiv:2607.29453",
+     "locator": "Abstract",
+     "supports": "Different task (n! mod p); quantum exact Jacobi-sum reconstruction polynomial in the divisor q and log p; candidate variant",
+     "status": "Abstract consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "Y. Tal, Computing Modular Factorials Below the Square-Root Barrier, ECCC TR26-211, 2026",
+     "identifier": "ECCC TR26-211",
+     "locator": "Abstract",
+     "supports": "Classical reconstruction of Jacobi sums up to a root of unity (Lenstra–Silverberg) with root fixed by van Wamelen's criterion; classical modular-factorial bounds of the same form as S3",
+     "status": "Abstract consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "J. Geraci and D. A. Lidar, On the exact evaluation of certain instances of the Potts partition function by quantum computers, Comm. Math. Phys. 279, 735 (2008)",
+     "identifier": "arXiv:quant-ph/0703023",
+     "locator": null,
+     "supports": "Related task (Potts partition functions); candidate variant only",
+     "status": "Provided/cited; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "D. K. Nguyen and B. Schmidt, Fast computation of Gauss sums and resolution of the root of unity ambiguity, Acta Arithmetica 140(3), 205–232 (2009)",
+     "identifier": "DOI 10.4064/aa140-3-1 (as indicated by a search result link)",
+     "locator": "Introduction (seen via search snippet)",
+     "supports": "Existence of classical Stickelberger/Fincke–Pohst-based Gauss-sum computation for restricted characters; complexity not verified",
+     "status": "Seen in search results only"
+    },
+    {
+     "id": "S7",
+     "reference": "Classical finite-field discrete-logarithm algorithms: number field sieve (L_p[1/3]); Barbulescu–Gaudry–Joux–Thomé, EUROCRYPT 2014 (heuristic quasi-polynomial, small characteristic); Kleinjung–Wesolowski, J. AMS 2022 (rigorous quasi-polynomial, fixed characteristic)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Status and scope of the discrete-logarithm hardness premise",
+     "status": "Background knowledge; not consulted in this run (bibliographic details to be verified)"
+    },
+    {
+     "id": "S8",
+     "reference": "P. W. Shor, Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer, SIAM J. Comput. 26(5) (1997)",
+     "identifier": "arXiv:quant-ph/9508027",
+     "locator": null,
+     "supports": "Polynomial-size discrete-logarithm subroutine used in S1 Lemma 1",
+     "status": "Cited by S1; not consulted in this run"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound L_C or best-known certificate L_bk",
+     "reason": "No unconditional lower bound and no published tight analysis of a best-known classical algorithm for general characters",
+     "evidence_needed": "A published classical algorithm analysis for general-order characters, or an unconditional or relativized hardness result"
+    },
+    {
+     "field": "Precision required by Lemma 2",
+     "reason": "S1 does not state the tolerance ε or the oracle-call count for the reduction",
+     "evidence_needed": "Explicit statement that constant (or 1/poly log q) precision with bounded failure suffices, with the call count"
+    },
+    {
+     "field": "Gate-level quantum cost and constants",
+     "reason": "S1 counts 'time steps' and gives no gate set, no constants, and no fault-tolerant overhead",
+     "evidence_needed": "Explicit circuit for Lemma 1 and Algorithm 1 with gate counts (discrete logarithm, F_q QFT, controlled powers)"
+    },
+    {
+     "field": "Heisenberg O(1/ε) scaling",
+     "reason": "Fact 2 as summarised claims O(1/t) error from t copies; independent copies give O(1/√t)",
+     "evidence_needed": "Verification of S1 Fact 2 in the full text, or an explicit controlled-power phase-estimation construction"
+    },
+    {
+     "field": "Complexity of small-order classical methods (S6, Lenstra–Silverberg)",
+     "reason": "Only titles and abstracts were seen",
+     "evidence_needed": "Theorem-level complexity in the character order m and in log q, including root-of-unity resolution"
+    },
+    {
+     "field": "Hardness of the β = 1 core problem",
+     "reason": "S1 Section 8 leaves it open",
+     "evidence_needed": "A reduction or a classical algorithm for the phase of G(χ,1)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z10-1",
+   "field": "Instances",
+   "change": "Fix β = 1 (or estimate the normalized phase of G(χ,1)) instead of arbitrary β",
+   "expected_effect": "The Lemma 2 reduction no longer applies, so the discrete-logarithm premise does not transfer. The quantum cost is unchanged (O(ε^{-1} polylog q)) and the classical cost unknown (U_C = O(q polylog q)); expected Indeterminate unless a new hardness premise or classical algorithm is supplied."
+  },
+  {
+   "based_on": "Z10-1",
+   "field": "Instances",
+   "change": "Restrict to characters of small order m = polylog(q)",
+   "expected_effect": "Classical Stickelberger/Lenstra–Silverberg-type methods (S4, S6) may compute g(χ)^m, or the sum up to a root of unity, in poly(m, log q). This could remove the separation if the root-of-unity ambiguity is resolved efficiently (classical competition)."
+  },
+  {
+   "based_on": "Z10-1",
+   "field": "Instances",
+   "change": "Restrict to fields of small fixed characteristic (q = p^r, p fixed, r growing)",
+   "expected_effect": "The discrete-logarithm premise weakens: quasi-polynomial classical discrete logarithm is known there (S7). The transferred hardness drops to at most quasi-polynomial, and the hypothesis-qualified type needs re-evaluation."
+  },
+  {
+   "based_on": "Z10-1",
+   "field": "Accuracy",
+   "change": "Precision ε = 1/poly(q) (for example ε = 1/q)",
+   "expected_effect": "Quantum cost becomes O(q polylog q) (or q² with independent copies), against classical direct summation O(q polylog q). The separation becomes bounded or unfavorable (unfavorable scaling)."
+  },
+  {
+   "based_on": "Z10-1",
+   "field": "Input",
+   "change": "Primitive element g not supplied (character given by its order or by another representation)",
+   "expected_effect": "Both sides must find a generator, which needs factoring q − 1. The quantum side can use Shor; the classical side adds factoring hardness. Likely the same premise class with an added factoring premise."
+  },
+  {
+   "based_on": "Z10-1",
+   "field": "Instances",
+   "change": "Gauss sums over finite rings Z/nZ (S1 Theorem 2), with or without the factorization of n in the input",
+   "expected_effect": "Quantum O(ε^{-1} polylog n). The classical premise becomes discrete logarithm modulo prime powers, and also factoring if the factorization is not given."
+  },
+  {
+   "based_on": "Z10-1",
+   "field": "Output",
+   "change": "Jacobi sum angle (S1 Corollary 1) or the exact Jacobi sum in algebraic form (S3)",
+   "expected_effect": "Same quantum cost class for the angle. Exact reconstruction for order-m characters is poly(m, log p) quantum (S3) and up to a root of unity classically (S4), giving a possibly bounded or polynomial gap."
+  },
+  {
+   "based_on": "Z10-1",
+   "field": "Output",
+   "change": "Modular factorial n! mod p with promise of a divisor q | p − 1 (S3) against classical S4 bounds",
+   "expected_effect": "Different task. Quantum Õ(q^c + √(p/q)) against classical Õ(q^c + √p/q^{1/4}) for related divisor promises. At most a polynomial gap, depending on exponent comparison (classical competition)."
+  },
+  {
+   "based_on": "Z10-1",
+   "field": "Output",
+   "change": "Potts-model partition functions evaluated via Gauss-sum-related quantum algorithm (S5)",
+   "expected_effect": "Different task and output. Needs its own contract and classical comparator; not assessed (source not consulted)."
+  }
+ ]
+}

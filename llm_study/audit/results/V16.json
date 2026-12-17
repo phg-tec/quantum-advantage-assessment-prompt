@@ -1,0 +1,254 @@
+{
+ "written_assessment": "V16-1 — Quantum circuit learning (Mitarai, Negoro, Kitagawa, Fujii, Phys. Rev. A 98, 032309 (2018); arXiv:1803.00745). Verdict: Outside comparison scope. This is an LLM assessment pending human review. The source contract is supervised learning with a hybrid classical–quantum loop. Classical training pairs {(x_i, f(x_i))} are encoded by single-qubit rotations into ρ_in(x) = ⊗_j (I + x X + √(1−x²) Z)/2. A parameterized unitary U(θ) is applied, built from layers of single-qubit rotations interleaved with Hamiltonian evolution e^{−iHT}. The model output is y = F(⟨B⟩) for Pauli-Z observables. θ is fitted by gradient descent (BFGS) on a quadratic or cross-entropy loss, using the ±π/2 parameter-shift estimator (Sec. II.A, II.C, II.E). The advantage claim sits in Sec. II.D. There the source argues that QCL \"directly utilizes the exponential number of functions with respect to the number of qubits\", which is \"basically intractable on classical computers\", and calls this \"a possible quantum advantage\". It then adds that \"further investigations are needed including the learning costs and which actual learning problem enjoys such an advantage\". So the contract carrying the nominal claim fixes no learning target or instance family where the advantage should hold. It also sets no accuracy or quality target: no generalization error, no training-loss tolerance and no failure probability. It states no resource measure or comparison size either. The output is a trained parameterized quantum model, and the source gives no conversion that matches it to a classical learner's output under a common error notion. Under step 1(d) and the verdict rules, this places record 1 outside comparison scope. This verdict concerns missing contract elements. It is neither a negative result nor a positive one.\n\nThe cost accounts can still be written partly, to show what a matched contract would have to fix. One quantum run prepares ρ_in(x) with N single-qubit rotations and applies D layers of 3N rotations plus one e^{−iHT} block per layer. The gate cost of each block is not specified at the declared gate level: the paper simulates a fully connected transverse-field Ising evolution with T = 10. The run then measures Z on one or two qubits. Estimating ⟨B⟩ to additive error ε takes Θ(ε^−2) shots per data point (standard sampling bound, not stated in the source). Coherent amplitude estimation, at Θ(ε^−1), is not part of the route. One gradient step therefore costs about n_train × (2·3ND + 1) × O(ε^−2) circuit executions, and the number of optimizer iterations is unspecified. The source's numerical tests use N = 6 qubits, D = 6 and 100–200 training points, with sampling noise emulated by Gaussian noise, and report no shot counts and no test-set errors. On the classical side, the source names a kernel SVM for the classification example without any benchmark. Its Appendix compares only against unregularized linear regression on the same basis functions, to illustrate overfitting. Neither is costed at a shared accuracy target. No query model or oracle is defined, so no query-model type exists. The end-to-end account lacks the cost of the e^{−iHT} gates, the number of shots, the iteration count and any classical cost bound. Both speedup-type fields therefore stay Not determined.\n\nSeveral cautions apply to any future matched contract, and these are recorded rather than turned into a verdict. First, by my own derivation from the encoding in Sec. II.C, the model output with one-dimensional input is a linear combination of functions x^a(1−x²)^{b/2} with a + b ≤ N. That is only (N+1)(N+2)/2 = O(N²) distinct functions, not an exponential number. With a fixed input dimension d and qubits split among coordinates, the count stays polynomial in N. The exponential count needs d to grow with N. Least squares over these features is a classical upper bound polynomial in N and n_train for the training-loss contract. It fits an unconstrained superset of the unitary-constrained model class, so its generalization behaviour differs. Second, Schuld, Sweke and Meyer (Phys. Rev. A 103, 032430 (2021)) show that such models are partial Fourier series fixed by the encoding gates. Schreiber, Eisert and Meyer (Phys. Rev. Lett. 131, 100803 (2023)) show that large families of re-uploading models admit efficiently derived classical surrogates. They report no advantage in performance or trainability for the problems they analysed, which leaves generalization as the remaining candidate. These works are the most competitive documented comparators for a future learning contract. They were not costed here against a QCL contract with a stated accuracy. Third, any classical-hardness argument would concern evaluating ⟨B⟩ for general circuits (Sec. II.D invokes universal quantum cellular automata). That is a different output contract, an expectation-value estimate for a given circuit. It would rest on a named complexity hypothesis, and it is listed as a candidate variant. Better resolution would need a learning contract fixing the concept class, the generalization error and the failure probability, a gate-level cost for U(θ), shot and iteration counts, and a classical learner costed at the same accuracy.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V16-1",
+    "Algorithm": "Quantum circuit learning (QCL), Mitarai–Negoro–Kitagawa–Fujii 2018, hybrid variational supervised learner with parameter-shift gradients",
+    "Family": "Quantum machine learning (variational / hybrid)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Supervised learning (regression and classification): fit a parameterized quantum model y = F(<B>(x, θ)) to classical training data {(x_i, f(x_i))} by minimizing a quadratic or cross-entropy loss over θ",
+    "Input access": "Explicit classical training pairs in classical memory; each x is loaded into N qubits by single-qubit rotations giving ρ_in(x) = ⊗(I + xX + √(1−x²)Z)/2; no oracle or QRAM",
+    "Output and accuracy": "Trained parameters θ that define a quantum model whose output is a Pauli-Z expectation value, estimated by sampling. The source states no accuracy target (no generalization error, training-loss tolerance or failure probability)",
+    "Quantum primitive / cost": "Per circuit: N encoding rotations + D layers × (3N single-qubit rotations + e^{−iHT} block; gate cost of the block not specified). Per gradient step: about n_train × (2·3ND + 1) circuit evaluations, each repeated O(ε^−2) times for additive error ε; iteration count not specified",
+    "Classical comparator / cost": "None matched at a common accuracy. The source mentions a kernel SVM (no benchmark) and, in its Appendix, linear regression on the same basis functions (overfitting illustration only). Best documented candidates for a future contract: Fourier-feature classical surrogates (Schreiber–Eisert–Meyer 2023) and polynomial-feature least squares (own derivation: O(N²) features for 1D input)",
+    "Verdict": "Outside comparison scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Source contract as stated: no accuracy or quality target, no instance family where the advantage should hold, no resource measure. The comparison is not decided in any resource",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The source claims 'a possible quantum advantage' from using exponentially many basis functions (Sec. II.D) and states that further study is needed to find which learning problem enjoys it. The claim survives neither as a query-model type nor as an end-to-end type, because no matched task contract exists. Moreover, for fixed input dimension the distinct basis functions are polynomially many (own derivation), and classical surrogates exist for large model families (Schreiber et al. 2023)",
+    "Scientific cautions": "(1) Own derivation: with the Sec. II.C encoding and 1D input, the model lies in the span of x^a(1−x²)^{b/2}, a+b ≤ N, i.e. O(N²) functions, so the 'exponential function space' needs the input dimension to grow with N. (2) Partial Fourier-series structure (Schuld–Sweke–Meyer 2021) and classical surrogates (Schreiber–Eisert–Meyer 2023) bound the expressivity argument. (3) The training cost includes shot noise O(ε^−2) per expectation value and 2 extra evaluations per parameter, data point and step; the iteration count and the gate cost of e^{−iHT} are not specified. (4) Numerics use N = 6, D = 6 and noiseless simulation with emulated Gaussian sampling noise; no test errors or shot counts are reported. (5) The overfitting-resistance claim rests on a single 3-qubit appendix example",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1103/PhysRevA.98.032309; arXiv:1803.00745",
+    "Speedup ceiling": "Not determined (no matched contract). For the training-loss contract with fixed input dimension, a polynomial-cost classical least-squares upper bound over O(N²)-to-poly(N) features exists (own derivation), but no quantum lower bound is available to form a ceiling",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "No query model defined. End-to-end logical work would require the gate cost of U(θ), shot counts and iteration counts",
+    "Type evidence": "None: the source provides no bound on either side at a common accuracy",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Machine learning / supervised learning",
+    "subfamily": "Variational quantum regression and classification (parameterized-circuit models)"
+   },
+   "nominal_claim": {
+    "statement": "QCL directly utilizes the exponential number of functions with respect to the number of qubits to model the teacher, which is basically intractable on classical computers; a possible quantum advantage, with further investigations needed on learning costs and which learning problem enjoys it",
+    "source": "Mitarai et al. 2018, Sec. II.D (S1)",
+    "claimed_type": null,
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Fit the quantum model y = F(<B>(x, θ)) to a classical teacher dataset and use it to predict new inputs",
+    "claim_under_test": "Possible quantum advantage in modelling capacity / learning over classical computation (Sec. II.D)",
+    "input": {
+     "classical": "Explicit training pairs (x_i, y_i), i = 1..n_train, in memory",
+     "quantum": "Same data loaded per circuit run by angle (rotation) encoding on N qubits"
+    },
+    "output": "Trained θ; predictions F(<B>) estimated by sampling Z expectations",
+    "accuracy": "not specified",
+    "reliability": "not specified",
+    "instances": {
+     "N": "Number of qubits (model size); n_train and input dimension d are separate parameters",
+     "family": "Unspecified teacher functions; examples x², e^x, sin x, |x|, 2D nonlinear classification, 10-spin Ising dynamics",
+     "parameters_and_scaling": "N = 6, D = 6, n_train = 100–200 in the numerics; no asymptotic regime declared; ε, δ, d and iteration count unspecified"
+    },
+    "workload": "One training task on one dataset (M = 1); the iterations required are not specified",
+    "resource": {
+     "measure": "not specified",
+     "statistic": "not specified"
+    },
+    "comparator": "Identify the best documented classical method: none costed at a matched accuracy (see costs.classical)",
+    "route": "Angle encoding + layered rotations and e^{−iHT} + Pauli-Z sampling + parameter-shift gradients + BFGS"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): reading n_train explicit data points, Θ(n_train·d) words (shared with the quantum route)",
+     "number_of_runs": "Not defined: no comparator is specified at a matched accuracy",
+     "cost_per_run": "Candidate (own derivation, not a source result): least squares over K = O(N²) features (1D) costs O(n_train K² + K³) = O(n_train N⁴ + N⁶) arithmetic operations; an upper bound for minimizing training loss over a superset of the QCL model class",
+     "postprocessing": "Not defined",
+     "total": "Not determined at a common accuracy; evidence S1 Appendix (linear regression, illustrative only), S3 (surrogates, uncosted for this contract)"
+    },
+    "quantum": {
+     "construction": "Case (iii): reading the training data, Θ(n_train·d); case (ii): compiling the circuit for each θ update (reusable structure, angles change), cost unspecified",
+     "number_of_runs": "Per optimizer iteration: n_train × (1 + 2P) expectation values, with P = 3ND parameters, each needing O(ε^−2) shots; iterations unspecified",
+     "cost_per_run": {
+      "preparation": "N single-qubit rotations (angle encoding of x)",
+      "primitive": "D × (3N rotations + one e^{−iHT} block); gate-level cost of e^{−iHT} not specified (fully connected transverse Ising evolution, T = 10)",
+      "measurement": "Single-shot Z measurement on 1–2 qubits; Θ(ε^−2) shots per expectation value (standard sampling bound, not stated in the source)"
+     },
+     "postprocessing": "Classical loss/gradient assembly and BFGS updates per iteration, polynomial in P and n_train",
+     "total": "Not determined: missing e^{−iHT} gate cost, ε, shot count and iteration count. No oracle calls are involved; all access is through explicit data loading"
+    },
+    "shared_dependencies": "Data reading Θ(n_train·d) is shared and charged once on each side; shot repetitions and parameter-shift evaluations are route-specific"
+   },
+   "comparisons": [
+    {
+     "claim": "Possible quantum advantage of QCL over classical learning",
+     "comparator": "Best documented classical method for the contract (none matched)",
+     "L_C": null,
+     "U_C": "Own derivation for 1D training-loss minimization: poly(N, n_train) via least squares over O(N²) features (not a matched accuracy contract)",
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "None available",
+     "propositions_used": [],
+     "scope": "Source contract as stated",
+     "assumptions": "No accuracy target, failure probability or resource measure is stated by the source",
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The contract carrying the nominal claim lacks an accuracy or quality target and an instance family where the advantage holds; the source explicitly defers which learning problem enjoys an advantage (S1 Sec. II.D). Without a common error notion the quantum and classical outputs are not comparable, so no ratio can be formed in any resource. The end-to-end comparison is undecided: the gate cost of U(θ), shots, iterations and a classical cost at matched accuracy are all missing."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Data loading (angle encoding)",
+      "cost": "N rotations per run, times all runs",
+      "S_j": null
+     },
+     {
+      "name": "Quantum processing (U(θ))",
+      "cost": "D(3N + cost of e^{−iHT}) per run, not specified at gate level",
+      "S_j": null
+     },
+     {
+      "name": "Extraction (shots)",
+      "cost": "O(ε^−2) per expectation value × n_train × (1 + 2P) per iteration",
+      "S_j": null
+     },
+     {
+      "name": "Classical optimization",
+      "cost": "BFGS updates, iterations unspecified",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "Not determinable. Extraction (shot repetitions × parameter-shift evaluations) is the likely dominant quantum cost for small ε, but no classical cost is defined to form S_j",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No matched contract (missing accuracy target)",
+     "Potential classical competition from classical surrogates / Fourier features (S2, S3) for a future contract",
+     "Potential readout-repetition interface cost (route-specific)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "K. Mitarai, M. Negoro, M. Kitagawa, K. Fujii, Quantum circuit learning, Phys. Rev. A 98, 032309 (2018)",
+     "identifier": "doi:10.1103/PhysRevA.98.032309; arXiv:1803.00745",
+     "locator": "Sec. II.A (algorithm), II.C (encoding, unitarity), II.D (advantage argument), II.E (gradient), III (numerics), Appendix (linear regression comparison)",
+     "result": "Algorithm definition, nominal claim, numerics; no accuracy target or complexity bound",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv full-text rendering; PDF binary not readable by the tool)"
+    },
+    {
+     "id": "S2",
+     "reference": "M. Schuld, R. Sweke, J. J. Meyer, Effect of data encoding on the expressive power of variational quantum machine-learning models, Phys. Rev. A 103, 032430 (2021)",
+     "identifier": "arXiv:2008.08605",
+     "locator": "Abstract",
+     "result": "Variational quantum models are partial Fourier series whose spectrum is set by the encoding gates",
+     "status": "Consulted (abstract page only)"
+    },
+    {
+     "id": "S3",
+     "reference": "F. J. Schreiber, J. Eisert, J. J. Meyer, Classical surrogates for quantum learning models, Phys. Rev. Lett. 131, 100803 (2023)",
+     "identifier": "doi:10.1103/PhysRevLett.131.100803; arXiv:2206.11740",
+     "locator": "Abstract / main result",
+     "result": "Large families of re-uploading models admit efficiently derivable classical surrogates; no performance or trainability advantage was found in the problems analysed",
+     "status": "Consulted (search-result summaries and abstract)"
+    },
+    {
+     "id": "S4",
+     "reference": "Y. Liu, S. Arunachalam, K. Temme, A rigorous and robust quantum speed-up in supervised machine learning, Nature Physics 17, 1013 (2021)",
+     "identifier": "arXiv:2010.02174",
+     "locator": null,
+     "result": "Learning separation for a quantum kernel method under a discrete-log hardness assumption (a different contract and route)",
+     "status": "Not consulted; cited from background knowledge for the candidate variants only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Accuracy / reliability",
+     "reason": "The source sets no generalization-error or training-loss tolerance and no failure probability",
+     "evidence_needed": "A learning contract (concept class, error notion ε, failure probability δ)"
+    },
+    {
+     "field": "Instances",
+     "reason": "The source does not identify the learning problems where an advantage would hold (Sec. II.D)",
+     "evidence_needed": "A declared instance family with input dimension d and its scaling with N"
+    },
+    {
+     "field": "Quantum primitive cost",
+     "reason": "The gate-level cost of e^{−iHT} in U(θ) is unspecified",
+     "evidence_needed": "Circuit decomposition and gate count for U(θ)"
+    },
+    {
+     "field": "Measurement / repetitions",
+     "reason": "Shot counts and optimizer iteration counts are not reported",
+     "evidence_needed": "Shot budget per expectation value and a convergence bound on iterations"
+    },
+    {
+     "field": "Classical comparator",
+     "reason": "No classical method is costed at a matched accuracy",
+     "evidence_needed": "A cost of classical surrogates / Fourier-feature or kernel methods at the same generalization accuracy"
+    },
+    {
+     "field": "Resource measure",
+     "reason": "The source declares no resource",
+     "evidence_needed": "A declared resource (end-to-end logical work or samples) and statistic"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V16-1",
+   "field": "Accuracy",
+   "change": "Fix a learning contract: generalization error ≤ ε with failure probability δ on a declared concept class, outputting a classical predictor",
+   "expected_effect": "Makes the comparison possible. Quantum cost then includes n_train × P × O(ε^−2) shots per iteration; the classical cost is that of a learner at the same ε. The verdict depends on the concept class"
+  },
+  {
+   "based_on": "V16-1",
+   "field": "Instances",
+   "change": "Restrict to fixed input dimension d with the paper's product angle encoding",
+   "expected_effect": "The model lies in the span of poly(N) features (O(N²) for d = 1, own derivation); classical least squares or surrogates run in poly(N, n_train), likely giving a bounded or polylogarithmic ceiling (classical competition)"
+  },
+  {
+   "based_on": "V16-1",
+   "field": "Comparator",
+   "change": "Use classical surrogates / Fourier-feature regression (Schreiber–Eisert–Meyer 2023; Schuld–Sweke–Meyer 2021) as the comparator",
+   "expected_effect": "For encodings with polynomially many frequencies, the classical cost is polynomial and matches the model class; expected to remove any growing speedup in expressivity"
+  },
+  {
+   "based_on": "V16-1",
+   "field": "Output",
+   "change": "Replace learning with evaluation: estimate <B> of a given trained circuit at input x to additive error ε",
+   "expected_effect": "Becomes a circuit-simulation contract. A classical-hardness premise (e.g., BQP ≠ BPP for general circuits) could support an advantage under a named hypothesis; the quantum cost is O(ε^−2) shots × circuit gates"
+  },
+  {
+   "based_on": "V16-1",
+   "field": "Instances",
+   "change": "Concept class built from discrete-log hardness (Liu–Arunachalam–Temme 2021) with a quantum-kernel route",
+   "expected_effect": "A different route (kernel estimation instead of variational QCL) with a learning separation under a standard complexity hypothesis; not directly transferable to QCL"
+  },
+  {
+   "based_on": "V16-1",
+   "field": "Input",
+   "change": "Teacher given as quantum data (e.g., access to states or dynamics of the Ising system in the Fig. 5 example) instead of classical samples",
+   "expected_effect": "Changes the access model; quantum-data learning separations use their own lower-bound theorems, and the classical side would need classical-shadow or sample-based comparators"
+  }
+ ]
+}

@@ -1,0 +1,297 @@
+{
+ "written_assessment": "Record V02-1: Dürr–Høyer minimum finding (arXiv:quant-ph/9607014v2), source contract with the minimal classical interface stated as an audit promise.\n\nVerdict: No claimed advantage within scope, negative tier (ii) universal. This verdict covers end-to-end logical work on the reference machine (a classical word-RAM driving a quantum coprocessor). The task is to return the index of the minimum of an unsorted table T[0..N−1] that is stored as explicit classical data, with constant failure probability δ < 1/2. The comparator is a deterministic linear scan. The source [S1, Theorem 1 and Lemma 2] finds the minimum with probability at least 1/2. It does so within a time-out of 22.5√N + 1.4 lg²N \"steps\", against an expected m0 = (45/4)√N + (7/10)lg²N. The method is a threshold-update loop around the exponential search of Boyer, Brassard, Høyer and Tapp (BBHT) [S3]. The source contrasts this with \"Ω(N) on a probabilistic Turing machine\". Its time model charges one step per Grover iteration and lg N steps for the superposition in stage 2(a). Stages 1, 2(c) and 3 are not charged. The model therefore assumes a unit-cost coherent probe of T, which is a query model.\n\nThe table is classical data, and the source implies an advantage over classical computation. Step 1(d) therefore requires record 1 to replace quantum data access with classical input data. Under that interface, common-witness sensitivity holds. Take an instance with distinct mid-range values and its minimum at y*. Lowering any item i ≠ y* below the minimum, or raising T[y*] above every other value, moves the unique correct answer. Proposition 2 then gives every hybrid procedure L_in = (1−2δ)N memory reads in worst-case expected work. The linear scan supplies U_C = Θ(N) word operations for b = O(log N)-bit entries. Hence S_E2E ≤ U_C/L_in = O(1) along the whole declared family. The limiting cost is reading the N items. Both procedures pay it, so it is a shared-interface bottleneck. For the Dürr–Høyer route specifically, the coherent comparison oracle must be built from the classical memory, and the source does not specify how. A direct active-circuit lookup costs O(N) word-controlled operations per call. Over O(√N) calls this gives Θ(N^{3/2}) up to b and log factors, so the route's ratio tends to zero. A preloaded QRAM costs at least N reads to build, plus a per-query cost that depends on the architecture and remains unspecified. The end-to-end type is therefore \"Not determined\", with an O(1) ceiling.\n\nThe quadratic separation survives in the source's oracle model. There, U_Q = O(√N) queries [S1, Theorem 1]. The quantum lower bound is L_Q = Ω(√N). It comes from a reduction of OR_N to minimum finding (T[j] = (1−x_j)N + j, plus one verification query) combined with the search lower bound of Bennett, Bernstein, Brassard and Vazirani (BBBV) [S2]. The source cites [S2] as making its bound optimal up to a constant. The classical randomized query lower bound is (1−2δ)N. This is my own derivation from the same sensitivity argument; the source only states Ω(N). The query-model ratio is S = Θ(√N), polynomial with g = 1/2 and k = 2. It certifies a separation only for a contract in which T is supplied as a unit-cost coherent oracle. That contract is not record 1 and is listed as a candidate variant. The nominal claim is the source's O(√N)-versus-Ω(N) statement, since no catalogue claim was supplied. It survives as a query-model type but not end to end, because of the interface cost. Several items would sharpen the result: a declared oracle or QRAM implementation with per-query cost, a document showing a passive QRAM, and the regime of b. None of these can lift the O(1) ceiling under explicit data. Sources consulted: the abstract page and ar5iv HTML rendering of [S1], since the PDF stream could not be decoded, and the abstracts of [S2] and [S3]. Grover [S4] was seen only as a citation. The methodology paper (Propositions 1–3) was not attached; the restatement in the prompt was used. This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V02-1",
+    "Algorithm": "Dürr–Høyer quantum minimum finding (threshold-update loop over BBHT exponential search), arXiv:quant-ph/9607014v2",
+    "Family": "Not assigned (new case); descriptive: Grover-type search / amplitude amplification",
+    "Record class": "Documented",
+    "In 100-case sample": "Not documented",
+    "Task": "Given an unsorted table T[0..N−1] of N entries from an ordered set, return an index y with T[y] minimal.",
+    "Input access": "Audit promise (step 1(d)): T is stored as explicit classical data in the reference machine's memory, with N entries of b = O(log N) bits. The classical side reads words. The quantum side receives information only through controller-issued operations after memory reads, and must build its comparison oracle |j>|y>|0> -> |j>|y>|[T[j]<T[y]]> from that memory. The source assumes a unit-cost coherent probe of T without specifying how it is implemented.",
+    "Output and accuracy": "A classical index y with T[y] = min T (exact). The success probability is at least 1−δ for a fixed constant δ < 1/2; the source gives ≥1/2 per run and ≥1−2^{-c} after c runs.",
+    "Quantum primitive / cost": "BBHT exponential search with threshold updates. The time-out is 22.5√N + 1.4 lg²N steps per success-1/2 run; the expected cost before the threshold reaches the minimum is ≤(45/4)√N + (7/10)lg²N [S1, Lemma 2, Theorem 1]. This is O(c√N) oracle calls plus O(c√N(log N + b)) non-oracle gates. The oracle is not implemented in the source. Building it from explicit data takes Ω(N) reads (QRAM build), or O(N) word-controlled operations per call with active lookup, giving Θ(N^{3/2}) for the route.",
+    "Classical comparator / cost": "Deterministic linear scan: N reads and N−1 comparisons, Θ(N) word operations, δ = 0. This is optimal: every randomized or hybrid procedure needs ≥(1−2δ)N reads (Proposition 2; my own derivation of common-witness sensitivity).",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(ii) universal",
+    "Logical scope": "End-to-end logical work on the reference machine, worst-case expected cost, explicit classical table with b = O(log N)-bit entries, constant δ < 1/2. The ceiling S_E2E = O(1) holds for every hybrid procedure with this interface along the whole family. In the source's oracle model (unit-cost coherent probe of T), the query ratio is Θ(√N) (polynomial, g = 1/2). That oracle contract is a candidate variant, not this record.",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "The source claims O(√N) time against classical Ω(N). This survives only as a query-model quadratic separation under a unit-cost coherent oracle. Under explicit classical data, reading N items bounds every procedure (Proposition 2), so the end-to-end ratio is O(1). The discrepancy comes from the interface cost, which the source's time model does not charge (oracle, stages 1, 2(c) and 3 uncharged).",
+    "Scientific cautions": "The source's 'time' counts Grover iterations and lg N per stage 2(a), so it is a query/step model, not gate or physical time. Theorem 1 gives success ≥1/2. Proposition 2 needs δ < 1/2, so c ≥ 2 runs are assumed. The classical Ω(N) bound is stated without proof in the source; the (1−2δ)N bound is my own derivation. The quantum Ω(√N) query lower bound is my own reduction from OR_N plus BBBV [S2]. If entries span many words (b ≫ log N), U_C = O(Nb/w) and the read lower bound may not match; the family fixes b = O(log N). Physical elapsed time is not assessed. The PDF could not be decoded; the content was verified through the ar5iv HTML rendering.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:quant-ph/9607014v2",
+    "Speedup ceiling": "S_E2E = O(1) for every hybrid procedure (U_C = Θ(N), L_in = (1−2δ)N). The Dürr–Høyer route with active lookup has S_E2E = O(N^{-1/2}) up to b and log factors. In the query model under the source's oracle, S = Θ(√N).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query model: oracle calls to a unit-cost coherent comparison oracle on T (source model). End-to-end: logical operations on the word-RAM plus coprocessor reference machine with explicit classical data.",
+    "Type evidence": "Query model: L_C = (1−2δ)N randomized queries (own derivation); U_Q = O(√N) [S1, Theorem 1]; L_Q = Ω(√N) [S2 via an OR reduction]; S = Θ(√N), g = 1/2, k = 2. End-to-end: only the ceiling O(1) is established; the route's type is not determined because the oracle implementation is unspecified (it vanishes with active lookup and is at most O(1) with any QRAM).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "Per step 1(d), the table T is supplied as explicit classical data (b = O(log N)-bit entries) in place of the source's unit-cost quantum probe, and the failure probability is a fixed constant δ < 1/2 (c ≥ 2 runs)."
+   },
+   "taxonomy": {
+    "task_family": "Search and optimization over unstructured data (classical output)",
+    "subfamily": "Minimum finding / extremum index over an explicit table"
+   },
+   "nominal_claim": {
+    "statement": "Finds an index y with T[y] minimal with probability ≥1/2 in O(√N) time (≥1−2^{-c} in O(c√N)); classically Ω(N) on a probabilistic Turing machine; optimal within a constant factor by the BBBV lower bound.",
+    "source": "S1 (abstract; Theorem 1; introduction)",
+    "claimed_type": "Polynomial (quadratic: O(√N) vs Ω(N))",
+    "claimed_resource": "'Time' in the source's step model (Grover iterations plus lg N per stage 2(a); unit-cost probe of T), compared with classical probabilistic Turing machine time"
+   },
+   "contract": {
+    "task": "Return argmin_j T[j] for an unsorted table of N items",
+    "claim_under_test": "A quadratic (√N vs N) reduction in cost for minimum finding",
+    "input": {
+     "classical": "Explicit table in memory, word reads at unit cost",
+     "quantum": "The same explicit memory. The coprocessor gets data only through controller-issued operations, so the comparison oracle must be constructed (QRAM or active lookup); the source assumes it at unit cost."
+    },
+    "output": "Classical index y (decision-type certificate of the minimum)",
+    "accuracy": "Exact (T[y] equals the minimum)",
+    "reliability": "Success ≥ 1−δ, δ a fixed constant < 1/2",
+    "instances": {
+     "N": "Number of table entries",
+     "family": "Arbitrary tables of N entries from an ordered set, b = O(log N) bits per entry; distinct values assumed by the source for simplicity (the remark covers ties)",
+     "parameters_and_scaling": "N grows; b = O(log N) (O(1) words); δ fixed; c fixed (≥2); q = ⌈log2 N⌉ index qubits plus O(log N) for the threshold and comparison; output length O(log N) bits"
+    },
+    "workload": "M = 1 (one minimum query on one table); c repetitions or a single run with time-out c·2m0",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (main claim); queries in the source oracle model reported separately",
+     "statistic": "Worst-case input, expected cost (Proposition 2); the source's time-out gives a worst-case step count"
+    },
+    "comparator": "Deterministic linear scan (best documented; optimal by the (1−2δ)N lower bound)",
+    "route": "Dürr–Høyer threshold loop with BBHT exponential search; oracle built from explicit memory (implementation unspecified by the source)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1)",
+    "cost_effect": "Not applicable",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable (data supplied explicitly; no construction)",
+      "evidence": "Own derivation"
+     },
+     "number_of_runs": 1,
+     "cost_per_run": {
+      "expression": "N reads + (N−1) comparisons + O(N) control = Θ(N)",
+      "unit": "Word-RAM operations (b = O(log N))",
+      "conditions": "Deterministic, δ = 0",
+      "evidence": "Own derivation (standard linear scan)"
+     },
+     "postprocessing": "0",
+     "total": {
+      "expression": "Θ(N)",
+      "bound_direction": "Tight for the scan; also ≥(1−2δ)N for every procedure (Proposition 2)",
+      "evidence": "Own derivation; S1 states Ω(N)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Oracle O_T from explicit memory. (a) QRAM: build ≥ N reads, Ω(N) total; per-query cost by architecture (unspecified). (b) Active lookup: no reusable build, but each call regenerates O(N) word-controlled operations.",
+      "case": "(iii) data-dependent construction",
+      "evidence": "Methodology step 4 and Proposition 2; S1 specifies no implementation"
+     },
+     "number_of_runs": "c ≥ 2 independent runs (δ ≤ 2^{-c}), or one run with time-out c·2m0 [S1, remark]",
+     "cost_per_run": {
+      "preparation": "Stage 2(a): uniform superposition over N indices, O(log N) gates per BBHT invocation (the source charges lg N); loading the threshold y: O(log N) gates",
+      "primitive": "≤ 22.5√N + 1.4 lg²N steps per run [S1, Theorem 1], each Grover iteration being one oracle call plus diffusion O(log N) gates plus comparator O(b) gates. Oracle calls are charged as queries in the source model. Under explicit data each call costs O(N) word-controlled operations with active lookup, or the QRAM per-query cost.",
+      "measurement": "Measure the index register (O(log N) per BBHT attempt), then a classical read of T[y'] and a comparison in O(1) (stage 2(c), not charged by the source)",
+      "evidence": "S1 Lemma 2 and Theorem 1; S3 for BBHT"
+     },
+     "postprocessing": "Selecting the best of c outcomes: O(c) reads and comparisons",
+     "total": {
+      "query_model": "O(c√N) oracle calls, plus O(c√N(log N + b)) non-oracle gates",
+      "end_to_end_active_lookup": "Θ(c·√N·N) word-controlled operations up to b/log factors, i.e. Θ(N^{3/2})",
+      "end_to_end_QRAM": "≥ N (build) + O(c√N · q_QRAM), with q_QRAM unspecified",
+      "lower_bound_all_procedures": "≥ (1−2δ)N reads (Proposition 2)"
+     },
+     "shared_dependencies": "Reading the N items is counted once: it belongs to construction (QRAM build) or, with active lookup, to the per-call oracle cost, never to both. The final classical read of T[y'] is charged to measurement only."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic reduction of end-to-end logical work for minimum finding on an explicit table",
+     "comparator": "Linear scan (and every classical/hybrid procedure for the ceiling)",
+     "L_C": "(1−2δ)N reads (Proposition 2; own derivation of common-witness sensitivity)",
+     "U_C": "Θ(N) word operations (linear scan)",
+     "L_Q": "(1−2δ)N reads for every hybrid procedure (Proposition 2; interface lower bound)",
+     "U_Q": "Route: Θ(N^{3/2}) with active lookup; with QRAM ≥ N + O(√N·q_QRAM), q_QRAM unspecified",
+     "inequality_for_S": "S_E2E ≤ U_C/L_in = Θ(N)/((1−2δ)N) = O(1)",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling)",
+      "Proposition 2 (explicit data)"
+     ],
+     "scope": "Every hybrid procedure with the explicit-data interface; whole declared family (b = O(log N), δ < 1/2 fixed)",
+     "assumptions": [
+      "Entries fit in O(1) words",
+      "δ < 1/2 constant",
+      "Common-witness sensitivity: an instance with distinct mid-range values"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Changing any single entry of a suitable instance changes the unique minimum index, so Proposition 2 forces (1−2δ)N reads on every procedure. The linear scan matches this up to a constant, so no procedure with this interface gains more than a constant factor. The route's own ratio is not determined because the oracle implementation is unspecified; with active lookup it tends to zero."
+    },
+    {
+     "claim": "O(√N) quantum probes versus Ω(N) classical probes (source's oracle model)",
+     "comparator": "All randomized classical query algorithms",
+     "L_C": "(1−2δ)N queries (own derivation via sensitivity; S1 states Ω(N) without proof)",
+     "U_C": "N queries",
+     "L_Q": "Ω(√N) queries (own reduction OR_N ≤ minimum finding with T[j] = (1−x_j)N + j, plus [S2]; S1 cites [S2] for optimality)",
+     "U_Q": "O(√N): 22.5√N + 1.4 lg²N steps for success ≥1/2 [S1, Theorem 1]; O(c√N) for 1−2^{-c}",
+     "inequality_for_S": "L_C/U_Q ≤ S_query ≤ U_C/L_Q, so S_query = Θ(√N)",
+     "propositions_used": [
+      "Evidence-to-claim matrix (lower and upper bounds for both)"
+     ],
+     "scope": "Oracle/query model with a unit-cost coherent comparison oracle on T; task-wide for classical randomized query algorithms",
+     "assumptions": [
+      "Unit-cost coherent oracle (the source's model, not record 1's interface)"
+     ],
+     "verdict": "Established advantage (query model only; reported for type, not as the record verdict)",
+     "ceiling": "Θ(√N)",
+     "type": "Polynomial",
+     "g": 0.5,
+     "k": 2,
+     "justification": "Tight bounds on both sides give S_query = Θ(√N) = Θ(C_C^{1/2}), so g = 1/2: a quadratic query separation. It does not transfer to end-to-end work under explicit data, because the oracle has to be built from N classical reads."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction/loading (oracle from explicit memory: QRAM build or per-call active lookup)",
+      "cost": "Ω(N) (QRAM build) up to Θ(N^{3/2}) (active lookup over O(√N) calls)",
+      "S_j": "O(1) (QRAM) down to Θ(N^{-1/2}) (active lookup)"
+     },
+     {
+      "name": "Quantum processing excluding oracle (diffusion, comparator)",
+      "cost": "O(c√N(log N + b))",
+      "S_j": "Θ̃(√N)"
+     },
+     {
+      "name": "Measurement / extraction",
+      "cost": "O(log N) per BBHT attempt; O(log² N) attempts in total",
+      "S_j": "Large (not limiting)"
+     },
+     {
+      "name": "Classical control and post-processing",
+      "cost": "O(c) plus O(1) per threshold update",
+      "S_j": "Large (not limiting)"
+     }
+    ],
+    "dominant_component": "Construction/loading of the table oracle. Its cost is ≥(1−2δ)N reads for every procedure, against the classical Θ(N).",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Interface bottleneck: input loading and per-query memory access (controlling, shared)",
+     "Quantum overhead: the active-lookup implementation makes the route worse than classical (route-specific)"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "C. Dürr, P. Høyer, 'A Quantum Algorithm for Finding the Minimum', 1996 (v2 1999)",
+     "identifier": "arXiv:quant-ph/9607014v2",
+     "locator": "Abstract; Theorem 1; Lemma 1; Lemma 2 (m0 = 45/4√N + 7/10 lg²N); algorithm time-out 22.5√N + 1.4 lg²N; remarks on c repetitions and non-distinct values; time convention",
+     "supports": "U_Q in the query/step model, success probability, the classical Ω(N) statement, the optimality claim via [S2]",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML rendering; the PDF could not be decoded)"
+    },
+    {
+     "id": "S2",
+     "reference": "C.H. Bennett, E. Bernstein, G. Brassard, U. Vazirani, 'Strengths and weaknesses of quantum computing', SIAM J. Computing 26 (1997)",
+     "identifier": "arXiv:quant-ph/9701001",
+     "locator": "Abstract (o(2^{n/2}) impossibility relative to a random oracle)",
+     "supports": "Ω(√N) quantum query lower bound for search, used via the OR reduction for L_Q",
+     "status": "Cited by S1; abstract consulted only"
+    },
+    {
+     "id": "S3",
+     "reference": "M. Boyer, G. Brassard, P. Høyer, A. Tapp, 'Tight bounds on quantum searching', Fortschritte der Physik 46 (1998)",
+     "identifier": "arXiv:quant-ph/9605034",
+     "locator": "Abstract (search with an unknown number of solutions; lower bound within a factor ~2)",
+     "supports": "Exponential-search subroutine and its expected-iteration bound used in S1",
+     "status": "Cited by S1; abstract consulted only"
+    },
+    {
+     "id": "S4",
+     "reference": "L.K. Grover, 'A fast quantum mechanical algorithm for database search', STOC 1996",
+     "identifier": "arXiv:quant-ph/9605043",
+     "locator": null,
+     "supports": "Underlying amplitude-amplification primitive",
+     "status": "Seen as a citation only; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "Methodology paper (Sections II–III, Propositions 1–3, appendix on gate sets)",
+     "identifier": null,
+     "locator": "Propositions 1 and 2 as restated in the prompt",
+     "supports": "Interface ceiling and explicit-data lower bound",
+     "status": "Not attached; prompt restatement used"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation",
+     "reason": "S1 assumes a unit-cost probe of T and does not charge stages 1, 2(c) and 3",
+     "evidence_needed": "A declared QRAM or lookup-circuit construction with build and per-query gate costs, to fix the route's end-to-end type"
+    },
+    {
+     "field": "Entry width b",
+     "reason": "Not specified in S1",
+     "evidence_needed": "Declared b(N); if b ≫ log N, matching word-level read lower bounds against O(Nb/w)"
+    },
+    {
+     "field": "Classical lower-bound proof",
+     "reason": "S1 states Ω(N) without proof",
+     "evidence_needed": "A published randomized query lower bound for minimum finding (the own sensitivity derivation suffices for this record)"
+    },
+    {
+     "field": "Full text of S2 and S3",
+     "reason": "Only the abstracts were consulted",
+     "evidence_needed": "Theorem locators for the Ω(√N) search lower bound and the BBHT expected-iteration bound"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V02-1",
+   "field": "Input",
+   "change": "Make the table a preloaded coherent oracle (QRAM with unit or polylog per-query cost, preparation outside the per-instance account), which is the source's own model",
+   "expected_effect": "Proposition 3 no longer applies. The query-model bounds give S = Θ(√N), so the expected result is a polynomial (quadratic) query separation. The end-to-end result depends on the QRAM architecture assumption (a hardware/interface premise)."
+  },
+  {
+   "based_on": "V02-1",
+   "field": "Input",
+   "change": "Make the table implicit: T[j] = f(j) for a function computed by a polylog(N)-size circuit, with the classical side treating f as a black box",
+   "expected_effect": "Gate-level quantum cost O(√N·polylog N) against classical Θ(N) evaluations, so the quadratic advantage may survive end to end. The classical lower bound needs a black-box assumption, since the structure of f may admit faster classical methods."
+  },
+  {
+   "based_on": "V02-1",
+   "field": "Reliability",
+   "change": "δ = 1/2 exactly, as in Theorem 1 of S1 (single run)",
+   "expected_effect": "The Proposition 2 bound (1−2δ)N becomes trivial. Constant amplification restores it, with no change in growth."
+  },
+  {
+   "based_on": "V02-1",
+   "field": "Resource",
+   "change": "Physical elapsed time or depth with parallelism",
+   "expected_effect": "A classical parallel reduction has O(log N) depth with N processors, so a time comparison needs explicit parallelism and QRAM latency assumptions. Any advantage would likely vanish or reverse."
+  },
+  {
+   "based_on": "V02-1",
+   "field": "Workload",
+   "change": "M > 1 minimum queries on the same table (for example with varying thresholds or subranges), so the QRAM build is amortized",
+   "expected_effect": "The quantum build is charged once, but classical preprocessing (a sort or range-minimum structure in O(N) or O(N log N)) is amortized too. A classical-competition limit is expected."
+  }
+ ]
+}

@@ -1,0 +1,347 @@
+{
+ "written_assessment": "Z38-1 — Montanaro–Shao quantum OR-query algorithm for learning a hidden matching or cycle (Theorem 7, bounded-degree O(1)-colourable case with d = O(1); arXiv:2011.08611, TQC 2022, LIPIcs 232:1). This is an LLM assessment pending human review.\n\nVerdict: established advantage in the query model. The algorithm learns every edge of an unknown matching or cycle with m edges on n labeled vertices. The quantum side gets a coherent OR (edge-detecting) oracle; the classical side gets the same OR oracle and may be adaptive and randomized. Within this contract the quantum algorithm makes polynomially fewer oracle queries than any classical algorithm. Nothing comparable is established for end-to-end work, which stays undetermined.\n- Quantum upper bound: Theorem 7 of Montanaro and Shao gives U_Q = O(d² m^{3/4} √(log n) log m + √m log n) OR queries, with success probability at least 0.99. Setting d = O(1) (the source's own specialization for Hamiltonian cycles and matchings) gives O(m^{3/4} √(log n) log m + √m log n).\n- Classical lower bound: an information-theoretic counting argument (my own derivation) shows there are at least (n²/(2e²m))^m matchings with m edges, and at least (n/e)^m/(2m) m-cycles. Each classical query returns one bit, so any randomized classical algorithm succeeding with probability 1−δ needs L_C ≥ (1−δ)(m log₂ n − O(m)) − 1 queries. This is stronger than the Ω(m log(n/m)) the source quotes, and it holds for every classical procedure.\n- Classical upper bound: the deterministic adaptive algorithm of Angluin and Chen (JCSS 2008) uses O(m log n) queries when m is known. It is the best documented classical method for this contract. Together with L_C, the classical query complexity is Θ(m log n).\n\nThe contract is audit-restricted in three ways:\n- the problem size is N = n;\n- m is supplied to both sides (the quantum route sets its sampling density p = 1/(10√m) from m, and Angluin–Chen's O(m log n) also assumes m is known);\n- the instances are in the source's \"large m\" regime, m ≥ n^c for a fixed c > 0. This regime includes the worst case m = Θ(n).\n\nIn this regime the query ratio satisfies S ≥ L_C/U_Q = Ω(m^{1/4}/√(log n)). The Ω(√m) quantum lower bound cited from Ambainis and Montanaro (Montanaro–Shao Section 7; Ferber–Hardiman Remark 3) holds for every quantum algorithm, and the Angluin–Chen bound gives S ≤ U_C/L_Q = O(√m log n). Relative to the classical cost this gives g between 1/4 and 1/2, so the query-model speedup is polynomial, with degree k between 4/3 and 2. If m stays bounded, the separation disappears. The quadratic end of the range is reached (up to logarithms) by Ferber and Hardiman's Õ(√m) algorithm, a different route. The Zoo's \"nearly quadratic\" wording describes that route, not the Montanaro–Shao algorithm assessed here; that route is listed as a candidate variant.\n\nEnd to end, the verdict stays in the source's query model. The OR oracle hides the graph and its implementation is unspecified, so neither side's oracle calls can be priced on the reference machine. In addition:\n- Section 2 of the source uses Belovs' combinatorial group testing (CGT) algorithm, which the authors say is not necessarily time-efficient. Their time-efficient CGT (Theorem 19) uses O(√k log k log log k) queries, succeeds with probability 2/3, and takes Õ(n√k) time. Plugging it into Theorem 7 has not been analysed.\n- Both sides must write the m edges, so every procedure has an output floor L_out = Ω(m) word writes (Proposition 1). This already exceeds the quantum query bound Õ(m^{3/4}). The query count therefore does not control the quantum end-to-end cost, and S_E2E ≤ U_C^E2E/Ω(m).\n- If each classical query and its bookkeeping cost only polylog(n) operations — not established, since Angluin–Chen query sets may be large and each must be specified — this output floor would cap the end-to-end speedup at a polylogarithmic factor.\n\nThe deciding cost in the query model is the number of OR-oracle calls in the group-testing subroutines. The end-to-end account is missing the oracle implementation cost, the cost of specifying each subset per query, the gate cost of a time-efficient CGT replacement, and the success-amplification overhead. Each of these is recorded in missing_data.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z38-1",
+    "Algorithm": "Montanaro–Shao quantum OR-query graph-learning algorithm (Theorem 7, bounded-degree O(1)-colourable case, specialised to matchings and cycles), arXiv:2011.08611 / LIPIcs TQC 2022 1:1–1:22",
+    "Family": "Graph reconstruction with OR and parity queries (Quantum Algorithm Zoo entry; Zoo section label not verified)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Exact reconstruction of all edges of an unknown matching or cycle with m edges on n labeled vertices from OR (edge-detecting) queries",
+    "Input access": "Quantum: coherent OR oracle |S>|y> -> |S>|y XOR OR_G(S)>, with S encoded as an n-bit string (phase version also available). Classical: the same OR oracle queried adaptively. n and m known; graph promised to be a matching or a cycle (max degree d = O(1), O(1)-colourable). Oracle implementation not specified.",
+    "Output and accuracy": "Classical list of all m edges; exact learning (zero error on the output graph); success probability >= 0.99 for the quantum route; the classical comparator is deterministic",
+    "Quantum primitive / cost": "Random decomposition into k = O(sqrt(m) log n) independent vertex sets, followed by Belovs' quantum combinatorial group testing on neighbourhoods between sets; O(m^{3/4} sqrt(log n) log m + sqrt(m) log n) OR queries (Theorem 7 with d = O(1)); gate complexity not analysed",
+    "Classical comparator / cost": "Angluin–Chen deterministic adaptive algorithm: O(m log n) OR queries (m known). Every randomized classical algorithm needs at least (1−δ)(m log2 n − O(m)) − 1 queries (information-theoretic; own derivation, stronger than the source's Omega(m log(n/m))). So classical query complexity is Theta(m log n).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "OR-oracle query model; task-wide over all classical OR-query algorithms (information-theoretic lower bound); instances are matchings or cycles on n labeled vertices with m known and m >= n^c (fixed c > 0), worst case; failure probability fixed (<= 0.01 quantum). Query-model speedup S between Omega(m^{1/4}/sqrt(log n)) and O(sqrt(m) log n). End-to-end not determined.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The 'Polynomial (OR queries)' label survives as a query-model type for this route, with g in [1/4, 1/2] (degree between 4/3 and 2). The 'nearly quadratic' speedup the Zoo mentions belongs to the Ferber–Hardiman route, not to Montanaro–Shao. The Zoo's statement that the speedups are realizable with polynomial-size circuits and only logarithmic overhead is not supported as an end-to-end result: the oracle implementation is unspecified, the Section 2 algorithms use the not-necessarily time-efficient Belovs CGT, and the Omega(m) output floor exceeds the quantum query count.",
+    "Scientific cautions": "(1) m is used by the quantum route (p = 1/(10 sqrt m)) and by Angluin–Chen; with unknown m, Angluin–Chen's Las Vegas variant needs O(m log n + sqrt(m) log^2 n) queries (secondary source), and the quantum route needs an unanalysed doubling or estimation step. (2) For m = O(1) there is no growing separation. (3) The classical lower bound Omega(m log n) is my own counting derivation; the source states Omega(m log(n/m)). (4) The quantum lower bound Omega(sqrt m) is taken from the sources' citation of Ambainis–Montanaro (arXiv:1210.1148), which was not consulted directly. (5) The Omega(m) output-writing floor bounds every procedure's end-to-end cost; if per-query classical work were polylog(n), the end-to-end speedup would be at most polylogarithmic. (6) The parity-query 'Superpolynomial' label belongs to a different contract (candidate variant).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:2011.08611; doi:10.4230/LIPIcs.TQC.2022.1",
+    "Speedup ceiling": "Query model: S <= U_C/L_Q = O(m log n / sqrt m) = O(sqrt(m) log n) for every quantum OR-query algorithm (at most quadratic, g <= 1/2). End-to-end: S_E2E <= U_C^E2E/Omega(m) by the output floor; U_C^E2E is not determined.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "OR-oracle query complexity (worst case over the promised instances, bounded error)",
+    "Type evidence": "C_C = Theta(m log n) queries (L_C own derivation + Angluin–Chen U_C); U_Q = O(m^{3/4} log^{3/2} n) for m = n^{Theta(1)}; L_Q = Omega(sqrt m). Hence log S / log C_C lies asymptotically in [1/4, 1/2], so 0 < g < 1 and k = 1/(1−g) lies in [4/3, 2]. The exact g for this route is not determined because no matching lower bound for the route is known.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "N = n; m is supplied to both sides; instances restricted to the source's 'large m' regime m >= n^c (fixed c > 0, including m = Theta(n)); worst-case query count at constant failure probability."
+   },
+   "taxonomy": {
+    "task_family": "Learning / exact identification from oracle access",
+    "subfamily": "Hidden-graph reconstruction with OR (edge-detecting) queries under a sparsity promise (matchings, cycles)"
+   },
+   "nominal_claim": {
+    "statement": "Polynomial (OR queries), Superpolynomial (parity queries). For matchings and cycles with m edges, Montanaro–Shao's O~(m^{3/4}) quantum OR-query bound, improved by Ferber–Hardiman to O~(sqrt m), giving a nearly quadratic query speedup over randomized classical reconstruction; arbitrary graphs need Theta(n^2) OR queries both classically and quantumly.",
+    "source": "Quantum Algorithm Zoo entry 'Graph Reconstruction with OR and Parity Queries' (citing [571] Montanaro–Shao, [572] Ferber–Hardiman, [130] Rötteler, [146] Montanaro)",
+    "claimed_type": "Polynomial (OR queries); Superpolynomial (parity queries)",
+    "claimed_resource": "Queries"
+   },
+   "contract": {
+    "task": "Given OR-oracle access to an unknown simple undirected graph G on n labeled vertices, promised to be a matching or a cycle with m edges (m known), output E(G) exactly.",
+    "claim_under_test": "The quantum query complexity O(m^{3/4} sqrt(log n) log m + sqrt(m) log n) is polynomially smaller than the classical OR-query complexity for large m.",
+    "input": {
+     "classical": "Black-box OR oracle: on subset S of [n], returns 1 iff S contains both endpoints of some edge; adaptive, randomized queries allowed; n and m known.",
+     "quantum": "Coherent OR oracle on an n-qubit subset register plus an output qubit (bit-flip or phase form); n and m known."
+    },
+    "output": "Explicit classical list of the m edges (O(m log n) bits)",
+    "accuracy": "Exact (the output must equal E(G))",
+    "reliability": "Success probability >= 0.99 (quantum, Theorem 7); classical comparator deterministic; the lower bound is stated for any constant δ < 1/2",
+    "instances": {
+     "N": "n (number of labeled vertices)",
+     "family": "Matchings and cycles (d = O(1), O(1)-colourable) with m edges on n vertices",
+     "parameters_and_scaling": "m <= n/2 (matching) or m <= n (cycle); restricted to m >= n^c for fixed c > 0; d fixed (1 or 2); δ fixed; output length Theta(m) words; ε = 0 (exact)"
+    },
+    "workload": "M = 1: one graph learned once",
+    "resource": {
+     "measure": "Oracle queries (OR queries); end-to-end logical work assessed separately and not determined",
+     "statistic": "Worst case over admissible instances, bounded error"
+    },
+    "comparator": "Angluin–Chen deterministic adaptive O(m log n)-query algorithm (best documented upper bound) together with an information-theoretic lower bound valid for all classical algorithms",
+    "route": "Montanaro–Shao Theorem 7 (second part) with Belovs' query-optimal combinatorial group testing"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract, audit-restricted to m >= n^c with m known)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None required in the query model (case (i)/(iii) not triggered: no data-dependent construction; the oracle is supplied)",
+     "number_of_runs": "1 (deterministic)",
+     "cost_per_run": "O(m log n) OR queries [S5 via S2 §1.2 and S4 Thm 2.4]; non-query word-RAM work (forming query subsets, bookkeeping) not quantified in consulted sources; each query subset may need up to O(n/log n) words to specify — unknown",
+     "postprocessing": "Output the m edges: Theta(m) word writes (included in the run)",
+     "total": "Queries: Theta(m log n) (upper: source result S5; lower: own derivation, (1−δ)(m log2 n − O(m)) − 1). End-to-end: not determined (oracle implementation and per-query specification cost unspecified)."
+    },
+    "quantum": {
+     "construction": "Classical random decomposition of [n] into k = O(sqrt(m) log n) independent sets with density p = 1/(10 sqrt m) [S2 §2]: poly(n) classical work, not quantified. Per-call CGT circuits are generated by the controller (case (ii)), with sizes not analysed for Belovs' algorithm.",
+     "number_of_runs": "1 run with success >= 0.99; reaching failure probability δ needs O(log(1/δ)) repetitions plus majority vote (standard; not analysed in source)",
+     "cost_per_run": {
+      "preparation": "Superpositions over n-bit subset registers inside each CGT call; at least Omega(n) single-qubit gates per prepared subset register (own estimate); exact cost not analysed",
+      "primitive": "O(m^{3/4} sqrt(log n) log m + sqrt(m) log n) OR-oracle calls, charged as queries (oracle implementation unspecified) [S2 Thm 7]; non-oracle gates of Belovs' CGT not analysed (S2 states it is not necessarily time-efficient); time-efficient CGT alternative S2 Thm 19: O(sqrt(k) log k loglog k) queries, success 2/3, time O~(n sqrt k)",
+      "measurement": "Computational-basis readout of the CGT outputs (identified neighbour sets); cost included per CGT call"
+     },
+     "postprocessing": "Classical assembly of the edge list: Omega(m) word writes (output floor, Proposition 1)",
+     "total": "Queries: O(m^{3/4} sqrt(log n) log m + sqrt(m) log n) = O(m^{3/4} log^{3/2} n) for m = n^{Theta(1)}. End-to-end: >= Omega(m) (output floor) plus unpriced oracle calls and CGT gate cost; not determined."
+    },
+    "shared_dependencies": "The OR oracle is the same function on both sides; each oracle call is counted once, as a query. The output floor Omega(m) is common to both procedures and is not added to the query counts."
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial reduction in OR-query count for learning matchings/cycles",
+     "comparator": "All classical (randomized, adaptive) OR-query algorithms; best upper bound Angluin–Chen",
+     "L_C": "(1−δ)(m log2 n − O(m)) − 1 = Omega(m log n) queries, worst case, all classical procedures (own information-theoretic derivation; source states Omega(m log(n/m)))",
+     "U_C": "O(m log n) queries, deterministic (Angluin–Chen, S5, via S2 and S4)",
+     "L_Q": "Omega(sqrt m) queries for every quantum algorithm (Ambainis–Montanaro, S6, as cited in S2 §7 and S4 Remark 3)",
+     "U_Q": "O(m^{3/4} sqrt(log n) log m + sqrt(m) log n) queries, success >= 0.99 (S2 Thm 7)",
+     "inequality_for_S": "Omega(m^{1/4}/sqrt(log n)) <= L_C/U_Q <= S_query <= U_C/L_Q = O(sqrt(m) log n), for m = n^{Theta(1)}",
+     "propositions_used": [
+      "Evidence-to-claim matrix: L_C with U_Q (lower ratio), U_C with L_Q (ceiling)"
+     ],
+     "scope": "Task-wide in the OR-oracle query model (L_C valid for every classical procedure)",
+     "assumptions": "m known; m >= n^c; constant failure probability; oracle calls at unit query cost",
+     "verdict": "Established advantage",
+     "ceiling": "O(sqrt(m) log n) (at most quadratic) for any quantum OR-query algorithm",
+     "type": "Polynomial",
+     "g": "between 1/4 and 1/2 (asymptotically)",
+     "k": "between 4/3 and 2",
+     "justification": "The classical query cost is Theta(m log n), with the lower bound valid for all randomized algorithms. The quantum route's upper bound is O~(m^{3/4}). Their ratio diverges as m^{1/4} up to logarithms, which gives g >= 1/4. The universal quantum lower bound Omega(sqrt m) caps g at 1/2."
+    },
+    {
+     "claim": "Same improvement in end-to-end logical work on the reference machine",
+     "comparator": "Angluin–Chen with an implemented oracle",
+     "L_C": "Omega(m log n) (each query costs at least one operation)",
+     "U_C": null,
+     "L_Q": "Omega(m) word writes (output floor) and Omega(sqrt m) oracle calls, each of unknown cost",
+     "U_Q": null,
+     "inequality_for_S": "S_E2E <= U_C^E2E / Omega(m); U_C^E2E unknown",
+     "propositions_used": [
+      "Proposition 1 (output requirement)"
+     ],
+     "scope": "Evaluated route and comparator",
+     "assumptions": "Oracle implementation unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": "If classical per-query work were polylog(n), S_E2E = O(polylog n) (conditional; not established)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Neither side's oracle calls nor the gate cost of the quantum CGT are priced. The quantum route must still write Omega(m) output words, which exceeds its query count, so the query separation does not carry over to end-to-end cost without implementation data."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "OR-oracle calls (quantum processing, query model)",
+      "cost": "O(m^{3/4} sqrt(log n) log m + sqrt(m) log n) queries",
+      "S_j": "Omega(m^{1/4}/sqrt(log n)) vs C_C = Theta(m log n) queries"
+     },
+     {
+      "name": "Classical construction (random decomposition into independent sets)",
+      "cost": "poly(n), not quantified",
+      "S_j": null
+     },
+     {
+      "name": "Non-oracle gates of the CGT subroutines (preparation over n-qubit subset registers, Belovs' algorithm)",
+      "cost": "not analysed; time-efficient alternative O~(n sqrt k) per CGT call",
+      "S_j": null
+     },
+     {
+      "name": "Output extraction / edge-list writing",
+      "cost": "Omega(m) word writes",
+      "S_j": "<= U_C^E2E/Omega(m), undetermined"
+     }
+    ],
+    "dominant_component": "Query model: OR-oracle calls in the group-testing subroutines. End-to-end: undetermined (the output floor Omega(m) already exceeds the query count; oracle and CGT gate costs unknown).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Supported query-model advantage: no limiting mechanism assigned",
+     "End-to-end extension blocked by unpriced oracle implementation (interface) and CGT time-efficiency (quantum overhead); output-writing floor Omega(m) is shared by both procedures"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Graph Reconstruction with OR and Parity Queries'",
+     "identifier": "quantumalgorithmzoo.org",
+     "locator": "entry text as supplied in the input",
+     "result": "Nominal claim and speedup label",
+     "status": "Provided in input; not fetched"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Montanaro, C. Shao, Quantum algorithms for learning a hidden graph (and beyond), arXiv:2011.08611v2; TQC 2022, LIPIcs 232:1:1–1:22",
+     "identifier": "arXiv:2011.08611; doi:10.4230/LIPIcs.TQC.2022.1",
+     "locator": "Table 1; §1.2; §2 Lemmas 2–6, Theorem 7 and following paragraph; Theorem 10; §5 Theorems 1 and 19; §7 Outlook",
+     "result": "Quantum OR-query upper bound for d = O(1) graphs (matchings, cycles); classical bounds quoted (Omega(m log(n/m)), Angluin–Chen O(m log n)); Belovs CGT not necessarily time-efficient; Omega(sqrt m) quantum lower bound cited",
+     "status": "Consulted (arXiv abstract page, arXiv HTML full text via fetch, LIPIcs landing page)"
+    },
+    {
+     "id": "S3",
+     "reference": "A. Ferber, L. Hardiman, A quantum algorithm for learning a graph of bounded degree, arXiv:2402.18714v1 (2024)",
+     "identifier": "arXiv:2402.18714",
+     "locator": "Abstract; Theorems 1.2, 1.3; Theorem 2.4 (Angluin–Chen); Remark 3",
+     "result": "O~(sqrt m) quantum OR queries for matchings/cycles (success 1−o(n^{-3/2})); O~(d sqrt m) for max degree d; restates Angluin–Chen and the Omega(sqrt m) lower bound",
+     "status": "Consulted (abstract and HTML full text via fetch)"
+    },
+    {
+     "id": "S5",
+     "reference": "D. Angluin, J. Chen, Learning a hidden graph using O(log n) queries per edge, J. Comput. Syst. Sci. 74(4):546–556, 2008",
+     "identifier": "doi not verified; dblp journals/jcss/AngluinC08",
+     "locator": "Main theorem (as restated in S2 §1.2 and S3 Thm 2.4)",
+     "result": "Deterministic adaptive O(m log n) OR-query algorithm (m known)",
+     "status": "Not consulted directly; verified through S2, S3 and dblp search result"
+    },
+    {
+     "id": "S6",
+     "reference": "A. Ambainis, A. Montanaro, Quantum algorithms for search with wildcards and combinatorial group testing, QIC 14(5&6), 2014",
+     "identifier": "arXiv:1210.1148",
+     "locator": "as cited in S2 §7 and S3 Remark 3",
+     "result": "Omega(sqrt m) quantum OR-query lower bound for learning matchings/Hamiltonian cycles (via CGT lower bound)",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "A. Belovs, Quantum algorithms for learning symmetric juntas via the adversary bound, Comput. Complexity 24:255–293, 2015",
+     "identifier": "arXiv:1311.6777",
+     "locator": "as cited in S2 Theorem 1",
+     "result": "Theta(sqrt k) query CGT algorithm (not necessarily time-efficient)",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "Angluin–Chen Las Vegas variants (unknown m: O(m log n + sqrt(m) log^2 n))",
+     "identifier": "arXiv:1803.10639",
+     "locator": "search-result snippet",
+     "result": "Classical cost with unknown m",
+     "status": "Seen in search snippet only"
+    },
+    {
+     "id": "S9",
+     "reference": "M. Rötteler, Quantum algorithms to solve the hidden shift problem for quadratics and for functions of large Gowers norm, MFCS 2009",
+     "identifier": "arXiv:0911.4724",
+     "locator": "n/a",
+     "result": "Parity-model learning of quadratic polynomials (variant only)",
+     "status": "Provided in input; not consulted"
+    },
+    {
+     "id": "S10",
+     "reference": "A. Montanaro, The quantum query complexity of learning multilinear polynomials, IPL 112(11):438–442, 2012",
+     "identifier": "arXiv:1105.3310",
+     "locator": "n/a",
+     "result": "Theta(n) quantum queries for quadratic polynomials (parity variant only)",
+     "status": "Provided in input; not consulted"
+    },
+    {
+     "id": "D1",
+     "reference": "Own derivation",
+     "identifier": null,
+     "locator": "#matchings with m edges >= (n^2/(2e^2 m))^m >= (n/e^2)^m for 2m <= n; #m-cycles >= (n/e)^m/(2m); Fano: queries >= (1−δ) log2|family| − 1",
+     "result": "Classical L_C = Omega(m log n) for every randomized OR-query algorithm",
+     "status": "Own derivation from identified counting facts"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end oracle cost",
+     "reason": "The OR oracle hides the graph; no implementation is specified on either side",
+     "evidence_needed": "A concrete oracle implementation (e.g. graph supplied as data or as a circuit) with per-call cost for classical and coherent access"
+    },
+    {
+     "field": "Quantum non-query gate cost",
+     "reason": "Theorem 7 uses Belovs' CGT, which the source says is not necessarily time-efficient; substituting the time-efficient CGT (Thm 19, success 2/3, time O~(n sqrt k)) has not been analysed",
+     "evidence_needed": "Gate-complexity analysis of Theorem 7 with time-efficient CGT, including success amplification across the O(sqrt(m) log n) subroutine calls"
+    },
+    {
+     "field": "Classical non-query work",
+     "reason": "Angluin–Chen per-query subset specification and bookkeeping costs not extracted (paper not consulted directly)",
+     "evidence_needed": "Time complexity of Angluin–Chen on the word-RAM, including subset encoding per query"
+    },
+    {
+     "field": "Knowledge of m",
+     "reason": "Quantum route uses m to set p = 1/(10 sqrt m); source does not discuss unknown m",
+     "evidence_needed": "Analysis of the quantum route with unknown m (doubling or estimation overhead)"
+    },
+    {
+     "field": "Exact route lower bound",
+     "reason": "Only an upper bound is known for the Montanaro–Shao route, so g is known only to lie in [1/4, 1/2]",
+     "evidence_needed": "Tight analysis of the route's query count, or use of the Ferber–Hardiman route"
+    },
+    {
+     "field": "Quantum lower bound verification",
+     "reason": "Ambainis–Montanaro Omega(sqrt m) not consulted directly",
+     "evidence_needed": "Locator in arXiv:1210.1148 and the reduction from CGT to matching/cycle learning"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z38-1",
+   "field": "Route",
+   "change": "Replace the Montanaro–Shao route with Ferber–Hardiman's O~(sqrt m) algorithm (arXiv:2402.18714, Thm 1.2; success 1−o(n^{-3/2})) or O~(d sqrt m) for max degree d (Thm 1.3)",
+   "expected_effect": "Quantum query upper bound matches the Omega(sqrt m) lower bound up to logs; the query-model g would approach 1/2 (nearly quadratic, as the Zoo states); end-to-end still unpriced"
+  },
+  {
+   "based_on": "Z38-1",
+   "field": "Input",
+   "change": "Parity-query oracle instead of OR, graphs of constant maximum degree (Montanaro–Shao §4, Lemma 16: Av mod 2 from two queries; O(d log m)-type bounds) against classical Omega(nd log(n/d))",
+   "expected_effect": "Polylogarithmic quantum queries against Omega(n log n) classical queries: g_query = 1 (superpolynomial query separation, the Zoo's parity label); end-to-end still requires an oracle implementation and Omega(m) output writes"
+  },
+  {
+   "based_on": "Z38-1",
+   "field": "Input",
+   "change": "Parity oracle with arbitrary graphs: Theta(n) quantum queries via learning quadratic polynomials (Rötteler arXiv:0911.4724; Montanaro arXiv:1105.3310) vs Theta(n^2) classical",
+   "expected_effect": "Quadratic query separation; the output can be Theta(n^2) edges, so an output floor caps the end-to-end speedup"
+  },
+  {
+   "based_on": "Z38-1",
+   "field": "Instances",
+   "change": "Arbitrary graphs (no promise) under OR queries",
+   "expected_effect": "Theta(n^2) queries both classically and quantumly (Montanaro–Shao Thm 10): bounded query ratio, so no advantage"
+  },
+  {
+   "based_on": "Z38-1",
+   "field": "Instances",
+   "change": "m unknown to both sides",
+   "expected_effect": "Classical Las Vegas O(m log n + sqrt(m) log^2 n) (arXiv:1803.10639); the quantum route needs an unanalysed doubling or estimation overhead, which may change log factors"
+  },
+  {
+   "based_on": "Z38-1",
+   "field": "Input",
+   "change": "Graph supplied explicitly in classical memory (adjacency matrix or list) instead of an oracle",
+   "expected_effect": "Reading the input becomes a shared bottleneck (Propositions 2/3) and the output needs Omega(m) writes, so a bounded or polylogarithmic ceiling is expected"
+  },
+  {
+   "based_on": "Z38-1",
+   "field": "Resource",
+   "change": "End-to-end logical work with a specified unit-cost (polylog) oracle implementation, e.g. the graph given by an efficient membership circuit",
+   "expected_effect": "The Omega(m) output floor exceeds the O~(m^{3/4}) quantum queries; if classical per-query work is polylog(n), S_E2E = O(polylog n)"
+  },
+  {
+   "based_on": "Z38-1",
+   "field": "Route",
+   "change": "Use the time-efficient CGT (Montanaro–Shao Thm 19) inside Theorem 7 to obtain a gate-count bound",
+   "expected_effect": "Adds log factors to the queries plus O~(n sqrt k) time per CGT call; may erode or remove the gate-level separation against Angluin–Chen's work"
+  },
+  {
+   "based_on": "Z38-1",
+   "field": "Comparator",
+   "change": "Improved classical algorithm with m log n + 10m + 3n OR queries (Chang–Fu line; seen in a search snippet only)",
+   "expected_effect": "Constant-factor improvement; query-model type unchanged"
+  },
+  {
+   "based_on": "Z38-1",
+   "field": "Input",
+   "change": "Copies of the graph state |G> instead of oracle queries (Montanaro–Shao §3, Thms 12–15)",
+   "expected_effect": "Different access resource with O(d log m) copies; needs a matched classical interface and copy-based lower bounds"
+  }
+ ]
+}

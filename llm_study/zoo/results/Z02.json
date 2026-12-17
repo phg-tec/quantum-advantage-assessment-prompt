@@ -1,0 +1,395 @@
+{
+ "written_assessment": "Record Z02-1: Shor's quantum discrete-logarithm algorithm over Z_p^* (Shor 1997, Section 6). LLM assessment pending human review.\n\nVerdict: Advantage under a named hypothesis, with a hypothesis-qualified Superpolynomial type. The task is the source contract of Shor 1997 [S1, Sec. 6]. Given a prime p, a generator g of Z_p^* and an element x, all written explicitly as n-bit integers (n = ⌈log2 p⌉), the algorithm must output the exact integer r with 0 ≤ r < p−1 and g^r ≡ x (mod p), with constant success probability. The comparator is the best documented classical method for prime fields: the number field sieve for discrete logarithms, in Gordon's adaptation as cited by Shor [S1, Sec. 6; S3] and with Schirokauer's constant [S2]. The resource is end-to-end logical work on the reference machine (word-RAM plus coprocessor), counted as expected work on the worst-case input.\n\nOn the quantum side, the classical controller reads the O(n) input bits. It precomputes g^{2^i} and x^{−2^i} mod p and generates a modular-exponentiation circuit of poly(n) size. This construction is instance-dependent but falls under case (ii), so it is absorbed. Each run prepares two registers of about log2 q qubits, where q is a power of 2 with p < q < 2p. It then applies two modular exponentiations, costing O(n^3) gates with longhand multiplication or O(n^2 log n log log n) with Schönhage–Strassen [S1, Sec. 3], and two quantum Fourier transforms of O(n^2) gates. Measurement costs O(n). Shor proves that a run yields a \"good\" outcome with probability at least 1/480. About 480t runs, with t a constant, yield enough good c′ values to recover r by classical rounding, modular division and Chinese remaindering over small prime powers [S1, Sec. 6]. Classical verification of g^r ≡ x makes the procedure Las Vegas.\n\nU_Q is therefore poly(n): O(n^3) logical gates plus poly(n) classical word operations, with an expected O(1) number of runs. The Fourier-transformed registers are O(n) qubits wide, which is polylog(C_C) wide (see the classical cost below), so the gate-set and topology proposition adds at most polylogarithmic factors. The construction cost and the modular-exponentiation primitive dominate. There is no oracle in this contract: input reaches the coprocessor only through gates issued by the controller. A query-model type is therefore not defined for record 1. Black-box group separations are a separate contract.\n\nThe classical side has the following documented costs:\n- The best-known method is the number field sieve. Its running time, L_p[1/3, (64/9)^{1/3}+o(1)] = exp((1.923+o(1)) n^{1/3}(ln n)^{2/3}) [S2], is a heuristic upper estimate, not a proven bound.\n- The reported rigorous upper bound is subexponential, L_p[1/2, √2+o(1)] [S4]. Only the bibliographic record of S4 was verified, not the theorem itself.\n- The only valid classical lower bound is the trivial input bound. Every bit of x is common-witness sensitive, because the map from r to x is a bijection. Proposition 2 therefore gives Ω(n/log n) word reads.\n\nNeither a classical lower bound for the whole class nor a published lower bound on the cost of the NFS itself exists. A heuristic running time cannot serve as L_bk. As a result, neither an Established nor a best-known certificate is available, and two upper bounds alone would be Indeterminate. The favorable comparison holds under a standard complexity and cryptographic hypothesis (kind (a)): that the discrete logarithm problem in Z_p^* (worst case over primes p) has no classical algorithm running in polynomial, or quasi-polynomial, time in n. Under that premise, C_C is superpolynomial while C_Q = poly(n), which gives the Superpolynomial claim type with g = 1 in the limsup sense. If the heuristic NFS cost is taken as indicative, C_Q = (log C_C)^{O(1)}.\n\nBoth certified type fields remain Not determined. The interface ceiling U_C/max{L_in, L_out} is at most exp(O(n^{1/3}(log n)^{2/3})) heuristically, or exp(O(√(n log n))) using the rigorous bound. Because the interface floors are only Ω(n/log n), this ceiling does not exclude a superpolynomial separation. The limiting-mechanism label is None. The dominant quantum component is the modular-exponentiation primitive, at about n^3 gates (route-specific). No interface bottleneck applies: input and output are O(n) bits on both sides.\n\nComparison with the Quantum Algorithm Zoo claim:\n- The \"poly(n) time\" quantum cost survives end to end in logical work [S1].\n- The \"Superpolynomial\" label survives only as a hypothesis-qualified type. It rests on a classical baseline that is heuristic and has no lower bound.\n- The Zoo states the problem for a general n-bit modulus N with base a under a promise. Shor's analysed contract uses a prime p and a generator g. The composite-modulus, non-generator version is a different instance family and is listed as a candidate variant.\n- Physical time, error correction and concrete crossover sizes are not assessed. The available resource estimates [S5, S6] concern the elliptic-curve variant and stop at logical gate and qubit counts.\n\nSeveral related contracts are listed as candidate variants without verdicts:\n- elliptic-curve groups [S5, S6, S9], where the best known classical method is generic, O(√p);\n- generic or black-box groups, where Shoup's Ω(√p) lower bound for generic algorithms could support a task-wide query-model separation;\n- semigroups [S7, S10];\n- short discrete logarithms [S8];\n- smooth p−1 (Pohlig–Hellman);\n- amortized multi-target workloads.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z02-1",
+    "Algorithm": "Shor's quantum algorithm for discrete logarithms modulo a prime (Shor, SIAM J. Comput. 26(5):1484-1509, 1997; arXiv:quant-ph/9508027, Section 6)",
+    "Family": "Discrete-log (Quantum Algorithm Zoo, Algebraic and number theoretic algorithms)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an n-bit prime p, a generator g of Z_p^* and an element x in Z_p^*, output the integer r, 0 <= r < p-1, with g^r = x (mod p).",
+    "Input access": "Explicit classical integers p, g, x (3n bits, O(n/log n) words) in the word-RAM memory. The quantum coprocessor receives them only through controller-issued gates (classically precomputed constants g^{2^i}, x^{-2^i} mod p compiled into a modular-exponentiation circuit). No oracle.",
+    "Output and accuracy": "Exact classical integer r (n bits). Exact answer, verifiable classically by checking g^r = x mod p. Constant success probability per batch of runs, amplifiable to 1-delta (Las Vegas with verification).",
+    "Quantum primitive / cost": "Per run: Hadamards on two registers of about log2 q qubits (p < q < 2p, q a power of 2); two modular exponentiations (O(n^3) gates longhand, O(n^2 log n log log n) with Schönhage–Strassen); two QFTs mod q (O(n^2) gates); O(n) measurements. Probability of a good outcome per run >= 1/480; about 480t runs with t constant. Classical post-processing poly(n). Total U_Q = O(n^3) logical gates plus poly(n) word operations, expected over the algorithm's randomness on the worst-case input.",
+    "Classical comparator / cost": "Best known: number-field-sieve discrete logarithm (Gordon 1993 as cited by Shor; constant improved by Schirokauer), heuristic L_p[1/3,(64/9)^{1/3}+o(1)] = exp((1.923+o(1)) n^{1/3}(ln n)^{2/3}). Rigorous upper bound reported: L_p[1/2, sqrt2+o(1)] (Pomerance 1987; theorem not verified). Classical lower bound: only the trivial Omega(n/log n) input reads.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the reference word-RAM plus coprocessor; worst case over primes p and generators g, expected cost. Comparison against the best documented classical method (NFS discrete log), whose cost is heuristic. The favorable comparison holds under premise (a): the classical worst-case hardness of discrete logarithms in Z_p^* (no polynomial- or quasi-polynomial-time classical algorithm). Superpolynomial type in the limsup sense, g = 1 under the premise. No query model applies, because the input is explicit.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's poly(n) quantum time survives as end-to-end logical work. The 'Superpolynomial' label survives only under a named hypothesis: the classical baseline (NFS) is a heuristic upper estimate with no proven lower bound, either for the class or for the algorithm. The Zoo states the task for a general n-bit modulus N and base a under a promise, while Shor's analysed contract is a prime modulus with a generator. Physical time is not supported by the sources.",
+    "Scientific cautions": "(1) The NFS running time is heuristic: it rests on smoothness-distribution assumptions, so it supplies neither L_bk nor a rigorous U_C. (2) For special prime families classical cost can be much lower: Pohlig–Hellman is polynomial when p-1 is smooth, and the special NFS gives L[1/3,(32/9)^{1/3}]. The hypothesis concerns worst-case p. (3) The NFS has a target-independent precomputation per p, with a cheaper per-target descent; for M = 1 the full cost is charged. (4) The composite-modulus version is at least as hard as factoring by a classical reduction (Bach 1984; not consulted). Not used for the premise. (5) Logical work only: fault-tolerant overheads and physical time are not assessed, and resource estimates in the sources concern elliptic curves. (6) The number of runs is a constant (480t) by Shor's analysis, but t is not given explicitly. (7) Exact QFT rotations require synthesis in a finite gate set. Polylog overhead applies under the appendix proposition (width O(n) = polylog C_C), so the type is unchanged.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "S_E2E <= U_C / max{L_in, L_out}, with L_in = Omega(n/log n) words (Proposition 2; each bit of x is common-witness sensitive) and L_out = Omega(n/log n) word writes. This gives S <= exp(O(sqrt(n log n))) with the rigorous L[1/2] bound (reported), or exp((1.923+o(1)) n^{1/3}(ln n)^{2/3}) heuristically. This ceiling does not exclude a superpolynomial speedup. Route-specific: S <= U_C / Omega(n^2) for Shor's route.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (classical word operations plus logical gates and measurements on O(1) qubits) on the reference machine; expected cost on the worst-case input.",
+    "Type evidence": "U_Q = O(n^3) gates (Shor 1997, Secs. 3, 6). C_C is superpolynomial in n only under the hardness premise; the heuristic NFS cost is exp(Theta(n^{1/3}(log n)^{2/3})). Then log S / log C_C -> 1, so g = 1 and k is undefined (superpolynomial), hypothesis-qualified (limsup convention). No classical lower bound beyond Omega(n/log n), so no certified type. Query-model type is undefined because the contract has no oracle.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None (the source's prime-modulus, generator contract is used; the Zoo's composite-modulus phrasing is listed as a candidate variant)."
+   },
+   "taxonomy": {
+    "task_family": "Algebraic and number-theoretic problems (abelian hidden subgroup / period finding)",
+    "subfamily": "Discrete logarithm in the multiplicative group of a prime field, exact classical output"
+   },
+   "nominal_claim": {
+    "statement": "Given n-bit a, b, N with b = a^s mod N, find s. Shor shows poly(n) quantum time; the fastest known classical algorithm requires time superpolynomial in n.",
+    "source": "Quantum Algorithm Zoo, entry 'Discrete-log', citing Shor [82]",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Time (poly(n) quantum vs superpolynomial best-known classical)"
+   },
+   "contract": {
+    "task": "Compute the discrete logarithm r of x to base g modulo prime p, where g generates Z_p^*.",
+    "claim_under_test": "The quantum end-to-end logical work is poly(n), while the best documented classical method requires time superpolynomial in n (superpolynomial speedup).",
+    "input": {
+     "classical": "p, g, x as explicit n-bit integers in RAM (O(n/log n) words of Theta(log n) bits).",
+     "quantum": "The same explicit integers. The controller precomputes classical constants and issues a modular-exponentiation circuit for g^a x^{-b} mod p. No oracle and no QRAM."
+    },
+    "output": "Exact integer r in [0, p-2], written as n bits in classical memory.",
+    "accuracy": "Exact (zero error, checked by classical verification).",
+    "reliability": "Success probability >= 2/3 (any constant). Shor gives >= 1/480 good outcomes per run and constant expected runs; amplification by repetition plus verification costs O(log 1/delta) batches.",
+    "instances": {
+     "N": "Declared size n = ceil(log2 p) bits (the Zoo's N is the modulus, not the size).",
+     "family": "All primes p, generators g, elements x of Z_p^* (worst case).",
+     "parameters_and_scaling": "n grows; epsilon = 0 (exact); delta fixed constant; q = 2^l with p < q < 2p, so register widths are O(n); output length n bits; M = 1."
+    },
+    "workload": "M = 1: a single (p, g, x) instance; NFS precomputation for p is charged in full.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (word operations plus logical gates and measurements)",
+     "statistic": "Expected cost (over internal randomness) on the worst-case input"
+    },
+    "comparator": "Number field sieve for discrete logarithms in F_p (Gordon 1993; Schirokauer constant (64/9)^{1/3}), heuristic. Also the rigorous L[1/2] subexponential algorithm (Pomerance 1987) as rigorous U_C. Generic methods (Pollard rho, baby-step giant-step, O(sqrt p)) are dominated.",
+    "route": "Shor 1997 Section 6: two registers mod q, modular exponentiation, two QFTs, measurement, classical recovery of r by rounding, modular division and CRT over small prime powers; longhand or Schönhage–Strassen arithmetic."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "NFS polynomial selection and factor-base setup, included in the total; case (iii): data-dependent, from p",
+      "unit": "word operations",
+      "conditions": "per p",
+      "evidence": "S2 (heuristic)"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (Las Vegas; the answer is verified)",
+      "unit": "runs",
+      "conditions": "heuristic algorithm",
+      "evidence": "S2"
+     },
+     "cost_per_run": {
+      "expression": "L_p[1/3,(64/9)^{1/3}+o(1)] heuristic (sieving, linear algebra mod prime-power factors of p-1, descent for x)",
+      "unit": "word operations",
+      "conditions": "heuristic smoothness assumptions; worst-case p",
+      "evidence": "S2, S3 (cited by S1 Sec. 6)"
+     },
+     "postprocessing": {
+      "expression": "CRT combination over the factors of p-1: poly(n), absorbed",
+      "unit": "word operations",
+      "conditions": null,
+      "evidence": "S2"
+     },
+     "total": {
+      "expression": "Heuristic: exp((1.923+o(1)) n^{1/3}(ln n)^{2/3}). Rigorous upper bound reported: exp((sqrt2+o(1)) sqrt(n ln2 · ln n)) (L_p[1/2, sqrt2]). Lower bound: Omega(n/log n).",
+      "unit": "word operations",
+      "conditions": "the heuristic total is not a proven bound; the rigorous bound is unverified at theorem level",
+      "evidence": "S2, S4"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Classical precomputation of g^{2^i}, x^{-2^i} mod p for i < l+1: O(n) modular multiplications, poly(n). Instance-dependent generation of a poly(n)-gate circuit: case (ii), O(G polylog G) with G = O(n^3), absorbed. Instance-independent arithmetic and QFT templates: case (i).",
+      "unit": "word operations",
+      "conditions": "no arbitrary-unitary synthesis; Solovay–Kitaev or approximate QFT gives polylog overhead",
+      "evidence": "S1 Sec. 3, own derivation"
+     },
+     "number_of_runs": {
+      "expression": "Expected O(1): about 480t runs with t constant to collect t good c' values; times O(log 1/delta) for reliability 1-delta",
+      "unit": "runs",
+      "conditions": "Shor's probability >= 1/480 of a good outcome per run",
+      "evidence": "S1 Sec. 6"
+     },
+     "cost_per_run": {
+      "preparation": "Initialize O(n) qubits; Hadamards on two l-qubit registers (l = log2 q, about n+1): O(n) gates. The input enters as classical constants of the circuit, with no oracle charges.",
+      "primitive": "Two controlled modular exponentiations: O(n^3) gates longhand or O(n^2 log n log log n) with Schönhage–Strassen. Two QFTs mod 2^l: O(n^2) exact, O(n log n) approximate.",
+      "measurement": "Measure about 2l qubits: O(n) measurements; the controller records (c, d).",
+      "total_per_run": "O(n^3) logical gates (or O(n^2 log n log log n))",
+      "charging": "No oracle; all input-dependent operations are charged at gate level.",
+      "evidence": "S1 Secs. 3, 6"
+     },
+     "postprocessing": {
+      "expression": "Round d/q to multiples of 1/(p-1), compute c', modular inversion and CRT over small prime powers (<= 18 trials per small prime), verify g^r = x: poly(n), e.g. O(n^3) bit operations",
+      "unit": "word operations",
+      "conditions": null,
+      "evidence": "S1 Sec. 6"
+     },
+     "total": {
+      "expression": "U_Q = O(n^3) logical gates plus poly(n) word operations (expected; worst-case input). L_Q >= Omega(n/log n) (input reads; Proposition 2).",
+      "unit": "logical operations",
+      "conditions": "fixed delta; logical level, no error correction",
+      "evidence": "S1; own derivation of the totals from S1's stated costs"
+     },
+     "shared_dependencies": "Reading p, g, x (O(n/log n) words) is counted once in each account. The classical precomputation of the circuit constants is charged to quantum construction only, not again in prim. Verification is counted once in postprocessing."
+    }
+   },
+   "comparisons": [
+    {
+     "resource": "End-to-end logical work",
+     "claim": "Superpolynomial speedup over the best-known classical method",
+     "comparator": "NFS discrete log (heuristic L_p[1/3,1.923]); rigorous L_p[1/2,sqrt2] upper bound",
+     "L_C": "Omega(n/log n) word reads (Proposition 2; trivial)",
+     "U_C": "L_p[1/2, sqrt2+o(1)] rigorous (reported, S4); L_p[1/3,(64/9)^{1/3}+o(1)] heuristic (S2)",
+     "L_Q": "Omega(n/log n) (input interface, Proposition 2); for Shor's route Omega(n^2)",
+     "U_Q": "O(n^3) gates plus poly(n) classical, expected",
+     "inequality_for_S": "Omega(1) <= S_E2E <= U_C / Omega(n/log n). No diverging lower ratio is certified, since L_C/U_Q -> 0.",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling)",
+      "Proposition 2 (explicit data, common-witness sensitivity of the bits of x)",
+      "Appendix gate-set/topology proposition"
+     ],
+     "scope": "All primes p, worst case; best-known classical comparator only under a hardness premise",
+     "assumptions": [
+      "Premise (a): classical worst-case discrete log in Z_p^* is not solvable in polynomial or quasi-polynomial time in n",
+      "Logical-level costs; no physical-time conversion"
+     ],
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "Subexponential exp(O(sqrt(n log n))) rigorous; does not exclude a superpolynomial speedup",
+     "type": "Superpolynomial (hypothesis-qualified); certified end-to-end type Not determined",
+     "g": "1 under the premise (limsup); not certified",
+     "k": null,
+     "justification": "Shor proves U_Q = poly(n) end to end in logical work. Only upper guarantees exist on the classical side: the heuristic NFS and the rigorous L[1/2] algorithm. No lower bound for the whole class or for the NFS itself exists, so neither an Established nor a best-known certificate is available. The superpolynomial gap follows from the standard discrete-log hardness premise."
+    },
+    {
+     "resource": "Query complexity",
+     "claim": "Not applicable to the source contract (explicit input, no oracle)",
+     "comparator": null,
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": null,
+     "propositions_used": [],
+     "scope": "Black-box/generic-group contracts are listed as candidate variants",
+     "assumptions": [],
+     "verdict": "Not assessed",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The input is explicit. No designated oracle exists, so query complexity is not a resource of this contract."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (classical precomputation and circuit generation)",
+      "cost": "poly(n), O(G polylog G) with G = O(n^3)",
+      "S_j": "superpolynomial under the premise"
+     },
+     {
+      "name": "Loading/preparation",
+      "cost": "O(n) gates per run",
+      "S_j": "superpolynomial under the premise"
+     },
+     {
+      "name": "Quantum processing (modular exponentiation plus QFT)",
+      "cost": "O(n^3) gates per run, O(1) runs",
+      "S_j": "C_C / n^3: superpolynomial under the premise (heuristic exp(1.923 n^{1/3}(ln n)^{2/3}) / n^3)"
+     },
+     {
+      "name": "Extraction (measurement)",
+      "cost": "O(n) per run",
+      "S_j": "superpolynomial under the premise"
+     },
+     {
+      "name": "Classical post-processing",
+      "cost": "poly(n)",
+      "S_j": "superpolynomial under the premise"
+     }
+    ],
+    "dominant_component": "Quantum processing (modular exponentiation, O(n^3) gates longhand), compared with the heuristic classical cost exp((1.923+o(1)) n^{1/3}(ln n)^{2/3})",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting. The supported advantage rests on a hardness premise. The interface (O(n) bits in and out) is not a bottleneck. Quantum overhead (fault tolerance, physical time) is unassessed."
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "P. W. Shor, Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer, SIAM J. Comput. 26(5):1484-1509, 1997",
+     "identifier": "doi:10.1137/S0097539795293172; arXiv:quant-ph/9508027",
+     "locator": "Sec. 3 (modular exponentiation O(l^2 log l log log l) or O(l^3)); Sec. 6 (problem statement; p < q < 2p; good outcome with probability >= 1/480; 480t experiments; recovery of r; Gordon's NFS as the fastest classical method, exp(O((log p)^{1/3}(log log p)^{2/3})))",
+     "supports": "Quantum route, U_Q, number of runs, nominal classical baseline",
+     "status": "Provided and consulted (arXiv abstract and ar5iv full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "O. Schirokauer, number field sieve for discrete logarithms in prime fields (Phil. Trans. R. Soc. 1993; Using number fields to compute logarithms in finite fields, Math. Comp. 69 (2000)), heuristic L_p[1/3,(64/9)^{1/3}]",
+     "identifier": "Math. Comp. 69 (2000) 1267-1283 (identifier as seen in search results)",
+     "locator": "Restated in Semaev/AMS Math. Comp. 2002 abstract and Joux–Lercier–Smart–Vercauteren CRYPTO 2006",
+     "supports": "Best-known classical heuristic cost",
+     "status": "Not provided; consulted only via search-result snippets of secondary sources; primary text not read"
+    },
+    {
+     "id": "S3",
+     "reference": "D. M. Gordon, Discrete logarithms in GF(p) using the number field sieve, SIAM J. Discrete Math. 6(1), 1993",
+     "identifier": null,
+     "locator": "Cited in S1 Sec. 6",
+     "supports": "Classical comparator named by Shor",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "S4",
+     "reference": "C. Pomerance, Fast, rigorous factorization and discrete logarithm algorithms, in Discrete Algorithms and Complexity (D. S. Johnson et al., eds.), Academic Press, 1987, pp. 119-143",
+     "identifier": "MR 88m:11109",
+     "locator": "Bibliographic record only (cr.yp.to BibTeX); rigorous L[1/2, sqrt2] bound reported via secondary sources",
+     "supports": "Rigorous classical U_C (unverified at theorem level)",
+     "status": "Not provided; bibliographic record consulted only"
+    },
+    {
+     "id": "S5",
+     "reference": "M. Roetteler, M. Naehrig, K. M. Svore, K. Lauter, Quantum resource estimates for computing elliptic curve discrete logarithms, ASIACRYPT 2017",
+     "identifier": "arXiv:1706.06752",
+     "locator": "Abstract: at most 9n+2ceil(log2 n)+10 qubits, at most 448 n^3 log2 n + 4090 n^3 Toffoli gates",
+     "supports": "Elliptic-curve variant logical costs (candidate variant)",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "J. Proos, C. Zalka, Shor's discrete logarithm quantum algorithm for elliptic curves, QIC 3(4):317-344, 2003",
+     "identifier": "arXiv:quant-ph/0301141",
+     "locator": "Abstract: about 1000 qubits for 160-bit ECC vs about 2000 for 1024-bit RSA",
+     "supports": "Elliptic-curve variant (candidate)",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "A. M. Childs, G. Ivanyos, Quantum computation of discrete logarithms in semigroups, J. Math. Cryptol. 8(4):405-416, 2014",
+     "identifier": "arXiv:1310.6238",
+     "locator": "Abstract",
+     "supports": "Semigroup extension (candidate)",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "M. Ekerå, On post-processing in the quantum algorithm for computing short discrete logarithms, Des. Codes Cryptogr. 88(11):2313-2335, 2020",
+     "identifier": "IACR ePrint 2017/1122",
+     "locator": "Abstract",
+     "supports": "Short-DL route optimization (candidate)",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "D. Boneh, R. J. Lipton, Quantum cryptanalysis of hidden linear functions, CRYPTO '95, LNCS, pp. 424-437",
+     "identifier": "doi:10.1007/3-540-44750-4_34",
+     "locator": null,
+     "supports": "Generalization to abelian groups / elliptic curves",
+     "status": "Provided; seen cited only"
+    },
+    {
+     "id": "S10",
+     "reference": "M. Banin, B. Tsaban, A reduction of semigroup DLP to classic DLP, Des. Codes Cryptogr. 81:75-82, 2016",
+     "identifier": "arXiv:1310.7903",
+     "locator": null,
+     "supports": "Semigroup extension",
+     "status": "Provided; seen cited only"
+    },
+    {
+     "id": "S11",
+     "reference": "Quantum Algorithm Zoo, entry 'Discrete-log'",
+     "identifier": "https://quantumalgorithmzoo.org",
+     "locator": "Entry 'Discrete-log' (text supplied in input)",
+     "supports": "Nominal claim",
+     "status": "Provided as text in input"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound / L_bk",
+     "reason": "No proven lower bound for classical discrete log in Z_p^*, either for the whole class or for the NFS algorithm itself; the NFS cost is heuristic.",
+     "evidence_needed": "An unconditional classical lower bound, or a rigorous tight analysis of the best-known algorithm."
+    },
+    {
+     "field": "Rigorous classical upper bound locator",
+     "reason": "Pomerance 1987 theorem not read; only the bibliographic record was verified.",
+     "evidence_needed": "Theorem statement and locator for rigorous L_p[1/2, sqrt2] discrete log in prime fields."
+    },
+    {
+     "field": "Constant t in Shor's repetition count",
+     "reason": "S1 Sec. 6 gives 480t runs with t constant but no explicit value.",
+     "evidence_needed": "An explicit success-probability analysis (e.g., Ekerå's analyses) to fix finite-size constants."
+    },
+    {
+     "field": "Physical time / fault-tolerant overhead",
+     "reason": "Not assessed; no physical-time model in the contract.",
+     "evidence_needed": "Error-correction overhead, gate durations and parallelism assumptions for prime-field discrete log."
+    },
+    {
+     "field": "Finite-size crossover",
+     "reason": "Classical NFS constants and o(1) terms, and quantum constants, are not available as matched quantitative costs.",
+     "evidence_needed": "Concrete NFS-DL cost models and quantum logical gate counts for prime-field discrete log."
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z02-1",
+   "field": "Instances",
+   "change": "The Zoo's phrasing: composite n-bit modulus N, base a not necessarily a generator, promise b = a^s mod N.",
+   "expected_effect": "Quantum cost stays poly(n), with order finding plus discrete log. Classical cost is at least that of factoring N (Bach 1984 reduction, not consulted). The comparison would rest on the factoring hypothesis together with the prime-field DL hypothesis."
+  },
+  {
+   "based_on": "Z02-1",
+   "field": "Instances",
+   "change": "Elliptic-curve groups over n-bit prime fields (Proos–Zalka; Roetteler et al.; Boneh–Lipton).",
+   "expected_effect": "Quantum cost is O(n^3 log n) Toffoli gates and about 9n qubits (S5). The best known classical method is generic Pollard rho, O(2^{n/2}) group operations. The gap is exponential in n, still conditional on hardness for explicit curves."
+  },
+  {
+   "based_on": "Z02-1",
+   "field": "Input",
+   "change": "Generic/black-box group oracle (group operations and encodings via oracle) instead of explicit integers.",
+   "expected_effect": "Shoup's Omega(sqrt p) generic-algorithm lower bound (Shoup, EUROCRYPT 1997; not consulted) against poly(n) quantum queries could support a task-wide query-model separation (g_queries = 1). Black-box groups with unique encodings would need care."
+  },
+  {
+   "based_on": "Z02-1",
+   "field": "Instances",
+   "change": "Primes with smooth p-1 (e.g., p-1 with only polylog-size prime factors).",
+   "expected_effect": "Pohlig–Hellman gives a classical poly(n) cost, so the speedup becomes bounded or polynomial at most."
+  },
+  {
+   "based_on": "Z02-1",
+   "field": "Instances",
+   "change": "Short discrete logarithms (r much smaller than p), with Ekerå–Håstad's algorithm and Ekerå's post-processing (S8).",
+   "expected_effect": "Quantum register sizes and runs decrease. The classical comparator for short exponents (Pollard kangaroo, O(sqrt r)) changes the best-known baseline."
+  },
+  {
+   "based_on": "Z02-1",
+   "field": "Workload",
+   "change": "Many targets x for a fixed p (M > 1), amortizing the NFS precomputation.",
+   "expected_effect": "Classical per-target descent cost drops below the full L[1/3,1.923], which narrows the amortized ratio. It stays superpolynomial under the premise."
+  },
+  {
+   "based_on": "Z02-1",
+   "field": "Instances",
+   "change": "Discrete logarithms in finite semigroups (Childs–Ivanyos; Banin–Tsaban).",
+   "expected_effect": "The quantum cost remains polynomial via period finding plus Shor DL. The classical baseline depends on the semigroup representation and its reduction to group DLP."
+  },
+  {
+   "based_on": "Z02-1",
+   "field": "Resource",
+   "change": "Physical time on a fault-tolerant architecture.",
+   "expected_effect": "This adds error-correction and scheduling overheads, polynomial in n, so it does not change the hypothesis-qualified type but determines crossover sizes."
+  }
+ ]
+}

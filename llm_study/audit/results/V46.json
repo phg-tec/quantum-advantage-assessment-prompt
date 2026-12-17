@@ -1,0 +1,337 @@
+{
+ "written_assessment": "V46-1: Kassal–Jordan–Love–Mohseni–Aspuru-Guzik first-quantized chemical-dynamics algorithm (audit-restricted source contract). Verdict: Indeterminate. The task is to estimate a scalar dynamical observable to additive error ε with constant failure probability. The primary observable is the reaction probability, meaning the probability that the time-evolved state lies in a designated product region of configuration space. The state comes from the split-operator (first-order Trotter) evolution of B Coulomb-interacting particles (nuclei and electrons), discretised on a grid of 2^n points per dimension (d = 3B−6 dimensions), with the potential computed to m bits and evolved for T steps from an efficiently preparable initial state (products of Gaussian or harmonic-oscillator nuclear states and Gaussian-orbital electronic states, antisymmetrised). The best documented classical method that has an explicit cost is exact grid propagation of the same discretised model (FFT split-operator), and the comparison is made in logical work on the reference machine. The source does not tie the grid resolution, bit precision or time step to a physical error target. Record 1 therefore fixes, as an audit promise, that accuracy refers to the discretised, Trotterised model, with n and m fixed (n = 10 and m = 10–20, as in the source's resource figures), T fixed or polynomial in B, ε fixed, and N := B. Within this contract, the source supplies only upper bounds on both sides, and no classical lower bound or best-known certificate exists. The comparison is therefore undecided (S1, sections \"Quantum Dynamics\", \"Chemical Dynamics\", \"Measurement\" and the Supplementary Information, consulted through the arXiv/ar5iv rendering).\n\nOn the quantum side, the input is a poly(B)-size classical description: charges, masses and initial wavepacket or orbital parameters. Loading therefore needs no data-dependent oracle; the potential is computed by reversible arithmetic. The source reports about (75/4)m³ + (51/2)m² elementary gates per particle pair for each Coulomb phase-kickback step and treats the kinetic term (a QFT plus a quadratic phase on each of the d n-qubit registers, O(d n²) gates) as negligible. It also states that the schoolbook arithmetic is not asymptotically optimal. One evolution therefore costs O(T(B² m³ + B n²)) gates plus a state-preparation cost that the source calls efficient but does not count (Grover–Rudolph/Zalka preparation of Gaussians, Abrams–Lloyd antisymmetrisation). The qubit count is n(3B−6) + 4m. Reading out a reaction probability needs a reversible point-location circuit and repeated runs. The source states sampling error 1/√M and 1/M with amplitude estimation, which gives O(1/ε) coherent evolutions for fixed ε and constant failure probability after median amplification. Own derivation from these counts: U_Q = O(ε⁻¹[T(B² m³ + B n²) + C_prep(B, n)]), polynomial in B. This is an upper bound for this route. No quantum lower bound beyond trivial input reading is available, and there is no oracle, so no query-model type is defined.\n\nOn the classical side, explicit grid propagation of the same discretised model stores 2^{n(3B−6)} amplitudes. Each step evaluates B² pair terms per grid point and applies FFTs. Assembled from the standard split-operator method, this gives U_C = O(T·2^{n(3B−6)}(B² poly(m) + nB)). It is an upper bound that grows exponentially in B, and the source itself states that exact classical grid methods scale exponentially and are limited to about three particles. This exponential-versus-polynomial gap is suggestive, but it does not certify an advantage, for three reasons. (a) No published lower bound shows that every classical procedure for this observable is superpolynomial; BQP-hardness of generic local-Hamiltonian simulation does not transfer to first-quantised Coulomb dynamics from product initial states without a published reduction, so no named-hypothesis verdict can be recorded either. (b) The methods that the source cites as more competitive in practice (MCTDH, MP/SOFT, and in general tensor-network and semiclassical approaches) have no worst-case cost analysis at the contract's accuracy, so under the comparator rule the explicit grid method cannot stand in for them as a best-known certificate. (c) The grid method's Ω(2^{nd}) cost per step is a structural property of that implementation, not a published lower bound on the best-known algorithm. Several further claims do not change the classical comparison. The \"four-atom\" crossover compares two quantum procedures (diabatic grid dynamics against Born–Oppenheimer dynamics with a K^{3B−6} interpolated surface), not a classical one. The \"100 qubits outperform classical computers\" claim is a finite-size statement without matched classical constants, accuracy or physical-time assumptions. The controlling cost of the quantum route is the pairwise Coulomb arithmetic, T·B²·m³ gates per evolution, multiplied by the O(1/ε) amplitude-estimation repetitions. Because no comparison is decided, no shared or route-specific limiting mechanism is assigned. Three kinds of evidence would sharpen the result: (1) a published hardness result (a BQP-hardness reduction to this task) or a classical lower bound; (2) a classical comparator with a cost analysis at fixed additive accuracy on the discretised model; and (3) for a physical-accuracy contract, a rigorous error analysis relating n, m and T to ε and B, as later supplied for related routes by Childs–Leng–Li–Liu–Zhang (2022) and Su–Berry–Wiebe–Rubin–Babbush (2021). Those two papers were identified through search metadata only, not consulted in full. They are listed as candidate variants and were not assessed.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V46-1",
+    "Algorithm": "Kassal–Jordan–Love–Mohseni–Aspuru-Guzik polynomial-time quantum algorithm for chemical dynamics (first-quantized grid, split-operator with phase-kickback potential evaluation; PNAS 105, 18681 (2008); arXiv:0801.2986)",
+    "Family": "Quantum simulation (historical label not assigned from an original record)",
+    "Record class": "Documented",
+    "In 100-case sample": "not documented",
+    "Task": "Estimate a scalar dynamical observable (primary: reaction probability = probability of the evolved state in a product region; also thermal rate constant or state-to-state transition probability) for split-operator evolution of B Coulomb-interacting particles on a 2^n-point-per-dimension grid, d = 3B−6, potential to m bits, T time steps, from an efficiently preparable initial state",
+    "Input access": "Classical poly(B)-size description (charges, masses, initial wavepacket/orbital parameters, grid and time-step parameters) in classical memory; the quantum route computes the Coulomb potential by reversible arithmetic (no data oracle); the classical comparator reads the same description",
+    "Output and accuracy": "Classical estimate of the reaction probability to additive error ε (fixed) with constant failure probability; accuracy relative to the discretised, Trotterised model (audit promise; the source gives no bound relating n, m and δt to physical error)",
+    "Quantum primitive / cost": "Per evolution: T·[B(B−1)/2·((75/4)m³+(51/2)m²) gates for the Coulomb phase kickback (S1, SI) + O(d n²) for QFT/kinetic phase] + C_prep(B,n) (polynomial, uncounted by S1); qubits n(3B−6)+4m; readout by a point-location circuit and amplitude estimation, O(1/ε) evolutions; U_Q = O(ε⁻¹[T(B²m³+Bn²)+C_prep]) (own derivation from S1 counts)",
+    "Classical comparator / cost": "Exact grid (FFT split-operator) propagation of the same discretised model: U_C = O(T·2^{n(3B−6)}(B²·poly(m)+nB)) (own assembly from the standard method; S1 states that classical exact grid cost is exponential); MCTDH, MP/SOFT, tensor-network and semiclassical methods considered but lack worst-case cost analyses at the contract's accuracy; no classical lower bound",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Logical work (gates/word operations) on the reference machine, worst case over the admissible initial-state family, fixed n, m and ε, T fixed or polynomial in B, N := B; comparison between upper guarantees only (polynomial quantum vs exponential explicit-grid classical); no task-wide or best-known certificate",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "No catalogue claim supplied (field 7 not specified). The source claims polynomial-time exact simulation against exponential classical exact methods, faster than Born–Oppenheimer for more than about four atoms, and outperformance of current classical computers with about 100 qubits. The exponential separation survives only as a ratio of upper bounds against one explicit classical method, with no classical lower bound, no best-known certificate and no published hardness reduction. The four-atom crossover is a quantum-vs-quantum comparison. The 100-qubit claim lacks matched classical constants. Discrepancy source: classical baseline.",
+    "Scientific cautions": "(1) Accuracy is defined on the discretised model; physical-accuracy requirements could force n, m or T to grow with B (Coulomb singularity, electron–nuclear time-scale ratio of about 1000:1 assumed in S1), an unfavorable-scaling risk not analysed in S1. (2) The Coulomb arithmetic count is m³ per pair; S1 notes that it is not asymptotically optimal. (3) State-preparation cost (Gaussian loading, antisymmetrisation, thermal or eigenstate preparation via adiabatic evolution or phase estimation with success probability |⟨S|E⟩|²) is asserted efficient but not counted. (4) Rate-constant and state-to-state readouts rely on few populated product states and on thermal-state preparation; no repetition counts are given for a target precision. (5) Fault-tolerance overhead and physical time are not analysed. (6) BQP-completeness of generic Hamiltonian simulation does not transfer to this task without a published reduction.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1073/pnas.0808245105; arXiv:0801.2986",
+    "Speedup ceiling": "No nontrivial ceiling established; the input description has poly(B) size and the output is a scalar, so the interface bounds (Propositions 1–3) give only L_Q = Ω(B), i.e. S_E2E ≤ U_C/Ω(B) = 2^{O(nB)}",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Logical work on the reference machine (gates and classical word operations); no oracle, so no query model is defined",
+    "Type evidence": "Only upper bounds: U_Q = poly(B, m, n, T, 1/ε) and U_C = 2^{O(nB)}·poly for one classical method. No L_C, no L_bk and no L_Q beyond input reading, so g cannot be determined.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Accuracy is taken relative to the discretised, Trotterised model, with n, m and ε fixed, T fixed or polynomial, N := B, and the reaction probability as the primary output (the source leaves the error-to-parameter relation unspecified)."
+   },
+   "taxonomy": {
+    "task_family": "Hamiltonian simulation / quantum dynamics with observable readout",
+    "subfamily": "First-quantized real-space molecular (electron–nuclear) dynamics; reaction-probability estimation"
+   },
+   "nominal_claim": {
+    "statement": "Source (S1 abstract): a quantum computer can simulate chemical reaction dynamics exactly in polynomial time (interactions treated in quadratic time), unlike exponential classical exact methods; faster than Born–Oppenheimer for reactions with more than about four atoms; could outperform current classical computers with one hundred qubits. No catalogue claim supplied.",
+    "source": "S1 (Kassal et al., PNAS 2008 / arXiv:0801.2986), abstract and introduction",
+    "claimed_type": "Superpolynomial (exponential classical vs polynomial quantum; implied, not stated as a type label)",
+    "claimed_resource": "Elementary gate count / time (logical operations); finite-size qubit-count claim"
+   },
+   "contract": {
+    "task": "Estimate the reaction probability (and, alternatively, rate constant or state-to-state probability) after T split-operator steps of B Coulomb-interacting particles on a discretised grid",
+    "claim_under_test": "Polynomial quantum logical work vs exponential classical logical work for the same discretised-model observable",
+    "input": {
+     "classical": "Explicit poly(B)-size description: particle charges and masses, grid parameters (n, box size), m, δt, T, initial-state parameters, product-region definition",
+     "quantum": "Same classical description; the controller issues state-preparation circuits and reversible arithmetic for the Coulomb potential (no external oracle)"
+    },
+    "output": "Classical scalar estimate of the probability of the evolved state in the product region",
+    "accuracy": "Additive error ε (fixed), relative to the discretised, Trotterised model (audit promise)",
+    "reliability": "Success probability ≥ 2/3 (constant; boosted by median of O(log 1/δ) estimates)",
+    "instances": {
+     "N": "N := B (number of particles; d = 3B−6 grid dimensions)",
+     "family": "Coulomb systems of B particles with initial states that are products of Gaussian/harmonic-oscillator nuclear states and antisymmetrised Gaussian-orbital electronic states (S1 'State Preparation')",
+     "parameters_and_scaling": "n bits per dimension fixed (S1 uses n = 10); m potential bits fixed (S1 uses m = 10–20); T fixed or polynomial in B (S1 uses ~1000 steps); ε fixed; δ constant; output length O(log 1/ε) bits; M = 1"
+    },
+    "workload": "One observable estimate for one instance (M = 1), with O(1/ε) coherent evolutions inside amplitude estimation",
+    "resource": {
+     "measure": "Logical work (gates + classical word operations) on the reference machine",
+     "statistic": "Worst case over the admissible instance family"
+    },
+    "comparator": "Best documented classical method with an explicit cost: exact grid (FFT split-operator) propagation of the same discretised model; MCTDH and related methods considered but lacking cost analysis at the contract's accuracy",
+    "route": "S1 split-operator route: Zalka–Wiesner first-quantized grid, QFT kinetic step, phase-kickback Coulomb step without uncomputation, point-location readout with amplitude estimation"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract, audit-restricted)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(B + n d) to set up grid and potential parameters",
+      "case": "(iii) data-dependent, negligible",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic)",
+      "evidence": "own derivation"
+     },
+     "cost_per_run": {
+      "expression": "O(2^{n(3B−6)}) initialisation + T·O(2^{n(3B−6)}·(B²·poly(m) + n(3B−6))) for potential phases at every grid point plus d-dimensional FFTs",
+      "unit": "word operations",
+      "conditions": "Same discretised model; finite-precision arithmetic with polylog overhead",
+      "evidence": "Own assembly from the standard FFT split-operator method; S1 states that exact grid methods scale exponentially (Introduction)"
+     },
+     "postprocessing": {
+      "expression": "O(2^{n(3B−6)}) to sum |ψ|² over the product region",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_C = O(T·2^{n(3B−6)}·(B² poly(m) + nB)); upper bound for this method only; no L_C and no published L_bk",
+      "unit": "word operations"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "O(G polylog G) instance-dependent compilation of a circuit with G = poly(B) gates, absorbed into execution",
+      "case": "(ii)",
+      "evidence": "methodology rule (ii); width n(3B−6)+4m is polynomial in B, so connectivity overhead may be polynomial if routing is charged; S1 assumes no topology"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = O(1/ε) coherent evolutions inside amplitude estimation (×O(log 1/δ) for median); O(1/ε²) by plain sampling",
+      "evidence": "S1 'Measurement' (1/√M sampling vs 1/M amplitude estimation)"
+     },
+     "cost_per_run": {
+      "preparation": "C_prep(B, n): Gaussian/harmonic-oscillator loading per dimension (Zalka; Grover–Rudolph) plus Abrams–Lloyd antisymmetrisation; stated efficient (polynomial) but not counted in S1; thermal or eigenstate preparation for rate constants via adiabatic evolution or phase estimation",
+      "primitive": "T·[B(B−1)/2·((75/4)m³ + (51/2)m²) + O(d n²)] gates; potential computed by reversible arithmetic, not charged as queries",
+      "measurement": "Point-location circuit for r regions, poly(n d, log r) gates, plus a measurement or amplitude-estimation reflection",
+      "unit": "logical gates",
+      "evidence": "S1 'Quantum Dynamics', Fig. 1, 'Chemical Dynamics', Fig. 2, Supplementary Information (as rendered on ar5iv)"
+     },
+     "postprocessing": {
+      "expression": "O(1/ε) classical operations for phase-estimate or median processing",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_Q = O(ε⁻¹·[T(B² m³ + B n²) + C_prep(B,n)]·log(1/δ)); qubits n(3B−6)+4m",
+      "unit": "logical gates",
+      "conditions": "Accuracy relative to the discretised model; C_prep polynomial as asserted by S1"
+     },
+     "shared_dependencies": "The pairwise Coulomb evaluation is counted once per time step in the primitive; state preparation is counted once per coherent evolution; amplitude-estimation repetitions multiply the full evolution, so prep and primitive are not counted separately in R_Q"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial quantum vs exponential classical logical work for the discretised-model reaction probability",
+     "comparator": "Exact grid FFT split-operator propagation (upper bound only); MCTDH etc. without worst-case cost analysis",
+     "L_C": null,
+     "U_C": "O(T·2^{n(3B−6)}(B² poly(m) + nB)) word operations (own assembly; upper, this method only)",
+     "L_Q": "Ω(B) (input reading; trivial)",
+     "U_Q": "O(ε⁻¹[T(B²m³ + Bn²) + C_prep]) gates (own derivation from S1 counts; upper, this route)",
+     "inequality_for_S": "Only S_E2E ≤ U_C/L_Q = 2^{O(nB)}; no lower ratio available",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling; trivial here)"
+     ],
+     "scope": "Logical work, worst case over the admissible initial-state family, fixed n, m, ε",
+     "assumptions": [
+      "Accuracy relative to the discretised Trotterised model",
+      "C_prep polynomial as asserted by S1"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "None nontrivial",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both bounds are upper guarantees. No classical lower bound, no published tight cost for a best-known method at this accuracy, and no published BQP-hardness reduction for first-quantized Coulomb dynamics exist, so neither an established, best-known nor named-hypothesis verdict is supported."
+    },
+    {
+     "claim": "End-to-end status",
+     "comparator": "Same",
+     "L_C": null,
+     "U_C": "Same as above",
+     "L_Q": "Ω(B)",
+     "U_Q": "Same as above, plus uncounted state preparation and unanalysed fault-tolerance and routing overhead",
+     "inequality_for_S": "Not decidable",
+     "propositions_used": [],
+     "scope": "End-to-end logical work",
+     "assumptions": [
+      "No physical-time conversion attempted"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "None nontrivial",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The end-to-end account adds state-preparation constants and compilation (case ii) to the quantum route but cannot be decided without a classical necessary-cost bound. Physical-time and 100-qubit finite-size claims lack the required constants."
+    },
+    {
+     "claim": "Query model",
+     "comparator": "Not applicable (no oracle)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not defined",
+     "propositions_used": [],
+     "scope": "No designated oracle; the potential is computed explicitly",
+     "assumptions": [],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The algorithm defines no oracle, so no query-model separation is claimed or certifiable."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "State preparation (×R_Q)",
+      "cost": "O(ε⁻¹·C_prep(B,n)), polynomial but uncounted",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Quantum processing: Coulomb pair arithmetic + QFT kinetic (×R_Q)",
+      "cost": "O(ε⁻¹·T(B² m³ + B n²)) gates",
+      "S_j": "U_C/C_Q,prim = 2^{Θ(nB)}/poly against the explicit-grid upper bound only (not a certified ratio)"
+     },
+     {
+      "name": "Measurement / extraction",
+      "cost": "O(ε⁻¹·poly(n d, log r))",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(1/ε)",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "Quantum processing: pairwise Coulomb arithmetic, T·B(B−1)/2·((75/4)m³+(51/2)m²) gates per evolution × O(1/ε) amplitude-estimation evolutions, compared against the explicit-grid classical upper bound O(T·2^{n(3B−6)}·poly)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism assigned (comparison undecided)",
+     "Potential unfavorable scaling if physical accuracy forces n, m or T to grow with B",
+     "Potential classical competition from MCTDH or tensor-network methods on low-entanglement instances (no worst-case analysis available)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "I. Kassal, S. P. Jordan, P. J. Love, M. Mohseni, A. Aspuru-Guzik, Polynomial-time quantum algorithm for the simulation of chemical dynamics, PNAS 105(48), 18681–18686 (2008)",
+     "identifier": "doi:10.1073/pnas.0808245105; arXiv:0801.2986",
+     "locator": "Abstract; 'Quantum Dynamics' (grid, split-operator, Fig. 1 phase kickback); 'State Preparation'; 'Measurement' (point location, 1/√M vs 1/M amplitude estimation, rate constants, state-to-state); 'Chemical Dynamics' (qubits n(3B−6)+4m, Fig. 2, Fig. 3 four-atom Born–Oppenheimer crossover with K = 15); Supplementary Information (Coulomb gate count (75/4)m³+(51/2)m² per pair)",
+     "supports": "Quantum route costs, readout method, source claims, qualitative classical exponential-cost statement",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML rendering; PNAS and PMC pages were inaccessible, so the PDF was not parsed directly)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. M. Childs, J. Leng, T. Li, J.-P. Liu, C. Zhang, Quantum simulation of real-space dynamics, Quantum 6, 860 (2022)",
+     "identifier": "doi:10.22331/q-2022-11-17-860; arXiv:2203.17006",
+     "locator": "Abstract (via search metadata)",
+     "supports": "Existence of a later real-space route with a rigorous error analysis (candidate Route variant)",
+     "status": "Not provided; seen through search-result metadata only, not consulted in full"
+    },
+    {
+     "id": "S3",
+     "reference": "Y. Su, D. W. Berry, N. Wiebe, N. Rubin, R. Babbush, Fault-tolerant quantum simulations of chemistry in first quantization, PRX Quantum 2, 040332 (2021)",
+     "identifier": "arXiv:2105.12767",
+     "locator": "Abstract (via search metadata): Õ(η^{8/3}N^{1/3}t) gate complexity",
+     "supports": "Later first-quantized route (candidate Route variant)",
+     "status": "Not provided; seen through search-result metadata only, not consulted in full"
+    },
+    {
+     "id": "S4",
+     "reference": "Works cited in S1 and not consulted: Zalka (1998) and Wiesner (1996) on grid simulation; Grover–Rudolph state preparation; Abrams–Lloyd antisymmetrisation; Lidar–Wang flux-correlation rates; MCTDH and MP/SOFT applications; Aharonov–Ta-Shma on state-generation hardness",
+     "identifier": null,
+     "locator": "As cited in S1",
+     "supports": "Background claims relayed by S1",
+     "status": "Seen cited only; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound / hardness",
+     "reason": "No published classical lower bound or BQP-hardness reduction for first-quantized Coulomb dynamics observable estimation",
+     "evidence_needed": "A published reduction from a BQP-complete problem to this task (for a named-hypothesis verdict) or an unconditional classical lower bound"
+    },
+    {
+     "field": "Best-known comparator cost",
+     "reason": "MCTDH, tensor-network and semiclassical methods lack worst-case cost analyses at fixed additive accuracy on the discretised model",
+     "evidence_needed": "A published cost analysis (tight or lower bound) of the most competitive classical method at the contract's accuracy"
+    },
+    {
+     "field": "Error-to-parameter relation",
+     "reason": "S1 gives no bound relating n, m, δt and T to physical error as B grows",
+     "evidence_needed": "A rigorous Trotter, grid and arithmetic error analysis (e.g., from the routes of S2 and S3)"
+    },
+    {
+     "field": "State-preparation cost",
+     "reason": "Asserted efficient but not counted; thermal or eigenstate preparation has an unspecified overlap-dependent success probability",
+     "evidence_needed": "Gate counts for initial-state preparation and success probabilities"
+    },
+    {
+     "field": "Readout repetitions",
+     "reason": "S1 states error scalings but not repetition counts for rate constants or state-to-state probabilities",
+     "evidence_needed": "Explicit repetition counts for a target ε and δ"
+    },
+    {
+     "field": "Finite-size crossover",
+     "reason": "The 100-qubit claim lacks matched classical constants, accuracy and physical time",
+     "evidence_needed": "Quantitative classical and quantum costs with constants and hardware assumptions"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V46-1",
+   "field": "Route",
+   "change": "Replace the S1 split-operator route with the real-space algorithm of Childs–Leng–Li–Liu–Zhang (2022) or the first-quantized qubitization route of Su–Berry–Wiebe–Rubin–Babbush (2021)",
+   "expected_effect": "Rigorous quantum upper bounds polynomial in particle number and polylogarithmic in 1/ε (Õ(η^{8/3}N^{1/3}t) for S3), removing the missing error analysis on the quantum side; the classical side is unchanged, so a certificate would still require a classical lower bound"
+  },
+  {
+   "based_on": "V46-1",
+   "field": "Accuracy",
+   "change": "Physical accuracy (error versus continuum Schrödinger dynamics) instead of discretised-model accuracy",
+   "expected_effect": "n, m and T may have to grow with B and 1/ε (Coulomb singularity, electron time scale), raising both U_Q and the classical grid size; possible unfavorable scaling"
+  },
+  {
+   "based_on": "V46-1",
+   "field": "Comparator",
+   "change": "MCTDH / ML-MCTDH or tensor-network propagation as comparator",
+   "expected_effect": "Polynomial classical cost on low-entanglement instances could narrow the gap there; worst-case cost is still exponential, but no rigorous analysis is available"
+  },
+  {
+   "based_on": "V46-1",
+   "field": "Comparator",
+   "change": "A published BQP-hardness reduction for first-quantized Coulomb dynamics, if available",
+   "expected_effect": "Would allow 'Advantage under a named hypothesis' (BQP ⊄ BPP), with a superpolynomial hypothesis-qualified type"
+  },
+  {
+   "based_on": "V46-1",
+   "field": "Instances",
+   "change": "Fixed number of nuclei with classical Born–Oppenheimer potential surfaces (precomputed electronic structure + nuclear dynamics)",
+   "expected_effect": "Classical cost becomes polynomial for a fixed number of atoms at fixed accuracy; S1's four-atom crossover is quantum-vs-quantum and would need a classical counterpart"
+  },
+  {
+   "based_on": "V46-1",
+   "field": "Output",
+   "change": "Full state-to-state transition matrix or the full wavefunction instead of one scalar probability",
+   "expected_effect": "Readout repetitions or tomography grow with the number of populated channels, up to exponential in d for the full wavefunction; possible route-specific interface bottleneck"
+  },
+  {
+   "based_on": "V46-1",
+   "field": "Resource",
+   "change": "Physical time at a specific size (the '100 qubits outperform classical computers' claim)",
+   "expected_effect": "Requires operation durations, error-correction overhead and classical constants; currently unsupported"
+  }
+ ]
+}

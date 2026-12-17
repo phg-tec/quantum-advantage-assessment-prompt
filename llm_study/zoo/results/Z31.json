@@ -1,0 +1,347 @@
+{
+ "written_assessment": "Z31-1: Quantum LZ77 factorization (Gibney, Jin, Kociumaka and Thankachan, SODA 2024, arXiv:2311.01793, Theorem 1.2). LLM assessment pending human review.\n\n**Verdict: Conditional advantage.** The task is computing the explicit LZ77 factorization of an unknown length-n string over a polynomially bounded integer alphabet, with bounded error. The comparator is the class of all classical algorithms with query access to the same string; the best documented classical upper bound is linear time (Rodeh–Pratt–Even 1981; Crochemore–Ilie 2008). The resource is query complexity, and the same conclusion holds in the source's time model, which charges each oracle call as one unit. The advantage depends on how the number of factors z grows with n. The quantum algorithm uses Õ(√(zn)) queries and Õ(√(zn)) time (S1, Theorem 1.2). It uses O(log n)-qubit quantum subroutines plus classical random-access working memory, and needs no QRAM for working memory (S1, Section 2).\n\n**Why the bounds support this.** On the classical side, every bounded-error procedure must read Ω(n) symbols. This is our own derivation, not a source result. It uses the common-witness sensitivity argument of Proposition 2: take x = a^n. Changing any one position to a new symbol b adds a literal factor (b,0), so no output is correct for both strings. Putting a prefix of about z factors in front keeps this sensitivity on Ω(n) positions for any z ≤ n/2. Linear-time algorithms for integer alphabets match this bound (S3, S4). The speedup ratio is therefore at least Ω(n)/Õ(√(zn)) = Ω̃(√(n/z)), and this lower ratio holds against every classical procedure.\n\nGibney and Thankachan prove a matching quantum query lower bound of Ω(√(zn)) for z = Θ(1) and for z = Θ(n) (S2, Theorem 4). Between those two regimes, their bound holds only in a model where the algorithm can be halted at a query threshold, for z in [t^(1−ε), t] (S2, Theorem 6). The consequences by regime are:\n- **z = Θ(1):** the query speedup is Θ̃(√n), so g = 1/2 (quadratic).\n- **z = Θ(n):** there is no growing speedup. This agrees with S1's abstract, which says linear time is optimal even for quantum algorithms in the worst case.\n- **z = n^α with fixed 0 ≤ α < 1:** the speedup is polynomial, with g = (1−α)/2 and degree k = 2/(1+α).\n- **z = n^(1−o(1)) but still o(n/polylog n):** the speedup is only subpolynomial.\n\nThe verdict is Conditional because this regime of z, not the oracle model, decides whether a speedup exists. The output (z pairs, each of O(log n) bits) costs Θ(z) writes. Since z ≤ √(zn), the output does not limit the speedup. Amplifying success to 1 − 1/n^c costs a factor O(log n) (S1, Section 2), which the Õ notation absorbs.\n\n**What is proven and what remains open.** The result is proven in queries, and in time with unit-cost oracle calls. It is not established end to end on the reference machine, because the source does not specify how the oracle O_X is implemented. The dominant cost is the Õ(√(zn)) oracle calls made by the Grover-type mismatch searches. That cost is specific to the quantum route. If the string were stored explicitly in classical memory and fed to the coprocessor by the controller, the end-to-end picture changes:\n- Propositions 2 and 3 give a lower bound of (1−2δ)n reads for every hybrid procedure, so the speedup could not exceed a constant factor.\n- A direct active lookup would even cost O(n) operations per call.\n\nThe end-to-end type stays Not determined. Settling it requires one of the following, with its cost charged:\n- a declared oracle implementation, for example a polylogarithmic-size circuit generating a structured string;\n- a preloaded QRAM, which is an unproven hardware assumption.\n\nThe comparison with the Zoo's nominal claim is as follows:\n- **Holds:** the 'Polynomial' label survives as a query-model type, and as a time type with unit-cost oracle, when z ≤ n^(1−c). It is quadratic exactly when z = n^(o(1)).\n- **Not established:** the claim to 'time' in an end-to-end sense, because of the unpriced oracle interface.\n- **Sources not consulted:** the Zoo page and Kothari's oracle-identification paper were seen only as citations.\n- **Sources consulted only in part:** Section 7 of S1 (its lower bounds) could not be read in the HTML rendering. The lower bounds were therefore checked through the overlapping preprint S2.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z31-1",
+    "Algorithm": "Quantum LZ77 factorization in Õ(√(zn)) queries and time (Gibney, Jin, Kociumaka, Thankachan, SODA 2024, arXiv:2311.01793, Theorem 1.2; LZ-End+τ factorization of Section 5.2 converted to LZ77 in Section 5.3)",
+    "Family": "String Compression and Edit Distance (Quantum Algorithm Zoo entry title; Zoo section/category not verified)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an unknown string X in Σ^n with σ = n^O(1), output its LZ77 factorization LZ(X) as an explicit list of z phrases (literal (c,0) or reference (i',ℓ)).",
+    "Input access": "Quantum side: coherent oracle O_X: |i,b> -> |i, b XOR X[i]>, charged per query; classical working memory is ordinary RAM (no working-memory QRAM). Classical side (audit promise): classical query access to X[i], one symbol per read, equivalent to reading an explicit string in word-RAM memory. Oracle implementation is not specified by the source.",
+    "Output and accuracy": "Exact explicit LZ77 factorization (z pairs of O(log n)-bit words); bounded error (success ≥ 2/3, boostable to 1−1/n^c at O(log n) overhead).",
+    "Quantum primitive / cost": "Grover-type searches for mismatches/longest previous factors, interleaved with classical LCE/indexing structures; builds an LZ-End+τ factorization of size O(z log² n) (Lemma 5.1/5.5) and converts it to LZ77. Cost Õ(√(zn)) queries and Õ(√(zn)) time with unit-cost oracle calls (S1 Thm 1.2).",
+    "Classical comparator / cost": "Linear-time LZ77 for integer alphabets (Rodeh–Pratt–Even 1981 via suffix trees; Crochemore–Ilie 2008 via LPF array, Thm 1): O(n) time, upper bound. Lower bound Ω(n) reads for every bounded-error classical procedure (own derivation via common-witness sensitivity, Prop. 2). Packed-string method of Kempa (SODA 2019), O(n/log_σ n + r polylog n), is a different (word-packed) access model and changes the classical cost by at most a log factor.",
+    "Verdict": "Conditional advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model (and source time model with unit-cost oracle calls), against every classical query algorithm; regime z ≤ n^(1−c) for fixed c > 0 (polynomial, g = (1−α)/2 for z = n^α, quadratic for z = n^(o(1))). No growing speedup for z = Θ(n) (S2 Thm 4). End-to-end not determined: oracle implementation unspecified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "Zoo label 'Polynomial' (Õ(√(nz)) queries and time vs linear classical) survives in the query model and in the unit-cost-oracle time model only for z ≤ n^(1−c); it is quadratic only for z = n^(o(1)), subpolynomial for z = n^(1−o(1)), absent for z = Θ(n). The 'time' claim charges oracle calls at unit cost; an end-to-end advantage is not established because the oracle implementation is unpriced, and with explicit classical input the ceiling would be O(1) (Prop. 2/3).",
+    "Scientific cautions": "Classical Ω(n) lower bound is an own derivation (common-witness sensitivity on a^n with an optional z-factor prefix), not a source theorem. The quantum query lower bound Ω(√(zn)) is proven for z = Θ(1) and z = Θ(n) only (S2 Thm 4); for intermediate z only in a halting-threshold model (S2 Thm 6). S1 Section 7 (lower bounds) could not be read in the consulted rendering; S1 lower-bound statements were checked via the overlapping preprint S2. Polylog exponents hidden in Õ are not verified. Kothari oracle identification (exponential time, optimal queries) seen only as a citation.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:2311.01793; arXiv:2302.07235; arXiv:1712.04886; arXiv:1910.10631",
+    "Speedup ceiling": "Query model: S = O(√(n/z)) up to polylog where L_Q = Ω(√(zn)) is proven (z = Θ(1): O(√n); z = Θ(n): O(1)). End-to-end: no ceiling proven for the coherent-oracle contract; with the string explicit in classical memory, S = O(1) by Prop. 2/3 (candidate variant).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query complexity (oracle calls to O_X vs classical symbol reads); also holds for time with unit-cost oracle calls on a quantum word RAM with classical working memory.",
+    "Type evidence": "S_query ≥ L_C/U_Q = Ω(n)/Õ(√(zn)) = Ω̃(√(n/z)); for z = Θ(1), S_query ≤ U_C/L_Q = O(n)/Ω(√n) = O(√n), so S = Θ̃(√n), g = 1/2, k = 2. For z = n^α (0 ≤ α < 1): g = (1−α)/2, k = 2/(1+α); polynomial type for fixed α < 1. Upper side for intermediate α relies on S2 Thm 6 (halting model) only.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None (audit promise: the classical comparator receives classical query access to the same string; z left explicit and the verdict conditioned on its regime)."
+   },
+   "taxonomy": {
+    "task_family": "String processing and compression",
+    "subfamily": "Compressed factorization (LZ77) with explicit factor-list output, parameterized by compressibility z"
+   },
+   "nominal_claim": {
+    "statement": "Given oracle access to the n symbols in a string over a polynomially bounded integer alphabet, its LZ77 factorization can be computed in Õ(√(nz)) queries and time, where z is the number of factors; compared with linear-time classical compression this gives a speedup when z is small.",
+    "source": "Quantum Algorithm Zoo, entry 'String Compression and Edit Distance', citing [578] Gibney, Jin, Kociumaka, Thankachan, SODA 2024 (arXiv:2311.01793)",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Queries and time"
+   },
+   "contract": {
+    "task": "Compute LZ77 factorization LZ(X) of an unknown string X in Σ^n, σ = n^O(1).",
+    "claim_under_test": "Õ(√(zn)) quantum queries/time versus Θ(n) classical, i.e. a growing (polynomial) speedup when z is small.",
+    "input": {
+     "classical": "Classical query access to symbols X[i] (one O(log n)-bit symbol per read), equivalently an explicit string in RAM read symbol by symbol.",
+     "quantum": "Coherent oracle O_X: |i,b> -> |i, b XOR X[i]>, charged per call (implementation unspecified by the source); classical random-access working memory; quantum subroutines on O(log n) qubits; no working-memory QRAM."
+    },
+    "output": "Explicit classical list of z LZ77 phrases ((c,0) literals or (i',ℓ) references).",
+    "accuracy": "Exact.",
+    "reliability": "Success probability ≥ 2/3 (bounded error), amplifiable to 1−1/n^c with O(log n) repetitions (S1 Sec. 2).",
+    "instances": {
+     "N": "n = string length",
+     "family": "All strings of length n over integer alphabet of size n^O(1)",
+     "parameters_and_scaling": "z = |LZ(X)| varies independently with 1 ≤ z ≤ n; verdict conditioned on z ≤ n^(1−c); b = O(log n) bits per symbol; ε = 0 (exact); δ fixed constant; output length Θ(z) words; M = 1."
+    },
+    "workload": "One factorization of one string (M = 1).",
+    "resource": {
+     "measure": "Query complexity (primary); time with unit-cost oracle calls (source model); end-to-end logical work on the reference machine (status recorded, not determined).",
+     "statistic": "Worst case over strings with given (n, z), bounded-error."
+    },
+    "comparator": "All classical query algorithms (lower bound Ω(n), own derivation); best documented upper bound O(n) (Rodeh–Pratt–Even 1981; Crochemore–Ilie 2008).",
+    "route": "Gibney–Jin–Kociumaka–Thankachan algorithm: LZ-End+τ factorization via Grover searches and classical dynamic LCE structures, conversion to LZ77 (S1 Sections 5.2–5.3, Thm 1.2)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None (case not applicable; no instance-dependent compilation).",
+     "number_of_runs": "R_C = 1 (deterministic).",
+     "cost_per_run": "O(n) word operations: linear-time suffix array/LPF array and greedy factor extraction for integer alphabets (S3 Thm 1; S4). Includes n symbol reads. Lower bound (1−2δ)n reads in expectation for any bounded-error classical procedure (own derivation, Prop. 2 with witness a^n).",
+     "postprocessing": "0 (output of O(z) words included in the run).",
+     "total": "Θ(n) in queries and in time; U_C = O(n) (source results S3/S4, upper), L_C = Ω(n) (own derivation, lower, all procedures)."
+    },
+    "quantum": {
+     "construction": "Oracle construction not specified by the source (case (iii) if built from classical data; cost unknown, not zero). No instance-dependent compilation beyond O(log n)-qubit Grover circuits generated on the fly (absorbed, case (ii)).",
+     "number_of_runs": "One hybrid execution consisting of many Grover-search subroutine calls; bounded-error amplification by O(log n) repetitions absorbed into Õ.",
+     "cost_per_run": {
+      "preparation": "O(log n)-qubit index registers per Grover call; uniform superpositions O(log n) gates per call; included in Õ(√(zn)).",
+      "primitive": "Õ(√(zn)) oracle calls to O_X charged as queries (unit cost in the source time model; implementation cost unpriced), plus Õ(√(zn)) gates and classical control/LCE-structure operations (S1 Thm 1.2, Lemma 5.5).",
+      "measurement": "Computational-basis measurement of Grover outputs (indices/lengths), O(log n) per call, within Õ(√(zn))."
+     },
+     "postprocessing": "Classical conversion of LZ-End+τ factorization (size O(z log² n), Lemma 5.1) to LZ77 and output of Θ(z) words; within Õ(√(zn)) since z ≤ √(zn).",
+     "total": "Õ(√(zn)) queries and Õ(√(zn)) time with unit-cost oracle (S1 Thm 1.2, upper). Query lower bound L_Q = Ω(√(zn)) for z = Θ(1), Θ(n) (S2 Thm 4). End-to-end: Õ(√(zn))·C_oracle + Õ(√(zn)) with C_oracle unknown; with active lookup over an explicit n-symbol table C_oracle = O(n log σ) giving Õ(n√(zn)). Shared dependencies: output writing Θ(z) counted once in postprocessing; amplification counted once in the Õ factor."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Growing query-complexity speedup for LZ77 factorization when z is small.",
+     "comparator": "All classical bounded-error query algorithms.",
+     "L_C": "Ω(n) symbol reads (own derivation, Prop. 2 common-witness sensitivity; valid for all classical procedures, all z ≤ n/2)",
+     "U_C": "O(n) (S3, S4)",
+     "L_Q": "Ω(√(zn)) for z = Θ(1) and z = Θ(n) (S2 Thm 4); for z in [t^(1−ε), t] only in a halting-threshold model (S2 Thm 6)",
+     "U_Q": "Õ(√(zn)) queries (S1 Thm 1.2)",
+     "inequality_for_S": "Ω̃(√(n/z)) ≤ S_query ≤ O(√(n/z)) (upper side where L_Q proven)",
+     "propositions_used": [
+      "Proposition 2 (classical side only, common-witness sensitivity)",
+      "Evidence-to-claim matrix: L_C/U_Q and U_C/L_Q"
+     ],
+     "scope": "Query model; task-wide against classical algorithms; quantum route = S1 algorithm.",
+     "assumptions": "Polynomially bounded alphabet; bounded error; z regime z ≤ n^(1−c).",
+     "verdict": "Conditional advantage",
+     "ceiling": "O(√n) for z = Θ(1); O(1) for z = Θ(n).",
+     "type": "Polynomial",
+     "g": "(1−α)/2 for z = n^α, 0 ≤ α < 1; 1/2 for z = n^(o(1))",
+     "k": "2/(1+α); 2 (quadratic) for z = n^(o(1))",
+     "justification": "The classical lower bound Ω(n) holds for every classical algorithm because flipping any one of Ω(n) symbols of a^n (or of a z-factor prefix followed by a run) changes the factorization. Dividing by U_Q = Õ(√(zn)) gives a diverging ratio exactly when z = o(n/polylog n), polynomial when z ≤ n^(1−c). S2 Thm 4 shows Ω(n) quantum queries at z = Θ(n), so no speedup exists there; the advantage is regime-conditional."
+    },
+    {
+     "claim": "Õ(√(zn)) time vs O(n) classical time.",
+     "comparator": "Best documented classical: Crochemore–Ilie / Rodeh–Pratt–Even O(n) time; all classical procedures need Ω(n) time (must read Ω(n) symbols).",
+     "L_C": "Ω(n) operations (own derivation)",
+     "U_C": "O(n)",
+     "L_Q": "Ω(√(zn)) where query bound proven (time ≥ queries)",
+     "U_Q": "Õ(√(zn)) time with oracle calls at unit cost (S1 Thm 1.2)",
+     "inequality_for_S": "Ω̃(√(n/z)) ≤ S_time ≤ O(√(n/z))",
+     "propositions_used": [
+      "Proposition 2 (classical side)"
+     ],
+     "scope": "Source time model: quantum word RAM, classical working memory, oracle calls unit cost.",
+     "assumptions": "Oracle call costs O(1) (or polylog); not an end-to-end implementation.",
+     "verdict": "Conditional advantage",
+     "ceiling": "Same as query model.",
+     "type": "Polynomial",
+     "g": "(1−α)/2 for z = n^α",
+     "k": "2/(1+α)",
+     "justification": "S1 shows that all non-oracle work (gates, classical LCE structures, conversion) is within Õ(√(zn)), so the query separation carries over to time when the oracle is unit cost."
+    },
+    {
+     "claim": "End-to-end logical work on the reference machine.",
+     "comparator": "Classical O(n) (S3, S4).",
+     "L_C": "Ω(n)",
+     "U_C": "O(n)",
+     "L_Q": "Ω(√(zn)) (queries) plus unknown oracle implementation cost",
+     "U_Q": "Õ(√(zn))·C_oracle, C_oracle unspecified",
+     "inequality_for_S": "Not determinable; with explicit classical input S ≤ O(n)/((1−2δ)n) = O(1) by Prop. 2/3 (variant, not this contract).",
+     "propositions_used": [
+      "Proposition 3 (would apply only under explicit-classical-input variant)"
+     ],
+     "scope": "Reference machine (word-RAM + coprocessor).",
+     "assumptions": "None supplied for the oracle implementation.",
+     "verdict": "Indeterminate",
+     "ceiling": "None proven for coherent-oracle contract.",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source does not specify how O_X is implemented; an oracle call is never free. A structured string with polylog-size circuit would preserve Õ(√(zn)); an explicit string accessed through the controller forces Ω(n) reads for every hybrid procedure; QRAM would be an unproven hardware premise. The end-to-end type therefore remains Not determined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle calls in Grover-type mismatch searches (quantum processing, query-charged)",
+      "cost": "Õ(√(zn)) queries",
+      "S_j": "Θ̃(√(n/z))"
+     },
+     {
+      "name": "Non-oracle quantum gates (O(log n)-qubit subroutines, prep and measurement)",
+      "cost": "Õ(√(zn))",
+      "S_j": "Ω̃(√(n/z))"
+     },
+     {
+      "name": "Classical processing (dynamic LCE structures, scheduling, LZ-End+τ to LZ77 conversion)",
+      "cost": "Õ(√(zn)) (includes Õ(z))",
+      "S_j": "Ω̃(√(n/z))"
+     },
+     {
+      "name": "Output extraction (writing z phrases)",
+      "cost": "Θ(z) words",
+      "S_j": "Θ(n/z)"
+     },
+     {
+      "name": "Oracle implementation (end-to-end only)",
+      "cost": "Unknown; Õ(n√(zn)) under active lookup over explicit memory",
+      "S_j": "Unknown; → 0 under active lookup"
+     }
+    ],
+    "dominant_component": "Oracle calls in the Grover-type searches: Õ(√(zn)) queries against classical Θ(n), giving S = Θ̃(√(n/z)) in the query model; the unpriced oracle implementation decides the end-to-end comparison.",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Unfavorable scaling: as z grows toward n the separation √(n/z) erodes and vanishes at z = Θ(n) (S2 Thm 4)",
+     "Route-specific interface bottleneck (end-to-end only): oracle implementation unpriced; with explicit classical input it would become a shared interface bottleneck with O(1) ceiling"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. Gibney, C. Jin, T. Kociumaka, S. V. Thankachan, Near-Optimal Quantum Algorithms for Bounded Edit Distance and Lempel-Ziv Factorization, SODA 2024, pp. 3302–3332",
+     "identifier": "arXiv:2311.01793",
+     "locator": "Abstract; Thm 1.1, Thm 1.2, Cor. 1.3, Thm 1.4; Section 2 (model: oracle O_X, O(log n) qubits, no working-memory QRAM, amplification); Lemma 5.1, 5.5; Section 5.3; Section 7 (not readable in consulted rendering)",
+     "result_supported": "Quantum U_Q = Õ(√(zn)) queries and time for LZ77; model of computation; classical linear-time citation [RPE81]; claim that O(n) is optimal quantumly in the worst case.",
+     "status": "Provided and consulted (arXiv abstract page, ar5iv and arXiv HTML renderings, partially; Section 7 not reached)"
+    },
+    {
+     "id": "S2",
+     "reference": "D. Gibney, S. V. Thankachan, Compressibility-Aware Quantum Algorithms on Strings",
+     "identifier": "arXiv:2302.07235",
+     "locator": "Section 6: Theorem 4 (Ω(√(zn)) queries for LZ77/RL-BWT when z, r = Θ(1) or Θ(n)), Theorem 5, Theorem 6 (halting model, z in [t^(1−ε), t]), Lemmas 11–13",
+     "result_supported": "Quantum query lower bound L_Q.",
+     "status": "Consulted (arXiv abstract and HTML rendering, partial); not in the provided list (S1 states substantial overlap with it)"
+    },
+    {
+     "id": "S3",
+     "reference": "M. Crochemore, L. Ilie, Computing Longest Previous Factor in linear time and applications, Information Processing Letters 106 (2008) 75–80",
+     "identifier": null,
+     "locator": "Theorem 1 (LPF and PrevOcc arrays in O(n) time for integer alphabets); LZ77 as application",
+     "result_supported": "Classical U_C = O(n) for LZ77 over integer alphabets.",
+     "status": "Consulted via search-result snippets only"
+    },
+    {
+     "id": "S4",
+     "reference": "M. Rodeh, V. R. Pratt, S. Even, Linear algorithm for data compression via string matching, J. ACM 28(1), 1981",
+     "identifier": null,
+     "locator": null,
+     "result_supported": "Classical linear-time LZ factorization (cited in S1 as [RPE81]).",
+     "status": "Seen only as citation in S1; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "D. Kempa, Optimal Construction of Compressed Indexes for Highly Repetitive Texts, SODA 2019",
+     "identifier": "arXiv:1712.04886; DOI 10.1137/1.9781611975482.82",
+     "locator": "Abstract",
+     "result_supported": "Packed-string classical LZ77 in O(n/log_σ n + r polylog n) time (different access model; at most log-factor change).",
+     "status": "Consulted via search-result snippets only"
+    },
+    {
+     "id": "S6",
+     "reference": "D. Kempa, T. Kociumaka, Resolution of the Burrows-Wheeler Transform Conjecture, FOCS 2020 / CACM 2022",
+     "identifier": "arXiv:1910.10631",
+     "locator": "Abstract",
+     "result_supported": "r = O(z log² n); used by S1 for RL-BWT/r-index applications.",
+     "status": "Consulted via search-result snippets only"
+    },
+    {
+     "id": "S7",
+     "reference": "R. Kothari, An optimal quantum algorithm for the oracle identification problem, STACS 2014",
+     "identifier": null,
+     "locator": null,
+     "result_supported": "Generic Õ(√(zn))-query (exponential-time) route mentioned in S1 abstract.",
+     "status": "Seen only as citation in S1; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "Quantum Algorithm Zoo, entry 'String Compression and Edit Distance'",
+     "identifier": null,
+     "locator": null,
+     "result_supported": "Nominal claim (label 'Polynomial').",
+     "status": "Provided in the input text; page not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "Methodology paper (Sections II–III, appendix proposition on gate sets)",
+     "identifier": null,
+     "locator": "Propositions 1–4",
+     "result_supported": "Assessment rules.",
+     "status": "Not provided; applied as restated in the prompt"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation cost (end-to-end)",
+     "reason": "S1 charges O_X at unit cost and does not specify an implementation.",
+     "evidence_needed": "Declared implementation (structured circuit, QRAM architecture with loading cost, or controller-issued lookup) and its per-call cost."
+    },
+    {
+     "field": "Quantum query lower bound for intermediate z in the standard model",
+     "reason": "S2 Thm 4 covers z = Θ(1), Θ(n); Thm 6 only a halting-threshold model.",
+     "evidence_needed": "Standard-model Ω(√(zn)) bound for all z ranges (possibly in S1 Section 7, not read)."
+    },
+    {
+     "field": "Polylogarithmic exponents in Õ(√(zn))",
+     "reason": "Not extracted from S1.",
+     "evidence_needed": "Explicit polylog factors of Theorem 1.2 for subpolynomial regimes and finite-size statements."
+    },
+    {
+     "field": "Published classical query lower bound",
+     "reason": "L_C = Ω(n) is an own derivation.",
+     "evidence_needed": "Citation of a published Ω(n) classical bound for LZ77 (or confirmation by human review of the sensitivity argument)."
+    },
+    {
+     "field": "Explicit success-probability statement of Theorem 1.2",
+     "reason": "Theorem 1.2 states no probability; bounded error assumed from S1 Section 2 default.",
+     "evidence_needed": "Formal statement in S1 Section 5."
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z31-1",
+   "field": "Input",
+   "change": "String stored explicitly in classical word-RAM memory; the coprocessor receives symbols only through controller-issued operations (no preloaded coherent oracle).",
+   "expected_effect": "Prop. 2/3 give L_in = (1−2δ)n reads for every hybrid procedure; with U_C = O(n) the ceiling is O(1) (expected tier (ii) universal); the reading cost is shared."
+  },
+  {
+   "based_on": "Z31-1",
+   "field": "Input",
+   "change": "Preloaded QRAM giving polylog-cost coherent access to an n-symbol string, loading excluded.",
+   "expected_effect": "End-to-end Õ(√(zn)) only under an unproven hardware/interface premise (named hypothesis (b)); loading would cost Ω(n) if charged."
+  },
+  {
+   "based_on": "Z31-1",
+   "field": "Input",
+   "change": "String given implicitly by a polylog-size classical circuit (structured oracle).",
+   "expected_effect": "Oracle cost polylog per call; query-model polynomial speedup could extend end to end, subject to a classical comparator that can exploit the circuit."
+  },
+  {
+   "based_on": "Z31-1",
+   "field": "Instances",
+   "change": "Fix z = Θ(n) (incompressible strings).",
+   "expected_effect": "S2 Thm 4 gives Ω(n) quantum queries; bounded ceiling, no claimed advantage."
+  },
+  {
+   "based_on": "Z31-1",
+   "field": "Output",
+   "change": "Output only the size z rather than the factorization.",
+   "expected_effect": "S1 Section 7.3 / S2 Section 6.2 parameterized lower bounds for computing z apply; output cost drops to O(1) words."
+  },
+  {
+   "based_on": "Z31-1",
+   "field": "Comparator",
+   "change": "Packed-string classical LZ77 (Kempa SODA 2019, O(n/log_σ n + r polylog n)) with word-packed input.",
+   "expected_effect": "Classical cost decreases by at most a log factor; polynomial type unchanged, polylog constants affected."
+  },
+  {
+   "based_on": "Z31-1",
+   "field": "Output",
+   "change": "Bounded edit distance and optimal alignment of two strings (S1 Thm 1.1): Õ(√(nk)) queries, Õ(√(nk)+k²) time vs classical O(n+k²) (Landau–Vishkin/Myers).",
+   "expected_effect": "Separate algorithm–contract pair; query speedup Θ̃(√(n/k)) (query optimality cited from counting lower bound); time advantage only for k = o(√n); oracle implementation again decides end-to-end."
+  },
+  {
+   "based_on": "Z31-1",
+   "field": "Output",
+   "change": "Longest common substring / RL-BWT / r-index construction in Õ(√(zn)) or Õ(√(rn)) time (S1 Cor. 1.3, Thm 1.4).",
+   "expected_effect": "Same z-regime-conditional query-model behavior; classical comparators linear-time suffix-tree methods."
+  }
+ ]
+}

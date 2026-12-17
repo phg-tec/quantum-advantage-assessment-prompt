@@ -1,0 +1,368 @@
+{
+ "written_assessment": "Z28-1 — Childs–van Dam–Hung–Shparlinski algorithm for univariate polynomial interpolation over GF(q) (source contract; LLM assessment pending human review).\n\nVerdict: Conditional advantage of Bounded type, holding only in the oracle query model. The task is to recover all d+1 coefficients of an unknown polynomial of degree at most d over GF(q), where q is a prime power and q > d. Access is through a standard black-box oracle |x,y⟩ ↦ |x, y+f(x)⟩, used as a classical oracle on the classical side. The answer must be correct with bounded error (success probability at least 2/3 is fixed here). The comparator is the whole class of classical randomized query algorithms. By the Shamir secret-sharing argument cited in Childs et al. (arXiv:1509.09271, Sec. 1), d+1 classical queries are necessary and sufficient even with bounded error: after any d answers, the remaining coefficient is still uniformly undetermined, so success is at most 1/q. Hence L_C = U_C = d+1, and the bound covers every classical procedure.\n\nOn the quantum side, Theorem 1 of Childs et al. gives the exact optimal success probability of any k-query algorithm as |R_k|/q^{d+1}. For k < (d+1)/2 this is at most q^{2k−d−1} ≤ 1/q (own derivation from Theorem 1). This matches the Kane–Kutin and Meyer–Pommersheim lower bound L_Q = ⌈(d+1)/2⌉, which holds for every quantum procedure. For even d, Theorem 2(ii) and Section 2.4 show that k = d/2+1 queries succeed with probability at least 1 − d^{2k}/q = 1 − d^{d+2}/q. For odd d, the paper's suggestion is k = (d+3)/2 queries, treating f as a polynomial of degree d+1. With exactly (d+1)/2 queries and odd d, Theorem 2(i) gives success only (1/k!)(1−O(1/q)). That is constant for fixed d but decays superexponentially as d grows, and amplitude amplification would need O(√k!) repetitions, which destroys the query advantage. So bounded error with U_Q = ⌈d/2⌉+1 queries is proven only when q ≥ 3d'^{d'+2} (d' = d or d+1). For every fixed d this holds as q → ∞; along a growing-d family it requires log q = Ω(d log d). For even d the quantum bounds meet (L_Q = U_Q = d/2+1). In this regime, 2(d+1)/(d+3) ≤ S_query ≤ 2, with S_query = 2 at d = 1. The query speedup is therefore Θ(1), tending to the factor 2 that the Zoo's figures imply. The universal ceiling S_query ≤ (d+1)/⌈(d+1)/2⌉ ≤ 2 rules out any growing query speedup for every quantum algorithm, so g is undefined and the type is Bounded. The verdict is Conditional, not Established, because the advantage is certified only in the stated q-versus-d regime. For q of polynomial size in d, the optimum |R_k|/q^{d+1} is not quantified by the sources.\n\nEnd-to-end, the comparison is Indeterminate and the end-to-end type is Not determined. The oracle's implementation is unspecified. The task only makes sense as a black box, for example a keyed evaluation as in the Boneh–Zhandry message-authentication setting, and the cost of a coherent reversible oracle T_Q compared with a classical evaluation T_C is not supplied. The remaining costs are as follows. Classically, after d+1 queries, interpolation takes O(d²) field operations by Lagrange interpolation (own derivation from the standard method), each costing poly(log q) word operations. On the quantum route, Theorem 3(ii) of Childs et al. bounds the gates for the high-probability d/2+1-query version by k!·poly(log q). This includes the Fourier-basis measurement and classical post-processing: a Hankel system, root finding over GF(q), a Vandermonde-type solve, and O(k!) random guesses of one extra coordinate. For fixed d this overhead is poly(log q), and the factor-2 query saving would carry over to end-to-end cost only if T_Q = Θ(T_C) and the oracle calls dominate. For growing d, the k! term is an upper bound on this route that grows far faster than the classical O(d² polylog q). It is a route-specific quantum overhead, not a proven lower bound. What caps the type is the oracle-query count itself, which every procedure on both sides must pay. The only end-to-end interface floor is writing d+1 field elements, Ω(d log q / w) word writes, which both procedures pay. Three data would settle the end-to-end question: an oracle implementation with T_Q and T_C, a gate-level lower bound for the quantum route, and success-probability bounds for q below d^{d+2}.\n\nComparison with the nominal claim: the Zoo's speedup label \"Varies\" is not a speedup type. It covers several distinct contracts in the entry: multivariate interpolation [387], quadratic-character and power oracles [390, 392] claimed to give exponential speedups, and noisy rational reconstruction [391]. These are listed as candidate variants and not assessed here. The headline univariate statement (d+1 classical vs. d/2+1/2 necessary and d/2+1 sufficient quantum queries) survives as a Bounded query-model speedup, with two qualifications. First, the O(1/q) failure term hides a factor d^{d+2}, so the large-q condition is a regime linking q and d; with d/2+1/2 queries, 'bounded error' means success 1/k!, which is constant only for fixed d. Second, no end-to-end type follows without an oracle implementation. The Boneh–Zhandry d-query algorithm [360] is superseded and its locator was not verified (eprint access returned 403); the Kane–Kutin paper could not be read. Both attributions rely on Childs et al., Section 1.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z28-1",
+    "Algorithm": "Childs–van Dam–Hung–Shparlinski optimal quantum algorithm for univariate polynomial interpolation over GF(q) (ICALP 2016, arXiv:1509.09271; Zoo refs [360,361]); d/2+1 queries for even d, success 1−O(1/q)",
+    "Family": "Polynomial interpolation (Quantum Algorithm Zoo entry)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Determine all d+1 coefficients of an unknown polynomial f of degree ≤ d over GF(q) (q prime power, q > d) by querying an evaluation oracle.",
+    "Input access": "Black-box oracle for f: standard form |x,y⟩→|x,y+f(x)⟩ (equivalently phase form) on the quantum side; classical evaluation queries x→f(x) on the classical side. Oracle implementation unspecified; cost kept in the query model.",
+    "Output and accuracy": "Exact classical coefficient vector (a_0,…,a_d) ∈ GF(q)^{d+1}; success probability ≥ 2/3 (bounded error; the source states 1−O(1/q) for large q).",
+    "Quantum primitive / cost": "k = d/2+1 queries (even d) or (d+3)/2 queries (odd d), success ≥ 1 − d'^{d'+2}/q with d' ∈ {d, d+1} (Thm 2(ii), §2.4). Gates k!·poly(log q) including post-processing (Thm 3(ii)). Variant with k=(d+1)/2 queries (odd d): success (1/k!)(1−O(1/q)), gates poly(d, log q) (Thm 3(i)).",
+    "Classical comparator / cost": "All classical randomized query algorithms: d+1 queries necessary and sufficient even for bounded error (Shamir argument, cited in Childs et al. §1); tight L_C = U_C = d+1. Post-processing O(d²) field operations by Lagrange interpolation (own derivation, standard method).",
+    "Verdict": "Conditional advantage",
+    "Advantage type": "Bounded",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle/query model; comparator is the class of all classical bounded-error query algorithms (tight d+1). Condition: q ≥ 3d'^{d'+2} (d' = d for even d, d+1 for odd d), i.e., every fixed d as q→∞, or log q = Ω(d log d) along growing d. In this regime 2(d+1)/(d+3) ≤ S_query ≤ 2 (S=2 at d=1). End-to-end comparison Indeterminate: oracle implementation unspecified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "Zoo label 'Varies' is not a type and spans several contracts. The univariate headline (d+1 vs d/2+1/2 necessary, d/2+1 sufficient) survives only as a Bounded query-model speedup (factor → 2). The 'large q' condition hides a d^{d+2} factor, making it a q–d regime. With d/2+1/2 queries, 'bounded error' means success 1/k!, constant only for fixed d. No end-to-end type is established.",
+    "Scientific cautions": "(1) Success probability 1 − d^{2k}/q requires q superexponential in d for growing d. (2) Gate complexity k!·poly(log q) of the high-probability route is superexponential in d (authors flag this as an open question). (3) Amplifying the 1/k! success of the (d+1)/2-query version costs O(√k!) repetitions and removes the query advantage. (4) The task is meaningful only with a black-box oracle (e.g., keyed MAC evaluation); explicit coefficient input makes it trivial. (5) Kane–Kutin and Boneh–Zhandry results are attributed through Childs et al. §1 and were not read directly.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "Source identifiers only: arXiv:1509.09271; doi:10.4230/LIPIcs.ICALP.2016.16; no record identifiers assigned",
+    "Speedup ceiling": "Query model: S_query ≤ (d+1)/⌈(d+1)/2⌉ ≤ 2 for every bounded-error quantum algorithm and every q ≥ 2 (Thm 1 of Childs et al. + Kane–Kutin/Meyer–Pommersheim). This is a universal O(1) ceiling. No end-to-end ceiling beyond the shared output floor Ω(d log q / w).",
+    "Query-model speedup type": "Bounded",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle query count (standard black-box oracle), bounded error ≥ 2/3, worst-case over polynomials of degree ≤ d over GF(q), N = d+1 unknown coefficients",
+    "Type evidence": "L_C = U_C = d+1 (Childs et al. §1). U_Q = ⌈d/2⌉+1 at success ≥ 2/3 when q ≥ 3d'^{d'+2} (Thm 2(ii), §2.4). L_Q = ⌈(d+1)/2⌉ (own derivation from Thm 1; Kane–Kutin; Meyer–Pommersheim Thm 2). Hence S_query = Θ(1), in [2 − O(1/d), 2]; S does not diverge, so g is undefined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None (bounded error read as success ≥ 2/3; the source's 'large q' regime enters the verdict condition q ≥ 3d'^{d'+2})"
+   },
+   "taxonomy": {
+    "task_family": "Learning/reconstructing a hidden algebraic object from an evaluation oracle",
+    "subfamily": "Univariate polynomial interpolation over finite fields (full coefficient output)"
+   },
+   "nominal_claim": {
+    "statement": "Classically d+1 queries are necessary and sufficient; quantumly d/2+1/2 queries are necessary and d/2+1 are sufficient [360,361]. Entry speedup label: 'Varies'.",
+    "source": "Quantum Algorithm Zoo, entry 'Polynomial interpolation' (refs [360] Boneh–Zhandry 2013, [361] Childs–van Dam–Hung–Shparlinski 2016)",
+    "claimed_type": "Varies (univariate: constant-factor ≈2 query reduction)",
+    "claimed_resource": "Oracle queries"
+   },
+   "contract": {
+    "task": "Given oracle access to f(x)=Σ_{j≤d} a_j x^j over GF(q), output (a_0,…,a_d).",
+    "claim_under_test": "Quantum bounded-error query complexity ≈ d/2+1 versus classical d+1, i.e., a factor-≈2 query reduction against all classical algorithms.",
+    "input": {
+     "classical": "Classical evaluation oracle x ↦ f(x); implementation and per-call cost unspecified.",
+     "quantum": "Standard coherent oracle |x,y⟩ ↦ |x,y+f(x)⟩ (phase form equivalent, Childs et al. §2.1); implementation and per-call cost unspecified."
+    },
+    "output": "Explicit classical vector of d+1 field elements.",
+    "accuracy": "Exact (all coefficients correct).",
+    "reliability": "Success probability ≥ 2/3 (source: 1−O(1/q) for large q; 1/k! for the (d+1)/2-query odd-d version).",
+    "instances": {
+     "N": "N = d+1 (number of unknown coefficients); size parameter d",
+     "family": "All polynomials of degree ≤ d over GF(q), q a prime power, q > d",
+     "parameters_and_scaling": "d grows; q varies independently subject to q > d. The proven quantum guarantee needs q ≥ 3d'^{d'+2}. Each output entry has b = ⌈log2 q⌉ bits; output length (d+1)⌈log2 q⌉ bits; M = 1; ε = 0 (exact); δ = 1/3."
+    },
+    "workload": "One polynomial (M = 1).",
+    "resource": {
+     "measure": "Oracle queries (primary); end-to-end logical work on the reference machine (status only)",
+     "statistic": "Worst case over admissible polynomials, bounded error"
+    },
+    "comparator": "All classical randomized query algorithms (tight d+1 bound); for post-processing, Lagrange interpolation O(d²) field ops.",
+    "route": "Childs et al. algorithm: k parallel queries on uniform/structured superpositions, Fourier-basis measurement, classical inversion of the map Z(x,y)_j = Σ y_i x_i^j (Hankel system, root finding over GF(q), Vandermonde solve, random guessing of one extra coordinate)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable (black-box oracle supplied)",
+      "evidence": "Contract"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic, exact)",
+      "evidence": "Childs et al. §1"
+     },
+     "cost_per_run": {
+      "expression": "(d+1) oracle queries [+ (d+1)·T_C if charged by implementation; T_C unspecified]",
+      "unit": "queries",
+      "conditions": "Any d+1 distinct points, q > d",
+      "evidence": "S2 §1; S6"
+     },
+     "postprocessing": {
+      "expression": "O(d²) GF(q) operations (Lagrange interpolation), each poly(log q) word operations; asymptotically faster interpolation exists but was not consulted",
+      "unit": "field operations",
+      "evidence": "Own derivation from the standard method; no consulted locator"
+     },
+     "total": {
+      "expression": "Queries: exactly d+1 (tight for bounded error). E2E: (d+1)·T_C + O(d²·poly(log q)), with T_C unknown",
+      "unit": "queries / word operations",
+      "evidence": "S2 §1; own derivation"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Instance-independent circuit for given (d,q), case (i), reported up front. No data-dependent construction: the instance enters only through oracle calls",
+      "case": "(i)",
+      "evidence": "S2 §4"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = 1 run of k = ⌈d/2⌉+1 parallel queries (success ≥ 1 − d'^{d'+2}/q). Inside the gate-efficient Thm 3(ii) route, O(k!) classical guesses of an extra coordinate (or O(√k!) with amplitude amplification) affect gates only, not queries",
+      "evidence": "S2 Thm 2(ii), §2.4, Thm 3(ii), §4"
+     },
+     "cost_per_run": {
+      "preparation": "Superposition over k query registers of ⌈log2 q⌉ qubits each: poly(k log q) gates (part of Thm 3 bound)",
+      "primitive": "k oracle calls, charged as queries (implementation cost T_Q unspecified), plus Fourier transforms over GF(q)",
+      "measurement": "Fourier-basis measurement of k pairs of registers; poly(k log q) gates",
+      "oracle_charging": "Queries only (oracle implementation unspecified)",
+      "evidence": "S2 §2.1, §4"
+     },
+     "postprocessing": {
+      "expression": "Inversion of Z: Hankel solve, randomized root finding over GF(q), Vandermonde-type solve, poly(d, log q) per attempt; O(k!) attempts in Thm 3(ii); total included in k!·poly(log q)",
+      "evidence": "S2 §4.1–4.2, Thm 3(ii), footnote 3"
+     },
+     "total": {
+      "expression": "Queries: ⌈d/2⌉+1 (upper; tight for even d with L_Q = d/2+1). Gates excluding oracle: ≤ k!·poly(log q) (Thm 3(ii)); E2E ≤ k·T_Q + k!·poly(log q), with T_Q unknown",
+      "unit": "queries / logical gates",
+      "conditions": "q ≥ 3d'^{d'+2} for success ≥ 2/3",
+      "evidence": "S2 Thm 2, Thm 3"
+     },
+     "shared_dependencies": "The oracle-query term appears on both sides (d+1 classical vs k quantum). Post-processing is counted once inside Thm 3's gate bound and is not added separately. Output writing Ω(d log q / w) is common to both."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Factor-≈2 reduction in oracle queries for bounded-error interpolation",
+     "comparator": "All classical randomized query algorithms",
+     "L_C": "d+1 queries (lower, all procedures; S2 §1, S6)",
+     "U_C": "d+1 queries (upper, Lagrange)",
+     "L_Q": "⌈(d+1)/2⌉ queries (lower, all quantum procedures with success > 1/q; own derivation from S2 Thm 1; S4 Thm 2; S5)",
+     "U_Q": "⌈d/2⌉+1 queries at success ≥ 1 − d'^{d'+2}/q (S2 Thm 2(ii), §2.4)",
+     "inequality_for_S": "L_C/U_Q = (d+1)/(⌈d/2⌉+1) ≤ S_query ≤ U_C/L_Q = (d+1)/⌈(d+1)/2⌉ ≤ 2",
+     "propositions_used": "Evidence-to-claim matrix (lower/upper bounds on both sides); no interface proposition needed in the query model",
+     "scope": "Oracle query model; task-wide on the classical side; tight in quantum for even d",
+     "assumptions": "q prime power, q > d; q ≥ 3d'^{d'+2} for the quantum upper bound at success 2/3",
+     "verdict": "Conditional advantage",
+     "ceiling": "S_query ≤ 2 for every quantum procedure (universal bounded ceiling)",
+     "type": "Bounded",
+     "g": null,
+     "k": null,
+     "justification": "The classical d+1 bound is tight for every bounded-error algorithm. The quantum upper bound ⌈d/2⌉+1 holds with success ≥ 2/3 once q ≥ 3d'^{d'+2}. The quantum lower bound ⌈(d+1)/2⌉ holds for all procedures. The ratio is Θ(1) and tends to 2, so the improvement is real but bounded and certified only in the q–d regime."
+    },
+    {
+     "claim": "End-to-end logical-work advantage",
+     "comparator": "Classical: (d+1) oracle evaluations + O(d²) field-operation interpolation",
+     "L_C": "Ω(d log q / w) output writes (shared); oracle-cost-dependent terms unknown",
+     "U_C": "(d+1)·T_C + O(d²·poly(log q))",
+     "L_Q": "Ω(d log q / w) output writes; ⌈(d+1)/2⌉·T_Q^min with T_Q^min unknown",
+     "U_Q": "⌈d/2⌉+1 calls × T_Q + k!·poly(log q) (S2 Thm 3(ii))",
+     "inequality_for_S": "Not derivable: T_C and T_Q are unspecified, and only upper bounds exist for the quantum non-oracle work",
+     "propositions_used": "Proposition 1 (output floor only)",
+     "scope": "Evaluated route",
+     "assumptions": "Oracle implementation unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": "No growing-speedup ceiling derived beyond the query-model bound; for fixed d and T_Q = Θ(T_C) dominating, the ratio would approach (d+1)/(⌈d/2⌉+1)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "With an unspecified oracle, comparing per-call costs is impossible. The quantum route's non-query work k!·poly(log q) is superexponential in d, against classical O(d² poly(log q)), but this is an upper bound on one route, not a lower bound."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (query model)",
+      "cost": "⌈d/2⌉+1 queries",
+      "S_j": "(d+1)/(⌈d/2⌉+1) → 2"
+     },
+     {
+      "name": "Quantum processing + measurement + classical inversion (gate-efficient route, Thm 3(ii))",
+      "cost": "≤ k!·poly(log q) gates (upper only)",
+      "S_j": "Not determined (classical E2E depends on T_C; for growing d with small T_C this component would exceed the classical O(d² poly(log q)))"
+     },
+     {
+      "name": "Oracle implementation",
+      "cost": "k·T_Q, T_Q unspecified",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "In the query model, the oracle-query count (⌈d/2⌉+1 vs d+1). End-to-end, undecided: oracle calls for fixed d if T_Q dominates, otherwise the k!·poly(log q) route overhead for growing d.",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Type limited to Bounded by the oracle-query count, which every procedure must pay (quantum lower bound ⌈(d+1)/2⌉ vs classical d+1)",
+     "Unfavorable scaling: the proven success bound needs q ≥ 3d^{d+2}",
+     "Quantum overhead (route-specific): k! gate/repetition factor in Thm 3(ii) for end-to-end extension",
+     "Unspecified oracle implementation (interface) blocks the end-to-end account"
+    ],
+    "nominal_discrepancy_source": "Varying parameter"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Polynomial interpolation'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Polynomial interpolation'",
+     "supports": "Nominal claim and reference list",
+     "status": "Provided and consulted (summary via fetch)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. M. Childs, W. van Dam, S.-H. Hung, I. E. Shparlinski, Optimal quantum algorithm for polynomial interpolation, ICALP 2016, 16:1–16:13",
+     "identifier": "arXiv:1509.09271; doi:10.4230/LIPIcs.ICALP.2016.16",
+     "locator": "§1 (classical d+1, Shamir argument, attributions); §2.1 (oracle model); Thm 1 (optimal success |R_k|/q^{d+1}); Thm 2(i)-(ii), §2.3–2.4 (1/k! and 1 − d^{2k}/q); footnote 1 (q > d); Thm 3, §4, footnote 3 (gate complexity poly(d, log q) and k!·poly(log q)); §5 (multivariate conjecture)",
+     "supports": "Quantum upper and lower bounds, gate complexity, classical query bound",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv full text)"
+    },
+    {
+     "id": "S3",
+     "reference": "D. Boneh, M. Zhandry, Quantum-secure message authentication codes, Eurocrypt 2013, 592–608",
+     "identifier": "doi:10.1007/978-3-642-38348-9_35; IACR ePrint 2012/606",
+     "locator": "Not verified (ePrint returned 403)",
+     "supports": "d-query interpolation algorithm with success 1−O(1/q) (as attributed in S2 §1)",
+     "status": "Provided; only search-result abstract seen, not consulted in full"
+    },
+    {
+     "id": "S4",
+     "reference": "D. A. Meyer, J. Pommersheim, On the uselessness of quantum queries",
+     "identifier": "arXiv:1004.1434",
+     "locator": "Main theorem (2k useless classical ⇒ k useless quantum); Thm 2 (interpolation lower bound ⌊d/2⌋+1, as reported in search excerpt)",
+     "supports": "Quantum lower bound",
+     "status": "Not in Zoo list; abstract consulted, Thm 2 seen via search excerpt only"
+    },
+    {
+     "id": "S5",
+     "reference": "D. M. Kane, S. A. Kutin, quantum interpolation of polynomials (as cited in S2)",
+     "identifier": null,
+     "locator": "Not verified (PDF not readable)",
+     "supports": "Independent d/2+1/2 lower bound (attributed in S2 §1)",
+     "status": "Cited in S2; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "A. Shamir, How to share a secret (threshold secret sharing), cited in S2",
+     "identifier": null,
+     "locator": "Used via S2 §1",
+     "supports": "Classical bounded-error lower bound d+1",
+     "status": "Cited; not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "J. Chen, A. M. Childs, S.-H. Hung, Quantum algorithm for multivariate polynomial interpolation, Proc. R. Soc. A 474:20170480 (2018)",
+     "identifier": "arXiv:1701.03990",
+     "locator": null,
+     "supports": "Candidate variant (multivariate)",
+     "status": "Provided; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "A. Russell, I. E. Shparlinski, Classical and quantum function reconstruction via character evaluation, J. Complexity 20:404–422 (2004)",
+     "identifier": "doi:10.1016/j.jco.2003.08.019",
+     "locator": null,
+     "supports": "Candidate variant (quadratic-character oracle)",
+     "status": "Provided; not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "G. Ivanyos, M. Karpinski, M. Santha, N. Saxena, I. Shparlinski, Polynomial interpolation and identity testing from high powers over finite fields, Algorithmica 80:560–575",
+     "identifier": "doi:10.1007/s00453-016-0273-1",
+     "locator": null,
+     "supports": "Candidate variant (power oracle)",
+     "status": "Provided; not consulted"
+    },
+    {
+     "id": "S10",
+     "reference": "W. van Dam, S. Hallgren, L. Ip, Quantum algorithms for some hidden shift problems, SIAM J. Comput. 36(3):763–778 (2006)",
+     "identifier": "arXiv:quant-ph/0211140",
+     "locator": null,
+     "supports": "Background for S8/S9",
+     "status": "Provided; not consulted"
+    },
+    {
+     "id": "S11",
+     "reference": "S. Hallgren, A. Russell, I. Shparlinski, Quantum noisy rational function reconstruction, COCOON 2005, 420–429",
+     "identifier": "doi:10.1007/11533719_43",
+     "locator": null,
+     "supports": "Candidate variant (noisy rational reconstruction)",
+     "status": "Provided; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation cost (T_Q vs T_C)",
+     "reason": "Black-box oracle; no circuit or classical evaluation cost given",
+     "evidence_needed": "A concrete oracle (e.g., keyed evaluation circuit) with reversible quantum and classical costs"
+    },
+    {
+     "field": "Quantum success probability for q < 3d^{d+2}",
+     "reason": "Thm 2(ii) bound 1 − d^{2k}/q is vacuous there; exact |R_k| not quantified",
+     "evidence_needed": "Bound on |R_k|/q^{d+1} for q polynomial in d"
+    },
+    {
+     "field": "Gate-level lower bound for the quantum route",
+     "reason": "Only upper bound k!·poly(log q) is available",
+     "evidence_needed": "Lower bound on gates or an improved d-dependence (open question in S2 footnote 3)"
+    },
+    {
+     "field": "Kane–Kutin and Boneh–Zhandry locators",
+     "reason": "Primary texts not readable or inaccessible in this run",
+     "evidence_needed": "Direct verification of the theorem statements"
+    },
+    {
+     "field": "Fast classical interpolation cost",
+     "reason": "Standard O(M(d) log d) methods not consulted; O(d²) Lagrange used as admissible upper bound",
+     "evidence_needed": "Consulted locator for fast interpolation over GF(q)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z28-1",
+   "field": "Instances",
+   "change": "Regime with q polynomial in d (d < q < 3d^{d+2}) as d grows",
+   "expected_effect": "The quantum upper bound ⌈d/2⌉+1 at success 2/3 is no longer proven. U_Q may increase, or the comparison becomes Indeterminate. The classical d+1 bound is unchanged."
+  },
+  {
+   "based_on": "Z28-1",
+   "field": "Reliability",
+   "change": "Use the (d+1)/2-query odd-d algorithm (success (1/k!)(1−O(1/q))) and amplify to 2/3",
+   "expected_effect": "O(√k!) or O(k!) repetitions are needed, so quantum queries exceed d+1 for large d and the query advantage disappears."
+  },
+  {
+   "based_on": "Z28-1",
+   "field": "Resource",
+   "change": "End-to-end logical work with a specified oracle implementation (e.g., keyed polynomial-evaluation circuit, T_Q = Θ(T_C) = poly(d, log q))",
+   "expected_effect": "Fixed d: ratio approaches about 2 if oracle calls dominate. Growing d: the k!·poly(log q) non-query work of Thm 3(ii) exceeds classical O(d² poly(log q)), so S_E2E → 0 for this route."
+  },
+  {
+   "based_on": "Z28-1",
+   "field": "Input",
+   "change": "Explicit classical input (coefficients or d+1 evaluations stored in memory) instead of a black-box oracle",
+   "expected_effect": "The task becomes trivial or a linear read. By Proposition 2 the reading is shared, giving a bounded ceiling."
+  },
+  {
+   "based_on": "Z28-1",
+   "field": "Instances",
+   "change": "Multivariate interpolation, n variables, degree d (Chen–Childs–Hung [387])",
+   "expected_effect": "Quantum O(binom(n+d,d)/(n+1)) vs classical binom(n+d,d) over R/C: for fixed d the query ratio n+1 grows, possibly a polynomial query speedup in n. Over F_q the factor is (n+d)/d. Needs separate assessment."
+  },
+  {
+   "based_on": "Z28-1",
+   "field": "Input",
+   "change": "Oracle returns χ(f(x)) for a quadratic character χ (Russell–Shparlinski [390]) or f(x)^e (Ivanyos et al. [392])",
+   "expected_effect": "Different task with claimed exponential quantum speedup (generalized hidden shift [89]); needs its own classical lower bounds and assessment."
+  },
+  {
+   "based_on": "Z28-1",
+   "field": "Input",
+   "change": "Noisy and incomplete oracle for rational functions (Hallgren–Russell–Shparlinski [391])",
+   "expected_effect": "Different reconstruction task with an error model; the speedup type is unknown until assessed."
+  },
+  {
+   "based_on": "Z28-1",
+   "field": "Comparator",
+   "change": "Fast classical interpolation (O(M(d) log d) field operations) instead of O(d²) Lagrange",
+   "expected_effect": "Lowers the classical post-processing term; affects only the end-to-end account, not the query-model verdict."
+  }
+ ]
+}

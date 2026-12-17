@@ -1,0 +1,335 @@
+{
+ "written_assessment": "Z77-1: Chakrabarti–Childs–Li–Wu quantum convex optimization with membership and evaluation oracles (Quantum 4, 221 (2020); arXiv:1809.01731). LLM assessment pending human review.\n\nVerdict: Indeterminate, in the oracle query model and end to end. The task is to output a point x̃ ∈ K ⊆ R^n with f(x̃) ≤ min_K f + ε. Here K is a convex body with B2(0,r) ⊆ K ⊆ B2(0,R), and f is a convex, L-Lipschitz function. K is given by a membership oracle and f by an evaluation oracle. The quantum side may query both oracles coherently, as unitaries. The comparator is the best documented classical method for this contract: Lee–Sidford–Vempala (LSV, COLT 2018, arXiv:1706.07357). The Quantum Algorithm Zoo labels this result \"Polynomial\" (a quadratic speedup in the dimension). The sources support only an upper-bound-versus-upper-bound comparison:\n- Quantum upper bound U_Q: Õ(n) membership queries and Õ(n) evaluation queries (Theorem 1.1 of arXiv:1809.01731).\n- Classical upper bound U_C: Õ(n²) oracle calls for LSV (abstract of arXiv:1706.07357).\n- The Õ notation hides polylog(nR/(rε)) factors on both sides.\n\nThe classical lower bound needed to certify a growing ratio is missing. Table 1 of arXiv:1809.01731 lists a classical Ω(n) query lower bound, attributed to a personal communication ([20], Y. T. Lee). Lemma A.1 of that paper proves Ω̃(n) only for classical subgradient computation, not for optimization. Even if accepted, Ω(n) divided by Õ(n) gives L_C/U_Q = Ω(1/polylog n), which does not diverge. No published analysis shows that LSV itself costs Θ̃(n²), so there is no L_bk and no certificate against best-known methods.\n\nA tempting argument would combine two results from van Apeldoorn–Gilyén–Gribling–de Wolf (arXiv:1809.00643). Theorem 25 says Ω(n) classical separation queries are needed for optimization. Theorem 24 says Ω(n) membership queries are needed to implement one separation query. Together they would suggest Ω(n²) for LSV's separation-based route. That composition is my own derivation from the algorithm's structure, and the two worst-case instances need not coincide, so it does not supply L_bk.\n\nThe quantum lower bound does give a task-wide query ceiling, valid for every quantum procedure using these oracles. Theorem 1.2 of arXiv:1809.01731 gives L_Q = Ω(√n) membership queries and Ω(√n/log n) evaluation queries for some instance and accuracy. Hence S_queries ≤ U_C/L_Q = Õ(n²)/Ω(√n) = Õ(n^{1.5}). Measured against the classical cost Õ(n²), this means g ≤ 3/4: a superpolynomial query speedup is excluded, and a speedup larger than quadratic is not excluded. If the nominal claim held, S would be Θ̃(n), giving g = 1/2 and k = 2. That type is not certified.\n\nEnd to end, no oracle implementation is specified, so the oracle calls stay in the query model. The source says only that oracles given by explicit classical circuits can be made into quantum circuits \"of about the same size\". The non-oracle work is the same order on both sides:\n- Quantum route: Õ(n³) gates (Theorem 1.1). Each Jordan-type subgradient call costs Õ(n) gates for preparation and readout of n registers. The classical cutting-plane outer loop costs Õ(n³) arithmetic.\n- Classical comparator: Õ(n³) arithmetic (LSV).\n\nWith per-call oracle costs T_C (classical) and T_Q (quantum), the upper bounds are C_C = Õ(n²T_C + n³) and C_Q = Õ(nT_Q + n³). A favourable end-to-end ratio can therefore appear only when the oracle cost per call exceeds about n operations. van Apeldoorn et al. give an example with query cost Õ(n²): Õ(n³) quantum versus Õ(n⁴) classical. These are still upper bounds only.\n\nThe dominant quantum component for cheap oracles is the classical cutting-plane postprocessing, Õ(n³). This cost is shared with the classical comparator.\n\nThe discrepancy with the nominal claim comes from the classical baseline. The quadratic speedup compares against LSV's published upper bound, not against a classical lower bound for the task or for that algorithm.\n\nThree results would sharpen the verdict:\n- a published classical Ω̃(n²) query lower bound for optimization with membership or evaluation oracles, which would establish the quadratic query separation;\n- a published lower-bound analysis of the LSV procedure, which would give a best-known certificate;\n- an oracle implementation cost T(n), together with lower bounds on the Õ(n³) non-query work, which would decide the end-to-end type.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z77-1",
+    "Algorithm": "Chakrabarti–Childs–Li–Wu quantum algorithm for convex optimization with membership and evaluation oracles (quantum subgradient via Jordan-type gradient estimation + quantum membership-to-separation + classical cutting-plane reduction); Quantum 4, 221 (2020), arXiv:1809.01731 [Zoo ref 418; independent companion result: van Apeldoorn–Gilyén–Gribling–de Wolf, arXiv:1809.00643, ref 420]",
+    "Family": "Convex Optimization (Quantum Algorithm Zoo, Optimization section)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given a convex body K ⊆ R^n with B2(0,r) ⊆ K ⊆ B2(0,R) and a convex L-Lipschitz function f on K with m ≤ min f ≤ M, output x̃ ∈ K with f(x̃) ≤ min_K f + ε.",
+    "Input access": "Membership oracle for K and evaluation oracle for f (finite precision δ). Classical side: classical oracle calls. Quantum side: coherent unitary versions O_K|x,0>=|x,δ[x∈K]>, O_f|x,0>=|x,f(x)>, queried in superposition. Oracle implementation not specified; per-call cost unknown.",
+    "Output and accuracy": "Classical vector x̃ ∈ R^n (n coordinates), additive optimization error ε on f; constant success probability (≥0.8–0.9 in source statements), amplifiable.",
+    "Quantum primitive / cost": "Õ(n) evaluation queries + Õ(n) membership queries; gate complexity Õ(n³) (Theorem 1.1, arXiv:1809.01731); Õ hides polylog(nR/(rε)). Quantum lower bound Ω(√n) membership and Ω(√n/log n) evaluation queries (Theorem 1.2).",
+    "Classical comparator / cost": "Lee–Sidford–Vempala (COLT 2018, arXiv:1706.07357): Õ(n²) membership/evaluation oracle calls and Õ(n³) arithmetic operations (upper bound, selected implementation). Classical lower bound Ω(n) queries listed in Table 1 of arXiv:1809.01731 via personal communication [20] (not independently verifiable); no published Ω̃(n²) lower bound for the task or for LSV.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle query model (membership + evaluation oracles), worst-case query count over the admissible class, constant success probability; comparator = best documented classical algorithm (LSV). Only upper bounds on both sides are matched; the available classical lower bound Ω(n) does not separate from Õ(n). Task-wide query ceiling S ≤ Õ(n^{1.5}) from the quantum lower bound Ω(√n). End-to-end comparison undecided: oracle implementation unspecified; non-oracle work Õ(n³) on both sides.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "Zoo label 'Polynomial' (quadratic speedup in dimension) and source claim of a 'quadratic improvement over the best known classical result' compare the quantum Õ(n) upper bound with the classical Õ(n²) upper bound of LSV. No classical lower bound Ω̃(n²) (task-wide or for LSV) is documented, so the quadratic type is not certified in the query model; end to end it is not determined (both sides Õ(n³) non-query work). Source of discrepancy: classical baseline (upper bound used as comparator cost).",
+    "Scientific cautions": "(1) The classical Ω(n) optimization lower bound in Table 1 of arXiv:1809.01731 rests on a personal communication; Lemma A.1 proves Ω̃(n) only for classical subgradient computation. (2) Composing Theorem 24 (Ω(n) classical membership queries per separation) and Theorem 25 (Ω(n) separation queries) of arXiv:1809.00643 suggests Ω(n²) for separation-based routes such as LSV, but this is an analyst's composition (worst-case instances need not coincide; LSV uses approximate separation) and does not provide L_bk. (3) Õ hides polylog(nR/(rε)); if R/r or 1/ε grows exponentially in n these factors become polynomial. (4) The quantum subgradient routine requires evaluation precision below min{1, r1/n²} (Theorem 2.2), which affects per-call oracle cost. (5) Gate complexity equals classical arithmetic Õ(n³): an end-to-end advantage requires per-call oracle cost exceeding ~n. (6) The lower bound Ω(√n) holds for a specific instance family and precision (worst case), so the ceiling is a worst-case ceiling.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Query model, worst case: S ≤ U_C/L_Q = Õ(n²)/Ω(√n) = Õ(n^{1.5}), i.e. g ≤ 3/4 relative to classical cost Õ(n²); excludes superpolynomial query speedup for every quantum procedure with these oracles. End to end: no ceiling without per-call oracle cost lower bounds; output bound L_out = Ω(n) word writes gives S_E2E ≤ Õ(n²T_C + n³)/Ω(n) only.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Membership/evaluation oracle query count (worst case, constant success probability); end-to-end logical work on the reference machine not determined.",
+    "Type evidence": "U_Q = Õ(n) (Thm 1.1, S2); U_C = Õ(n²) (S4); L_Q = Ω(√n) (Thm 1.2, S2); L_C = Ω(n) (Table 1 of S2, via personal communication S5). L_C/U_Q = Ω(1/polylog) does not diverge; U_C/L_Q = Õ(n^{1.5}) gives g ≤ 3/4. Nominal quadratic (g = 1/2, k = 2) would require L_C or L_bk = Ω̃(n²).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Continuous optimization",
+    "subfamily": "Zeroth-order (membership/evaluation oracle) convex optimization with classical minimizer output"
+   },
+   "nominal_claim": {
+    "statement": "Quantum Algorithm Zoo, 'Convex Optimization', label Polynomial: for convex optimization (and volume estimation) in d dimensions one gets a quadratic speedup in d [418,419,420]. Source (arXiv:1809.01731): Õ(n) membership and evaluation queries, 'a quadratic improvement over the best known classical result', with quantum lower bound Ω̃(√n).",
+    "source": "Quantum Algorithm Zoo entry 'Convex Optimization' (as provided in INPUT); Chakrabarti, Childs, Li, Wu, Quantum 4, 221 (2020), arXiv:1809.01731, Sec. 1.2 and Table 1",
+    "claimed_type": "Polynomial (quadratic in dimension)",
+    "claimed_resource": "Oracle queries (membership and evaluation)"
+   },
+   "contract": {
+    "task": "Minimize convex L-Lipschitz f over convex K with B2(0,r) ⊆ K ⊆ B2(0,R): output x̃ ∈ K with f(x̃) ≤ min_K f + ε.",
+    "claim_under_test": "Quantum Õ(n) queries versus best documented classical Õ(n²) queries constitutes a polynomial (quadratic) speedup in n; end-to-end status also assessed.",
+    "input": {
+     "classical": "Classical membership oracle (Def. 2.5) and evaluation oracle (Def. 2.4) with precision δ; parameters r, R, ε, L, m, M supplied.",
+     "quantum": "Unitary oracles O_K, O_f acting on n-dimensional discretized points, coherent superposition queries allowed; implementation and per-call cost not specified (source: explicit classical circuits yield quantum circuits of about the same size)."
+    },
+    "output": "Classical point x̃ ∈ R^n (n coordinates at polylog(nR/(rε)) bits).",
+    "accuracy": "Additive error ε in objective value; membership/evaluation oracle precision δ = poly(ε, 1/n) as required by Theorems 2.2 and 2.6.",
+    "reliability": "Constant success probability (≥0.8–0.9 in source statements); amplifiable with O(log 1/δ_fail) repetitions and verification by evaluation.",
+    "instances": {
+     "N": "n = dimension",
+     "family": "All convex bodies K sandwiched between balls of radii r and R and convex L-Lipschitz f with bounded range [m, M]",
+     "parameters_and_scaling": "n grows; R/r, L, M−m, 1/ε enter only through polylog(nR/(rε)) factors and are treated as at most polynomial in n; oracle precision bits b = O(log(n/ε)); M = 1 task."
+    },
+    "workload": "Single optimization instance (M = 1).",
+    "resource": {
+     "measure": "Oracle queries (membership + evaluation); end-to-end logical work reported separately as undecided",
+     "statistic": "Worst case over admissible instances, constant success probability"
+    },
+    "comparator": "Lee–Sidford–Vempala (2018) membership/evaluation-oracle convex optimization: Õ(n²) queries, Õ(n³) arithmetic (best documented; no newer classical query improvement found in consulted sources).",
+    "route": "CCLW: quantum smoothed Jordan gradient (Õ(1) evaluation queries per approximate subgradient) and quantum membership-to-separation (Õ(1) membership queries per separation), inside the classical separation-to-optimization cutting-plane reduction (Õ(n) separation calls, Õ(n³) classical arithmetic)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable: input supplied as oracles; no data-dependent construction",
+      "evidence": "S4"
+     },
+     "number_of_runs": {
+      "expression": "1 (randomized, high probability)",
+      "evidence": "S4"
+     },
+     "cost_per_run": {
+      "expression": "Õ(n²) oracle calls + Õ(n³) arithmetic operations",
+      "unit": "oracle queries; word operations",
+      "conditions": "Õ hides polylog(nR/(rε)); oracle calls charged as queries (implementation cost T_C unspecified)",
+      "evidence": "S4 abstract (source result, upper bound, selected implementation)"
+     },
+     "postprocessing": {
+      "expression": "included in per-run arithmetic",
+      "evidence": "S4"
+     },
+     "total": {
+      "queries": "U_C = Õ(n²) (upper bound); L_C = Ω(n) (S2 Table 1 via S5, unverified proof); no Ω̃(n²) lower bound",
+      "end_to_end": "Õ(n²·T_C + n³) upper bound; T_C unspecified"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "0 per instance beyond oracle circuits; if oracles are given as classical circuits, reversible compilation is case (ii), size about that of the classical circuit",
+      "case": "(ii) if oracle circuits must be compiled; otherwise not applicable",
+      "evidence": "S2 Sec. 1/2.1 remark on oracle implementation"
+     },
+     "number_of_runs": {
+      "expression": "One hybrid run (constant-probability success; O(1) repetitions for amplification)",
+      "evidence": "S2 Thm 1.1"
+     },
+     "cost_per_run": {
+      "preparation": "Per subgradient call: uniform superposition over an n-register grid, Õ(n) gates; Õ(n) calls ⇒ Õ(n²) gates",
+      "primitive": "Õ(1) evaluation queries per subgradient and Õ(1) membership queries per separation, Õ(n) calls ⇒ Õ(n) queries total, charged as queries (implementation T_Q per call unspecified); plus Õ(n) gates per call (QFT etc.)",
+      "measurement": "Measurement of n output registers per gradient call: Õ(n) per call, Õ(n²) total",
+      "oracle_charging": "Queries (source query model); end-to-end adds Õ(n)·T_Q",
+      "evidence": "S2 Thms 1.1, 2.2, 2.4; S3 Sec. on separation (Õ(n) gates per separation)"
+     },
+     "postprocessing": {
+      "expression": "Classical cutting-plane separation-to-optimization reduction: Õ(n³) arithmetic (same reduction as LSV)",
+      "evidence": "S2 Thms 2.5–2.6; S3"
+     },
+     "total": {
+      "queries": "U_Q = Õ(n); L_Q = Ω(√n) membership, Ω(√n/log n) evaluation (all quantum procedures, worst case)",
+      "end_to_end": "Õ(n·T_Q + n³) upper bound; gate complexity Õ(n³) excluding oracle implementation"
+     },
+     "shared_dependencies": "The Õ(n³) classical cutting-plane arithmetic appears in both accounts (both use the separation-to-optimization reduction of LSV); it is charged once per side as postprocessing (quantum) or main arithmetic (classical). Oracle implementation costs T_C, T_Q are left symbolic and not double-counted with the query counts."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial (quadratic) speedup in oracle queries",
+     "comparator": "LSV 2018 (best documented classical) and all classical algorithms for the lower bound",
+     "L_C": "Ω(n) queries (S2 Table 1, attributed to personal communication S5; also own information-theoretic consistency check, not used as certificate)",
+     "U_C": "Õ(n²) queries (S4, upper, selected implementation)",
+     "L_Q": "Ω(√n) membership, Ω(√n/log n) evaluation queries (S2 Thm 1.2, valid for every quantum algorithm with these oracles, worst case)",
+     "U_Q": "Õ(n) queries (S2 Thm 1.1)",
+     "inequality_for_S": "Ω(n)/Õ(n) = Ω(1/polylog n) ≤ S_queries ≤ Õ(n²)/Ω(√n) = Õ(n^{1.5})",
+     "propositions_used": "Evidence-to-claim matrix (lower/upper ratios); Proposition 1 not needed (query-model lower bound used directly)",
+     "scope": "Oracle query model, worst case, constant success probability; quantum ceiling valid for all quantum procedures with the same oracles",
+     "assumptions": "Õ factors polylog(nR/(rε)) with R/r, 1/ε at most polynomial in n",
+     "verdict": "Indeterminate",
+     "ceiling": "Õ(n^{1.5}) (g ≤ 3/4 relative to classical Õ(n²))",
+     "type": "Not determined",
+     "g": "Not determined; 0 ≤ g ≤ 3/4 if a speedup exists (nominal g = 1/2)",
+     "k": "Not determined (nominal k = 2)",
+     "justification": "Only upper bounds are matched (Õ(n) vs Õ(n²)). The documented classical lower bound Ω(n) gives a non-diverging lower ratio, and no published analysis lower-bounds LSV's own cost, so neither an established nor a best-known certificate exists. The task-wide quantum lower bound Ω(√n) caps the ratio at Õ(n^{1.5})."
+    },
+    {
+     "claim": "End-to-end logical work advantage",
+     "comparator": "LSV 2018",
+     "L_C": null,
+     "U_C": "Õ(n²·T_C + n³) operations",
+     "L_Q": "Ω(n) output writes (Proposition 1 output bound); per-call oracle minimum cost not justified",
+     "U_Q": "Õ(n·T_Q + n³) operations",
+     "inequality_for_S": "Upper bounds only; S_E2E ≤ Õ(n²T_C + n³)/Ω(n)",
+     "propositions_used": "Proposition 1 (output requirement only)",
+     "scope": "Reference machine; oracle implementation unspecified",
+     "assumptions": "T_C, T_Q unspecified; source states quantum oracle circuits about the size of explicit classical circuits",
+     "verdict": "Indeterminate",
+     "ceiling": "Õ(n T_C + n²) via output bound only (weak)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both non-oracle accounts are Õ(n³); any end-to-end separation depends on per-call oracle cost exceeding ~n and on lower bounds that are not documented. Oracle calls remain in the query model."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Quantum oracle queries (membership + evaluation)",
+      "cost": "Õ(n) queries (Õ(n)·T_Q work)",
+      "S_j": "Upper-vs-upper Õ(n²)/Õ(n) = Õ(n) in queries; not certified"
+     },
+     {
+      "name": "Quantum subgradient/separation circuitry (preparation, QFT, measurement)",
+      "cost": "Õ(n²) gates total (Õ(n) per call × Õ(n) calls)",
+      "S_j": "Not certified (no lower bounds)"
+     },
+     {
+      "name": "Classical cutting-plane postprocessing",
+      "cost": "Õ(n³) arithmetic",
+      "S_j": "Õ(n²T_C + n³)/Õ(n³); bounded when T_C = O(n) (upper-bound comparison only)"
+     }
+    ],
+    "dominant_component": "In queries: the oracle calls (Õ(n)). End to end for per-call oracle cost T = O(n²): classical cutting-plane postprocessing Õ(n³), which the classical comparator also pays (Õ(n³) arithmetic in LSV).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Missing classical lower bound (classical baseline is an upper bound only)",
+     "Potential classical competition: no Ω̃(n²) classical lower bound excludes a faster classical method",
+     "Shared Õ(n³) cutting-plane arithmetic limits any end-to-end gain unless oracle calls are expensive"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Convex Optimization'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Optimization section, 'Convex Optimization'",
+     "supports": "Nominal claim (label Polynomial, description)",
+     "status": "Provided in INPUT; fetch of the live page was truncated before this entry, so the text was taken from the INPUT"
+    },
+    {
+     "id": "S2",
+     "reference": "S. Chakrabarti, A. M. Childs, T. Li, X. Wu, Quantum algorithms and lower bounds for convex optimization, Quantum 4, 221 (2020)",
+     "identifier": "arXiv:1809.01731; DOI 10.22331/q-2020-01-13-221",
+     "locator": "Thm 1.1 (Õ(n) queries, Õ(n³) gates); Thm 1.2 (Ω(√n), Ω(√n/log n)); Table 1 (classical Õ(n²) [21], Ω(n) [20]); Defs 2.4–2.7; Thm 2.2 (precision requirement); Thms 2.5–2.6; Lemma A.1; footnote on Õ; Sec. 1.4",
+     "supports": "Quantum upper and lower bounds, oracle model, classical bounds as cited",
+     "status": "Consulted (arXiv abstract, Quantum journal page, ar5iv HTML)"
+    },
+    {
+     "id": "S3",
+     "reference": "J. van Apeldoorn, A. Gilyén, S. Gribling, R. de Wolf, Convex optimization using quantum oracles, Quantum 4, 220 (2020)",
+     "identifier": "arXiv:1809.00643; DOI 10.22331/q-2020-01-13-220",
+     "locator": "Abstract; Thm 23 (quantum separation from Õ(1) membership queries); Thm 24 (classical Ω(n) membership queries per separation); Thm 25 (Ω(n) classical / Ω(√n) quantum separation queries); Thm 26; time-complexity example (Õ(n³) vs Õ(n⁴) for Õ(n²)-cost queries)",
+     "supports": "Companion route, classical separation lower bounds, end-to-end example",
+     "status": "Consulted (arXiv abstract, ar5iv HTML, partially)"
+    },
+    {
+     "id": "S4",
+     "reference": "Y. T. Lee, A. Sidford, S. S. Vempala, Efficient convex optimization with membership oracles, COLT 2018, PMLR 75",
+     "identifier": "arXiv:1706.07357",
+     "locator": "Abstract",
+     "supports": "Classical comparator: Õ(n²) oracle calls, Õ(n³) arithmetic operations",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S5",
+     "reference": "Y. T. Lee, personal communication (2018), cited as [20] in S2",
+     "identifier": null,
+     "locator": "S2 Table 1",
+     "supports": "Classical Ω(n) query lower bound for optimization",
+     "status": "Cited only; not verifiable"
+    },
+    {
+     "id": "S6",
+     "reference": "Zoo refs [419] (volume estimation, arXiv:1908.03903), [130], [146], [461] (arXiv:2311.03215), [147], [148], [223], [477] (arXiv:2010.01801), [497] (arXiv:2110.13086), [673] (arXiv:2308.01582), [674] (arXiv:2510.20745)",
+     "identifier": "as listed in INPUT",
+     "locator": null,
+     "supports": "Other results in the entry (candidate variants only)",
+     "status": "Provided, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound L_C",
+     "reason": "Only Ω(n) is documented (via personal communication); no Ω̃(n²) lower bound for membership/evaluation-oracle convex optimization",
+     "evidence_needed": "Published classical Ω̃(n²) query lower bound for the task (would establish a quadratic query separation)"
+    },
+    {
+     "field": "L_bk for LSV",
+     "reason": "Only a published upper bound Õ(n²) on LSV is available",
+     "evidence_needed": "Published lower-bound or tight analysis of the LSV procedure's query cost"
+    },
+    {
+     "field": "Oracle implementation cost T_C, T_Q",
+     "reason": "Source leaves oracles abstract",
+     "evidence_needed": "Explicit circuit/word-RAM cost of membership and evaluation oracles at precision poly(ε/n), including reversible overhead"
+    },
+    {
+     "field": "Lower bounds on non-query work",
+     "reason": "Both sides have Õ(n³) arithmetic/gate upper bounds only",
+     "evidence_needed": "Lower bounds on the cutting-plane arithmetic or an improved quantum separation-to-optimization reduction"
+    },
+    {
+     "field": "Parameter dependence hidden in Õ",
+     "reason": "polylog(nR/(rε)) and Lipschitz/precision dependence not fully extracted",
+     "evidence_needed": "Explicit polylog exponents in Thm 1.1 and in LSV"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z77-1",
+   "field": "Route",
+   "change": "Use the van Apeldoorn–Gilyén–Gribling–de Wolf route (arXiv:1809.00643): Õ(1) quantum membership queries per separation, Õ(n) membership queries for optimization when an interior point is known",
+   "expected_effect": "Same query upper bound Õ(n) and lower bound Ω(√n); verdict expected to be unchanged unless a classical lower bound is added"
+  },
+  {
+   "based_on": "Z77-1",
+   "field": "Instances",
+   "change": "No interior point known (r-ball center unknown)",
+   "expected_effect": "S3 Thm 26 gives Ω(n) quantum separation queries; the query ceiling tightens and may approach a bounded or polylogarithmic ratio against classical bounds for this access"
+  },
+  {
+   "based_on": "Z77-1",
+   "field": "Input",
+   "change": "Explicit oracle circuits with per-call cost T(n) (for example T = Θ(n²))",
+   "expected_effect": "End-to-end upper bounds Õ(nT + n³) quantum vs Õ(n²T + n³) classical; a separation appears only for T ≫ n and still needs lower bounds"
+  },
+  {
+   "based_on": "Z77-1",
+   "field": "Resource",
+   "change": "End-to-end logical work / gate count instead of queries",
+   "expected_effect": "Both non-query parts are Õ(n³); a bounded ratio is expected for cheap oracles, but no lower bounds are documented"
+  },
+  {
+   "based_on": "Z77-1",
+   "field": "Input",
+   "change": "First-order (subgradient) oracle for non-smooth convex optimization (Garg–Kothari–Netrapalli–Sherif, arXiv:2010.01801)",
+   "expected_effect": "Source reports no quantum speedup over gradient descent in the dimension-independent regime; negative-tier candidate"
+  },
+  {
+   "based_on": "Z77-1",
+   "field": "Input",
+   "change": "Stochastic convex optimization with coherent access to a stochastic-gradient sampler and its inverse (Sidford–Zhang arXiv:2308.01582; Marsden et al. arXiv:2510.20745)",
+   "expected_effect": "Per the catalogue, query complexity drops from Θ(ε^-2) to Õ(ε^-1) at fixed dimension; a matched classical sample lower bound could support a parameter-restricted polynomial query-model separation"
+  },
+  {
+   "based_on": "Z77-1",
+   "field": "Output",
+   "change": "Volume estimation of a convex body (Chakrabarti et al., arXiv:1908.03903) instead of a minimizer",
+   "expected_effect": "Different task and output, with its own quantum/classical membership-query bounds (dimension-dependent improvement claimed); needs separate assessment"
+  },
+  {
+   "based_on": "Z77-1",
+   "field": "Comparator",
+   "change": "A newer classical membership/evaluation-oracle optimizer, or a published lower-bound analysis of LSV",
+   "expected_effect": "A Θ̃(n²) analysis of LSV would allow 'Advantage over best-known classical methods' in queries; a faster classical method would shrink or remove the gap"
+  },
+  {
+   "based_on": "Z77-1",
+   "field": "Instances",
+   "change": "R/r or 1/ε growing exponentially in n",
+   "expected_effect": "The polylog(nR/(rε)) factors become polynomial on both sides; ratio and type may change"
+  },
+  {
+   "based_on": "Z77-1",
+   "field": "Input",
+   "change": "Linear programming with explicit data via interior point methods (Apers–Gribling, arXiv:2311.03215) or norm-constrained linear regression (Chen–de Wolf, arXiv:2110.13086)",
+   "expected_effect": "Different task and access (explicit data); Proposition 2 input-reading bounds would apply and need their own assessment"
+  }
+ ]
+}

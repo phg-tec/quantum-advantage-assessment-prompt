@@ -1,0 +1,338 @@
+{
+ "written_assessment": "V47-1. Shor's algorithm for integer factoring, source contract (LLM assessment pending human review).\n\nVerdict: Advantage under a named hypothesis. The task is the source task: given a composite integer n written as L = ⌈log2 n⌉ bits in classical memory, output its complete prime factorization as an explicit classical list. The answer must be exact and verifiable, and the expected cost is taken on the worst-case input (Las Vegas). The claim is assessed in end-to-end logical work on the reference machine. The favourable comparison depends on premise (a), a standard complexity hypothesis: integer factoring has no classical randomized polynomial-time algorithm. The comparator is the best documented classical method. In heuristic terms this is the general number field sieve (GNFS), with expected cost L_n[1/3, (64/9)^{1/3}+o(1)], which is exp(Θ(L^{1/3}(log L)^{2/3})) [S2; Shor §5 cites exp(c(log n)^{1/3}(log log n)^{2/3}) from S5]. The best rigorous classical upper bound found for complete factoring of every n is the Lenstra–Pomerance expected bound L_n[1/2, 1+o(1)] [S3]. Lee and Venkatesan prove an expected time that matches the heuristic L[1/3] bound for a randomised NFS [S4]. Their result covers finding congruences of squares, not complete factorization, and its constants could not be checked against the full text. On the quantum side, Shor gives a fully specified circuit route with no oracle. Modular exponentiation is built from explicit reversible arithmetic costing O(L^2 log L log log L) with Schönhage–Strassen multiplication, or O(L^3) with schoolbook multiplication [S1 §3]. The order-finding run, including the QFT, takes O((log n)^2 log log n log log log n) steps [S1 §5]. Order finding succeeds after O(log log r) repetitions, a random base gives a nontrivial factor with probability at least 1−2^{−(k−1)}, and the classical post-processing uses continued fractions and gcd [S1 §5]. All of this is polynomial in L. Shor's model requires uniformly generated circuits and gate precision O(1/t) [S1 §2, §7]. By the appendix proposition on gate sets and topology, compiling the controlled phase rotations into a fixed finite universal gate set therefore costs only a polylogarithmic factor. Recursing to the full factorization and certifying primality classically adds at most O(L) factor-finding calls plus polynomial classical work (own derivation). The resulting end-to-end quantum upper bound U_Q is poly(L), and every cost is charged at gate level.\n\nThe input is explicit and short (L bits), and the output is O(L) bits. Interface costs are therefore Θ(L/w) word reads and writes on both sides. Proposition 2 applies, because changing one bit of n changes the factorization, but it gives only a linear floor. This floor is far below both costs, so the interface does not limit the comparison. No necessary-cost bound L_C exists that grows faster than polynomially: no superpolynomial lower bound is known for classical factoring. The GNFS cost is a heuristic estimate, not a proven tight cost of a specified algorithm. Both of these are needed for a certificate: an L_C for an Established advantage, or an L_bk for an advantage over best-known methods. The rule that upper guarantees alone are inconclusive would make the record Indeterminate. The favourable result is instead recorded under premise (a), which the source itself states as the belief that factoring is hard [S1 §1]. Under that premise, and relative to the heuristic GNFS cost, C_Q = poly(L) = (C_C)^{o(1)}. This gives g = 1, a hypothesis-qualified Superpolynomial type in the limsup-relative sense. The certified query-model and end-to-end type fields stay Not determined. No designated oracle appears in this contract, so no query-model separation is claimed here. The only rigorous ceiling is S_E2E ≤ U_C/L_in = L_n[1/2, 1+o(1)]·O(w/L), which does not limit the comparison in practice.\n\nThe dominant quantum component is the modular-exponentiation primitive, Õ(L^2) gates per run. The full gate-level account of the route is known, so there is no limiting mechanism (label None). The polylogarithmic overhead of gate synthesis cannot change the type. The nominal claim is that quantum factoring runs in polynomial time while the NFS is superpolynomial. It survives end to end only under the hardness hypothesis: the discrepancy comes from the classical baseline, which is heuristic and has no lower bound, not from interface costs. The result would become an Established advantage with a classical superpolynomial lower bound, and a best-known certificate with a proven lower bound on the running time of GNFS. Several changes would alter the record and are listed as candidate variants: the black-box order-finding query model, physical-time resource estimates, Regev's route, and instances with small factors.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V47-1",
+    "Algorithm": "Shor's algorithm for integer factoring (order finding via quantum Fourier transform; SIAM J. Comput. 26(5):1484–1509, 1997; arXiv:quant-ph/9508027v2)",
+    "Family": "Algebraic and number-theoretic algorithms (factoring / abelian hidden subgroup)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given a composite integer n (L = ⌈log2 n⌉ bits), output its complete prime factorization.",
+    "Input access": "n is stored explicitly in classical memory as L bits (O(L/w) words). The quantum coprocessor gets n only through controller-issued gates in uniformly generated modular-exponentiation circuits; no oracle or QRAM is used.",
+    "Output and accuracy": "Exact prime factorization as an explicit classical list (O(L) bits); verifiable by multiplication and primality certification, so it can be run as a Las Vegas procedure.",
+    "Quantum primitive / cost": "Order finding: Hadamards on a 2L-qubit register, modular exponentiation O(L^2 log L log log L) gates (Schönhage–Strassen) or O(L^3) (schoolbook) [S1 §3], QFT (exact O(L^2), approximate O(L log L)), and O(L) measurements. Per-run total O((log n)^2 log log n log log log n) [S1 §5]. Repetitions: O(log log r) per order and an expected O(1) random bases per factor [S1 §5]; at most O(L) factor-finding calls for the full factorization (own derivation). Classical post-processing (continued fractions, gcd, primality certification) is poly(L). End-to-end U_Q = poly(L) gate-level logical work.",
+    "Classical comparator / cost": "Best-known heuristic: GNFS, expected L_n[1/3,(64/9)^{1/3}+o(1)] = exp(Θ(L^{1/3}(log L)^{2/3})) (heuristic upper estimate, selected algorithm) [S2, S5]. Best rigorous for complete factoring: Lenstra–Pomerance, expected L_n[1/2,1+o(1)] (proven upper bound, selected algorithm) [S3]. Rigorous randomised NFS for congruences of squares at expected L[1/3] [S4]; its conversion to complete factorization was not verified. Classical lower bound: only Ω(L/w) reads (Prop. 2); no superpolynomial lower bound is known.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the word-RAM with a quantum coprocessor, expected cost on the worst-case L-bit composite n, exact output. Premise (a), a standard complexity hypothesis: integer factoring has no classical (randomized) polynomial-time algorithm. Comparator scope: the hypothesis concerns all classical algorithms, and the quantitative gap is stated relative to the heuristic GNFS cost. The quantum route is fully specified at gate level (no oracle).",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The source claims polynomial-time quantum factoring against a classical NFS cost exp(c(log n)^{1/3}(log log n)^{2/3}) and calls factoring 'widely believed to be hard'. The polynomial quantum upper bound holds end to end at gate level. The superpolynomial separation survives only under the hardness hypothesis, because the classical baseline is a heuristic estimate with no lower bound. The query-model type is not determined because the contract has no oracle.",
+    "Scientific cautions": "(1) The GNFS L[1/3] cost is heuristic; rigorous complete-factoring bounds are L[1/2] [S3], and Lee–Venkatesan's rigorous L[1/3] concerns congruences of squares [S4], with constants not verified from the full text. (2) No classical superpolynomial lower bound exists, so neither an Established advantage nor a best-known certificate is available. (3) The circuit width is O(L) (or O(L log L log log L) with Schönhage–Strassen space). Gate synthesis from Shor's arbitrary-precision rotations to a finite gate set adds a polylogarithmic factor (Shor §7 precision O(1/t); appendix proposition). This does not change the type under the hypothesis. (4) Physical time and fault-tolerant overheads are not assessed. (5) For instances with a small factor p, ECM-type methods with cost depending on p narrow the gap.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1137/S0097539795293172; arXiv:quant-ph/9508027; comparators: doi:10.1007/BFb0091539 (LNM 1554), doi:10.1090/S0894-0347-1992-1137100-0, arXiv:1805.08873",
+    "Speedup ceiling": "Rigorous: S_E2E ≤ U_C/L_in = L_n[1/2,1+o(1)]·O(w/L) (Lenstra–Pomerance with the Prop. 2 floor); heuristic: S_E2E ≲ L_n[1/3,(64/9)^{1/3}+o(1)]/Ω(L/w). Neither excludes a superpolynomial speedup.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (classical word operations plus logical gates/measurements on O(1) qubits) on the reference machine; expected cost on the worst-case input.",
+    "Type evidence": "Under premise (a), relative to the heuristic GNFS cost: log C_Q / log C_C = O(log L)/Θ(L^{1/3}(log L)^{2/3}) → 0, so g = 1 (hypothesis-qualified limsup type). No L_C or L_bk certifies the type; both type fields therefore stay Not determined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Algebraic and number-theoretic problems",
+    "subfamily": "Integer factorization via order finding (abelian hidden subgroup)"
+   },
+   "nominal_claim": {
+    "statement": "Efficient randomized algorithms for factoring and discrete logarithm on a quantum computer, with running time polynomial in the input size; factoring takes O((log n)^2 log log n log log log n) quantum steps plus polynomial classical post-processing, whereas the best classical method (number field sieve) takes exp(c(log n)^{1/3}(log log n)^{2/3}).",
+    "source": "S1 (abstract; §1; §5). Field 7 of the input: not specified; no catalogue label supplied.",
+    "claimed_type": "Superpolynomial (polynomial quantum vs subexponential best-known classical)",
+    "claimed_resource": "Number of steps (gate-level time) on the quantum gate-array model plus classical polynomial post-processing"
+   },
+   "contract": {
+    "task": "Complete prime factorization of a composite integer n",
+    "claim_under_test": "Quantum end-to-end logical work poly(L) versus superpolynomial classical cost",
+    "input": {
+     "classical": "n as L explicit bits in word-RAM memory",
+     "quantum": "Same explicit n; the controller generates the circuits (n and the random base x are hard-wired in the modular-exponentiation circuit)"
+    },
+    "output": "Explicit classical list of prime factors with multiplicities",
+    "accuracy": "Exact",
+    "reliability": "Las Vegas (output verified); equivalently, success probability ≥ 1−δ for fixed δ < 1/2",
+    "instances": {
+     "N": "L = ⌈log2 n⌉, the input bit length",
+     "family": "All composite n of L bits (even numbers and prime powers are handled classically in poly(L))",
+     "parameters_and_scaling": "b = L bits, a single item; register width q = O(L); ε = 0 (exact); δ fixed; output length O(L) bits; M = 1; no other parameter"
+    },
+    "workload": "One n (M = 1), with its random-base and order-finding repetitions included",
+    "resource": {
+     "measure": "End-to-end logical work (reference machine)",
+     "statistic": "Expected cost on the worst-case input"
+    },
+    "comparator": "Best documented classical method: GNFS (heuristic) [S2]; best rigorous: Lenstra–Pomerance [S3]",
+    "route": "Shor's 1994/1997 circuit: modular exponentiation via reversible arithmetic, QFT, continued fractions [S1]"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (case (iii) not needed: the input is already explicit)",
+      "unit": "word operations",
+      "evidence": "contract"
+     },
+     "number_of_runs": "1 Las Vegas procedure (randomness internal; expected cost)",
+     "cost_per_run": {
+      "heuristic_best_known": "L_n[1/3,(64/9)^{1/3}+o(1)] expected (heuristic estimate) [S2]",
+      "rigorous_upper": "L_n[1/2,1+o(1)] expected for every n [S3]",
+      "rigorous_partial": "expected L[1/3] for congruences of squares (randomised NFS) [S4]; conversion to complete factorization not verified",
+      "lower": "Ω(L/w) word reads (Prop. 2, own derivation); no superpolynomial lower bound known"
+     },
+     "postprocessing": "Included in the algorithms (linear algebra, square roots, gcd); poly(L) primality certification",
+     "total": "U_C = L_n[1/2,1+o(1)] (rigorous); heuristic L_n[1/3,1.923+o(1)]; L_C = Ω(L/w)"
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Classical generation of the modular-exponentiation and QFT circuits for given (n, x): O(G polylog G) with G = Õ(L^2); case (ii), absorbed by execution",
+      "unit": "word operations",
+      "evidence": "S1 §2 (uniform poly-time generation), §3 (gate counts); own derivation for the compilation charge"
+     },
+     "number_of_runs": "O(log log r) ⊆ O(log L) order-finding runs per base [S1 §5]; expected O(1) bases per nontrivial factor (success ≥ 1−2^{−(k−1)} ≥ 1/2) [S1 §5]; at most O(L) factor-finding calls for the complete factorization (own derivation)",
+     "cost_per_run": {
+      "preparation": "Initialise O(L) data qubits plus ancillas; Hadamards on 2L qubits: O(L) gates. No data loading beyond the hard-wired n.",
+      "primitive": "Modular exponentiation x^a mod n: O(L^2 log L log log L) gates (Schönhage–Strassen) or O(L^3) (schoolbook) [S1 §3]; QFT mod q ≈ n^2: O(L^2) exact or O(L log L) approximate [S1 §4–5]. Per-run total O(L^2 log L log log L) [S1 §5]. No oracle; all calls are charged at implementation cost. Synthesis into a finite universal set: polylog factor (appendix proposition; S1 §7 precision O(1/t)).",
+      "measurement": "O(L) single-qubit measurements"
+     },
+     "postprocessing": "Continued-fraction expansion, gcd(x^{r/2}±1, n), and classical primality certification of the factors: poly(L) [S1 §5]; own derivation for the certification step",
+     "total": "U_Q = poly(L); Õ(L^2) per run, Õ(L^2) expected per nontrivial factor, Õ(L^3) for the complete factorization plus polynomial classical certification (own derivation from S1). L_Q = Ω(L/w) (Prop. 2)."
+    },
+    "shared_dependencies": "Reading n (O(L/w) words) and writing the factors (O(L) bits) are counted once on each side. The circuit description is generated once per base x and charged in construction, not again in primitive. Repetition counts multiply only the per-run cost."
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end logical-work advantage for complete factorization",
+     "comparator": "All classical algorithms (premise) / heuristic GNFS (quantitative gap)",
+     "L_C": "Ω(L/w) (Prop. 2); no superpolynomial bound known",
+     "U_C": "L_n[1/2,1+o(1)] rigorous [S3]; L_n[1/3,(64/9)^{1/3}+o(1)] heuristic [S2]",
+     "L_Q": "Ω(L/w)",
+     "U_Q": "poly(L) (Õ(L^3) quantum part, own derivation from S1 §3, §5)",
+     "inequality_for_S": "Only upper guarantees on both sides; L_C/U_Q = O(1/poly) is uninformative; S_E2E ≤ U_C/L_Q = L_n[1/2,1+o(1)]·O(w/L)",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling)",
+      "Proposition 2 (explicit data)",
+      "Appendix proposition (gate sets/topology)"
+     ],
+     "scope": "Task-wide under premise (a); procedure-relative quantitative comparison with the heuristic GNFS",
+     "assumptions": "Premise (a): no classical randomized polynomial-time factoring algorithm (standard complexity hypothesis). The GNFS heuristic cost is used only to quantify the gap.",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "L_n[1/2,1+o(1)]·O(w/L) (rigorous)",
+     "type": "Superpolynomial (hypothesis-qualified)",
+     "g": "1 under premise (a), relative to the heuristic GNFS cost",
+     "k": null,
+     "justification": "Shor gives a gate-level polynomial route with explicit arithmetic circuits and polynomial post-processing. The classical side has only upper bounds (L[1/2] rigorous, L[1/3] heuristic) and no superpolynomial lower bound. The favourable result therefore rests on the factoring hardness hypothesis. Under it, and against GNFS, log C_Q/log C_C → 0."
+    },
+    {
+     "claim": "Certificate against the best-known classical algorithm",
+     "comparator": "GNFS [S2]",
+     "L_C": null,
+     "U_C": "L_n[1/3,(64/9)^{1/3}+o(1)] (heuristic)",
+     "L_Q": null,
+     "U_Q": "poly(L)",
+     "inequality_for_S": "Would require L_bk = a proven lower bound on GNFS running time; none available",
+     "propositions_used": [
+      "Evidence-to-claim matrix (best-known row)"
+     ],
+     "scope": "GNFS only",
+     "assumptions": "A heuristic running-time estimate does not provide L_bk",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The GNFS cost is a heuristic estimate. The rigorous randomised-NFS result [S4] is an upper bound, and Lenstra–Pomerance [S3] is an upper bound on a different algorithm. Neither gives a lower bound on the best-known algorithm's cost, so the best-known certificate is not available."
+    },
+    {
+     "claim": "Query-model separation",
+     "comparator": "Not applicable within this contract (no designated oracle)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable",
+     "propositions_used": [],
+     "scope": "The black-box order-finding contract is listed as a candidate variant",
+     "assumptions": null,
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source task supplies n explicitly; the modular-exponentiation 'oracle' is implemented gate by gate, so only the end-to-end comparison applies."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation, case ii)",
+      "cost": "Õ(L^2) per base",
+      "S_j": "L_n[1/3,1.923+o(1)]/Õ(L^2) (heuristic C_C)"
+     },
+     {
+      "name": "Preparation",
+      "cost": "O(L) per run",
+      "S_j": "L_n[1/3,...]/O(L)"
+     },
+     {
+      "name": "Primitive (modular exponentiation + QFT)",
+      "cost": "O(L^2 log L log log L) per run; Õ(L^3) total for complete factorization",
+      "S_j": "L_n[1/3,...]/Õ(L^3)"
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(L) per run",
+      "S_j": "L_n[1/3,...]/O(L)"
+     },
+     {
+      "name": "Classical post-processing (continued fractions, gcd, primality certification)",
+      "cost": "poly(L)",
+      "S_j": "L_n[1/3,...]/poly(L)"
+     }
+    ],
+    "dominant_component": "Quantum primitive (modular exponentiation), Õ(L^2) per run, compared with the heuristic classical cost exp(Θ(L^{1/3}(log L)^{2/3})). Polynomial classical primality certification may dominate if a high-degree deterministic test is used; it is polynomial in either case.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting; the controlling uncertainty is the absence of a classical lower bound (evidentiary, not a cost mechanism)",
+     "Gate synthesis overhead: polylogarithmic (Quantum overhead, non-limiting)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "P. W. Shor, Polynomial-Time Algorithms for Prime Factorization and Discrete Logarithms on a Quantum Computer, SIAM J. Comput. 26(5):1484–1509 (1997)",
+     "identifier": "doi:10.1137/S0097539795293172; arXiv:quant-ph/9508027v2",
+     "locator": "Abstract; §1 (hardness belief); §2 (quantum gate-array model, uniformity, universal gates); §3 (modular exponentiation O(l^2 log l log log l) / O(l^3)); §5 (O((log n)^2 log log n log log log n) steps, φ(r)/(3r), O(log log r) repetitions, 1−1/2^{k−1}, continued fractions, NFS citation); §7 (precision O(1/t))",
+     "supports": "Quantum route, costs, repetitions, post-processing, nominal claim",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv full-text rendering)"
+    },
+    {
+     "id": "S2",
+     "reference": "J. P. Buhler, H. W. Lenstra Jr., C. Pomerance, Factoring integers with the number field sieve, in The Development of the Number Field Sieve, LNM 1554 (1993)",
+     "identifier": "doi:10.1007/BFb0091539",
+     "locator": "Abstract (heuristic complexity L_n[1/3,(64/9)^{1/3}+o(1)])",
+     "supports": "Best-known heuristic classical comparator",
+     "status": "Consulted via search-result abstract only; full text not read"
+    },
+    {
+     "id": "S3",
+     "reference": "H. W. Lenstra Jr., C. Pomerance, A rigorous time bound for factoring integers, J. Amer. Math. Soc. 5(3):483–516 (1992)",
+     "identifier": "doi:10.1090/S0894-0347-1992-1137100-0",
+     "locator": "Abstract (probabilistic algorithm, expected time L_n[1/2,1+o(1)])",
+     "supports": "Best rigorous classical upper bound for complete factoring",
+     "status": "Consulted via search snippets only (AMS page returned 403)"
+    },
+    {
+     "id": "S4",
+     "reference": "J. D. Lee, R. Venkatesan, Rigorous analysis of a randomised number field sieve, J. Number Theory 187:92–159 (2018)",
+     "identifier": "arXiv:1805.08873",
+     "locator": "Abstract (expected times for congruences of squares matching best-known heuristic estimates); constants c≈2.77 unconditional / heuristic constant under GRH from a search snippet, not verified",
+     "supports": "Rigorous L[1/3]-type upper bound for the congruence-of-squares stage",
+     "status": "Abstract consulted; constants unverified"
+    },
+    {
+     "id": "S5",
+     "reference": "A. K. Lenstra, H. W. Lenstra Jr. (eds.), The Development of the Number Field Sieve, LNM 1554, Springer (1993); Lenstra et al. 1990 (cited by Shor)",
+     "identifier": null,
+     "locator": "Cited in S1 §5",
+     "supports": "NFS running-time form cited by Shor",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "S6",
+     "reference": "G. L. Miller, Riemann's hypothesis and tests for primality (1976), cited by Shor for the factoring-to-order-finding reduction",
+     "identifier": null,
+     "locator": "Cited in S1 §5",
+     "supports": "Randomized reduction factoring → order finding",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "S7",
+     "reference": "B. van Leeuwen, Number Field Sieve with Provable Complexity (MSc thesis), arXiv:2007.02689",
+     "identifier": "arXiv:2007.02689",
+     "locator": "Abstract",
+     "supports": "Secondary confirmation that the rigorous randomised NFS of Lee–Venkatesan exists",
+     "status": "Abstract consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C (classical lower bound)",
+     "reason": "No superpolynomial lower bound for classical factoring is known",
+     "evidence_needed": "A classical lower bound valid for all admissible procedures (would upgrade the verdict to Established advantage)"
+    },
+    {
+     "field": "L_bk",
+     "reason": "The GNFS cost is heuristic; no proven lower bound on its running time",
+     "evidence_needed": "A rigorous tight (or lower) running-time analysis of a specified best-known algorithm for complete factoring"
+    },
+    {
+     "field": "Rigorous L[1/3] for complete factoring",
+     "reason": "S4 covers congruences of squares; the conversion to complete factorization and the constants were not verified from the full text",
+     "evidence_needed": "Full text of S4, theorem statement and the factoring corollary"
+    },
+    {
+     "field": "Exact gate count in a fixed finite gate set, including QFT synthesis and ancilla width",
+     "reason": "Shor gives step counts with arbitrary-angle rotations; synthesis is bounded only via the appendix proposition (polylog)",
+     "evidence_needed": "An explicit compiled resource count (not needed for the type)"
+    },
+    {
+     "field": "Physical time",
+     "reason": "Not in the contract; requires error-correction, gate-duration and parallelism assumptions",
+     "evidence_needed": "Fault-tolerant resource estimates (candidate variant)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V47-1",
+   "field": "Input",
+   "change": "Black-box order-finding (period-finding) contract: a function x ↦ a^x mod n, or a general periodic function given as a coherent oracle, with classical query access for the comparator.",
+   "expected_effect": "Quantum O(L) queries (poly(L) queries per run) against classical query lower bounds that are polynomial in the group size (e.g. Cleve's order-finding lower bound, not consulted here). This could support an Established superpolynomial query-model separation in that oracle model, without any end-to-end claim."
+  },
+  {
+   "based_on": "V47-1",
+   "field": "Resource",
+   "change": "Physical time / fault-tolerant space-time volume for fixed sizes (e.g. RSA-2048), using published resource estimates (Gidney–Ekerå 2021; Gidney 2025, not consulted).",
+   "expected_effect": "This requires code distance, magic-state factories, cycle times and reaction times. Finite-size crossover statements would replace the asymptotic type."
+  },
+  {
+   "based_on": "V47-1",
+   "field": "Route",
+   "change": "Regev's multidimensional factoring algorithm (arXiv:2308.06572, not consulted) or Ekerå–Håstad variants.",
+   "expected_effect": "Fewer gates per run (about Õ(L^{1.5})) with about √L runs, under a number-theoretic conjecture. This changes the polynomial quantum cost and may add a premise, but not the hypothesis-qualified type."
+  },
+  {
+   "based_on": "V47-1",
+   "field": "Comparator",
+   "change": "Use the rigorous randomised NFS (Lee–Venkatesan) as an admissible U_C once its extension to complete factoring is verified.",
+   "expected_effect": "This tightens the rigorous ceiling from L[1/2] to L[1/3]. The verdict does not change without a lower bound."
+  },
+  {
+   "based_on": "V47-1",
+   "field": "Instances",
+   "change": "Restrict to n with a small prime factor p (or special-form n for the special NFS).",
+   "expected_effect": "ECM cost depends on p (heuristic L_p[1/2,√2]) and the special NFS has a smaller constant. If p = poly(L), classical factoring is polynomial and the separation can vanish on that subfamily."
+  },
+  {
+   "based_on": "V47-1",
+   "field": "Output",
+   "change": "Return one nontrivial factor (or decide compositeness) instead of the complete factorization.",
+   "expected_effect": "The quantum cost drops by up to an O(L) factor (Õ(L^2) expected). The decision version is classically polynomial (primality testing), which removes the advantage."
+  },
+  {
+   "based_on": "V47-1",
+   "field": "Instances",
+   "change": "The discrete-logarithm contract of the same source (S1 §6).",
+   "expected_effect": "A separate task with its own classical comparators (index calculus, NFS for discrete logarithm, generic-group lower bounds in the black-box group model)."
+  }
+ ]
+}

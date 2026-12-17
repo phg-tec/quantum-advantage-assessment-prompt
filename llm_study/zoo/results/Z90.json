@@ -1,0 +1,341 @@
+{
+ "written_assessment": "Record Z90-1 is an LLM assessment pending human review. It covers the QSVT-based sampler for the top principal component with QRAM block-encoding (framework: Gilyén–Su–Low–Wiebe [433]; separation contract and analysis: Chakrabarti–Herman–Kim–Ozgul [649]).\n\nHow the headline algorithm was chosen. The Quantum Algorithm Zoo entry \"Principal Component Analysis and Recommendation Systems\" carries the label \"Polynomial query speedups (up to quartic)\". It describes three routes: density-matrix exponentiation with phase estimation (Lloyd–Mohseni–Rebentrost [250]), singular-value estimation (Kerenidis–Prakash [309]) and singular-value transformation [433]. Only one result in the entry turns the polynomial label into a documented query separation with a stated degree: the nearly quartic worst-case separation for sampling from the top principal component [649]. The original claims of [250] and [309] were exponential and dimension-based. The entry says these were removed by dequantization [400, 401, 421], which leaves polynomial advantages permitted but unquantified. For that reason the algorithm that carries the label is the QSVT-based top-principal-component sampler analysed in [649]. The Lloyd–Mohseni–Rebentrost and Kerenidis–Prakash routes are listed as candidate variants (Route, Output) and are not assessed.\n\nVerdict: Established advantage, in the query model. The task is to output one index sampled within a small constant total-variation distance of the squared-amplitude distribution of the top principal component (equivalently, a row of the rank-one truncation) of a matrix A, over the worst-case family of [649]. That family has constant condition number (spectral gap), a fixed rational parameter t, error of order O(t^4), dimension n = 4^ℓ and normalised Frobenius norm ρ = ||A||_F/||A|| = Θ(√n). The classical comparator is the whole class of randomised classical algorithms with sampling-and-query access (Definition 2.1 of [649]). The quantum algorithm has coherent QRAM access (Definition 2.2), and each unitary, its inverse and its controlled version counts as one query.\n\n[649] (Theorem 1.3 and Table 1, consulted on the arXiv page and HTML) proves that every such classical algorithm makes Ω(ρ^4/log ρ) queries on some matrix of the family. Dequantized singular-value-transformation methods achieve Õ(ρ^4); [649] attributes this to its reference [6], and it agrees with the ||A||_F^4/||A||^4 scaling of Bakshi–Tang [677]. The quantum route uses Õ(ρ) queries via QSVT on the block-encoding of A/||A||_F, and Ω(ρ) quantum queries are necessary. The evidence-to-claim matrix therefore gives ρ^3/polylog(ρ) ≤ S_queries ≤ Õ(ρ^3). The classical query cost is C_C = ρ^(4+o(1)) and the quantum cost is C_Q = C_C^(1/4+o(1)), so g = 3/4 and k = 4. This is a polynomial (quartic) query-model speedup up to logarithmic factors. It agrees with the nominal Zoo label, so no discrepancy arises at the query level.\n\nThe bound holds only for the declared access pairing, constant error (below a constant multiple of t^4) and worst-case statistic (expected classical queries on the hardest input). [649] states that its lower bounds do not cover scalar estimation: in the hard family the top eigenvalue can be estimated to 1/100 with no queries. Some details could not be read in this run because the fetched HTML was truncated: the exact statement in Section 5.5, Lemma 5.7, Lemma 2.9 (how the quantum bound depends on ε and on failure probability) and the identities of references [6], [11] and [22]. They are recorded as missing data.\n\nQueries versus end-to-end cost. The end-to-end comparison on the reference machine is not certified. [649] (Section 1.2) treats the data structures behind both access models as part of the input and does not count their construction. It also leaves the per-call cost of QRAM unspecified. With an assumed passive QRAM whose per-call cost is polylog(n), the quantum gate-level work would be Õ(ρ)·polylog(n) = Õ(√n). That would keep the quartic type against a classical controller whose sampling-and-query operations cost O(log n) word operations each. This is an unproven hardware assumption of kind (b), so the end-to-end comparison counts only as an advantage under a named hypothesis. Under an active-circuit lookup over the n^2 stored entries, each call costs Ω(n^2) word-controlled operations. The quantum route would then cost Õ(ρ·n^2) = Õ(n^2.5), which exceeds the Θ̃(n^2) classical cost, so the ratio would tend to zero.\n\nThe end-to-end transfer has two further caveats:\n- The classical lower bound applies to algorithms that touch the data only through the sampling-and-query interface. A RAM algorithm that reads internal nodes of a tree data structure, such as partial sums, needs a separate simulation argument.\n- For a newly supplied explicit matrix, any QRAM or classical data structure must first read Θ(n^2) = Θ(ρ^4) entries. Explicit classical power iteration with a constant gap costs Õ(n^2). This shared construction cost would cap the end-to-end speedup at a polylogarithmic factor; it is listed as a candidate variant.\n\nThe cost that controls the quantum account is the QRAM access per query (preparation), which is specific to the quantum route. Because the query-level advantage is supported, the limiting-mechanism label is None.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z90-1",
+    "Algorithm": "QSVT-based top-principal-component sampler with QRAM block-encoding of A/||A||_F (QSVT framework of Gilyén–Su–Low–Wiebe [433]; worst-case separation contract and analysis of Chakrabarti–Herman–Kim–Ozgul, arXiv:2610.42069 [649])",
+    "Family": "Principal Component Analysis and Recommendation Systems (Quantum Algorithm Zoo, machine learning section)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Sample one index from the squared-amplitude distribution of the top principal component (a row of the rank-one truncation) of a matrix A, within a fixed small constant total-variation distance, for every matrix in the hard family of [649], Sec. 5.5.",
+    "Input access": "Matrix A held in preloaded data structures. The quantum side has coherent QRAM access (Def. 2.2 of [649]: reversible entry query, row/column preparation and norm preparation; each unitary, inverse or controlled version counts as one query). The classical side has sampling-and-query access (Def. 2.1: entry, norm, row/column and conditional-sampling queries; each counts as one query). Data-structure construction is not charged ([649], Sec. 1.2).",
+    "Output and accuracy": "One classical index sample whose distribution is within constant total-variation distance ε of the target distribution (ε below a constant multiple of t^4, t a fixed rational in the range given in [649] Sec. 5.5). The worst case over the family. Classical cost is measured as expected queries; for procedures that succeed with probability 2/3, see [649] App. D.",
+    "Quantum primitive / cost": "QSVT eigenvalue/singular-value filtering applied to the block-encoding of A/||A||_F built from QRAM, followed by a computational-basis measurement. Upper bound Õ(ρ) queries ([649] Table 1, attributed to its refs [11,22]; Lemma 2.9 not verified). Lower bound Ω(ρ) quantum queries ([649] Table 1, Thm 1.3). ρ = ||A||_F/||A|| = Θ(√n) along the family. QRAM per-call implementation cost is unspecified.",
+    "Classical comparator / cost": "All randomised classical algorithms with sampling-and-query access. Lower bound Ω(ρ^4/log ρ) queries on some matrix of the family ([649] Thm 1.3, Table 1). Best documented upper bound Õ(ρ^4) from dequantized singular-value transformation ([649] Table 1, ref [6]; consistent with Bakshi–Tang [677], Õ(d^11 ||A||_F^4/(ε^2 ||A||^4))).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model only. Coherent QRAM access versus classical sampling-and-query access, worst case over the [649] principal-component family: constant spectral gap/condition number, fixed t, constant TV error O(t^4), ρ = Θ(√n). The result is task-wide against every classical algorithm with that access. The end-to-end comparison is favourable only under the named hardware hypothesis of a polylog-cost QRAM with preloaded data structures.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "None at the query level: the Zoo label 'Polynomial query speedups (up to quartic)' survives as a query-model quartic separation up to a log ρ factor, g = 3/4. It holds for a worst-case family at constant error, not for scalar eigenvalue estimation and not for typical matrices. It does not survive as a certified end-to-end type: it requires QRAM access with polylog per-call cost and preloaded data structures, and for a newly supplied explicit matrix the shared Θ(n^2) construction would cap the speedup at polylog. The Zoo already flags construction as an additional runtime cost.",
+    "Scientific cautions": "(1) The classical lower bound applies to algorithms that use only the Def. 2.1 interface. A RAM algorithm reading internal nodes of a classical tree data structure (partial sums) needs a separate simulation argument. (2) Statistics differ: expected classical queries versus worst-case quantum queries. The quantum worst-case bound also bounds its expected cost, so the inequality holds. (3) The ε dependence and log factors of the quantum Õ(ρ) bound (Lemma 2.9) were not verified. (4) The separation is for sampling only; [649] notes the top eigenvalue in the hard family can be estimated to 1/100 with zero queries. (5) The headline-algorithm choice is a judgement: the Lloyd–Mohseni–Rebentrost and Kerenidis–Prakash routes described earlier in the entry carry no documented quantified polynomial query separation. (6) [649] is a 2026 arXiv preprint (v1, 30 Oct 2026), not peer-reviewed as far as verified.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:2610.42069; arXiv:1806.01838; arXiv:2303.01492; arXiv:1811.00414; arXiv:1307.0401; arXiv:1603.08675",
+    "Speedup ceiling": "Query model: S_queries ≤ U_C/L_Q = Õ(ρ^4)/Ω(ρ) = Õ(ρ^3) = Õ(n^1.5), matching the lower ratio up to polylog. End to end: no ceiling derived for the preloaded-data contract. Own derivation: under an active-circuit lookup S_E2E → 0. Own derivation for a candidate variant: for a newly supplied explicit matrix, a polylog ceiling from the shared Θ(n^2) read cost.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query complexity: classical sampling-and-query queries (Def. 2.1 of [649]) versus coherent QRAM queries (Def. 2.2), worst case over the family; classical expected query count.",
+    "Type evidence": "L_C = Ω(ρ^4/log ρ) and U_C = Õ(ρ^4) give C_C = ρ^(4+o(1)). U_Q = Õ(ρ) and L_Q = Ω(ρ) give C_Q = ρ^(1+o(1)). So log S/log C_C → 3/4: g = 3/4, k = 1/(1−g) = 4 (quartic). Sources: [649] Thm 1.3 and Table 1.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra on classical data / spectral analysis",
+    "subfamily": "Sampling from principal-component (top singular vector) distributions; classical-sample output"
+   },
+   "nominal_claim": {
+    "statement": "Polynomial query speedups (up to quartic); a recent result proves a nearly quartic worst-case query separation for sampling from the top principal component, comparing quantum QRAM access with classical sampling and query access [649]; constructing data-access structures is an additional runtime cost.",
+    "source": "Quantum Algorithm Zoo, entry 'Principal Component Analysis and Recommendation Systems'",
+    "claimed_type": "Polynomial (up to quartic)",
+    "claimed_resource": "Queries"
+   },
+   "contract": {
+    "task": "Output one index i sampled within TV distance ε of p_v(i) = |v_i|^2, where v is the top principal component (top singular vector / row of the rank-one truncation) of A.",
+    "claim_under_test": "Nearly quartic worst-case query separation: quantum Θ̃(ρ) vs classical Θ̃(ρ^4) (lower bound Ω(ρ^4/log ρ)).",
+    "input": {
+     "classical": "Sampling-and-query access to A (Def. 2.1 of [649]) through a preloaded data structure; construction not charged.",
+     "quantum": "Coherent QRAM access to A (Def. 2.2 of [649]) giving a block-encoding of A/||A||_F; construction not charged; per-call implementation cost unspecified."
+    },
+    "output": "One classical index sample (O(log n) bits). The quantum route obtains it by measuring the prepared approximate principal-component state; the classical route by rejection sampling from its sampling-and-query description of the output.",
+    "accuracy": "Total-variation distance ε, fixed constant below c·t^4 (t fixed rational in the range of [649] Sec. 5.5).",
+    "reliability": "Output distribution within TV ε on every input (absorbs failure). [649] App. D treats the success-probability-2/3 formulation.",
+    "instances": {
+     "N": "n = matrix dimension (n = 4^ℓ, ℓ large)",
+     "family": "Hard principal-component family of [649] Sec. 5.5: a known rank-one term giving a constant spectral gap, built from Fourier-coefficient-dependent symmetric matrices T_W.",
+     "parameters_and_scaling": "ρ = ||A||_F/||A|| = Θ(√n) grows with n; condition number/gap O(1) fixed; t fixed; ε fixed constant; δ absorbed in TV; output length O(log n) bits; M = 1."
+    },
+    "workload": "M = 1: one sample on one input matrix.",
+    "resource": {
+     "measure": "Queries to the declared access models (main claim). End-to-end logical work assessed separately.",
+     "statistic": "Worst case over the family; expected queries for randomised classical algorithms, maximum queries for quantum."
+    },
+    "comparator": "Class of all randomised classical algorithms with sampling-and-query access (lower bound [649]). Best documented upper bound: dequantized singular-value transformation Õ(ρ^4) ([649] ref [6]; Bakshi–Tang [677]).",
+    "route": "QSVT-based eigenvector filtering on the QRAM block-encoding of A/||A||_F ([433]; [649] Table 1 refs [11,22]; Lemma 2.9), then measurement."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii) data-dependent construction of the sampling-and-query data structure. Excluded by the contract (preloaded input, [649] Sec. 1.2). Θ(n^2) for a newly supplied explicit n×n matrix (own derivation; not charged here).",
+     "number_of_runs": "R_C = 1 sampling procedure (rejection-sampling repetitions included in the query bound)",
+     "cost_per_run": "Queries: between Ω(ρ^4/log ρ) (every algorithm, [649] Thm 1.3) and Õ(ρ^4) (best documented, [649] Table 1 [6]; [677]). Each query is implementable in O(log n) word operations on a standard tree structure (own derivation, not source-verified).",
+     "postprocessing": "Included in the procedure; polylog per query.",
+     "total": "Θ̃(ρ^4) = Θ̃(n^2) queries; logical work Θ̃(n^2) if each query costs polylog(n) word operations."
+    },
+    "quantum": {
+     "construction": "Case (iii) QRAM data-structure loading: excluded by the contract (preloaded). Case (ii) compilation of the QSVT circuit: Õ(ρ) gates, with polylog width and near-linear compilation absorbed. Phase angles for a fixed constant-degree-in-log filter: instance-independent case (i), reported separately.",
+     "number_of_runs": "O(1) runs (amplitude amplification included in the Õ(ρ) bound; exact repetition count from Lemma 2.9 not verified)",
+     "cost_per_run": {
+      "preparation": "QRAM calls for the block-encoding of A/||A||_F: Õ(ρ) calls in total, each at an unspecified implementation cost c_QRAM(n). Charged as queries in the main claim.",
+      "primitive": "QSVT phase rotations and controls: Õ(ρ)·polylog(n) gates (own estimate from the standard QSVT structure; not source-verified).",
+      "measurement": "One computational-basis measurement of O(log n) qubits plus flag qubits per run."
+     },
+     "postprocessing": "O(log n) classical work to output the index.",
+     "total": "Queries: Θ̃(ρ) (U_Q Õ(ρ), L_Q Ω(ρ), [649] Table 1). End to end: Õ(ρ)·(c_QRAM(n) + polylog n). Õ(√n) if c_QRAM = polylog(n) (hypothesis); Õ(ρ·n^2) under an active-circuit lookup over n^2 entries (own derivation).",
+     "shared_dependencies": "Both sides assume the same preloaded matrix data structure; its construction is excluded on both sides so that it is not counted twice. The output sample's O(log n) bits are charged once in measurement/postprocessing."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quartic query separation for top-principal-component sampling",
+     "comparator": "All classical sampling-and-query algorithms",
+     "L_C": "Ω(ρ^4/log ρ) queries on some family member, expected statistic, every classical algorithm (source result [649] Thm 1.3/Table 1); task-wide lower bound",
+     "U_C": "Õ(ρ^4) queries, specific dequantized algorithm, upper bound (source result [649] Table 1 [6]; [677] abstract)",
+     "L_Q": "Ω(ρ) queries, every quantum algorithm with QRAM access (source result [649] Table 1)",
+     "U_Q": "Õ(ρ) queries, QSVT route (source result [649] Table 1, refs [11,22], Lemma 2.9)",
+     "inequality_for_S": "ρ^3/polylog ρ ≤ S_queries ≤ Õ(ρ^3)",
+     "propositions_used": "Evidence-to-claim matrix (L_C/U_Q and U_C/L_Q)",
+     "scope": "Query model; whole classical class with Def. 2.1 access; worst-case family of [649] Sec. 5.5; constant TV error O(t^4)",
+     "assumptions": "Data structures preloaded and not charged; one query per access operation",
+     "verdict": "Established advantage",
+     "ceiling": "Õ(ρ^3)",
+     "type": "Polynomial",
+     "g": "3/4",
+     "k": "4",
+     "justification": "The classical lower bound holds for every classical algorithm with sampling-and-query access, and the quantum upper bound is Õ(ρ). Their ratio diverges as ρ^(3−o(1)). Classical cost is tight up to logs at ρ^(4+o(1)), so g = 3/4 and the speedup is quartic in the query model."
+    },
+    {
+     "claim": "End-to-end logical work on the reference machine",
+     "comparator": "Classical controller performing sampling-and-query operations on the preloaded structure",
+     "L_C": "Ω(ρ^4/log ρ) operations, if every classical RAM procedure is restricted to the Def. 2.1 interface (assumption; no source covers direct reads of internal partial sums)",
+     "U_C": "Õ(ρ^4)·O(log n) word operations (own derivation)",
+     "L_Q": null,
+     "U_Q": "Õ(ρ)·(c_QRAM(n) + polylog n); c_QRAM unspecified",
+     "inequality_for_S": "Cannot be evaluated without c_QRAM(n)",
+     "propositions_used": "Proposition 1 not applicable (no interface lower bound for preloaded coherent memory); classical-access transfer (Prop. 3) not applicable to the preloaded coherent-memory contract",
+     "scope": "Preloaded data structures",
+     "assumptions": "Named hypothesis (b): passive QRAM with polylog(n) cost per coherent query. Without it, an active lookup gives Ω(n^2) per call and S → 0.",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "Not derived for the preloaded contract. Polylog for a newly supplied explicit matrix (candidate variant; own derivation).",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The quantum gate count is Õ(ρ) times the QRAM call cost, which the sources leave unspecified. Quartic end-to-end behaviour follows only under the unproven polylog-QRAM hardware premise, so the end-to-end type stays Not determined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (data structures)",
+      "cost": "Excluded by contract (preloaded). Θ(n^2) if charged for a new explicit matrix.",
+      "S_j": "Not defined under the contract; Θ̃(1) if charged (own derivation)"
+     },
+     {
+      "name": "Preparation / QRAM access",
+      "cost": "Õ(ρ)·c_QRAM(n) operations",
+      "S_j": "Θ̃(ρ^3) if c_QRAM = polylog(n); Θ̃(ρ^4/(ρ·n^2)) → 0 under an active lookup"
+     },
+     {
+      "name": "Quantum processing (QSVT rotations)",
+      "cost": "Õ(ρ)·polylog(n) gates",
+      "S_j": "Θ̃(ρ^3)"
+     },
+     {
+      "name": "Measurement and output",
+      "cost": "O(log n) per run, O(1) runs",
+      "S_j": "Θ̃(ρ^4)"
+     }
+    ],
+    "dominant_component": "Preparation / QRAM access: Õ(ρ) coherent queries, each at the unspecified cost c_QRAM(n), compared with the classical Θ̃(ρ^4) = Θ̃(n^2) query cost.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism for the supported query-level advantage.",
+     "The end-to-end extension is restricted by a route-specific interface cost: the QRAM per-query implementation.",
+     "For newly supplied explicit data, a shared interface cost (Θ(n^2) construction) would cap the speedup at polylog (candidate variant)."
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S649",
+     "reference": "S. Chakrabarti, D. Herman, J. L. Kim, G. Ozgul, The Quartic Gap Between Quantum and Dequantized Algorithms for Linear Algebra Is Tight, 2026",
+     "identifier": "arXiv:2610.42069",
+     "locator": "Abstract; Sec. 1.2 'Input and output models'; Theorem 1.2; Theorem 1.3; Table 1 (principal-components row); Def. 2.1, 2.2, 2.3; Sec. 5 introduction",
+     "result": "Classical Ω(ρ^4/log ρ) lower bound for sampling the top principal component at error O(t^4); classical Õ(ρ^4) upper bound [6]; quantum Θ̃(ρ); access models; construction not counted",
+     "status": "Provided and consulted (arXiv abstract page and partial HTML; Sec. 5.5, Lemma 2.9, Lemma 5.7 and the bibliography not visible)"
+    },
+    {
+     "id": "S433",
+     "reference": "A. Gilyén, Y. Su, G. H. Low, N. Wiebe, Quantum singular value transformation and beyond, STOC 2019",
+     "identifier": "arXiv:1806.01838",
+     "locator": "Abstract",
+     "result": "QSVT framework for polynomial transformations of block-encoded matrices",
+     "status": "Provided; abstract consulted only"
+    },
+    {
+     "id": "S677",
+     "reference": "A. Bakshi, E. Tang, An Improved Classical Singular Value Transformation for Quantum Machine Learning, SODA 2024",
+     "identifier": "arXiv:2303.01492",
+     "locator": "Abstract",
+     "result": "Classical SVT in Õ(d^11 ||A||_F^4/(ε^2 ||A||^4)) after linear-time preprocessing; CGLLTW was Õ(d^22 ||A||_F^6/(ε^6 ||A||^6)); quantum Õ(d ||A||_F/(ε ||A||))",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S401",
+     "reference": "E. Tang, Quantum principal component analysis only achieves an exponential speedup because of its state preparation assumptions, PRL 127, 060503 (2021)",
+     "identifier": "arXiv:1811.00414",
+     "locator": "Abstract",
+     "result": "Classical ℓ2-sampling analogue of qPCA, only polynomially slower",
+     "status": "Provided; abstract consulted (PDF text not extractable)"
+    },
+    {
+     "id": "ZOO",
+     "reference": "Quantum Algorithm Zoo, entry 'Principal Component Analysis and Recommendation Systems'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Machine learning section",
+     "result": "Nominal label 'Polynomial query speedups (up to quartic)' and description",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S250",
+     "reference": "S. Lloyd, M. Mohseni, P. Rebentrost, Quantum principal component analysis, Nature Physics 10, 631 (2014)",
+     "identifier": "arXiv:1307.0401",
+     "locator": null,
+     "result": "Density-matrix exponentiation plus phase estimation (alternative route; not assessed)",
+     "status": "Provided; cited only, not consulted"
+    },
+    {
+     "id": "S309",
+     "reference": "I. Kerenidis, A. Prakash, Quantum recommendation systems, ITCS 2017",
+     "identifier": "arXiv:1603.08675",
+     "locator": null,
+     "result": "Singular-value estimation, QRAM data structure (alternative route/task; not assessed)",
+     "status": "Provided; cited only"
+    },
+    {
+     "id": "S400",
+     "reference": "E. Tang, A quantum-inspired classical algorithm for recommendation systems, STOC 2019",
+     "identifier": "arXiv:1807.04271",
+     "locator": null,
+     "result": "Dequantized recommendation sampling",
+     "status": "Provided; cited only"
+    },
+    {
+     "id": "S421",
+     "reference": "N.-H. Chia et al., Sampling-based sublinear low-rank matrix arithmetic framework, JACM 69(5) 2022",
+     "identifier": "arXiv:1910.06151",
+     "locator": null,
+     "result": "General dequantized SVT; Õ(d^22 ρ^6/ε^6) as reported in S677",
+     "status": "Provided; cited only"
+    },
+    {
+     "id": "S648",
+     "reference": "F. Le Gall, Robust Dequantization of the Quantum Singular Value Transformation, Computational Complexity 34 (2025)",
+     "identifier": "arXiv:2304.04932",
+     "locator": null,
+     "result": "Dequantization under approximate sampling access",
+     "status": "Provided; cited only"
+    },
+    {
+     "id": "S246",
+     "reference": "S. Aaronson, Read the fine print, Nature Physics 11, 291 (2015)",
+     "identifier": null,
+     "locator": null,
+     "result": "Input/output caveats (QRAM, output extraction)",
+     "status": "Provided; cited only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum upper bound details",
+     "reason": "Lemma 2.9 and refs [11,22] of [649] were not visible in the fetched text",
+     "evidence_needed": "Exact Õ(ρ) statement with dependence on ε, failure probability and log factors"
+    },
+    {
+     "field": "Section 5.5 / Lemma 5.7 of [649]",
+     "reason": "Truncated HTML",
+     "evidence_needed": "Exact family definition, gap value, admissible t range and error threshold for the principal-component theorem"
+    },
+    {
+     "field": "Classical upper bound attribution",
+     "reason": "Reference [6] of [649] not identified",
+     "evidence_needed": "Bibliographic identity and theorem for the Õ(ρ^4) dequantized algorithm applied to top-PC sampling"
+    },
+    {
+     "field": "QRAM implementation cost c_QRAM(n)",
+     "reason": "[649] counts queries only and excludes data-structure costs",
+     "evidence_needed": "Gate-level or architecture cost of coherent row/column/norm preparation on n×n data"
+    },
+    {
+     "field": "Classical RAM transfer",
+     "reason": "The lower bound covers the Def. 2.1 interface only",
+     "evidence_needed": "Simulation argument showing that direct reads of a tree data structure's partial sums give no advantage beyond sampling-and-query access"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z90-1",
+   "field": "Route",
+   "change": "Replace the QSVT route with Lloyd–Mohseni–Rebentrost density-matrix exponentiation plus phase estimation on copies of A^TA/||A||_F^2 prepared via QRAM [250]",
+   "expected_effect": "Density-matrix exponentiation needs O(τ^2/ε) copies, and resolving eigenvalues of order 1/ρ^2 needs τ of order ρ^2. The route cost would therefore grow polynomially faster than Õ(ρ), possibly matching or exceeding the classical Õ(ρ^4) (unverified heuristic). A route-specific negative or indeterminate outcome is expected."
+  },
+  {
+   "based_on": "Z90-1",
+   "field": "Output",
+   "change": "Recommendation sampling for a specified user from a low-rank approximation (Kerenidis–Prakash singular-value estimation [309]) against Tang's dequantized algorithm [400]",
+   "expected_effect": "Only polynomial upper bounds on both sides are documented, with no matching lower bound for this task. Likely Indeterminate."
+  },
+  {
+   "based_on": "Z90-1",
+   "field": "Input",
+   "change": "Newly supplied explicit n×n matrix in classical memory, with data-structure or QRAM construction charged",
+   "expected_effect": "Both sides must read Θ(n^2) = Θ(ρ^4) entries to build access structures. Explicit classical power iteration with a constant gap costs Õ(n^2). This gives a polylogarithmic end-to-end ceiling (shared-interface bottleneck)."
+  },
+  {
+   "based_on": "Z90-1",
+   "field": "Route",
+   "change": "Implement each coherent QRAM call by an active-circuit lookup over the n^2 stored words",
+   "expected_effect": "Per-call cost Ω(n^2) word-controlled operations gives a quantum cost of Õ(n^2.5), above the classical Θ̃(n^2), so S_E2E → 0 for that route."
+  },
+  {
+   "based_on": "Z90-1",
+   "field": "Output",
+   "change": "Estimate the dominant eigenvalue (scalar) instead of sampling the principal component",
+   "expected_effect": "[649] notes that its lower bounds do not cover scalar estimation (zero queries suffice in the hard family). Classical sketching costs poly(1/ε) and quantum O(1/ε). No documented separation; bounded or Indeterminate."
+  },
+  {
+   "based_on": "Z90-1",
+   "field": "Accuracy",
+   "change": "Error ε decreasing with n instead of a fixed constant",
+   "expected_effect": "Classical dequantized cost carries ε^-2 or higher factors while the quantum cost is polylog or 1/ε in ε. The degree of separation may change; the lower bound is proved only for constant error."
+  },
+  {
+   "based_on": "Z90-1",
+   "field": "Instances",
+   "change": "Matrices with ρ = O(1) (strongly low-rank) or typical rather than worst-case inputs",
+   "expected_effect": "With ρ bounded, both query costs are O(1)·polylog, giving a bounded or no separation."
+  },
+  {
+   "based_on": "Z90-1",
+   "field": "Input",
+   "change": "Classical side given only approximate (oversampling) sampling access, as in Le Gall's robust dequantization [648]",
+   "expected_effect": "Weaker classical access keeps the lower bound. The classical upper bound may change polynomially; the quartic gap is expected to remain at least as large."
+  },
+  {
+   "based_on": "Z90-1",
+   "field": "Output",
+   "change": "Explicit full classical principal vector (n entries); see the Zoo entry 'Computing the Principal Eigenvector'",
+   "expected_effect": "An output lower bound of Ω(n) writes plus tomography or readout repetitions for the quantum route. The quantum advantage is expected to shrink or vanish."
+  }
+ ]
+}

@@ -1,0 +1,317 @@
+{
+ "written_assessment": "Z65-1. Aharonov–Arad–Eban–Landau (AAEL) quantum algorithm for additive approximation of the (multivariate) Tutte polynomial of planar graphs, including the q-state Potts partition function (arXiv:quant-ph/0702008). Verdict: Advantage under a named hypothesis. The task is to output a classical number approximating the multivariate Tutte polynomial of an explicitly given, edge-weighted planar graph. The error must be additive, within Δ/poly(N), where Δ is the approximation scale that the algorithm defines and that can be computed from the input. The comparison is in end-to-end logical work on the reference machine, with worst-case cost over the source's instance family and constant success probability. The comparator is the best documented classical method; at the hard points no polynomial-time classical method is known. The premise is a standard complexity hypothesis, kind (a): that promise-BQP is not contained in promise-BPP, i.e. BQP ⊄ BPP. In the second part of the source, the additive approximation at this scale is shown to be BQP-complete (quantum-universal) for many points of the Tutte plane on planar graphs (S1, abstract; S5, introduction). A polynomial-time classical algorithm for the whole family would therefore collapse BQP to BPP. The hypothesis-qualified type is superpolynomial, in the limsup sense: the hypothesis only excludes polynomial-time classical algorithms. The Zoo's \"Superpolynomial\" label survives in this qualified form only. The certified query-model and end-to-end types remain Not determined, and no unconditional classical lower bound exists.\n\nAccess and output have little effect here, because the instance is a classical graph description that both sides read in O(N) work. There is no oracle, so no query-model separation is defined. The quantum route builds a poly(N)-size circuit from the graph. The circuit is a Temperley–Lieb/path-model representation that includes non-unitary generators, compiled with the authors' non-unitary Solovay–Kitaev tools. The route estimates a normalized matrix element with Hadamard-test-type repetitions, so the end-to-end upper bound is U_Q = poly(N)·O(ε⁻²·log(1/δ)). The polynomial degree and the exact theorem locators could not be verified: only the abstract was readable, and the full PDF could not be parsed. The dominant quantum component is the repeated circuit execution, poly(N)·ε⁻². This is polynomial at ε = 1/poly(N), which is the precision used in the universality statements. Under the hypothesis, the separation is set by the classical side. The best documented exact classical method computes the planar Tutte polynomial in 2^{O(√n)} time (Sekine–Imai–Tani, as attributed by the survey arXiv:1910.08915; not consulted directly). That is an upper bound U_C, which caps any certified separation at subexponential size; no L_C or L_bk exists. No limiting mechanism is assigned, because the hypothesis-qualified advantage is supported.\n\nThe main caution concerns the task named in the Zoo entry, the physical Potts partition function, which the source does not cover with hardness. The AAEL abstract states that universality is not proven for the Potts model and leaves this as an open problem (S1). Several Potts sub-regimes are classically easy or competitive. Zero-field planar Ising (q = 2) is exactly computable in polynomial time (Barahona/Kasteleyn–Fisher; not consulted). Ferromagnetic Ising on any graph has the Jerrum–Sinclair FPRAS, which dominates any additive approximation. For ferromagnetic Potts (x, y > 1), Bordewich–Freedman–Lovász–Welsh give a classical sampling additive approximation at scale y^{|E|}(x−1)^{|V|−1}, i.e. q^{|V|}e^{βJ|E|} (S4, Prop. 5.8). Arad and Landau (S3, Cor. 5.11, Eq. 46) report that this classical result is \"in many cases better\" than some of their own quantum scales. They also state that for difference models they \"cannot generally assess the quality of the approximation\". The scale Δ can also be exponentially larger than |Z|, so an additive approximation can carry no information about Z. The Potts restriction, multiplicative accuracy and the polynomial-speedup routes of [122,471,265] are listed as candidate variants and receive no verdict here. The record would be sharpened by three data: the AAEL theorem statements, with the polynomial degree and the precise universality set; a hardness or easiness result for the physical Potts scale; and a classical algorithm analysed at the AAEL scale.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z65-1",
+    "Algorithm": "Aharonov–Arad–Eban–Landau (AAEL 2007) polynomial quantum algorithm for additive approximation of the multivariate Tutte polynomial of planar graphs (including the q-state Potts partition function), arXiv:quant-ph/0702008",
+    "Family": "Partition Functions (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an explicit planar graph with edge weights (a point of the multivariate Tutte plane, including Potts couplings and temperature), output a classical estimate of the Tutte polynomial / Potts partition function within additive error Δ/poly(N), where Δ is the input-computable approximation scale that the algorithm defines.",
+    "Input access": "Explicit classical description of the planar graph and edge parameters in classical memory, O(N) words with N = |E|; read by both procedures; no oracle.",
+    "Output and accuracy": "Classical scalar; additive error ε·Δ with ε = 1/poly(N) in the universality statements; Δ may exceed |Z| exponentially; constant success probability (≥ 2/3 assumed, amplifiable).",
+    "Quantum primitive / cost": "Temperley–Lieb (path-model) representation circuit with non-unitary generators compiled via non-unitary Solovay–Kitaev; Hadamard-test estimation of a matrix element; U_Q = poly(N)·O(ε^-2 log(1/δ)) logical operations; polynomial degree not verified.",
+    "Classical comparator / cost": "No polynomial-time classical algorithm known at BQP-complete points; best documented exact method for planar Tutte polynomial 2^{O(√n)} (Sekine–Imai–Tani 1995, via survey attribution) is an upper bound only; classical sampling additive approximation (BFLW Prop. 5.8) only for x,y>1 at a larger scale; no unconditional lower bound.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Family of algorithms/whole classical class under the hypothesis; additive approximation at the AAEL scale for planar (multivariate) Tutte polynomial, worst case over the source's instance family (which contains the BQP-complete points). Premise (a), a standard complexity hypothesis: promise-BQP ⊄ promise-BPP. The type is superpolynomial in the limsup sense, because the hypothesis excludes only polynomial classical algorithms. Not established for the physical Potts subfamily, whose universality is open.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo labels the Partition Functions entry 'Superpolynomial'. The label survives only as a hypothesis-qualified type (BQP ⊄ BPP), only for additive approximation at the algorithm-defined scale, and only through the BQP-complete points of the planar Tutte plane. It is not certified in queries or end to end, and it is not supported for the physical Potts partition function: AAEL leave Potts universality open, and classical methods cover several Potts regimes. Discrepancy source: contract/model (additive scale and hypothesis).",
+    "Scientific cautions": "(1) The additive scale Δ can be exponentially larger than |Z|, so outputs may be uninformative on specific instances. (2) Potts universality is explicitly left open in AAEL. (3) Zero-field planar Ising (q=2) is exactly computable classically in polynomial time; ferromagnetic Ising has the Jerrum–Sinclair FPRAS; ferromagnetic Potts has the BFLW classical additive sampling scheme. (4) Polynomial degree, success probability and theorem locators of AAEL could not be verified from full text. (5) The classical 2^{O(√n)} exact algorithm bounds any separation to subexponential size. (6) Hardness may need multivariate (edge-dependent) weights.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:quant-ph/0702008",
+    "Speedup ceiling": "No certified ceiling (no L_Q). Classical upper bound 2^{O(√n)} for exact planar Tutte evaluation (bivariate; via survey attribution) implies S_E2E ≤ 2^{O(√n)}/L_Q once L_Q is supplied; on the q=2 planar zero-field subfamily the speedup is at most polynomial (classical exact poly-time).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (word-RAM + coprocessor), worst-case cost over instances, constant success probability; no query model (explicit input).",
+    "Type evidence": "Hypothesis-qualified only: BQP-completeness of the additive approximation at the AAEL scale (S1 abstract; S5 intro) plus U_Q = poly(N, 1/ε). Under BQP ⊄ BPP, classical cost is superpolynomial along a subsequence (g = 1 in limsup sense). No unconditional L_C, no L_bk; certified g undetermined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Estimation of classical scalar quantities (counting / partition functions)",
+    "subfamily": "Additive approximation of Tutte polynomial / Potts partition function on planar graphs"
+   },
+   "nominal_claim": {
+    "statement": "Quantum Algorithm Zoo 'Partition Functions': Superpolynomial; quantum algorithm for approximating the Tutte polynomial (of which the Potts partition function is a special case) given in [3] (AAEL).",
+    "source": "Quantum Algorithm Zoo, entry 'Partition Functions' (text supplied in the input)",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Additive approximation of the multivariate Tutte polynomial Z_G(q, {v_e}) of a planar graph G (Potts partition function as special case) at the AAEL approximation scale.",
+    "claim_under_test": "Superpolynomial speedup over classical computation for this additive-approximation task.",
+    "input": {
+     "classical": "Explicit graph (planar embedding) and rational/algebraic edge parameters in memory, O(N) words.",
+     "quantum": "Same classical description; the controller generates the graph-dependent circuit; no oracle or QRAM."
+    },
+    "output": "Classical scalar estimate (justified readout of the Hadamard test multiplied by the normalization Δ).",
+    "accuracy": "Additive: |estimate − Z| ≤ ε·Δ, ε = 1/poly(N) (as in the universality statements); Δ is algorithm-defined and input-computable.",
+    "reliability": "Constant success probability (e.g., ≥ 3/4 as in the analogous Arad–Landau Thm 3.4); amplification by median of means at O(log 1/δ).",
+    "instances": {
+     "N": "Number of edges |E| of the planar graph (input size up to O(log) factors from weight precision).",
+     "family": "All planar graphs and all points of the (multivariate) Tutte plane covered by AAEL, which includes points shown to be BQP-complete.",
+     "parameters_and_scaling": "q (Tutte/Potts parameter) and edge weights fixed or input-given per instance; ε = 1/poly(N); δ fixed; output length O(1) words; M = 1."
+    },
+    "workload": "One evaluation on one graph (M = 1).",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations + logical gates/measurements)",
+     "statistic": "Worst case over the instance family, constant success probability"
+    },
+    "comparator": "Best documented classical method for the same additive contract; none polynomial at BQP-complete points; exact 2^{O(√n)} planar Tutte algorithm as upper bound.",
+    "route": "AAEL circuit: TL/path-model representation with non-unitary generators, non-unitary Solovay–Kitaev compilation, Hadamard-test estimation."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Read graph and weights: O(N) (case iii; shared with quantum).",
+     "number_of_runs": "1 for exact methods (R_C = 1).",
+     "cost_per_run": "Exact planar Tutte evaluation 2^{O(√n)} (S7 via S6; upper bound, selected implementation, bivariate case); for x,y>1 BFLW sampling scheme poly(N, 1/ε) but at a larger additive scale (S4 Prop. 5.8), not matching the AAEL scale in general.",
+     "postprocessing": "0 for exact evaluation.",
+     "total": "U_C = 2^{O(√n)} (upper, selected method); no L_C or L_bk documented. Evidence: S6, S7 (not consulted directly)."
+    },
+    "quantum": {
+     "construction": "Classical generation of the graph-dependent circuit and compilation of non-unitary generators: poly(N)·polylog(1/ε) (case ii/iii, instance-dependent, absorbed in execution); reading the input O(N) is shared with the classical side and charged once.",
+     "number_of_runs": "R_Q = O(ε^-2 log(1/δ)) Hadamard-test shots (own derivation from standard Hoeffding bound; AAEL states polynomial cost).",
+     "cost_per_run": {
+      "preparation": "Initial path-model basis state on poly(N) qubits: poly(N)",
+      "primitive": "Controlled TL-generator circuit: poly(N) gates (exact degree not verified)",
+      "measurement": "One ancilla measurement per shot: O(1)"
+     },
+     "postprocessing": "Averaging R_Q outcomes and scaling by Δ: O(R_Q) word operations.",
+     "total": "U_Q = poly(N)·O(ε^-2 log(1/δ)) = poly(N) at ε = 1/poly(N). No oracle calls; everything charged at implementation cost. Evidence: S1 abstract (polynomial quantum algorithm), S3 Thm 3.4 (analogous tensor-network algorithm cost |V|·ε^-2·poly(q^d)), own derivation for shot count."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end advantage for additive approximation at the AAEL scale on planar graphs",
+     "comparator": "All classical algorithms (under hypothesis); best documented exact algorithm 2^{O(√n)}",
+     "L_C": null,
+     "U_C": "2^{O(√n)} (exact planar Tutte, selected method; S6/S7)",
+     "L_Q": null,
+     "U_Q": "poly(N)·O(ε^-2 log 1/δ)",
+     "inequality_for_S": "Under BQP ⊄ BPP: C_C^E2E is superpolynomial along a subsequence of instances, so S_E2E ≥ superpoly/poly along that subsequence (limsup); unconditionally only S_E2E ≤ U_C/L_Q with L_Q missing.",
+     "propositions_used": "None of Props. 1–3 applies decisively (explicit input O(N) shared and dominated); BQP-completeness reduction (S1) used as named-hypothesis evidence.",
+     "scope": "Whole classical class conditioned on the hypothesis; worst case over the planar multivariate Tutte family containing BQP-complete points.",
+     "assumptions": "Promise-BQP ⊄ promise-BPP (standard complexity hypothesis, kind a); AAEL universality theorem as stated in abstract and secondary sources.",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "None certified; classical U_C = 2^{O(√n)} limits any separation to subexponential size once L_Q is known.",
+     "type": "Superpolynomial (hypothesis-qualified, limsup)",
+     "g": "1 (hypothesis-qualified limsup); certified g undetermined",
+     "k": null,
+     "justification": "AAEL prove the additive approximation at their scale is BQP-complete for many points of the planar Tutte plane, and give a polynomial quantum algorithm. A polynomial-time classical algorithm for the full family would place promise-BQP in BPP. Hence, under that hypothesis, the classical worst-case cost is superpolynomial while U_Q is polynomial. No unconditional classical lower bound or published best-known tight cost exists, so neither an Established nor a best-known certificate is possible. The end-to-end account is complete up to the unverified polynomial degree."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Input reading / construction",
+      "cost": "O(N) read + poly(N) circuit generation",
+      "S_j": "Superpolynomial under hypothesis; shared O(N) read"
+     },
+     {
+      "name": "Preparation",
+      "cost": "poly(N) per shot × R_Q",
+      "S_j": "Superpolynomial under hypothesis"
+     },
+     {
+      "name": "Quantum processing (primitive × repetitions)",
+      "cost": "poly(N)·ε^-2 log(1/δ)",
+      "S_j": "Superpolynomial under hypothesis"
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(R_Q)",
+      "S_j": "Superpolynomial under hypothesis"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(R_Q)",
+      "S_j": "Superpolynomial under hypothesis"
+     }
+    ],
+    "dominant_component": "Quantum processing with shot repetitions, poly(N)·ε^-2, compared with a classical cost that is superpolynomial only under BQP ⊄ BPP (best documented exact 2^{O(√n)}).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting under the hypothesis",
+     "Classical competition on Potts subregimes (planar Ising exact, Jerrum–Sinclair FPRAS, BFLW additive sampling) restricts the claim's reach to non-Potts universality points",
+     "Unfavorable scaling potential: Δ may be exponentially larger than |Z|"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. Aharonov, I. Arad, E. Eban, Z. Landau, Polynomial quantum algorithms for additive approximations of the Potts model and other points of the Tutte plane",
+     "identifier": "arXiv:quant-ph/0702008 (2007)",
+     "locator": "Abstract (arXiv abs page); full PDF could not be parsed",
+     "result": "Polynomial quantum additive approximation of Tutte polynomial for planar graphs at any point; quantum universality for many of the problems; Potts universality left open; non-unitary Solovay–Kitaev tools",
+     "status": "Provided and consulted (abstract only)"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Partition Functions'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text supplied in input; web fetch did not reach the entry",
+     "result": "Nominal claim 'Superpolynomial'",
+     "status": "Provided; site fetched but entry not reached"
+    },
+    {
+     "id": "S3",
+     "reference": "I. Arad, Z. Landau, Quantum computation and the evaluation of tensor networks, SIAM J. Comput. 39(7):3089–3121 (2010)",
+     "identifier": "arXiv:0805.0040",
+     "locator": "Thm 3.4; Cor. 5.4, 5.5, 5.10, 5.11; Eq. 46 (ar5iv rendering)",
+     "result": "Analogous additive tensor-network algorithm cost |V|ε^-2 poly(q^d), success ≥3/4; Potts scales; comparison with classical sampling scale q^{|V|}e^{βJ|E|}; classical result 'in many cases better' than some quantum scales; quality of approximation not generally assessable",
+     "status": "Provided ([112]) and consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "M. Bordewich, M. Freedman, L. Lovász, D. Welsh, Approximate counting and quantum computation, Combin. Probab. Comput. 14:737–754 (2005)",
+     "identifier": "arXiv:0908.2122",
+     "locator": "Prop. 5.8; Thm 5.1; Sec. 5",
+     "result": "Classical additive approximation schemes for Tutte polynomial for x,y>1 with normalisation y^{|E|}(x−1)^{|V|−1}; AA of Jones at 5th root of unity is BQP-hard",
+     "status": "Not in the input; consulted (ar5iv)"
+    },
+    {
+     "id": "S5",
+     "reference": "G. Kuperberg, How hard is it to approximate the Jones polynomial?, Theory of Computing 11:183–219 (2015)",
+     "identifier": "arXiv:0908.0512",
+     "locator": "Introduction after Thm 1.3; Sec. 2.4; Thm 1.3",
+     "result": "AAEL obtained BQP-universality results for additive approximation of the Tutte polynomial of planar graphs (multivariate); multiplicative approximation #P-hard for a range of planar Tutte points",
+     "status": "Not in the input; consulted (ar5iv, partial)"
+    },
+    {
+     "id": "S6",
+     "reference": "Survey 'The exact complexity of the Tutte polynomial'",
+     "identifier": "arXiv:1910.08915",
+     "locator": "Search snippet only",
+     "result": "Attributes 2^{O(√n)} planar Tutte algorithm to Sekine, Imai and Tani",
+     "status": "Seen in search results only"
+    },
+    {
+     "id": "S7",
+     "reference": "K. Sekine, H. Imai, S. Tani, Computing the Tutte polynomial of a graph of moderate size, ISAAC 1995, LNCS 1004",
+     "identifier": "doi:10.1007/BFb0015427",
+     "locator": "not verified",
+     "result": "Exact planar Tutte polynomial in 2^{O(√n)} time (as attributed by S6)",
+     "status": "Cited, not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "L. A. Goldberg, M. Jerrum, Approximating the partition function of the ferromagnetic Potts model",
+     "identifier": "arXiv:1002.0986",
+     "locator": "Search snippet only",
+     "result": "Ferromagnetic Potts q>2 approximation #BIS-hard on general graphs (multiplicative)",
+     "status": "Seen in search results only"
+    },
+    {
+     "id": "S9",
+     "reference": "A. Galanis, L. A. Goldberg, A. Herrera-Poyatos, The complexity of approximating the complex-valued Potts model",
+     "identifier": "arXiv:2005.01076",
+     "locator": "Search snippet only",
+     "result": "Planar real y>0 approximation complexity not fully known",
+     "status": "Seen in search results only"
+    },
+    {
+     "id": "S10",
+     "reference": "M. Jerrum, A. Sinclair, Polynomial-time approximation algorithms for the Ising model, SIAM J. Comput. 22 (1993)",
+     "identifier": null,
+     "locator": "not verified",
+     "result": "FPRAS for ferromagnetic Ising partition function",
+     "status": "Cited from background knowledge, not consulted"
+    },
+    {
+     "id": "S11",
+     "reference": "F. Barahona, On the computational complexity of Ising spin glass models, J. Phys. A 15 (1982)",
+     "identifier": null,
+     "locator": "not verified",
+     "result": "Polynomial-time exact zero-field Ising partition function on planar graphs",
+     "status": "Cited from background knowledge, not consulted"
+    },
+    {
+     "id": "S12",
+     "reference": "Other Zoo references [67] Lidar; [113] Van den Nest et al.; [45] Geraci; [47] Geraci–Lidar; [121] Poulin–Wocjan; [122] Wocjan et al.; [471] Cornelissen–Hamoudi; [265] Montanaro",
+     "identifier": "arXiv:quant-ph/0309064; 0805.1214; 0801.4833; quant-ph/0703023; 0905.2199; 0811.0596; 2207.08643; 1504.06987",
+     "locator": "not consulted",
+     "result": "Related algorithms/hardness results listed by the Zoo",
+     "status": "Provided, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "U_Q polynomial degree and success probability",
+     "reason": "AAEL full text not parseable in this run",
+     "evidence_needed": "AAEL main algorithmic theorem with explicit qubit/gate count and shot complexity"
+    },
+    {
+     "field": "Precise universality set",
+     "reason": "Only abstract and secondary descriptions consulted",
+     "evidence_needed": "AAEL universality theorem: parameter values (d, q, edge weights), multivariate vs univariate, required ε"
+    },
+    {
+     "field": "L_C or L_bk",
+     "reason": "No unconditional classical lower bound; no published tight cost of a best-known classical method at the AAEL scale",
+     "evidence_needed": "Classical algorithm analysed at the AAEL additive scale or a lower bound for it"
+    },
+    {
+     "field": "Physical Potts status",
+     "reason": "AAEL leave Potts universality open",
+     "evidence_needed": "BQP-hardness or classical efficient algorithm for Potts additive approximation at the AAEL scale"
+    },
+    {
+     "field": "Ceiling",
+     "reason": "No L_Q",
+     "evidence_needed": "Quantum lower bound for the additive task (e.g., Ω(N) read with sensitivity argument) combined with exact classical U_C"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z65-1",
+   "field": "Instances",
+   "change": "Restrict to the physical q-state Potts partition function (integer q ≥ 2, real β and J) on planar graphs.",
+   "expected_effect": "Loses the BQP-completeness premise (AAEL leave Potts universality open). Zero-field planar Ising is classically exact in polynomial time, ferromagnetic Ising has an FPRAS, and ferromagnetic Potts has the BFLW classical additive sampling scheme. Expected effect: classical competition and an Indeterminate or negative outcome."
+  },
+  {
+   "based_on": "Z65-1",
+   "field": "Accuracy",
+   "change": "Multiplicative (relative) approximation of Z instead of additive error at scale Δ.",
+   "expected_effect": "The AAEL route does not deliver this accuracy (the Δ/|Z| ratio may be exponential). Multiplicative approximation is #P-hard at several planar Tutte points (Kuperberg), so the quantum cost would be unbounded or undefined."
+  },
+  {
+   "based_on": "Z65-1",
+   "field": "Route",
+   "change": "Annealing/Monte Carlo quantum routes for multiplicative approximation of partition functions (Wocjan et al. [122], Montanaro [265], Cornelissen–Hamoudi [471]), with Markov-chain access.",
+   "expected_effect": "Polynomial (roughly quadratic in mixing-time and sample terms) speedups over classical MCMC counting (e.g., Štefankovič–Vempala–Vigoda), under a different accuracy and access contract."
+  },
+  {
+   "based_on": "Z65-1",
+   "field": "Instances",
+   "change": "Complex-valued couplings or energies on general graphs (Van den Nest et al. [113]; Arad–Landau tensor networks [112]).",
+   "expected_effect": "BQP-completeness is established for complex parameters, so the named-hypothesis verdict is retained with a different instance family."
+  },
+  {
+   "based_on": "Z65-1",
+   "field": "Comparator",
+   "change": "Treewidth or planar-separator exact classical algorithms (2^{O(√n)}) analysed for the multivariate polynomial with explicit constants.",
+   "expected_effect": "Gives a classical U_C, which caps any certified separation at subexponential size and allows a finite-size crossover estimate once L_Q and the constants are known."
+  },
+  {
+   "based_on": "Z65-1",
+   "field": "Output",
+   "change": "Thermodynamic derivatives (free energy, magnetization) instead of Z.",
+   "expected_effect": "Requires several Z evaluations or finite differences at much smaller additive error, and the additive scale Δ may erode informativeness. The cost would rise polynomially in 1/ε."
+  }
+ ]
+}

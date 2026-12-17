@@ -1,0 +1,416 @@
+{
+ "written_assessment": "Z79-1 — HHL quantum linear-systems algorithm (Harrow, Hassidim and Lloyd, PRL 103, 150502 (2009), arXiv:0811.3171), source contract with audit restrictions. LLM assessment pending human review.\n\nVerdict: Advantage under a named hypothesis. The verdict covers the estimation task stated by HHL. Given a Hermitian N×N matrix A (singular values in [1/κ,1], at most s nonzeros per row, efficiently row-computable), a vector b and an efficiently measurable observable M, the task is to output an additive-ε estimate of ⟨x|M|x⟩ for |x⟩ ∝ A^{-1}|b⟩, with success probability at least 2/3. Three restrictions are applied. First, κ, s and 1/ε are at most polylog N. Second, A, b and M are given by poly(log N)-size classical descriptions: a row-computation procedure for A, classically computable entries of b with a poly(log N)-gate preparation of |b⟩, and M sparse with an efficient measurement. Third, the classical comparator reads the same descriptions. The comparator is the best documented classical method in the consulted corpus: conjugate gradient, as cited by HHL (Sec. III), at Õ(N s √κ log(1/ε)) for positive-definite A and Õ(N s κ log(1/ε)) otherwise. The resource is end-to-end logical work on the reference machine. The favourable result rests on a standard complexity hypothesis, BPP ≠ BQP, which is premise kind (a). HHL (Sec. III and App. A.5, Theorem 4) give a published reduction from any T-gate n-qubit circuit to an instance of this problem: A = I − U e^{−1/T}, b = |0⟩, M a projector on one qubit, κ ≤ 2T and N = 6T·2^n. A classical algorithm running in poly(log N, κ, 1/ε) time would therefore give BPP = BQP. The hypothesis-qualified advantage type is Superpolynomial, in the limsup sense: under the hypothesis no classical procedure is polynomial in the quantum cost along the family. Without the hypothesis, only upper bounds are available on both sides, and the unconditional end-to-end comparison would be Indeterminate. No classical lower bound for this succinct-input contract exists, because one would separate BPP from BQP.\n\nOn the quantum side, the oracle for A is the source's efficient row-computation procedure, so each call can be charged as a poly(log N)-gate reversible circuit, and |b⟩ costs T_B = poly(log N). HHL (App. A.1) give Õ(κT_B + κ² s² log N/ε) for preparing |x⟩ to error ε. This combines phase estimation over Hamiltonian simulation of A with O(κ) rounds of amplitude amplification of a post-selection that succeeds with probability Ω(1/κ²). The requested output is a classical scalar, not the state. Estimating ⟨x|M|x⟩ to ±ε needs O(1/ε²) independent copies, which brings the documented total to Õ(log N κ² s²/ε³) (App. A.5), plus O(1/ε²) classical averaging. In the declared regime this is poly(log N) end to end. Instance-dependent compilation from the polylog-size description is case (ii) and is absorbed. Later routes change only the polynomial factors in κ and ε and leave the verdict unchanged. Ambainis gives Õ(κ log³κ log N) (abstract consulted). Childs, Kothari and Somma give poly(log(1/ε)) dependence for the state (abstract consulted). Costa et al. give O(κ log(1/ε)) block-encoding queries, which they report matches a known lower bound (abstract consulted). The 1/ε dependence of the estimation readout cannot be made polylogarithmic unless BQP = PP (HHL Theorem 6). The dominant quantum component is the primitive: Hamiltonian simulation and phase estimation inside amplitude amplification, repeated O(1/ε²) times for the readout. Because the advantage is hypothesis-supported, the limiting-mechanism label is None.\n\nDiscrepancy with the nominal claim: the Zoo's Superpolynomial label survives only as a hypothesis-qualified type. It does not survive as a certified query-model type or end-to-end type for this contract, and it holds only under four conditions: κ, s and 1/ε are polylog N; |b⟩ and the row oracle for A are efficiently implementable; the output is a scalar expectation value rather than x; and the classical side receives a succinct description, not black-box access. The Zoo's figure O(κ² log n) omits the s² factor and the ε dependence, which is 1/ε for the state and 1/ε³ for the estimate in HHL App. A.5. In a black-box version of the contract, HHL (Theorem 5) prove a relativized classical lower bound for algorithms that output samples from |x_i|² by embedding Simon's problem. No classical algorithm can run in time N^α·2^{βκ} unless 3α + 4β ≥ 1/2, while the quantum algorithm uses poly(log N, κ) queries. This would certify a superpolynomial query-model separation for a sampling-output, oracle-input contract. That contract differs from record 1 in Input and Output, so it is listed as a candidate variant and not used here. The dequantized algorithms of Chia et al., Gilyén–Song–Tang and Bakshi–Tang need length-squared sampling access. Their costs are polynomial in ‖A‖_F/‖A‖, κ and 1/ε (Bakshi–Tang: Õ(d^{11}‖A‖_F⁴/(ε²‖A‖⁴)) for a degree-d polynomial). For sparse full-rank A, ‖A‖_F²/‖A‖² can be as large as N, so these algorithms do not beat conjugate gradient in this contract. They do remove the superpolynomial gap for low-rank data with sampling access, which is a different contract and is listed as a candidate variant. Three data would sharpen the result: an unconditional classical lower bound (not expected without a complexity separation); a published tight cost for the best classical method on the restricted instance family, which would allow a best-known certificate; and explicit gate counts for the row oracle and state preparation, needed for any finite-size crossover. Sources consulted: HHL in full text (ar5iv), plus the abstracts of Ambainis, Childs–Kothari–Somma, Costa et al., Chia et al. (arXiv:1811.04909) and Bakshi–Tang. All other entries in the Zoo reference list were seen only as citations.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z79-1",
+    "Algorithm": "HHL quantum algorithm for linear systems (Harrow, Hassidim, Lloyd, Phys. Rev. Lett. 103, 150502 (2009), arXiv:0811.3171): phase estimation over sparse Hamiltonian simulation of A, controlled eigenvalue inversion, amplitude amplification, then measurement of M",
+    "Family": "Linear Systems (Quantum Algorithm Zoo entry; historical label)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given a Hermitian N×N matrix A with singular values in [1/κ,1], s-sparse and efficiently row-computable, a vector b and an efficiently measurable observable M, output an additive-ε estimate of ⟨x|M|x⟩ with |x⟩ ∝ A^{-1}|b⟩.",
+    "Input access": "Succinct classical input shared by both sides: a poly(log N)-time row-computation procedure for A, used by the quantum side as a reversible oracle circuit; b with classically computable entries and a poly(log N)-gate preparation of |b⟩; M sparse and efficiently measurable. This is an audit promise in place of the source's assumption that |b⟩ is 'efficiently prepared'.",
+    "Output and accuracy": "Classical scalar estimate of ⟨x|M|x⟩ to additive error ε, with success probability ≥ 2/3. This is the minimal classical readout of the source's state output; HHL's estimation problem in App. A.5 uses this formulation.",
+    "Quantum primitive / cost": "HHL route: Õ(κT_B + κ²s² log N/ε) per copy of |x⟩ (App. A.1); Õ(log N κ² s²/ε³) for the estimate with O(1/ε²) copies (App. A.5). Oracle calls are charged at a poly(log N) implementation cost, so the total is poly(log N) end to end in the regime κ, s, 1/ε ≤ polylog N.",
+    "Classical comparator / cost": "Conjugate gradient as cited by HHL Sec. III: O(√κ log(1/ε)) matrix-vector products of cost O(Ns), i.e. Õ(N s √κ log(1/ε)) for positive-definite A and Õ(N s κ log(1/ε)) otherwise. These are upper bounds. Dequantized solvers require sampling access and scale polynomially in ‖A‖_F/‖A‖ (up to √N for sparse full-rank A), so they are not more competitive here. No unconditional classical lower bound exists for the succinct contract.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Premise kind (a), the standard complexity hypothesis BPP ≠ BQP, through HHL's published BQP-completeness reduction (Sec. III, App. A.5 Theorem 4: a classical poly(κ, log N) algorithm implies BPP = BQP). Scope: all classical algorithms with the same succinct input, in end-to-end logical work. Conditions: κ, s, 1/ε ≤ polylog N; T_B = poly(log N); M efficiently measurable; success ≥ 2/3. The type is hypothesis-qualified, in the limsup sense.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's 'Superpolynomial' survives only under the BPP ≠ BQP hypothesis and the regime κ, s, 1/ε ≤ polylog N, for a scalar-expectation output with efficient |b⟩ and row oracle. It is not certified as a query-model or end-to-end type. The Zoo's O(κ² log n) omits the s² factor and the ε dependence (1/ε for the state, 1/ε³ for the estimate in HHL App. A.5).",
+    "Scientific cautions": "(1) There is no unconditional classical lower bound; without the hypothesis the comparison reduces to two upper bounds and is Indeterminate. (2) The CG comparator is an upper bound, not a certified tight cost on the restricted family. (3) The relativized classical lower bound of HHL Theorem 5 (Simon's-problem embedding) concerns sampling output with black-box oracle access; it is a different contract. (4) Explicit classical data, a full solution vector, κ or 1/ε polynomial in N, or low-rank data with sampling access each remove or reduce the separation (see candidate variants). (5) Improving the estimation's ε dependence to polylog(1/ε) would imply BQP = PP (HHL Theorem 6). (6) Going from HHL's 'output a bit with probability ⟨x|M|x⟩ ± ε' formulation to an ε-estimate needs only O(1/ε²) repetitions; HHL App. A.5 uses this step. (7) Finite-size crossovers require constants and oracle gate counts that are not available.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Only the trivial ceiling S_E2E ≤ U_C/L_Q = O(N s κ log(1/ε) polylog N)/Ω(κ) is available. There is no bounded or polylogarithmic ceiling for this contract.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the word-RAM plus quantum coprocessor reference machine, with the row oracle and |b⟩ preparation charged at poly(log N) circuit cost.",
+    "Type evidence": "Hypothesis-qualified: under BPP ≠ BQP and HHL Theorem 4, no classical poly(log N) procedure exists for the family, while U_Q = poly(log N). Hence the ratio is superpolynomial infinitely often (limsup, g = 1 relative to classical cost). No certified g: both type fields stay Not determined under a named hypothesis.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "κ, s, 1/ε ≤ polylog N; A, b and M are given by poly(log N)-size classical descriptions shared by both sides, with |b⟩ preparable in poly(log N) gates; output is a classical ε-estimate of ⟨x|M|x⟩ with success ≥ 2/3."
+   },
+   "taxonomy": {
+    "task_family": "Linear algebra: linear systems",
+    "subfamily": "Scalar expectation value of an observable on the normalized solution A^{-1}b (classical readout of a solution state)"
+   },
+   "nominal_claim": {
+    "statement": "Given oracle access to a sparse (polylog n nonzeros per row) Hermitian A with condition number κ, and an efficiently constructible state proportional to b, a quantum computer can compute expectation values with respect to f(A)b to polynomial precision in O(κ² log n) time; later improved to O(κ log³κ log n) [138], with exponentially improved precision [263] and further improvement [494]. HHL abstract: poly(log N, κ) time, 'an exponential improvement over the best classical algorithm'.",
+    "source": "Quantum Algorithm Zoo, entry 'Linear Systems'; HHL arXiv:0811.3171 abstract",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Running time (end-to-end time, with oracle and state-preparation assumptions)"
+   },
+   "contract": {
+    "task": "Estimate ⟨x|M|x⟩ for |x⟩ ∝ A^{-1}|b⟩, with A Hermitian, s-sparse and row-computable, and singular values in [1/κ,1].",
+    "claim_under_test": "HHL runs in poly(log N, κ, s, 1/ε) end-to-end work, superpolynomially faster than the best classical algorithm (CG, Õ(N s √κ log(1/ε))).",
+    "input": {
+     "classical": "The same succinct descriptions: a row-computation procedure for A (poly(log N) time per row), a procedure computing entries of b, and a description of M.",
+     "quantum": "Reversible circuit implementing the sparse-row oracle for A (poly(log N) gates per call), a poly(log N)-gate preparation of |b⟩, and an efficient measurement of M."
+    },
+    "output": "Classical scalar estimate of ⟨x|M|x⟩",
+    "accuracy": "Additive ε; the regime is ε ≥ 1/polylog N, and HHL's BQP-completeness uses constant ε (e.g. 1/100).",
+    "reliability": "Success probability ≥ 2/3, amplifiable by a median of O(log(1/δ)) repetitions",
+    "instances": {
+     "N": "Matrix dimension (number of rows of A); the input description has size poly(log N)",
+     "family": "Hermitian s-sparse A with κ^{-1} ≤ |λ| ≤ 1 and an efficient row oracle; b with efficient entries and state preparation; the BQP-complete subfamily is A = I − U e^{−1/T}, b = |0⟩ (HHL App. A.5)",
+     "parameters_and_scaling": "s ≤ polylog N; κ ≤ polylog N (κ ≤ 2T = poly(n) on the hard family, with N = 6T·2^n); ε fixed or 1/polylog N; δ fixed at 1/3; output length O(log(1/ε)) bits; M = 1"
+    },
+    "workload": "One instance, one estimate (M = 1); O(1/ε²) state copies within the task",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine",
+     "statistic": "Worst case over admissible instances (with bounded-error randomized/quantum success)"
+    },
+    "comparator": "Best documented classical method: conjugate gradient (HHL Sec. III). Dequantized solvers were considered and found non-competitive for sparse full-rank A in this access model.",
+    "route": "Original HHL (phase estimation + Hamiltonian simulation + amplitude amplification + O(1/ε²) sampling of M)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, the source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (A and b are accessed on demand from their descriptions)",
+      "case": "(iii) not triggered; no data structure built",
+      "evidence": "S1 Sec. II problem statement"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic CG)",
+      "evidence": "S1 Sec. III"
+     },
+     "cost_per_run": {
+      "expression": "O(√κ log(1/ε)) matrix-vector products (positive definite) or O(κ log(1/ε)) (general), each O(N s · polylog N) word operations including entry computation; materializing b costs O(N polylog N)",
+      "unit": "word-RAM operations",
+      "conditions": "Exact arithmetic analysis; finite-precision implementation with polylog overhead assumed",
+      "evidence": "S1 Sec. III (source result); polylog entry-computation factor is an own derivation"
+     },
+     "postprocessing": {
+      "expression": "Compute x†Mx/‖x‖²: O(N s_M polylog N)",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "U_C = Õ(N s √κ log(1/ε)) (positive definite) or Õ(N s κ log(1/ε)); upper bound for the selected method",
+      "direction": "upper",
+      "scope": "Selected implementation (CG)",
+      "evidence": "S1 Sec. III, abstract"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Compile the HHL circuit from the poly(log N)-size descriptions: poly(log N, κ, s, 1/ε) gates",
+      "case": "(ii) nearly linear compilation of a polylog-width circuit, absorbed into execution",
+      "evidence": "Own derivation from S1 App. A.1"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = O(1/ε²) copies of |x⟩ (each with O(κ) amplitude-amplification rounds; ≤ 4κ in the geometric schedule)",
+      "evidence": "S1 App. A.1, App. A.5 (≈1/(3ε²) samples)"
+     },
+     "cost_per_run": {
+      "preparation": "O(κ T_B) with T_B = poly(log N) for preparing |b⟩ across amplitude-amplification rounds",
+      "primitive": "Õ(κ² s² log N/ε) for phase estimation with Hamiltonian simulation of A, including oracle calls charged at their poly(log N) circuit cost, plus controlled rotation and uncomputation",
+      "measurement": "O(1) measurement of M per copy (an efficient circuit by assumption)",
+      "oracle_charging": "Calls to the row oracle are charged by implementation: a reversible poly(log N)-gate circuit of the source's efficient row computation. The query-level count is Õ(κ² s² log N/ε)·poly factors per copy.",
+      "evidence": "S1 Sec. II, App. A.1"
+     },
+     "postprocessing": {
+      "expression": "Average of O(1/ε²) bits: O(1/ε²) word operations",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "U_Q = Õ(log N κ² s²/ε³ · polylog N) = poly(log N) in the regime",
+      "direction": "upper",
+      "scope": "HHL route",
+      "evidence": "S1 App. A.5 (Õ(log N κ² s²/ε³)); improved routes S2, S3, S4 lower the κ and ε factors for state preparation"
+     },
+     "shared_dependencies": "Both sides use the same row-computation procedure. Its per-entry cost is counted inside the oracle on the quantum side and inside the matrix-vector products on the classical side, each charged once. The O(1/ε²) readout repetitions are counted in R_Q only, not again in the primitive."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup for the scalar estimation task",
+     "comparator": "All classical algorithms with the same succinct input (via the hypothesis); best documented: CG",
+     "L_C": "None unconditional. Under BPP ≠ BQP: no poly(log N, κ, 1/ε) classical algorithm (S1 Theorem 4)",
+     "U_C": "Õ(N s √κ log(1/ε)) / Õ(N s κ log(1/ε)) (S1 Sec. III)",
+     "L_Q": "Ω(κ) in the query setting ('known lower bound' per S4; S1 Theorem 4: κ^{1−δ} polylog N implies BQP = PSPACE)",
+     "U_Q": "Õ(log N κ² s²/ε³) = poly(log N) in the regime (S1 App. A.5)",
+     "inequality_for_S": "Unconditionally only U_C/L_Q ≥ S is available. Under the hypothesis, S is superpolynomial on infinitely many instances of the family.",
+     "propositions_used": [
+      "Named-hypothesis rule (premise kind (a)) with the published reduction S1 Theorem 4"
+     ],
+     "scope": "All classical procedures with succinct access, conditioned on BPP ≠ BQP",
+     "assumptions": [
+      "BPP ≠ BQP",
+      "κ, s, 1/ε ≤ polylog N",
+      "T_B = poly(log N); row oracle in poly(log N) gates; M efficiently measurable"
+     ],
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "Trivial O(N s κ log(1/ε) polylog N)/Ω(κ); no bounded or polylog ceiling",
+     "type": "Superpolynomial (hypothesis-qualified, limsup)",
+     "g": null,
+     "k": null,
+     "justification": "HHL embed any T-gate n-qubit circuit as A = I − U e^{−1/T} with κ ≤ 2T and N = 6T·2^n, so the estimation task is BQP-hard at constant ε. The HHL route solves it in poly(log N) work. A classical poly(log N, κ, 1/ε) procedure would put BQP in BPP. Without that hypothesis both sides have only upper bounds."
+    },
+    {
+     "claim": "Unconditional end-to-end comparison",
+     "comparator": "CG (best documented)",
+     "L_C": null,
+     "U_C": "Õ(N s κ log(1/ε))",
+     "L_Q": "Ω(κ) (query setting)",
+     "U_Q": "poly(log N)",
+     "inequality_for_S": "Only upper guarantees on both sides",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone"
+     ],
+     "scope": "End-to-end logical work",
+     "assumptions": [
+      "Same as above, without the hypothesis"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "There is no classical lower bound for the succinct contract and no published tight cost of CG on the restricted family, so no ratio certificate exists without the premise."
+    },
+    {
+     "claim": "Query-model separation (source's oracle formulation, scalar output)",
+     "comparator": "Classical algorithms with black-box sparse-row oracle access",
+     "L_C": "Not established for the scalar-estimate output. S1 Theorem 5 gives N^α 2^{βκ} with 3α + 4β ≥ 1/2 only for sampling-output classical algorithms (Simon's-problem embedding).",
+     "U_C": "O(N s κ log(1/ε)) queries (CG)",
+     "L_Q": "Ω(κ)",
+     "U_Q": "Õ(κ² s² log N/ε³) queries; O(κ log(1/ε)) block-encoding queries per state copy (S4)",
+     "inequality_for_S": "Not applicable to this output contract",
+     "propositions_used": [],
+     "scope": "Oracle model",
+     "assumptions": [
+      "Black-box oracle (relativized)"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The available relativized classical lower bound concerns a different output (samples from |x_i|²) and is recorded as a candidate variant."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction/compilation",
+      "cost": "poly(log N) (case ii)",
+      "S_j": "Õ(N)/poly(log N), superpolynomial relative to CG"
+     },
+     {
+      "name": "Loading (|b⟩ preparation within amplitude amplification, × O(1/ε²) copies)",
+      "cost": "O(κ T_B/ε²) = poly(log N)",
+      "S_j": "Õ(N)/poly(log N)"
+     },
+     {
+      "name": "Quantum processing (Hamiltonian simulation + phase estimation + amplitude amplification, × O(1/ε²) copies, oracle at implementation cost)",
+      "cost": "Õ(log N κ² s²/ε³) · polylog N",
+      "S_j": "Õ(N s κ)/Õ(κ² s² log N/ε³), the smallest S_j"
+     },
+     {
+      "name": "Extraction (measurement of M, O(1/ε²) shots)",
+      "cost": "O(G_M/ε²) = poly(log N)",
+      "S_j": "Õ(N)/poly(log N)"
+     },
+     {
+      "name": "Classical postprocessing (averaging)",
+      "cost": "O(1/ε²)",
+      "S_j": "Õ(N)·ε²"
+     }
+    ],
+    "dominant_component": "Quantum processing: Hamiltonian simulation and phase estimation inside O(κ) amplitude-amplification rounds, repeated O(1/ε²) times, cost Õ(log N κ² s²/ε³), compared with classical CG upper cost Õ(N s κ log(1/ε)).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting within the contract (supported advantage under the named hypothesis)",
+     "Unfavorable scaling if κ or 1/ε grow polynomially with N (reported as a caution)",
+     "Interface bottleneck if explicit data, a full solution vector or a non-efficient |b⟩ were required (candidate variants)",
+     "Classical competition from dequantized solvers for low-rank data with sampling access (different contract)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. W. Harrow, A. Hassidim, S. Lloyd, Quantum algorithm for linear systems of equations, Phys. Rev. Lett. 103, 150502 (2009)",
+     "identifier": "arXiv:0811.3171; doi:10.1103/PhysRevLett.103.150502",
+     "locator": "Abstract; Sec. I–III; App. A.1 (runtime Õ(κT_B + κ²s²log N/ε)); App. A.5 (Theorems 4, 5, 6; Eq. A34; estimation with ≈1/(3ε²) samples, Õ(log N κ² s²/ε³))",
+     "supports": "Problem definition, quantum cost, CG comparator, BQP-completeness reduction, relativized classical sampling lower bound, ε-dependence hardness",
+     "status": "Provided and consulted (arXiv abstract page; full text via ar5iv)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Ambainis, Variable time amplitude amplification and quantum algorithms for linear algebra problems, STACS 2012, LIPIcs 14, 636–647",
+     "identifier": "arXiv:1010.4458",
+     "locator": "Abstract",
+     "supports": "Improved route Õ(κ log³κ log N); abstract does not state the ε dependence",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "A. M. Childs, R. Kothari, R. D. Somma, Quantum algorithm for systems of linear equations with exponentially improved dependence on precision, SIAM J. Comput. 46(6), 1920–1950 (2017)",
+     "identifier": "arXiv:1511.02306; doi:10.1137/16M1087072",
+     "locator": "Abstract",
+     "supports": "State preparation with poly(log(1/ε)) dependence via Fourier/Chebyshev series",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "P. C. S. Costa, D. An, Y. R. Sanders, Y. Su, R. Babbush, D. W. Berry, Optimal scaling quantum linear-systems solver via discrete adiabatic theorem, PRX Quantum 3, 040303 (2022)",
+     "identifier": "arXiv:2111.08152",
+     "locator": "Abstract",
+     "supports": "O(κ log(1/ε)) complexity, linear in κ, matching a known lower bound",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "N.-H. Chia, A. Gilyén, H.-H. Lin, S. Lloyd, E. Tang, C. Wang, Quantum-inspired algorithms for solving low-rank linear equation systems with logarithmic dependence on the dimension, ISAAC 2020, LIPIcs 181, 47",
+     "identifier": "arXiv:1811.04909 (arXiv version titled 'Quantum-inspired low-rank stochastic regression with logarithmic dependence on the dimension'; identification with the ISAAC paper is not verified)",
+     "locator": "Abstract",
+     "supports": "Dequantized low-rank solver under length-squared sampling access",
+     "status": "Provided; arXiv abstract consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "A. Bakshi, E. Tang, An improved classical singular value transformation for quantum machine learning, SODA 2024, 2398–2453",
+     "identifier": "arXiv:2303.01492",
+     "locator": "Abstract",
+     "supports": "Classical p(A)b in Õ(d^{11}‖A‖_F⁴/(ε²‖A‖⁴)) after linear-time preprocessing; scales with ‖A‖_F/‖A‖",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "A. Gilyén, Z. Song, E. Tang, An improved quantum-inspired algorithm for linear regression, Quantum 6, 754 (2022)",
+     "identifier": "arXiv:2009.07268",
+     "locator": null,
+     "supports": "Dequantized regression (sampling access)",
+     "status": "Provided; cited only, not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "S. Aaronson, Read the fine print, Nature Physics 11, 291–293 (2015)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Caveats on input, output and conditioning",
+     "status": "Provided; cited only"
+    },
+    {
+     "id": "S9",
+     "reference": "A. Ta-Shma, Inverting well conditioned matrices in quantum logspace, STOC 2013; B. Fefferman, C. Y.-Y. Lin, ITCS 2018",
+     "identifier": "doi:10.1145/2488608.2488720; arXiv:1604.01384",
+     "locator": null,
+     "supports": "Space-resource variant",
+     "status": "Provided; cited only"
+    },
+    {
+     "id": "S10",
+     "reference": "S. Apers, R. de Wolf, Quantum speedup for graph sparsification, cut approximation, and Laplacian solving, SIAM J. Comput. 51(6), 1703–1742 (2022)",
+     "identifier": "arXiv:1911.07306",
+     "locator": null,
+     "supports": "Polynomial query speedup for explicit classical Laplacian solutions",
+     "status": "Provided; cited only"
+    },
+    {
+     "id": "S11",
+     "reference": "Quantum Algorithm Zoo, entry 'Linear Systems'",
+     "identifier": null,
+     "locator": "Entry text supplied in the INPUT",
+     "supports": "Nominal claim",
+     "status": "Provided in the INPUT"
+    },
+    {
+     "id": "S12",
+     "reference": "I. Kerenidis, A. Prakash (ITCS 2017); L. Wossnig, Z. Zhao, A. Prakash (PRL 120, 050502, 2018); E. Tang (STOC 2019; PRL 127, 060503, 2021); Chia et al. (JACM 69(5), 2022); Gilyén, Su, Low, Wiebe (STOC 2019)",
+     "identifier": "arXiv:1603.08675; arXiv:1704.06174; arXiv:1807.04271; arXiv:1811.00414; arXiv:1910.06151; arXiv:1806.01838",
+     "locator": null,
+     "supports": "Dense/QRAM input variants, dequantization, QSVT",
+     "status": "Provided; cited only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound L_C (succinct contract)",
+     "reason": "An unconditional superpolynomial classical lower bound would separate BPP from BQP",
+     "evidence_needed": "A complexity-theoretic breakthrough; alternatively, use the relativized black-box contract (candidate variant)"
+    },
+    {
+     "field": "L_bk (best-known certificate)",
+     "reason": "No published tight cost of the best classical method on the restricted family; the CG bound is an upper bound, and Monte Carlo/Neumann-series estimators of a single expectation value are absent from the corpus",
+     "evidence_needed": "Published analysis of the most competitive classical estimator for ⟨x|M|x⟩ with sparse row access at κ, 1/ε ≤ polylog N, with a lower bound on its cost"
+    },
+    {
+     "field": "Oracle and state-preparation gate counts",
+     "reason": "HHL assume efficient row computation and efficient |b⟩ without constants",
+     "evidence_needed": "Explicit reversible-circuit costs for the row oracle and |b⟩, for finite-size crossover estimates"
+    },
+    {
+     "field": "Coherent readout route",
+     "reason": "Amplitude estimation could reduce the readout from O(1/ε²) to O(1/ε) copies; not documented in the consulted sources for this route",
+     "evidence_needed": "Source analysis of an amplitude-estimation readout composed with S2–S4"
+    },
+    {
+     "field": "Full texts of S2–S6",
+     "reason": "Only abstracts were consulted",
+     "evidence_needed": "Theorem-level locators for the improved quantum routes and the dequantized costs"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z79-1",
+   "field": "Input; Output",
+   "change": "Black-box (relativized) sparse-row oracle access to A for both sides, with output a sample from |x_i|² (or a bit with probability ⟨x|M|x⟩ ± ε)",
+   "expected_effect": "HHL Theorem 5 (Simon's-problem embedding): classical cost N^α 2^{βκ} needs 3α + 4β ≥ 1/2, against quantum poly(log N, κ) queries with κ ≈ 4n. This is expected to certify a superpolynomial query-model separation in the oracle model; the end-to-end extension remains open."
+  },
+  {
+   "based_on": "Z79-1",
+   "field": "Input",
+   "change": "A and b stored explicitly in classical memory (Ns + N words), loaded by the quantum side through controller-issued operations",
+   "expected_effect": "Loading costs Ω(N) for every procedure, under Proposition 2 if common-witness sensitivity holds for the estimate. Against CG's Õ(N s κ log(1/ε)), the ceiling becomes polylogarithmic or bounded for fixed s, κ, ε, which removes the superpolynomial advantage (shared-interface bottleneck)."
+  },
+  {
+   "based_on": "Z79-1",
+   "field": "Output",
+   "change": "Full classical solution vector x to ε accuracy",
+   "expected_effect": "Ω(N) output writes for every procedure, plus tomography for the HHL route. The ceiling becomes O(sκ log(1/ε) polylog N) relative to CG. For graph Laplacians, Apers–de Wolf report a polynomial query speedup for the explicit approximate solution."
+  },
+  {
+   "based_on": "Z79-1",
+   "field": "Instances",
+   "change": "κ = N^c or ε = N^{-c} (polynomially growing condition number or precision)",
+   "expected_effect": "HHL cost becomes poly(N). Optimal routes give O(κ log(1/ε)) per state, and the readout 1/ε dependence cannot become polylogarithmic unless BQP = PP (HHL Theorem 6). The separation is expected to shrink to at most polynomial (unfavorable scaling)."
+  },
+  {
+   "based_on": "Z79-1",
+   "field": "Input; Instances; Comparator",
+   "change": "Low-rank (or small ‖A‖_F/‖A‖) A with length-squared sampling-and-query access, compared with the dequantized solvers of Chia et al., Gilyén–Song–Tang and Bakshi–Tang",
+   "expected_effect": "Classical costs become polylogarithmic in N and polynomial in ‖A‖_F/‖A‖, κ and 1/ε, leaving at most a polynomial gap (classical competition)."
+  },
+  {
+   "based_on": "Z79-1",
+   "field": "Input",
+   "change": "Dense A loaded into QRAM-type structures with precomputed partial sums (Kerenidis–Prakash; Wossnig–Zhao–Prakash)",
+   "expected_effect": "Data-dependent construction of Θ(N²) for the structure, plus architecture assumptions for per-query access cost. Dequantization applies under the matching sampling access."
+  },
+  {
+   "based_on": "Z79-1",
+   "field": "Route",
+   "change": "Replace the HHL route with Ambainis VTAA, Childs–Kothari–Somma, or Costa et al. (O(κ log(1/ε)) per state copy)",
+   "expected_effect": "Lowers U_Q polynomially in κ and ε. The verdict is unchanged because it still rests on BPP ≠ BQP."
+  },
+  {
+   "based_on": "Z79-1",
+   "field": "Resource",
+   "change": "Space (qubits versus classical bits) for well-conditioned inversion (Ta-Shma; Fefferman–Lin)",
+   "expected_effect": "O(log N) qubits versus O(log² N) classical bits for the best-known classical method. Space is not a resource measure of the reference cost model, so this would be reported in the diagnosis or treated as a separate resource contract."
+  }
+ ]
+}

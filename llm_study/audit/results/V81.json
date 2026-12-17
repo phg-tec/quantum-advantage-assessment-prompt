@@ -1,0 +1,355 @@
+{
+ "written_assessment": "V81-1 — Montanaro–Pallister quantum finite element method (record 1, audit-restricted source contract: d = 4, piecewise-linear elements). Verdict: Advantage under a named hypothesis, of kind (b), an unproven interface or algorithmic assumption. The task is to estimate the linear functional ⟨r,u⟩ = ∫ r u of the solution u of a fixed second-order elliptic boundary-value problem to additive error ε‖r‖, with bounded failure probability. The problem is posed in spatial dimension d = 4, which the source calls its '3+1-dimensional' headline case, and discretised by piecewise-linear finite elements on a regular simplicial mesh. The smoothness norms ‖u‖, ‖u‖_1 and |u|_2 and the function r are fixed, and ε → 0. The comparator is the best documented classical method for this contract: a finite-element discretisation solved by multigrid, or equivalently by conjugate gradient with an optimal preconditioner, which is the source's 'optimal preconditioning' baseline. The comparison holds in the source's query/oracle model. The family is indexed by the number of finite-element unknowns needed for accuracy ε, N = Θ((|u|_2/ε)^{d/(k+1)}) = Θ((|u|_2/ε)^2). The classical procedure assembles the system, solves it and evaluates the functional in Θ̃(N) = Θ̃((|u|_2/ε)^2) work. That cost is the published 'work proportional to the number of unknowns' characterisation of multigrid; the source (Table I, Sec. II.C) states the same rate for optimally preconditioned CG. Under the source's explicitly 'optimistic assumption' that the stiffness matrix can be preconditioned to κ(PM) = O(1) at only polylog(N) overhead, the quantum route costs Õ(‖u‖_1/ε) (Sec. III.D, Table I). The route combines the Childs–Kothari–Somma linear-system solver, norm estimation, and a Hadamard test with amplitude estimation, and it also assumes that |f̃⟩ (and P|f̃⟩, |r̃⟩) can be prepared exactly in polylog(N) time. The ratio L_bk/U_Q = Ω̃(ε^{-1}) = Ω̃(C_C^{1/2}) gives a hypothesis-qualified quadratic speedup (g = 1/2, k = 2). This matches the source's 'approximately quadratic' claim for d = 4.\n\nThe favourable comparison rests on that premise and not on a proven cost, so neither the query-model type nor the end-to-end type is certified. The unconditional route in the source, which uses no preconditioning, has condition number κ = Θ(N^{2/d}) = Θ(|u|_2/ε). Its norm-estimation step costs O(sκ²‖u‖/ε), giving U_Q = Õ(‖u‖|u|_2^2/ε^3 + ‖u‖_1|u|_2/ε^2). That bound grows faster than the classical Θ̃(ε^{-2}). The source itself says this route 'might or might not outperform' the classical algorithm in d = 4, so it gives no favourable certificate (ratio of upper bound to tight cost: Ω(ε)). On the ceiling side, Sec. IV.A shows that any procedure using the quantum linear-equation unitary as a black box on one instance needs Ω(1/ε) uses to estimate an output property to accuracy ε. Combined with the multigrid upper bound, this gives a ceiling of S ≤ Õ(ε^{-1}) for that class of routes (own derivation). So within that class the hypothesised speedup is at most quadratic. No task-wide quantum lower bound exists: the Sec. IV.B argument that the solver could be replaced classically with only polynomial slowdown at fixed d is explicitly informal. The input is succinct (a mesh, coefficients and a polynomial f) and the output is a scalar, so Propositions 1–3 give no interface ceiling. End to end, the costs of the sparse-access oracle P_M and of state preparation are asserted as polylog(N) for regular meshes and polynomial f, but they are not compiled to gates. The preconditioner, the dominant open item, is assumed rather than constructed. The end-to-end comparison therefore stays at the same hypothesis-qualified level.\n\nDiagnosis and nominal claim: under the premise, the dominant quantum component is the amplitude-estimation loop of Õ(1/ε) linear-solver and state-preparation uses at O(1) condition number. Its ratio to the classical Θ̃(ε^{-2}) is Θ̃(ε^{-1}). Without the premise, the controlling cost is the κ² = Θ(ε^{-2}) factor in norm estimation, which is specific to the quantum route: the condition number grows with the mesh size, so this is an unfavourable-scaling mechanism. The nominal claim (a polynomial speedup growing with d, at most polynomial at fixed d, about quadratic in d = 4) survives only as a hypothesis-qualified statement. Two things would sharpen the result. The first is a proven quantum preconditioner inside this route. Deiml and Peterseim (arXiv:2403.19512, Math. Comp.) later built a BPX-preconditioned quantum FEM with Õ(tol^{-1}) cost on Cartesian grids; that is a different route and is listed as a candidate variant. The second is gate-level costs for P_M and state preparation. The 'grows with d' part of the claim is not assessed here. For d > 4, Monte Carlo and randomized information-based methods, such as walk-on-spheres and Heinrich's randomized elliptic-PDE algorithms with ε^{-2}-type costs, may outperform finite-element multigrid, and they have not been analysed for this exact contract. The higher-dimensional comparison would therefore need those comparators to be resolved; it is listed as a candidate variant. Sources consulted: the arXiv abstract and the ar5iv full text of Montanaro–Pallister, and the abstracts of Heinrich (quant-ph/0512241) and Deiml–Peterseim. The multigrid cost statements were seen only in search snippets of a multigrid primer and of Bueler's FAS note; the textbooks Brenner–Scott and Hackbusch and the CKS and Clader–Jacobs–Sprouse papers were cited but not consulted. This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V81-1",
+    "Algorithm": "Quantum finite element method (Montanaro–Pallister): FEM discretisation + Childs–Kothari–Somma QLSP solver + norm estimation + Hadamard test with amplitude estimation, with optional (assumed optimal) preconditioning",
+    "Family": "Quantum linear-system / PDE solvers (finite element method)",
+    "Record class": "Documented",
+    "In 100-case sample": "not documented",
+    "Task": "Estimate the linear functional <r,u> = ∫ r(x)u(x)dx of the solution u of a fixed second-order elliptic boundary-value problem on a d = 4 domain, discretised by piecewise-linear finite elements on a regular simplicial mesh",
+    "Input access": "Succinct PDE description: mesh, coefficients, polynomial source f and functional weight r. Classical: explicit evaluation and assembly. Quantum: sparse-access oracle P_M for the stiffness matrix (claimed polylog(N) for regular meshes) and state preparation of |f~>, P|f~> and |r~>, assumed exact in polylog(N) time (Grover–Rudolph style; feasibility argued for polynomial f)",
+    "Output and accuracy": "Classical scalar estimate of <r,u> with additive error ε‖r‖ (L2), including discretisation error; bounded failure probability (not quantified by the source)",
+    "Quantum primitive / cost": "Assumed optimal preconditioning (κ(PM)=O(1)): Õ(‖u‖_1/ε) oracle uses / time. Unpreconditioned (proven up to state-preparation assumption): Õ(‖u‖|u|_2^2/ε^3 + ‖u‖_1|u|_2/ε^2). Both in the source's oracle model; runtime stated equal up to poly(log N)",
+    "Classical comparator / cost": "FEM + multigrid (equivalently optimally preconditioned CG, the source's Table I baseline): Θ̃(N) = Θ̃((|u|_2/ε)^2) work, including assembly and functional evaluation. Unpreconditioned CG: Õ((|u|_2/ε)^{5/2})",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Procedure-relative comparison in the source's oracle/query model. Quantum route: M–P with an O(1)-condition-number preconditioner implementable at polylog(N) overhead plus exact polylog(N) state preparation (named premise, kind (b): unproven interface/algorithmic assumption). Classical: FEM + multigrid at Θ̃(N). Instance family: fixed second-order elliptic BVP, d = 4, P1 elements, fixed ‖u‖, ‖u‖_1, |u|_2 and r, ε → 0. Hypothesis-qualified quadratic speedup (g = 1/2, k = 2)",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The source's 'approximately quadratic' d = 4 speedup survives only under its own 'optimistic' optimal-preconditioning assumption and the polylog state-preparation assumption; it is not certified as a query-model or end-to-end type. The unconditional unpreconditioned route (Õ(ε^-3)) does not beat the classical Θ̃(ε^-2). The 'grows with dimension' part of the claim is not assessed in this d-restricted record; it depends on unresolved Monte Carlo and randomized comparators for d > 4",
+    "Scientific cautions": "(1) The preconditioning premise is explicitly called optimistic by the authors; SPAI (Clader–Jacobs–Sprouse) has no worst-case guarantee. A later BPX construction (Deiml–Peterseim) is a different route. (2) Exact polylog-time preparation of |f~> is argued only for polynomial f on regular meshes; non-polynomial or data-given f may cost Ω(N). (3) Hidden constants depend on d through the discretisation constant C. (4) Smoother solutions admit hp-FEM or spectral classical methods that the authors suspect could erase the advantage. (5) Failure probability is not quantified. (6) Sec. IV.B's no-superpolynomial-speedup argument is informal. (7) The d = 4 '3+1' framing applies an elliptic model to a space-time count. (8) The multigrid Θ(N) cost was verified only through secondary snippets",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1103/PhysRevA.93.032324; arXiv:1512.05903",
+    "Speedup ceiling": "S ≤ Õ(ε^-1) = Õ(C_C^{1/2}) for procedures that use the QLE unitary as a black box on one instance (own derivation from M–P Sec. IV.A Ω(1/ε) uses and the multigrid upper bound Õ(ε^-2)); no task-wide ceiling",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Source oracle/query model (uses of P_M and state-preparation oracles, stated equal to runtime up to poly(log N)) versus classical arithmetic work",
+    "Type evidence": "Under the premise: L_bk/U_Q = Θ̃(ε^-2)/Õ(ε^-1) = Ω̃(ε^-1), so g ≥ 1/2. For QLE-black-box routes, U_C/L_Q = Õ(ε^-1), so g ≤ 1/2. Hypothesis-qualified g = 1/2, k = 2 (quadratic). Certified types are not determined",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Dimension fixed at d = 4 (the source's '3+1' headline case) with piecewise-linear elements (k = 1), fixed ‖u‖, ‖u‖_1, |u|_2 and r, and ε → 0."
+   },
+   "taxonomy": {
+    "task_family": "Linear systems and differential equations",
+    "subfamily": "Functional estimation for elliptic PDE via finite-element discretisation and quantum linear-system solver"
+   },
+   "nominal_claim": {
+    "statement": "Taking into account the total classical and quantum cost of a fixed accuracy, the quantum FEM gives a polynomial speedup whose extent grows with the PDE dimension; for fixed dimension and sufficiently smooth solutions no improvement of the quantum algorithm can give a superpolynomial speedup; for the typical physically relevant PDE in 3+1 dimensions the maximal advantage is approximately quadratic",
+    "source": "Montanaro & Pallister, PRA 93, 032324 (2016), abstract and Sec. I.A (no catalogue claim supplied, field 7 'not specified')",
+    "claimed_type": "Polynomial (approximately quadratic for d = 4; grows with d)",
+    "claimed_resource": "Runtime in the oracle model (oracle uses, stated equal to runtime up to poly(log N))"
+   },
+   "contract": {
+    "task": "Estimate <r,u> for the solution u of a fixed second-order elliptic BVP on a d = 4 polytope domain",
+    "claim_under_test": "Quantum FEM achieves an approximately quadratic speedup over the best classical method in d = 4 for fixed smoothness norms as ε → 0",
+    "input": {
+     "classical": "Succinct description (mesh generation rule, coefficients, polynomial f, r); assembly of the stiffness matrix and load vector from it",
+     "quantum": "Sparse-access oracle P_M (location and value of the i-th nonzero in row r) and state preparation of |f~> (and P|f~>, |r~>), assumed exact in polylog(N); optimal preconditioner assumed"
+    },
+    "output": "Classical scalar estimate of <r,u>",
+    "accuracy": "Additive error ε‖r‖ (L2 norm), including FEM discretisation error O(h^2|u|_2)",
+    "reliability": "Bounded failure probability (e.g. ≤ 1/3, reducible by repetition); the source treats failure probabilities as negligible without a stated value",
+    "instances": {
+     "N": "Number of FEM degrees of freedom needed for accuracy ε: N = Θ((|u|_2/ε)^{d/(k+1)}) = Θ((|u|_2/ε)^2) for d = 4, k = 1",
+     "family": "Fixed second-order elliptic BVP with regular simplicial meshes (angles bounded below), piecewise-linear elements, solution in H^2",
+     "parameters_and_scaling": "d = 4 and k = 1 fixed; sparsity s = O(1); ‖u‖, ‖u‖_1, |u|_2 and r fixed; ε → 0 varies with N as ε = Θ(|u|_2 N^{-1/2}); unpreconditioned κ = Θ(N^{2/d}) = Θ(|u|_2/ε); preconditioned κ(PM) = O(1) by assumption; δ fixed; output length O(1) words; M = 1"
+    },
+    "workload": "One functional estimate on one instance (M = 1)",
+    "resource": {
+     "measure": "Oracle/query-model runtime (source) and end-to-end logical work (status recorded)",
+     "statistic": "Worst case over the run for a fixed instance, bounded failure probability"
+    },
+    "comparator": "FEM + multigrid / optimally preconditioned CG (best documented for d = 4; the source's Table I baseline)",
+    "route": "M–P quantum FEM with assumed optimal preconditioning (Õ(‖u‖_1/ε)); the unpreconditioned route is recorded as a secondary comparison"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, audit-restricted to d = 4, k = 1)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): mesh generation, stiffness matrix and load/functional vector assembly O(N) for polynomial f and r via exact quadrature [own derivation from standard FEM; S1 Sec. II]",
+     "number_of_runs": "R_C = 1 (deterministic)",
+     "cost_per_run": "Multigrid (full multigrid to discretisation accuracy, or V-cycles with O(log 1/ε) iterations): Θ(N) up to log factors [S5, S6 snippets; S4 cited]. Alternative: CG with optimal preconditioner O(N s √κ(PM) log 1/ε) = Õ(N) [S1 Sec. II.C]",
+     "postprocessing": "Inner product <r~, u~>: O(N)",
+     "total": "Θ̃(N) = Θ̃((|u|_2/ε)^2) arithmetic operations, upper bound and published tight characterisation ('work proportional to number of unknowns'); unpreconditioned CG Õ((|u|_2/ε)^{5/2}) [S1 Table I]"
+    },
+    "quantum": {
+     "construction": "Case (ii)/(iii): circuits for P_M on a regular mesh and for state preparation via partial-weight computation; claimed polylog(N) [S1 Sec. III.A–B], not compiled to gates; preconditioner circuit assumed polylog(N) overhead (premise)",
+     "number_of_runs": "O(1) repetitions for bounded failure; the coherent amplitude-estimation loop is inside the run",
+     "cost_per_run": {
+      "preparation": "|f~>, P|f~> and |r~> preparations: polylog(N) each by assumption, invoked O(κ/ε)-type times; under the premise O(1/ε)·polylog",
+      "primitive": "CKS QLE: O(sκ polylog(sκ/ε)) oracle uses per solve; norm estimation O(sκ^2/δ) uses; amplitude estimation O(1/ε) repetitions. Total: unpreconditioned Õ((sκ^2‖u‖ + √s κ‖u‖_1)/ε) = Õ(‖u‖|u|_2^2/ε^3 + ‖u‖_1|u|_2/ε^2); preconditioned Õ(‖u‖_1/ε) [S1 Sec. III.D, Table I]",
+      "measurement": "Hadamard-test and amplitude-estimation measurements: included in the O(1/ε) coherent loop, polylog per outcome",
+      "oracle_charging": "Charged as oracle queries in the source model; conversion to gates asserted as poly(log N) overhead for regular meshes and polynomial f but not derived at gate level"
+     },
+     "postprocessing": "Combine norm estimate and overlap estimate: O(1) classical arithmetic",
+     "total": "Under the premise: Õ(‖u‖_1/ε) = Õ(N^{1/2}). Unpreconditioned: Õ(ε^-3) = Õ(N^{3/2}). Both in the oracle model with polylog implementation assumed",
+     "shared_dependencies": "The FEM discretisation (mesh, h = Θ(ε^{1/2}) for k = 1, N) is shared by both sides and charged once per side; the discretisation error budget is common; the norm-estimation and overlap repetitions are counted once inside the amplitude-estimation loop"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic speedup in d = 4 with optimal preconditioning (query/oracle model)",
+     "comparator": "FEM + multigrid, Θ̃((|u|_2/ε)^2)",
+     "L_C": null,
+     "U_C": "Õ((|u|_2/ε)^2) [S5/S6 multigrid; S1 Table I optimal-preconditioning CG]",
+     "L_Q": "Ω(1/ε) QLE black-box uses for procedures that use the QLE on one instance [S1 Sec. IV.A]",
+     "U_Q": "Õ(‖u‖_1/ε) under the optimal-preconditioning and state-preparation premise [S1 Sec. III.D]",
+     "inequality_for_S": "Ω̃(ε^-1) ≤ L_bk/U_Q ≤ S ≤ U_C/L_Q ≤ Õ(ε^-1) (lower side under premise; upper side for QLE-black-box routes)",
+     "propositions_used": "Best-known evidence-to-claim rule (L_bk/U_Q); route-class ceiling U_C/L_Q; Propositions 1–3 not applicable (succinct input, scalar output)",
+     "scope": "Procedure-relative (multigrid FEM); route family using QLE as black box",
+     "assumptions": "Named premise (b): κ(PM) = O(1) preconditioner implementable at polylog(N) overhead; exact polylog-time state preparation of |f~>; efficient P_M",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "Õ(ε^-1) for QLE-black-box routes",
+     "type": "Polynomial (hypothesis-qualified)",
+     "g": "1/2",
+     "k": "2",
+     "justification": "Multigrid computes the FEM solution in work proportional to N = Θ(ε^-2), and the premise-dependent quantum route costs Õ(ε^-1), so the ratio diverges as ε^-1 = C_C^{1/2}. The favourable bound depends on the authors' explicitly optimistic preconditioning assumption, so the result is hypothesis-qualified. Sec. IV.A bounds this class of routes to at most a quadratic gain."
+    },
+    {
+     "claim": "Unconditional (unpreconditioned) route in d = 4",
+     "comparator": "FEM + multigrid, Θ̃(ε^-2)",
+     "L_C": null,
+     "U_C": "Õ(ε^-2)",
+     "L_Q": "Ω(1/ε) [S1 Sec. IV.A]",
+     "U_Q": "Õ(‖u‖|u|_2^2/ε^3 + ‖u‖_1|u|_2/ε^2) [S1 Sec. III.D]",
+     "inequality_for_S": "L_bk/U_Q = Ω(ε) (no favourable certificate); S ≤ Õ(ε^-1)",
+     "propositions_used": "Evidence-to-claim matrix",
+     "scope": "Evaluated route",
+     "assumptions": "Exact polylog state preparation; efficient P_M",
+     "verdict": "Indeterminate",
+     "ceiling": "Õ(ε^-1)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The route's upper bound grows faster than the classical tight cost, and no route lower bound beyond Ω(1/ε) is available. The source states that the route may or may not outperform classical methods. No advantage is certified, and no route-specific negative bound excludes one."
+    },
+    {
+     "claim": "End-to-end logical work on the reference machine",
+     "comparator": "FEM + multigrid",
+     "L_C": null,
+     "U_C": "Õ(ε^-2)",
+     "L_Q": null,
+     "U_Q": "Not derived at gate level; polylog oracle/state-preparation/preconditioner implementations asserted or assumed",
+     "inequality_for_S": "Not available beyond the hypothesis-qualified query-model statement",
+     "propositions_used": "Step 4 (oracle charged at implementation cost)",
+     "scope": "Not determined",
+     "assumptions": "Same premise as above",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Gate-level costs of P_M, state preparation and the preconditioner are not supplied. The end-to-end statement therefore cannot exceed the hypothesis-qualified query-model statement, and the certified end-to-end type stays not determined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (P_M circuit, state-preparation circuits, preconditioner)",
+      "cost": "polylog(N) asserted/assumed",
+      "S_j": "Ω̃(ε^-2) (not limiting, under premise)"
+     },
+     {
+      "name": "Loading (state preparations inside the amplitude-estimation loop)",
+      "cost": "Õ(1/ε) uses × polylog(N) (premise)",
+      "S_j": "Θ̃(ε^-1)"
+     },
+     {
+      "name": "Quantum processing (QLE solves, norm estimation, amplitude estimation)",
+      "cost": "Õ(‖u‖_1/ε) under premise; Õ(ε^-3) unpreconditioned",
+      "S_j": "Θ̃(ε^-1) under premise; Õ(ε) → 0 unpreconditioned"
+     },
+     {
+      "name": "Extraction (Hadamard-test measurements)",
+      "cost": "included in the coherent loop, polylog per outcome",
+      "S_j": "Ω̃(ε^-2)"
+     },
+     {
+      "name": "Classical processing",
+      "cost": "O(1)",
+      "S_j": "Θ̃(ε^-2)"
+     }
+    ],
+    "dominant_component": "Quantum processing plus loading in the amplitude-estimation loop: Õ(1/ε) versus classical Θ̃(ε^-2). Without the premise, the κ^2 = Θ(ε^-2) factor in norm estimation dominates",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Under the premise: no limiting mechanism (supported hypothesis-qualified advantage)",
+     "Without the premise: Unfavorable scaling — κ = Θ(N^{2/d}) grows with mesh refinement, and norm estimation's κ^2 factor makes the quantum route Õ(ε^-3) (route-specific)",
+     "Quantum overhead (unquantified): gate-level implementation of P_M, state preparation and the preconditioner",
+     "Classical competition (for d > 4, outside this record): Monte Carlo/randomized IBC methods"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Montanaro, S. Pallister, Quantum algorithms and the finite element method, Phys. Rev. A 93, 032324 (2016)",
+     "identifier": "doi:10.1103/PhysRevA.93.032324; arXiv:1512.05903",
+     "locator": "Abstract; Sec. I.A; Sec. II.B eqs. (3)–(4); Sec. II.C (CG cost, κ = O(N^{2/d})); Sec. III.A–D (state preparation, P_M, preconditioning assumption, overall runtime); Table I; Sec. IV.A–C; Sec. V",
+     "result": "Task, accuracy, quantum and classical costs, optimistic preconditioning assumption, Ω(1/ε) black-box lower bound, informal polynomial-ceiling argument",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv full-text HTML)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. M. Childs, R. Kothari, R. D. Somma, Quantum algorithm for systems of linear equations with exponentially improved dependence on precision, SIAM J. Comput. 46, 1920 (2017)",
+     "identifier": "arXiv:1511.02306",
+     "locator": "Main theorem as restated in S1 Theorem 1",
+     "result": "QLE with O(sκ polylog(sκ/ε)) oracle uses",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "B. D. Clader, B. C. Jacobs, C. R. Sprouse, Preconditioned quantum linear system algorithm, Phys. Rev. Lett. 110, 250504 (2013)",
+     "identifier": "doi:10.1103/PhysRevLett.110.250504",
+     "locator": "As cited in S1 Sec. III.B",
+     "result": "SPAI preconditioning within QLE (no worst-case guarantee)",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "S. C. Brenner, L. R. Scott, The Mathematical Theory of Finite Element Methods (Springer)",
+     "identifier": null,
+     "locator": "Thm 3.2.1 as cited in S1 eq. (3); multigrid chapter not verified",
+     "result": "FEM error bound; multigrid convergence theory",
+     "status": "Cited; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "W. Hackbusch, Multi-Grid Methods and Applications (Springer, 1985)",
+     "identifier": null,
+     "locator": null,
+     "result": "Multigrid O(N) complexity for elliptic problems",
+     "status": "Not consulted (standard reference named by the assessor)"
+    },
+    {
+     "id": "S6",
+     "reference": "Multigrid primer (grandmaster.colorado.edu/~stevem/mgprimer.pdf) and E. Bueler FAS multigrid note (arXiv:2101.05408)",
+     "identifier": "arXiv:2101.05408",
+     "locator": "Search-result snippets only (FMG section; 'work proportional to the number of unknowns')",
+     "result": "Full multigrid reaches discretisation accuracy in work proportional to N",
+     "status": "Seen in search snippets only"
+    },
+    {
+     "id": "S7",
+     "reference": "S. Heinrich, The quantum query complexity of elliptic PDE, J. Complexity 22, 691–725 (2006)",
+     "identifier": "doi:10.1016/j.jco.2006.04.005; arXiv:quant-ph/0512241",
+     "locator": "Abstract",
+     "result": "IBC rates for sup-norm approximation on a d1-dimensional submanifold: quantum n^{-min((r+2m)/d1, r/d+1)}, randomized n^{-min((r+2m)/d1, r/d+1/2)}, deterministic n^{-r/d}",
+     "status": "Abstract consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "M. Deiml, D. Peterseim, Quantum realization of the finite element method, Math. Comp. (accepted)",
+     "identifier": "arXiv:2403.19512; doi:10.1090/mcom/4137",
+     "locator": "Abstract (v4)",
+     "result": "BPX-preconditioned quantum FEM computing functionals to tolerance tol with Õ(tol^-1) complexity for fixed d on Cartesian grids; claimed advantage from d = 2",
+     "status": "Abstract consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "Walk-on-spheres complexity literature (e.g. Binder & Braverman)",
+     "identifier": null,
+     "locator": "Search snippets only",
+     "result": "O(log 1/ε) expected steps per walk for smooth/convex domains (Laplace/Poisson)",
+     "status": "Seen in search snippets only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum preconditioner",
+     "reason": "The source assumes κ(PM) = O(1) at polylog(N) overhead without construction (SPAI has no guarantee)",
+     "evidence_needed": "A proven preconditioner within this route; the BPX construction of S8 is a different route (candidate variant)"
+    },
+    {
+     "field": "Gate-level oracle and state-preparation costs",
+     "reason": "P_M and |f~> preparation are asserted polylog(N) and assumed exact",
+     "evidence_needed": "Explicit circuits with gate counts and preparation error O(N^{-2/d}ε) for the stated f and mesh family"
+    },
+    {
+     "field": "Failure probability",
+     "reason": "The source disregards failure probabilities without a stated value",
+     "evidence_needed": "Explicit δ and amplification cost"
+    },
+    {
+     "field": "Classical lower bound for the contract",
+     "reason": "No lower bound on all classical procedures for this functional-estimation contract",
+     "evidence_needed": "Randomized or deterministic complexity lower bound for <r,u> at accuracy ε‖r‖ in the H^2-solution class with succinct input"
+    },
+    {
+     "field": "Task-wide quantum lower bound",
+     "reason": "Sec. IV.B's polynomial-ceiling argument is informal; Sec. IV.A covers only QLE-black-box routes",
+     "evidence_needed": "Proof that every quantum procedure for the contract needs Ω(ε^{-c}) work"
+    },
+    {
+     "field": "Primary multigrid cost source",
+     "reason": "The Θ(N) multigrid cost was verified only through secondary snippets",
+     "evidence_needed": "Locator in Hackbusch (1985) or Brenner–Scott multigrid chapter for the FMG work bound"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V81-1",
+   "field": "Instances",
+   "change": "General fixed d and element degree k instead of d = 4, k = 1 (the source's 'grows with dimension' claim)",
+   "expected_effect": "Classical FEM Θ̃(ε^{-d/(k+1)}); quantum Õ(ε^{-(k+5)/(k+1)}) unpreconditioned (beats FEM only for d > k+5) or Õ(ε^-1) with assumed preconditioning (beats FEM for d > k+1, hypothesis-qualified g = 1 − (k+1)/d); for d > 2(k+1), FEM may no longer be the best documented comparator"
+  },
+  {
+   "based_on": "V81-1",
+   "field": "Comparator",
+   "change": "Monte Carlo / walk-on-spheres / Heinrich randomized algorithms for d > 4 (ε^-2-type costs, dimension-independent rate for Poisson-type problems)",
+   "expected_effect": "Removes or caps the FEM-relative speedup growth with d; the preconditioned quantum route would retain at most a quadratic ε^-1 vs ε^-2 gap if these analyses transfer to the contract's accuracy and instance family"
+  },
+  {
+   "based_on": "V81-1",
+   "field": "Route",
+   "change": "Deiml–Peterseim BPX-preconditioned quantum FEM (arXiv:2403.19512) on Cartesian grids with d-linear elements",
+   "expected_effect": "May discharge the preconditioning premise with a proven Õ(tol^-1) quantum cost, converting the hypothesis-qualified comparison into a best-known certificate (claimed from d = 2), subject to gate-level state-preparation costs"
+  },
+  {
+   "based_on": "V81-1",
+   "field": "Comparator",
+   "change": "hp-FEM or spectral classical methods for solutions with higher (e.g. analytic) regularity",
+   "expected_effect": "Exponential convergence at fixed d could make classical cost polylog(1/ε)-type, eliminating the polynomial quantum advantage (suspected by S1 Sec. V)"
+  },
+  {
+   "based_on": "V81-1",
+   "field": "Input",
+   "change": "Oracle access to f with N possibilities and large derivative norms (S1 Sec. IV.C, embedding unstructured search)",
+   "expected_effect": "Quadratic query separation: Ω(√N) quantum vs Ω(N) classical queries in the oracle model"
+  },
+  {
+   "based_on": "V81-1",
+   "field": "Instances",
+   "change": "Heinrich's IBC class (f ∈ C^r, smooth domain, sup-norm error at points or on a submanifold; worst case over the class)",
+   "expected_effect": "Query-model quantum/randomized exponent ratio 2(r+d)/(2r+d) ≤ 2 for point values: an at most quadratic, class-wide certified separation in the query model"
+  },
+  {
+   "based_on": "V81-1",
+   "field": "Input",
+   "change": "Source term f given as an explicit table of N values in classical memory instead of a polynomial",
+   "expected_effect": "Loading |f~> requires reading Ω(N) items (Propositions 2/3 if common-witness sensitivity holds), giving a bounded or polylog ceiling against Θ̃(N) classical FEM"
+  },
+  {
+   "based_on": "V81-1",
+   "field": "Output",
+   "change": "Full classical FEM solution vector instead of a scalar functional",
+   "expected_effect": "Ω(N) output writes plus tomography cost on the quantum side; bounded ceiling against Θ̃(N) multigrid"
+  },
+  {
+   "based_on": "V81-1",
+   "field": "Route",
+   "change": "Spectral-method quantum PDE solvers (Childs–Liu–Ostrander, Quantum 5, 574 (2021), arXiv:2002.07868) for high-dimensional smooth problems",
+   "expected_effect": "poly(d, log 1/ε) quantum dependence for smooth instances; comparison would require matching classical spectral/sparse-grid comparators"
+  }
+ ]
+}

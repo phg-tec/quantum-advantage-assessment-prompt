@@ -1,0 +1,301 @@
+{
+ "written_assessment": "V30-1 — Quantum branch-and-bound (Montanaro, Phys. Rev. Research 2, 013056 (2020); arXiv:1906.10375). LLM assessment pending human review.\n\nVerdict: Conditional advantage. It holds in the query model of the black-box branch and cost procedures (calls to \"branch\" and \"cost\") for the task of returning a minimal-cost leaf of a branch-and-bound tree with fixed failure probability ε. The classical comparator is every classical algorithm that reaches the tree only through these procedures; best-first branch-and-bound attains the classical optimum here. The comparison is restricted to two kinds of instances: (a) instances where the classical procedure must examine the whole tree truncated at the optimal cost c_min, of size T_min, which the source asserts when all minimal-cost solutions are required or when the minimum is unique; and (b) instances where the depth d and log c_max are T_min^{o(1)}. The problem size is N = T_min. The input is implicit: classical procedures that the quantum route calls in superposition. The source proves an upper bound of O(√(T_min d)·log c_max·log(d log c_max/ε)·(log(d log c_max/ε)+d log d)) oracle calls, which is Õ(√T_min·d^{3/2}·log c_max) (S1, Theorem 1, Appendix B). The two subroutines add O(1) further operations per query in Search and O(log T0) per query in Count. On the classical side, S1 (Section \"Model for branch-and-bound algorithms\", citing Karp–Zhang and Karp–Saks–Wigderson) argues that any classical algorithm that returns all minimal-cost leaves must explore the entire truncated tree, giving Ω(T_min), and that best-first search reaches O(k·T_min) with k = O(1). These bounds give √T_min/(d^{3/2} log c_max · polylog) ≲ S_query ≲ √(T_min/d). The upper end uses S1's cited quantum lower bound of Ω(√(T_min d)) queries, which holds for some depth-d trees even with 0/∞ costs. The query-model speedup is therefore polynomial of degree k = 2 (g = 1/2) whenever d and log c_max grow subpolynomially in T_min. It is not a uniform improvement. When d = T_min^{Ω(1)}, the d^{3/2} factor erodes the speedup, and when T_min = O(d^3) it removes it.\n\nThe access, output and accuracy conditions shape the result in three ways. First, the output is an exact optimum certified with probability 1 − ε. The classical lower bound depends on the classical procedure having to certify optimality over the truncated tree. When many leaves reach c_min and only one is needed, a classical algorithm can stop after expanding the nodes of cost strictly below c_min. Its cost can then fall well below T_min, and the Ω(T_min) baseline overstates the classical cost. S1 acknowledges this, and Chakrabarti et al. (S2, abstract) later addressed it with an instance-wise bound of Õ(√Q·d) against the classical cost Q. Second, the quantum algorithm needs reversible, coherent implementations of branch and cost, plus registers that encode partial paths of depth d. S1 counts only oracle calls and \"other elementary operations\" per query, and defers a full runtime analysis that includes overheads to future work. Third, the regime is the source's own assumption: T_min ≫ poly(d) and T_min ≫ log c_max.\n\nWhat is proven is a query-model statement. The end-to-end comparison on the reference machine is not determined, because the gate cost of the reversible branch/cost oracles, the walk and estimation operators, and the space needed are unspecified. An own derivation, not certified, suggests the quadratic type would carry over end to end up to polylogarithmic factors. This assumes branch and cost are computed by classical circuits of size G whose reversible versions cost O(G·polylog G) gates at polylogarithmic width; the classical side pays G per call as well. The controlling cost is the √T_min·d^{3/2} oracle-call count of Search and Count. The classical baseline needs a comparable oracle cost per call, so oracle implementation is not a shared bottleneck that bounds every procedure. The factor that limits the regime is the depth, which is specific to this quantum route: S2 cites improvements to the d-dependence (Apers et al., a Õ(√Q·d) variant). No ceiling excludes the speedup within the regime. Several data would sharpen the result: a gate-level account of reversible branch/cost and of the walk operators; a randomized classical lower bound stated formally for the unique-minimum family; and the instance-wise classical cost Q when the minimum is not unique. The Sherrington–Kirkpatrick application (quantum O(2^{0.226n}) against a rigorous classical branch-and-bound bound of 2^{0.451n} on 99% of instances, S1 Theorem 2, Appendix C) is a different contract. It compares two upper bounds on a specific classical algorithm and is listed as a candidate variant, not assessed.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V30-1",
+    "Algorithm": "Quantum branch-and-bound (Montanaro 2020; Algorithm 2 built from quantum tree search and Ambainis–Kokainis tree-size estimation)",
+    "Family": "Quantum backtracking / tree search (combinatorial optimisation)",
+    "Record class": "Documented",
+    "In 100-case sample": "Not documented",
+    "Task": "Given black-box branch and monotone integer cost procedures that define a branch-and-bound tree of depth d with costs in [0,c_max]∪{∞}, return a leaf of minimal cost c_min (or report that none exists).",
+    "Input access": "Implicit tree via oracles: classical side calls branch(S) and cost(S) as classical procedures; quantum side calls coherent (reversible) implementations of the same procedures in superposition. Node degree k = O(1) (WLOG via binary expansion).",
+    "Output and accuracy": "Classical description of an exact minimal-cost leaf; zero error on optimality conditional on success; failure probability ≤ ε (fixed).",
+    "Quantum primitive / cost": "Count (quantum tree-size estimation) + Search (quantum-walk tree search) with doubling of T and binary search on cost: O(√(T_min d)·log c_max·log(d log c_max/ε)·(log(d log c_max/ε)+d log d)) = Õ(√T_min·d^{3/2}·log c_max) calls to branch/cost (S1 Theorem 1), plus O(1) (Search) or O(log T0) (Count) other operations per query; oracle gate cost unspecified.",
+    "Classical comparator / cost": "Best-first branch-and-bound (query-optimal; Karp–Saks–Wigderson as cited in S1): O(k·T_min) calls; lower bound Ω(T_min) calls for any classical algorithm that outputs all minimal-cost leaves, and per S1 for any classical branch-and-bound algorithm using only cost and branch when the minimum is unique (Karp–Zhang argument as cited in S1).",
+    "Verdict": "Conditional advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle/query model of the branch and cost procedures; comparator class: all classical algorithms accessing the tree only through branch/cost, on instances where classical certification requires exploring the truncated tree (all minimal solutions required, or unique minimum); regime d, log c_max = T_min^{o(1)} (source assumption T_min ≫ poly(d), T_min ≫ log c_max); fixed ε. Query-model speedup √T_min/(d^{3/2} log c_max polylog) ≲ S ≲ √(T_min/d): quadratic, g = 1/2, k = 2. End-to-end not determined.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The source claims near-quadratic acceleration of classical branch-and-bound 'in a very general setting'. This survives as a quadratic query-model type only (i) in the regime d^{3/2}·log c_max = T_min^{o(1)}, and (ii) against the T_min baseline, which is the classical cost only when all optimal solutions are required or the minimum is unique. It is not established end to end because oracle implementation costs are unspecified.",
+    "Scientific cautions": "(1) With many minimal-cost leaves, the classical cost can be far below T_min (only nodes with cost < c_min must be expanded), so the speedup over the classical instance cost is not guaranteed; S2 addresses this with Õ(√Q·d). (2) The d^{3/2} factor removes the speedup when T_min = O(d^3 polylog). (3) The classical lower bound is stated informally in S1 via Karp–Zhang; a formal bounded-error randomized lower bound for the unique-minimum family was not verified (an own derivation by reduction from unstructured search over leaves suggests Ω(T_min) on suitable tree families, not on every tree shape). (4) Best-first search uses Θ(T_min) memory; limited-space classical variants are near-optimal (KSW, cited), so the comparison concerns time/queries, not space. (5) An own, uncertified derivation: if branch/cost have classical circuits of size G with reversible implementations of size Õ(G) at polylog width, the end-to-end type would remain quadratic up to polylog factors. (6) The SK result (2^{0.226n} vs 2^{0.451n}) compares upper bounds on one classical algorithm for 99% of instances, plus numerics for n ≤ 50; it is not assessed here.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1103/PhysRevResearch.2.013056; arXiv:1906.10375",
+    "Speedup ceiling": "Query model: S ≤ O(√(T_min/d)) on the depth-d tree family where every quantum algorithm needs Ω(√(T_min d)) queries (Aaronson–Ambainis bound as cited in S1), against classical best-first U_C = O(k·T_min). This is a ceiling on worst-case growth over that family, not a task-wide O(1) or polylog ceiling. No end-to-end ceiling is established.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Number of calls to the branch and cost oracles (query model), worst-case over trees with given T_min, d, c_max; failure probability ε fixed.",
+    "Type evidence": "L_C = Ω(T_min) (S1, Karp–Zhang argument) and U_Q = Õ(√T_min d^{3/2} log c_max) (S1 Thm 1) give S ≥ Ω̃(√T_min/(d^{3/2} log c_max)). U_C = O(k T_min) (best-first, S1/KSW) and L_Q = Ω(√(T_min d)) on hard families (S1, citing Aaronson–Ambainis) give S ≤ O(√(T_min/d)). With d, log c_max = T_min^{o(1)}, log S / log C_C → 1/2: g = 1/2, k = 2.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Restricted to instances where classical certification requires exploring the tree truncated at c_min (all minimal leaves required, or unique minimum) and to the regime d, log c_max = T_min^{o(1)}, with N = T_min and resource fixed to oracle calls."
+   },
+   "taxonomy": {
+    "task_family": "Combinatorial optimisation / tree search",
+    "subfamily": "Exact optimisation by branch-and-bound with black-box branching and bounding oracles"
+   },
+   "nominal_claim": {
+    "statement": "A quantum algorithm can accelerate classical branch-and-bound algorithms near-quadratically in a very general setting; for the Sherrington–Kirkpatrick model it finds exact ground states for most instances in time O(2^{0.226n}), substantially more efficient than Grover's algorithm.",
+    "source": "S1 (Montanaro 2020), abstract and Section 'Statement of results'; no catalogue entry supplied (input field 7: not specified)",
+    "claimed_type": "Near-quadratic (polynomial, k ≈ 2)",
+    "claimed_resource": "Number of calls to cost and branch procedures (query complexity), with O(1)/O(log T0) other operations per query"
+   },
+   "contract": {
+    "task": "Find a minimal-cost leaf of a branch-and-bound tree defined by branch and monotone integer cost procedures (cost(S) ≥ cost(S') for S ⊆ S'), or report that no valid solution exists.",
+    "claim_under_test": "Near-quadratic reduction of the number of branch/cost calls relative to classical branch-and-bound (T_min calls).",
+    "input": {
+     "classical": "Classical procedures branch(S) and cost(S), each call charged as one query; per-call implementation cost unspecified.",
+     "quantum": "Coherent oracles implementing branch and cost reversibly on node registers (partial paths of depth ≤ d); per-call gate cost unspecified."
+    },
+    "output": "Classical description of a minimal-cost leaf (exact optimum).",
+    "accuracy": "Exact (zero optimality error).",
+    "reliability": "Failure probability ≤ ε, ε fixed (Õ hides polylog(1/ε)).",
+    "instances": {
+     "N": "T_min = number of nodes of the tree truncated at cost c_min",
+     "family": "Trees of max degree k = O(1), depth d, integer costs in [0,c_max]∪{∞}, non-decreasing along root-to-leaf paths; restricted to instances where classical certification requires exploring the truncated tree (all minimal solutions required or unique minimum).",
+     "parameters_and_scaling": "N = T_min grows; d ≤ T_min with d = T_min^{o(1)} (e.g. d = O(log T_min) as in SK, where d = n); log c_max = T_min^{o(1)}; k = O(1) fixed; ε fixed; output length O(d log k) bits; M = 1."
+    },
+    "workload": "Single instance (M = 1); repetitions for success amplification are internal to Theorem 1 (union bound with ε' = O(ε/(d log c_max))).",
+    "resource": {
+     "measure": "Queries to branch and cost (primary); end-to-end logical work assessed as not determined.",
+     "statistic": "Worst case over instances with given (T_min, d, c_max), success probability ≥ 1 − ε."
+    },
+    "comparator": "All classical algorithms that access the tree only through branch/cost; best-first branch-and-bound attains the optimum O(k T_min) (KSW as cited in S1).",
+    "route": "Montanaro's Algorithm 2: Count (Ambainis–Kokainis quantum tree-size estimation) to choose cost thresholds with truncated tree size ≲ T, Search (quantum-walk tree search) at that threshold, binary search over cost, doubling T up to k^d."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, source contract with audit restriction).",
+    "cost_effect": "Not applicable",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (i)/(iii): none beyond supplying branch/cost procedures; problem-specific precomputation (e.g. SK subproblem minima) not part of the generic contract.",
+     "number_of_runs": "R_C = 1 (deterministic best-first search).",
+     "cost_per_run": "Queries: between Ω(T_min) (lower, every classical algorithm in the restricted family; S1 via Karp–Zhang) and O(k·T_min) (upper, best-first; S1 via KSW). Logical work: O(T_min·(c_branch + c_cost) + T_min log T_min) for priority-queue maintenance (own derivation; c_branch, c_cost unspecified). Space Θ(T_min) for best-first.",
+     "postprocessing": "0 (output the best leaf).",
+     "total": "Θ(T_min) queries (tight in the restricted family); end-to-end Θ(T_min·c_oracle) up to log factors (own derivation, c_oracle unspecified).",
+     "evidence": "S1 Section 'Model for branch-and-bound algorithms' (source result as stated; formal randomized lower bound not verified)."
+    },
+    "quantum": {
+     "construction": "Case (ii)/(iii): circuits for reversible branch/cost, walk operators and estimation must be generated; cost unspecified in S1 (missing). Instance-independent parts (walk structure for given d, k) are case (i).",
+     "number_of_runs": "Internal to Theorem 1: O(log(d log c_max/ε)) repetitions per subroutine call, O(log c_max) binary-search stages and doubling stages for T; all included in the query bound.",
+     "cost_per_run": {
+      "preparation": "Initialize node register at the root: O(d log k) qubits; gate cost polynomial in d (own estimate, not in source).",
+      "primitive": "Search: O(√T·d^{3/2}·log d·log(1/ε)) queries with O(1) other operations per query; Count: O(√(T0 d)/δ^{3/2}·log²(1/ε)) queries with O(log T0) other operations per query (S1 Section on subroutines). Oracle calls charged as queries; per-call implementation cost unspecified.",
+      "measurement": "Measurement of node register to obtain the candidate leaf and classical verification via cost(); O(d) per readout (own estimate)."
+     },
+     "postprocessing": "Classical control of the doubling of T, threshold selection and binary search: O(d log c_max · polylog) classical operations (own estimate).",
+     "total": "Queries: O(√(T_min d)·log c_max·log(d log c_max/ε)·(log(d log c_max/ε)+d log d)) = Õ(√T_min·d^{3/2}·log c_max) (S1 Theorem 1, assuming T_min ≫ poly(d), T_min ≫ log c_max). End-to-end: not determined (oracle gate cost unspecified).",
+     "shared_dependencies": "The oracle cost per call (c_branch, c_cost) enters both accounts multiplicatively; it is counted once per call on each side and is not double counted with the O(1)/O(log T0) other operations per query."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Near-quadratic query speedup over classical branch-and-bound",
+     "comparator": "All classical algorithms accessing the tree only through branch/cost (restricted family); best-first search for U_C",
+     "L_C": "Ω(T_min) queries (S1, Karp–Zhang argument; source result, stated informally)",
+     "U_C": "O(k·T_min) queries, k = O(1) (best-first; S1 citing KSW)",
+     "L_Q": "Ω(√(T_min d)) queries on some depth-d trees even with 0/∞ costs (S1 citing Aaronson–Ambainis)",
+     "U_Q": "O(√(T_min d)·log c_max·log(d log c_max/ε)·(log(d log c_max/ε)+d log d)) (S1 Theorem 1)",
+     "inequality_for_S": "Ω̃(√T_min/(d^{3/2} log c_max)) ≤ S_query ≤ O(√(T_min/d)) (upper inequality on the hard family)",
+     "propositions_used": "Evidence-to-claim matrix: L_C/U_Q and U_C/L_Q in the oracle model; Proposition 3 does not apply (coherent-oracle contract).",
+     "scope": "Oracle model; restricted instance family; regime d, log c_max = T_min^{o(1)}; fixed ε.",
+     "assumptions": "Source assumptions T_min ≫ poly(d), T_min ≫ log c_max; k = O(1); classical lower bound applies (unique minimum or all minimal solutions required).",
+     "verdict": "Conditional advantage",
+     "ceiling": "O(√(T_min/d)) on the hard family",
+     "type": "Polynomial",
+     "g": "1/2 (when d, log c_max = T_min^{o(1)})",
+     "k": "2",
+     "justification": "The quantum query upper bound grows as √T_min times factors subpolynomial in T_min in the stated regime, while every classical algorithm in the restricted family needs Ω(T_min) queries. Hence log S/log C_C → 1/2. Outside the regime (d = T_min^{Ω(1)}) the lower ratio no longer diverges at the same rate and vanishes for T_min = O(d^3), so the advantage is conditional on the regime."
+    },
+    {
+     "claim": "End-to-end logical-work speedup on the reference machine",
+     "comparator": "Best-first branch-and-bound executed on the word-RAM",
+     "L_C": "Ω(T_min·c_oracle) if each call costs at least c_oracle (own derivation; c_oracle unspecified)",
+     "U_C": "O(T_min·c_oracle + T_min log T_min) (own derivation)",
+     "L_Q": null,
+     "U_Q": "Õ(√T_min d^{3/2} log c_max · (c_oracle^rev + O(log T0))), with c_oracle^rev unspecified",
+     "inequality_for_S": "Not established",
+     "propositions_used": "Section II/III cost accounts; appendix proposition on gate sets (polylog overhead) would apply only once a polylog-width implementation is declared.",
+     "scope": "Reference machine; requires reversible oracle implementation.",
+     "assumptions": "Unspecified oracle implementation, register width and walk-operator gate counts.",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "S1 gives only query counts and per-query 'other operations' and defers overhead analysis. Without the gate cost of reversible branch/cost relative to their classical cost, the end-to-end ratio cannot be certified. A plausible own derivation (Õ(G) reversible simulation at polylog width) would preserve g = 1/2 but is not established."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Quantum processing: Search and Count oracle calls (with oracle implementation)",
+      "cost": "Õ(√T_min·d^{3/2}·log c_max) queries × per-call cost (unspecified)",
+      "S_j": "Ω̃(√T_min/(d^{3/2} log c_max)) in queries"
+     },
+     {
+      "name": "Other per-query operations (walk diffusion, estimation)",
+      "cost": "O(1) per Search query, O(log T0) per Count query",
+      "S_j": "Ω̃(√T_min/(d^{3/2} log c_max · log T_min))"
+     },
+     {
+      "name": "Classical control (doubling, thresholds, binary search)",
+      "cost": "O(d log c_max polylog)",
+      "S_j": "Ω(T_min/(d log c_max polylog))"
+     },
+     {
+      "name": "Preparation and readout of node register",
+      "cost": "poly(d) per run (own estimate)",
+      "S_j": "T_min/poly(d)"
+     }
+    ],
+    "dominant_component": "Quantum processing (oracle calls in Search and Count): Õ(√T_min d^{3/2} log c_max) against classical Θ(T_min).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Unfavorable scaling (d^{3/2} depth factor restricts the regime; quantum-route specific)",
+     "Interface cost of reversible oracle implementation (unknown; affects end-to-end extension only)",
+     "Classical competition when many optimal leaves exist (classical cost can fall below T_min; addressed by S2)"
+    ],
+    "nominal_discrepancy_source": "Varying parameter"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Montanaro, Quantum speedup of branch-and-bound algorithms, Phys. Rev. Research 2, 013056 (2020)",
+     "identifier": "doi:10.1103/PhysRevResearch.2.013056; arXiv:1906.10375 (v1 only)",
+     "locator": "Sections 'Model for branch-and-bound algorithms' and 'Statement of results'; Theorem 1 (Appendix B); quantum subroutine descriptions; Theorem 2 (Appendix C) and Appendix E (SK)",
+     "result": "Quantum query upper bound; classical lower bound Ω(T_min) via Karp–Zhang; best-first optimality (KSW); quantum lower bound Ω(√(T_min d)); SK bounds",
+     "status": "Provided and consulted (full text via ar5iv HTML; arXiv and APS abstract pages)"
+    },
+    {
+     "id": "S2",
+     "reference": "S. Chakrabarti, P. Minssen, R. Yalovetzky, M. Pistoia, Universal Quantum Speedup for Branch-and-Bound, Branch-and-Cut, and Tree-Search Algorithms",
+     "identifier": "arXiv:2210.03210",
+     "locator": "Abstract",
+     "result": "Instance-wise Õ(√Q·d) quantum bound against classical cost Q; notes that Montanaro's speedup is worst-case and refers to finding all optimal solutions",
+     "status": "Found by search; abstract consulted only"
+    },
+    {
+     "id": "S3",
+     "reference": "R. M. Karp, M. Saks, A. Wigderson, On a search problem related to branch-and-bound procedures (FOCS 1986)",
+     "identifier": null,
+     "locator": "As cited in S1",
+     "result": "Best-first search query optimality; near-optimal limited-space strategies",
+     "status": "Cited in S1 only; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "R. M. Karp, Y. Zhang, Randomized parallel algorithms for backtrack search and branch-and-bound computation, J. ACM (1993)",
+     "identifier": null,
+     "locator": "As cited in S1",
+     "result": "Argument that any algorithm finding all minimal-cost leaves must explore the truncated tree",
+     "status": "Cited in S1 only; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "Aaronson–Ambainis quantum lower bound as cited in S1",
+     "identifier": null,
+     "locator": "As cited in S1",
+     "result": "Ω(√(T d)) quantum queries for some depth-d trees",
+     "status": "Cited in S1 only; exact reference not verified"
+    },
+    {
+     "id": "S6",
+     "reference": "A. Ambainis, M. Kokainis, Quantum algorithm for tree size estimation, with applications to backtracking and 2-player games (STOC 2017)",
+     "identifier": null,
+     "locator": "As cited in S1",
+     "result": "Tree-size estimation subroutine (Count)",
+     "status": "Cited in S1 only; not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "A. Montanaro, Quantum-walk speedup of backtracking algorithms, Theory of Computing (2018)",
+     "identifier": null,
+     "locator": "As cited in S1",
+     "result": "Quantum tree search subroutine (Search)",
+     "status": "Cited in S1 only; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "A. Hartwig, F. Daske, S. Kobe, recursive branch-and-bound for exact Ising ground states (as cited in S1)",
+     "identifier": null,
+     "locator": "As cited in S1",
+     "result": "Classical SK branch-and-bound algorithm used in the SK application",
+     "status": "Cited in S1 only; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end quantum cost",
+     "reason": "S1 counts oracle calls and per-query 'other operations' only and defers overhead analysis",
+     "evidence_needed": "Gate and width counts for reversible branch/cost, node-register encoding and walk/estimation operators relative to classical per-call cost"
+    },
+    {
+     "field": "Formal classical randomized lower bound",
+     "reason": "S1 states the Ω(T_min) classical bound informally via Karp–Zhang (all minimal solutions) and for the unique-minimum case",
+     "evidence_needed": "A theorem giving the bounded-error randomized query lower bound for the restricted instance family"
+    },
+    {
+     "field": "Classical cost when many optimal leaves exist",
+     "reason": "The classical algorithm can stop after expanding the nodes of cost < c_min, which can be far fewer than T_min",
+     "evidence_needed": "Instance-wise comparison (e.g. S2's Õ(√Q·d) against classical Q), with verified proofs"
+    },
+    {
+     "field": "Space comparison",
+     "reason": "Best-first search uses Θ(T_min) memory; the quantum algorithm's space is not analysed in S1",
+     "evidence_needed": "Space-time accounting on both sides, including KSW limited-space classical variants"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V30-1",
+   "field": "Instances; Comparator",
+   "change": "Specialize to the Sherrington–Kirkpatrick ground-state problem (d = n, c_max = poly(n)) and compare against the best documented exact classical SK solvers rather than only the Hartwig–Daske–Kobe branch-and-bound",
+   "expected_effect": "Quantum O(2^{0.226n}) against a rigorous classical upper bound of O(2^{0.451n}) on 99% of instances (S1 Thm 2) gives only upper-vs-upper or procedure-relative evidence; likely Indeterminate or best-known relative to that branch-and-bound, depending on the classical lower bound for that specific algorithm"
+  },
+  {
+   "based_on": "V30-1",
+   "field": "Instances",
+   "change": "Allow instances with many minimal-cost leaves, compared against the instance-wise classical cost Q",
+   "expected_effect": "The classical cost can be ≪ T_min and the Montanaro route may lose its speedup on such instances; the S2 route Õ(√Q·d) restores a near-quadratic per-instance speedup"
+  },
+  {
+   "based_on": "V30-1",
+   "field": "Route",
+   "change": "Replace Montanaro's Algorithm 2 with Incremental-Quantum-Branch-and-Bound (S2) or with tree search that has improved depth dependence (Apers et al., as cited in S2)",
+   "expected_effect": "Depth factor reduced from d^{3/2} toward d (or lower), widening the regime of the conditional advantage"
+  },
+  {
+   "based_on": "V30-1",
+   "field": "Resource",
+   "change": "End-to-end logical work with an explicit reversible implementation of branch/cost (e.g. classical circuits of size G)",
+   "expected_effect": "If the reversible oracle costs Õ(G) at polylog width, quadratic type likely preserved up to polylog factors; otherwise the oracle overhead could reduce the speedup"
+  },
+  {
+   "based_on": "V30-1",
+   "field": "Instances",
+   "change": "Regime with depth d = T_min^{Ω(1)}",
+   "expected_effect": "The d^{3/2} factor reduces the exponent g below 1/2 and removes the speedup when T_min = O(d^3)"
+  },
+  {
+   "based_on": "V30-1",
+   "field": "Comparator",
+   "change": "Space-bounded classical comparator (KSW limited-space branch-and-bound) under a joint space-time resource",
+   "expected_effect": "Changes the classical cost account by at most near-optimal factors per KSW; could alter the comparison if space is part of the resource"
+  },
+  {
+   "based_on": "V30-1",
+   "field": "Output",
+   "change": "Return all minimal-cost leaves instead of one",
+   "expected_effect": "Classical lower bound Ω(T_min) holds without the uniqueness restriction; the quantum cost must include output size (number of minimal leaves) and repeated searches"
+  }
+ ]
+}

@@ -1,0 +1,334 @@
+{
+ "written_assessment": "Z58-1. Zalka's first-quantized split-operator (Fourier-grid) simulation of n-particle Schrödinger dynamics [S2; with Wiesner, S3]. Verdict: Advantage over best-known classical methods, superpolynomial type, for end-to-end logical work and for V-oracle queries. The headline algorithm was taken to be the first concrete algorithm that the Zoo entry describes under its \"Superpolynomial\" label: the first-quantized simulation of refs. [95,92]. Feynman's ref. [40] gives no algorithm. The task is to estimate a bounded, efficiently computable observable to additive error ε with constant failure probability. The observable is measured in the state reached after evolving an efficiently preparable initial state for time t under H = T + V. Here T is the kinetic energy and V(x1,…,xn) is a potential given by a polynomial-size classical circuit. The state lives on a periodic grid of G = 2^l points per coordinate, d = 3 dimensions and N = n particles. G, ε, δ and d are fixed; t and V_max are at most poly(n). Zalka's source outputs a quantum state and compares it implicitly with classical storage of the amplitudes, which he says \"would be impossible for a conventional computer\" (S2, Sec. 2.1). Step 1(d) of the method therefore requires a classical readout, so an observable estimate was fixed as an audit promise. The classical comparator is exact grid-based propagation of the full wavefunction (split-operator FFT or equivalent). It stores and updates G^{dn} amplitudes, and Kassal et al. state that \"an exponential amount of memory is required in general to store the wavefunction\" (S4, Chemical Dynamics section). This gives L_bk = Ω(G^{dn}) for that procedure. The quantum account is polynomial. Each split-operator step costs about l²/2 gates per coordinate for the QFT (S2, Sec. 2.1), plus a reversible evaluation of V; for Coulomb interactions this is O(n² m³) gates for m-bit arithmetic (S4, Supplementary Information). The number of steps comes from my own derivation with the standard first-order Trotter commutator bound: K = O(t²‖T‖‖V‖/ε), with ‖T‖ = O(n d G²/(m_min L²)). State preparation is polynomial for Gaussian or efficiently integrable product states (S4, State Preparation). Readout takes R = O(ε^-2 log(1/δ)) shots, or O(1/ε) with amplitude estimation (S4, Measurement). Overall U_Q = poly(n) and L_bk/U_Q ≥ G^{dn}/poly(n). This gives log S / log C_C → 1, so g = 1.\n\nThe certificate is relative to a procedure. It holds against the exact grid propagator and does not cover all classical algorithms. The Zoo justifies its label with \"Unless BPP=BQP\", but that premise does not carry over to this contract through a published reduction. Zheng, Leng, Liu and Wu prove BQP-hardness of Schrödinger-operator dynamics only with Dirichlet boundary conditions (S5, Theorem 4.2). For the periodic case, which is the case Zalka uses (S2, Eq. 1), they prove only membership in BQP (S5, Theorem 3.9) and call the missing hardness result technical. One could reduce the l = 1 grid to a transverse-field-Ising-type Hamiltonian, but that reduction would be my own construction and does not transfer the hypothesis. Practical classical methods such as MCTDH and tensor networks handle large weakly correlated systems (S4, Introduction). None of them has a worst-case cost analysis at the contract's accuracy, and with fully converged bases they reduce to the full grid. They therefore do not undercut the worst-case comparison, but they do mean the advantage is not established instance by instance. In the query model, where V is supplied as an oracle, the grid method evaluates V at all G^{dn} points, while the quantum route makes O(K·R) coherent calls: again superpolynomial relative to that method. End to end, the oracle is charged at its circuit cost C_V = poly(n, l), so the same type holds in logical work. It does not hold in physical time, for which no duration or error-correction data are available.\n\nThe dominant quantum component is the primitive: the K Trotter steps with V evaluation, repeated R times. It costs O(ε^-2 K (n d l² + C_V)), and every component ratio S_j is exponential in n, so no interface cost limits the result in this regime. The separation is sensitive to the parameter regime. K grows with G² = 4^l, so a grid resolution that grows linearly with n would make the quantum cost exponential as well (Unfavorable scaling). Requiring the full classical wavefunction as output would add an Ω(G^{dn}) readout cost and remove the advantage. The nominal Zoo claim, \"Superpolynomial unless BPP=BQP\", survives as a superpolynomial advantage over the best-known exact grid methods, in both the query model and logical work. It survives as a hypothesis-conditioned class-wide statement only for the Dirichlet variant proved in S5, which is listed as a candidate variant. The discrepancy comes from the contract (boundary conditions and instance family), not from any classical algorithm that beats the quantum route. Three items would sharpen the result: a published BQP-hardness reduction for periodic-boundary grid dynamics, a rigorous error analysis of Zalka's splitting (the source has none), and worst-case analyses of correlated classical methods. This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z58-1",
+    "Algorithm": "Zalka's first-quantized split-operator (Fourier-grid) simulation of n-particle Schrödinger dynamics (Zalka, Proc. R. Soc. Lond. A 454:313, 1998, arXiv:quant-ph/9603026; concurrent proposal Wiesner, arXiv:quant-ph/9603028)",
+    "Family": "Simulating Quantum Hamiltonian Dynamics",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Estimate the expectation of a bounded, efficiently computable observable after evolving an efficiently preparable initial state for time t under H = T + V(x1..xn). The state is discretized on a periodic grid of G = 2^l points per coordinate for n particles in d = 3 dimensions.",
+    "Input access": "Classical description: particle masses, grid parameters (G, L), time t, and V and the observable O given as polynomial-size classical (reversible) circuits; the initial state is a product of efficiently integrable or Gaussian single-particle wavefunctions. Quantum: d·n·l-qubit position register; V is evaluated coherently by a reversible circuit, and the QFT switches between position and momentum bases. Classical: the same descriptions, with V evaluated at grid points.",
+    "Output and accuracy": "Classical estimate of <psi(t)|O|psi(t)> on the grid-discretized dynamics to additive error ε (‖O‖ ≤ 1), with success probability ≥ 1 − δ. This classical readout is an audit promise added because the source outputs a quantum state.",
+    "Quantum primitive / cost": "Split-operator steps, each with 2·d·n QFTs of O(l²) gates, a kinetic phase of O(d·n·poly(l,b)), and a potential phase of O(C_V + b), where C_V = poly(n,l) (Coulomb: O(n² m³) [S4]). Number of steps K = O(t²‖T‖‖V‖/ε) by own derivation. Shots R = O(ε^-2 log(1/δ)). Total U_Q = O(ε^-2 log(1/δ)·[C_prep + K(d n l² + C_V) + C_O]) = poly(n) in the fixed-G regime.",
+    "Classical comparator / cost": "Exact grid propagation of the full wavefunction (split-operator FFT or Chebyshev on the same grid). Memory and time per step are Θ(G^{dn}) up to poly factors, so L_bk = Ω(G^{dn}) for this procedure (S4: exponential memory needed in general to store the wavefunction; S2 Sec. 2.1). Upper bound U_C = O(G^{dn}·(C_V + K_C·d n l + C_O)). No classical lower bound valid for all algorithms.",
+    "Verdict": "Advantage over best-known classical methods",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Procedure-relative certificate against exact full-grid propagation, in worst-case logical work on the reference machine and in V-oracle queries. Conditions: periodic grid with G fixed (or l = O(log n)), t ≤ poly(n), V_max ≤ poly(n), ε and δ constant, efficiently preparable initial state, efficiently computable observable. Not a class-wide separation. BPP≠BQP is not transferred to the periodic-boundary contract by any published reduction (S5 proves hardness for Dirichlet only).",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo claims a superpolynomial speedup over all classical algorithms unless BPP=BQP. Supported here: a superpolynomial speedup over the best-known exact grid methods, both in queries and in end-to-end logical work. The class-wide, hypothesis-conditioned version is supported by a published reduction only for the Dirichlet-boundary continuous operator (S5 Thm 4.2), not for Zalka's periodic grid contract. The discrepancy source is the contract (instance family and boundary condition).",
+    "Scientific cautions": "Zalka gives no error analysis or total cost (S2), so the Trotter step count is my own derivation from the standard first-order commutator bound. K scales with ‖T‖ ∝ G², so the advantage erodes if the grid resolution must grow linearly with n. Continuum-discretization error is outside the contract (both sides use the same grid). Antisymmetrization for fermions is not costed. MCTDH, tensor networks and similar methods are competitive on many practical instances but have no worst-case analysis at the contract's accuracy. A full classical wavefunction output would remove the advantage. An own reduction from the l = 1 grid to transverse-field-Ising dynamics is not used to transfer the BPP≠BQP premise. Physical time is not assessed. LLM assessment pending human review.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "No ceiling established: there is no classical lower bound for all procedures and no interface lower bound comparable to U_C. The interface floors L_in and L_out are poly(n) (description size, O(1)-word output), far below U_C = 2^{O(dn l)}.",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Superpolynomial",
+    "Type resource model": "Query model: calls to the potential oracle V. End to end: logical work (classical word operations plus logical gates and measurements) on the reference machine, worst-case instance, constant success probability. Both types are relative to the exact grid-propagation comparator.",
+    "Type evidence": "L_bk = Ω(G^{dn}) for the grid method (S4, S2) and U_Q = poly(n) (S2 Sec. 2.1, S4 SI, own Trotter derivation). log C_C = Θ(d n l) while log U_Q = O(log n), so g = 1 (procedure-relative). Query model: the grid method needs G^{dn} V-evaluations, against O(K·R) = poly(n) coherent calls for the quantum route.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The source's quantum-state output is replaced by a classical observable estimate at constant additive ε and δ (audit promise), with the periodic grid of fixed G (l = O(1) or O(log n)), t ≤ poly(n), V_max ≤ poly(n), and V, O and the initial state given by efficient classical descriptions."
+   },
+   "taxonomy": {
+    "task_family": "Simulation of quantum dynamics",
+    "subfamily": "First-quantized real-space (grid) Hamiltonian evolution with observable readout"
+   },
+   "nominal_claim": {
+    "statement": "Time evolution e^{-iHt} for physically realistic H on n degrees of freedom can be implemented with poly(n,t) gates; unless BPP=BQP, this is not solvable in general classically in polynomial time. First-quantized n-body kinetic+potential Hamiltonians are treated in [95,92,372,278].",
+    "source": "Quantum Algorithm Zoo, entry 'Simulating Quantum Hamiltonian Dynamics' (S1), citing Zalka [95] (S2) and Wiesner [92] (S3)",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Gates (poly(n,t)) against classical polynomial time, conditional on BPP≠BQP"
+   },
+   "contract": {
+    "task": "Given an efficiently preparable initial state of n particles in d = 3 dimensions on a periodic grid of G = 2^l points per coordinate, a potential V given by a poly-size circuit, and time t, estimate <psi(t)|O|psi(t)> for psi(t) = exp(-i(T+V)t) psi(0) on the grid, with O an efficiently computable observable, ‖O‖ ≤ 1.",
+    "claim_under_test": "Superpolynomial reduction of worst-case end-to-end logical work (and of V-oracle queries) against the best documented classical method for this contract.",
+    "input": {
+     "classical": "Explicit classical descriptions of masses, grid, t, and circuits for V and O; the initial state given as a product of efficiently integrable or Gaussian one-coordinate densities. The classical side evaluates V at the grid points it needs.",
+     "quantum": "The controller issues the gates of the reversible V-circuit, the QFTs and the state-preparation circuit (Grover–Rudolph-type for integrable densities, per S4). No QRAM is used and no data table is preloaded."
+    },
+    "output": "Classical scalar estimate of the observable expectation (the source's state output plus the readout conversion, added as an audit promise).",
+    "accuracy": "Additive error ε (constant) on the grid-discretized dynamics; Trotter error is included in the ε budget.",
+    "reliability": "Success probability ≥ 1 − δ, δ constant (e.g. 1/3).",
+    "instances": {
+     "N": "n = number of particles (d = 3 fixed); data-register width q = d n l qubits",
+     "family": "Periodic-box grid Hamiltonians H = Σ_k p_k²/(2m_k) + V(x) with V computable by a poly(n,l)-size circuit and |V| ≤ V_max on the grid",
+     "parameters_and_scaling": "G = 2^l fixed (or l = O(log n)); t ≤ poly(n); V_max ≤ poly(n); ε, δ fixed; m_min and L fixed; M = 1."
+    },
+    "workload": "One estimate for one instance (M = 1), with R shots.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (primary); query count for the V oracle (secondary)",
+     "statistic": "Worst case over the admissible family, constant success probability"
+    },
+    "comparator": "Exact grid-based wavefunction propagation (split-operator FFT / Fourier-grid methods) as the best-known method with guarantees for worst-case instances; MCTDH and tensor networks were considered but have no worst-case analysis at the contract's accuracy.",
+    "route": "Zalka's split-operator route: alternating diagonal potential phases and QFT-diagonalized kinetic phases (S2 Sec. 2.1, Eqs. 5–9), followed by measurement of O and classical averaging."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): tabulate V on G^{dn} grid points, O(G^{dn}·C_V^cl); initialize the G^{dn}-amplitude vector, O(G^{dn}·poly(l)). Source: S4 (exponential memory). Own expression.",
+     "number_of_runs": "R_C = 1 (deterministic propagation)",
+     "cost_per_run": "K_C steps × O(G^{dn}·d n l) per step (FFT plus diagonal phases) + readout O(G^{dn}·C_O). Own expression based on standard FFT cost; FFT method sources cited, not consulted.",
+     "postprocessing": "0 (expectation computed within the run)",
+     "total": "U_C = O(G^{dn}·(C_V^cl + K_C d n l + C_O)) and L_bk = Ω(G^{dn}) for this procedure [S4, S2]. Unit: word operations. Statistic: worst case."
+    },
+    "quantum": {
+     "construction": "Case (ii): generation of the K-step circuit by the controller, O(K(d n l² + C_V)) = O(G_Q), absorbed into execution. Case (iii): V-circuit and O-circuit synthesis from their poly-size classical descriptions, poly(n,l), done once and reused.",
+     "number_of_runs": "R_Q = O(ε^-2 log(1/δ)) shots (Hoeffding), or O(1/ε) with amplitude estimation [S4, Measurement].",
+     "cost_per_run": {
+      "preparation": "C_prep = O(d n·poly(l)) for product Gaussian or efficiently integrable states [S4, State Preparation]; fermionic antisymmetrization not costed.",
+      "primitive": "K·[2 d n·O(l²) QFT gates (S2 Sec. 2.1) + kinetic phase O(d n·poly(l,b)) + 2·C_V + O(b) potential phase], with b = O(log(K/ε)) phase bits. K = O(t²‖T‖‖V‖/ε), ‖T‖ = O(d n G²/(m_min L²)) (own derivation from the standard first-order Trotter commutator bound). Oracle calls are charged at their circuit implementation C_V = poly(n,l) (Coulomb: O(n² m³) [S4 SI]).",
+      "measurement": "Compute O into an ancilla and measure: O(C_O) per shot."
+     },
+     "postprocessing": "O(R_Q) classical averaging and median-of-means.",
+     "total": "U_Q = O(ε^-2 log(1/δ)·[C_prep + K(d n l² + C_V) + C_O]) = poly(n) for fixed G, ε, δ with t, V_max ≤ poly(n). Shared dependencies: the same V and O descriptions are used by both sides; the V evaluation is charged once per step per shot on the quantum side and once per grid point on the classical side; no double counting of circuit generation (absorbed)."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial reduction of end-to-end logical work",
+     "comparator": "Exact grid-based propagation (best-known method with worst-case guarantee)",
+     "L_C": null,
+     "U_C": "O(G^{dn}·(C_V + K_C d n l + C_O))",
+     "L_Q": null,
+     "U_Q": "O(ε^-2 log(1/δ)·[C_prep + K(d n l² + C_V) + C_O]) = poly(n)",
+     "inequality_for_S": "S_E2E ≥ L_bk/U_Q = Ω(G^{dn}/poly(n)) against the grid procedure",
+     "propositions_used": "Evidence-to-claim matrix: best-known L_bk with quantum U_Q",
+     "scope": "Procedure-relative (exact grid propagation); worst-case instance; constant ε, δ",
+     "assumptions": "G fixed (or l = O(log n)); t, V_max ≤ poly(n); V and O efficiently computable; initial state efficiently preparable; Trotter step count from own derivation",
+     "verdict": "Advantage over best-known classical methods",
+     "ceiling": "None established",
+     "type": "Superpolynomial",
+     "g": "1 (procedure-relative)",
+     "k": null,
+     "justification": "Kassal et al. document that exact classical methods need memory exponential in system size, so the grid method costs at least G^{dn}. Zalka's route costs poly(n) per shot under the stated regime, and constant ε needs O(1) shots. log S / log C_C → 1."
+    },
+    {
+     "claim": "Superpolynomial reduction in V-oracle queries",
+     "comparator": "Exact grid-based propagation",
+     "L_C": null,
+     "U_C": "G^{dn} V-evaluations (tabulated once)",
+     "L_Q": null,
+     "U_Q": "O(K·R_Q) = poly(n) coherent V calls",
+     "inequality_for_S": "S_query ≥ G^{dn}/poly(n) against the grid procedure",
+     "propositions_used": "Best-known L_bk with quantum U_Q",
+     "scope": "Procedure-relative, query model for V",
+     "assumptions": "As above",
+     "verdict": "Advantage over best-known classical methods",
+     "ceiling": "None established",
+     "type": "Superpolynomial",
+     "g": "1",
+     "k": null,
+     "justification": "The grid method evaluates V at every grid point; the quantum route calls V twice per Trotter step per shot."
+    },
+    {
+     "claim": "Superpolynomial separation against all classical algorithms (Zoo: unless BPP=BQP)",
+     "comparator": "All admissible classical algorithms",
+     "L_C": null,
+     "U_C": "2^{O(dn l)}·poly",
+     "L_Q": null,
+     "U_Q": "poly(n)",
+     "inequality_for_S": "No lower ratio available",
+     "propositions_used": "Complexity premise transfer requires a published reduction (verdict rules)",
+     "scope": "Class-wide",
+     "assumptions": "BPP≠BQP would apply only via a published BQP-hardness reduction to the periodic grid task; S5 Thm 4.2 covers Dirichlet only (Thm 3.9 gives periodic ∈ BQP)",
+     "verdict": "Indeterminate",
+     "ceiling": "None",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Only upper bounds exist for the class-wide comparison. The hypothesis is not transferred to the periodic contract, so the class-wide claim stays undecided. The Dirichlet variant is listed as a candidate."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (V/O circuit synthesis, circuit generation)",
+      "cost": "poly(n,l), absorbed into execution",
+      "S_j": "Ω(G^{dn}/poly(n))"
+     },
+     {
+      "name": "Loading (initial-state preparation × R)",
+      "cost": "O(ε^-2 d n poly(l))",
+      "S_j": "Ω(G^{dn}/poly(n))"
+     },
+     {
+      "name": "Quantum processing (K Trotter steps with V evaluation × R)",
+      "cost": "O(ε^-2 K (d n l² + C_V))",
+      "S_j": "Ω(G^{dn}/poly(n))"
+     },
+     {
+      "name": "Extraction (O evaluation and measurement × R)",
+      "cost": "O(ε^-2 C_O)",
+      "S_j": "Ω(G^{dn}/poly(n))"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(ε^-2)",
+      "S_j": "Ω(G^{dn})"
+     }
+    ],
+    "dominant_component": "Quantum processing: O(ε^-2 log(1/δ) K (d n l² + C_V)) against the classical grid cost Ω(G^{dn}).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limits the supported advantage in the declared regime",
+     "Unfavorable scaling would apply if l grew linearly with n (K ∝ G² = 4^l)",
+     "Classical competition from MCTDH and tensor networks on structured or weakly correlated instances (not worst-case)",
+     "Interface: full-wavefunction output would add an Ω(G^{dn}) readout"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Simulating Quantum Hamiltonian Dynamics'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Simulation section",
+     "result": "Nominal claim (Superpolynomial; unless BPP=BQP)",
+     "status": "Provided in input; site fetched, but the entry text was beyond the portion read"
+    },
+    {
+     "id": "S2",
+     "reference": "C. Zalka, Efficient simulation of quantum systems by quantum computers, Proc. R. Soc. Lond. A 454:313–322 (1998)",
+     "identifier": "arXiv:quant-ph/9603026; doi:10.1098/rspa.1998.0162",
+     "locator": "Sec. 2.1, Eqs. 1–9 (periodic grid, N = 2^l, split-step with FFT, ~l²/2 steps per FFT); Sec. 2.2 (3n registers); Sec. 4.2 (measurement)",
+     "result": "Quantum route and per-step cost; claim that classical storage of the amplitudes is impossible; no error analysis",
+     "status": "Consulted (ar5iv full text)"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Wiesner, Simulations of many-body quantum systems by a quantum computer (1996)",
+     "identifier": "arXiv:quant-ph/9603028",
+     "locator": "Abstract",
+     "result": "Qualitative claim that quantum computers can solve many-body problems impracticable classically",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "I. Kassal, S. P. Jordan, P. J. Love, M. Mohseni, A. Aspuru-Guzik, Polynomial-time quantum algorithm for the simulation of chemical dynamics, PNAS 105:18681 (2008)",
+     "identifier": "arXiv:0801.2986",
+     "locator": "Abstract; Introduction; Quantum Dynamics; Chemical Dynamics; State Preparation; Measurement; Supplementary Information (Coulomb-gate counts)",
+     "result": "Classical exact methods need exponential memory; Coulomb evaluation O(B²m²) per step and (75/4)m³ + (51/2)m² gates per pair; efficient state preparation and observable extraction; MCTDH and other classical methods noted",
+     "status": "Consulted (ar5iv full text)"
+    },
+    {
+     "id": "S5",
+     "reference": "Y. Zheng, J. Leng, Y. Liu, X. Wu, On the computational complexity of Schrödinger operators (preprint, 2024)",
+     "identifier": "arXiv:2411.05120",
+     "locator": "Definition 3.8; Theorem 3.9 (periodic ∈ BQP); Theorem 4.2 (Dirichlet BQP-hard, 2-body V); footnote 1",
+     "result": "Hardness for Dirichlet; membership for periodic; no published hardness for periodic",
+     "status": "Consulted (arXiv HTML); journal publication not verified"
+    },
+    {
+     "id": "S6",
+     "reference": "A. M. Childs, J. Leng, T. Li, J.-P. Liu, C. Zhang, Quantum simulation of real-space dynamics",
+     "identifier": "arXiv:2203.17006",
+     "locator": "Abstract",
+     "result": "Improved real-space route (exponentially better ε dependence); alternative quantum route",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S7",
+     "reference": "R. P. Feynman, Simulating physics with computers, Int. J. Theor. Phys. 21:467 (1982)",
+     "identifier": "doi:10.1007/BF02650179",
+     "locator": null,
+     "result": "Historical motivation",
+     "status": "Cited in input; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "Standard first-order Trotter commutator error bound (e.g., Childs, Su, Tran, Wiebe, Zhu, Theory of Trotter error, Phys. Rev. X 11, 011020, 2021)",
+     "identifier": "arXiv:1912.08854",
+     "locator": null,
+     "result": "‖e^{-i(A+B)t} − (e^{-iAt/K}e^{-iBt/K})^K‖ ≤ t²‖[A,B]‖/(2K), used for K",
+     "status": "Not provided; not consulted (standard result recalled)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum time-step count / error analysis",
+     "reason": "Zalka gives no error bound or total cost (S2)",
+     "evidence_needed": "A rigorous splitting-error analysis for the periodic grid route (e.g., commutator or vector-norm Trotter bounds) with constants"
+    },
+    {
+     "field": "Class-wide hardness premise",
+     "reason": "BQP-hardness is proven only for Dirichlet boundary conditions (S5 Thm 4.2)",
+     "evidence_needed": "A published BQP-hardness reduction for periodic-boundary or grid-discretized first-quantized dynamics"
+    },
+    {
+     "field": "Admissible comparator analysis",
+     "reason": "MCTDH, tensor-network and semiclassical methods lack worst-case cost analyses at the contract's accuracy",
+     "evidence_needed": "Worst-case complexity of correlated-basis classical methods for this instance family"
+    },
+    {
+     "field": "Fermionic/bosonic symmetrization cost",
+     "reason": "Not costed in S2",
+     "evidence_needed": "Cost of preparing antisymmetrized initial states on the grid (e.g., Abrams–Lloyd-type procedure)"
+    },
+    {
+     "field": "Physical time",
+     "reason": "No gate durations, error-correction overhead or parallelism data",
+     "evidence_needed": "Fault-tolerant resource estimates"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z58-1",
+   "field": "Instances",
+   "change": "Continuous Schrödinger operator on [−1,1]^n with Dirichlet boundary conditions and smooth 2-body V (Zheng et al., arXiv:2411.05120, Thm 4.2)",
+   "expected_effect": "The published BQP-hardness reduction would let BPP≠BQP transfer, supporting a superpolynomial claim against all classical algorithms under that named hypothesis; the quantum cost needs a Dirichlet-compatible route."
+  },
+  {
+   "based_on": "Z58-1",
+   "field": "Output",
+   "change": "Full classical wavefunction on the grid (G^{dn} amplitudes) instead of an observable estimate",
+   "expected_effect": "The output bound Ω(G^{dn}) plus tomography makes the quantum cost at least the classical cost; the speedup becomes bounded or vanishes."
+  },
+  {
+   "based_on": "Z58-1",
+   "field": "Instances",
+   "change": "Grid resolution l growing linearly with n (or G set by a continuum-accuracy target that grows with n)",
+   "expected_effect": "K ∝ ‖T‖ ∝ G² = 4^l becomes exponential, so the separation erodes (Unfavorable scaling) unless a route with ‖T‖-independent or log-dependent error is used."
+  },
+  {
+   "based_on": "Z58-1",
+   "field": "Instances",
+   "change": "Separable, harmonic or non-interacting potentials",
+   "expected_effect": "Classical cost becomes poly(n), so the speedup is at most polynomial or bounded."
+  },
+  {
+   "based_on": "Z58-1",
+   "field": "Comparator",
+   "change": "MCTDH or tensor-network methods on weakly correlated instance families",
+   "expected_effect": "May narrow the advantage on structured instances; a worst-case analysis is needed."
+  },
+  {
+   "based_on": "Z58-1",
+   "field": "Route",
+   "change": "Childs–Leng–Li–Liu–Zhang real-space route (arXiv:2203.17006) or interaction-picture/qubitization routes",
+   "expected_effect": "Exponentially better ε dependence and weaker dependence on G; same superpolynomial type against the grid comparator."
+  },
+  {
+   "based_on": "Z58-1",
+   "field": "Accuracy",
+   "change": "ε = 1/poly(n) or ε = 2^{-Ω(n)}",
+   "expected_effect": "Polynomially many shots keep the type; exponentially small ε makes the shot count (Θ(1/ε) even with amplitude estimation) exponential and removes the advantage."
+  },
+  {
+   "based_on": "Z58-1",
+   "field": "Instances",
+   "change": "General k-local or sparse qubit Hamiltonians (refs. [12,211,245,294] of the Zoo entry)",
+   "expected_effect": "BQP-completeness of local Hamiltonian dynamics would allow the BPP≠BQP premise to transfer; different algorithm and source."
+  }
+ ]
+}

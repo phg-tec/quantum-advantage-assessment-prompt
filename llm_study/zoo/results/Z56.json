@@ -1,0 +1,334 @@
+{
+ "written_assessment": "Z56-1 — Wang's quantum-walk algorithm for effective resistance (arXiv:1311.1851; QIC 17:987–1026, 2017). This is an LLM assessment pending human review.\n\nVerdict: No claimed advantage within scope, negative tier (ii) parameter-restricted. The task is to estimate the effective resistance R_st between two given vertices of an N-vertex graph to multiplicative error ε with success probability at least 2/3. The graph is accessed only through Wang's local oracles: P_v returns the k-th edge at a vertex, P_e returns an edge's endpoints and weight, and P_i prepares the external-current state, which for R_st is (|s⟩−|t⟩)/√2. The classical side gets the same two graph functions as ordinary queries.\n\nRecord 1 is an audit-restricted version of Wang's contract, chosen because the source leaves the parameters that decide the comparison free. The restricted family is:\n- unweighted graphs (resistance ratio c = 1);\n- maximum degree at most d;\n- a simple random walk whose second-largest eigenvalue magnitude is at most 1−λ (this implies Wang's normalized-Laplacian gap is at least λ);\n- d, λ and ε fixed while N grows.\n\nThe comparator is the best documented classical method for this contract, local random-walk estimation:\n- Peng, Lopatta, Yoshida and Goranci (KDD 2021), Theorem 4.2;\n- Andoni, Krauthgamer and Pogrow (ITCS 2019), Theorem 1.1 and its expander application in Section 1.1.\n\nThe verdict is stated in the source's query model, because Wang does not specify how the oracles are implemented. He only assumes they run in poly(log N) time.\n\nWang specialises his energy-estimation Theorem 5 to effective resistance (he states that the resistance problem is a special case of the energy problem). The quantum-walk route then makes O(min{d^1.5/(ελ), d^0.5/(ελ^1.5)}·polylog(d/(ελ))) calls to the oracles plus poly(log N) further gates per walk step. This is poly(log N) time, matching the Zoo's description.\n\nThe Zoo's \"Exponential\" label compares this with \"known classical algorithms … polynomial in n\", which in Wang's paper means Spielman–Teng nearly-linear Laplacian solvers. Those solvers read the whole graph. The audited contract does not require a full read: classical local algorithms run random walks from s and t through the same oracles.\n- Peng et al. Theorem 4.2 estimates R_st to additive error ε' in O(ℓ⁴ log ℓ/ε'²) time with success probability at least 9/10, where ℓ = log(4/(ε'(1−λ_P)))/log(1/λ_P). The bound does not depend on N.\n- Cutting the edges at s (Nash-Williams) gives R_st ≥ 1/d in an unweighted graph. Choosing ε' = ε/d therefore turns the additive guarantee into the multiplicative one, at a cost of O(d²ℓ⁴ log ℓ/ε²) operations, which is O(1) in N. This conversion is my own derivation.\n- Andoni et al. independently report a (1±ε) estimate in O(ε⁻² polylog(1/ε)) time, independent of n, for d-regular expanders.\n\nEvery procedure that succeeds on this family needs at least one oracle query. With no query, the output distribution is the same for two admissible graphs whose resistances differ by more than a factor (1+ε)², so it cannot be correct for both. So L_Q ≥ 1 query for every quantum procedure, and S_query ≤ U_C/L_Q = O(1) along the whole family with d, λ, ε fixed. This rules out the claimed exponential separation in N, and any growing query speedup in N, for every algorithm with the same interface.\n\nThe O(1) ceiling does not certify a Θ(1) speedup. Both type fields therefore remain Not determined.\n\nEnd to end, each oracle call costs T_O(N) = poly(log N) under Wang's premise, on both sides. The classical comparator then costs O(T_O^C(N)), and any quantum procedure costs at least one operation. This gives at most a polylogarithmic end-to-end ceiling in N. The ceiling becomes O(1) if the quantum oracle is a reversible implementation of the same classical procedure, with per-call cost Ω(T_O^C(N)).\n\nThe controlling mechanism is classical competition: the classical comparator used in the nominal claim is not the most competitive one for this local-access contract. The nominal claim survives neither as a query-model type nor as an end-to-end type. Its discrepancy comes from the classical baseline. A global solver must read Θ(m) edges, but that is the cost of a different contract (full graph input or full potential vector), not a cost that every procedure must pay here.\n\nSeveral things would sharpen the result:\n- Wang's lower bound that poly(1/λ) queries are necessary was cited in his introduction but could not be read in the render I consulted. It does not affect the N-scaling.\n- For c > 1 (weighted graphs), Andoni et al.'s SDD extension (Theorem 5.1) is the relevant documented route; I did not verify its exact statement.\n- If ε or λ shrink with N, both procedures are polynomial in 1/ε and 1/λ. Quantum Õ(1/ε) set against classical Õ(1/ε²) (Andoni et al.; Peng et al.) or Õ(√d/ε) (Yang et al. 2025, which also gives a classical local lower bound of Ω(1/ε) on expanders) leaves at most a polynomial gap with no matching classical lower bound. That regime is listed as a candidate variant and was not assessed.\n- The paper itself presents its linear-systems route (Corollary 2, O(c d²/(λε)) queries, no P_i) first. It is listed as a Route variant.\n- Ito and Jeffery's adjacency-matrix query bound Õ(n√R_st/ε^{3/2}) belongs to a different input contract.\n\nSources consulted: the arXiv abstract and a partial ar5iv render of Wang (Sections 1–4 up to Theorem 5; the version of the render is unknown); the arXiv abstract and a partial ar5iv render of Andoni et al.; an ar5iv render of Peng et al.; the arXiv abstracts of Ito–Jeffery and Yang et al. HHL (arXiv:0811.3171), Spielman–Teng and Li–Sachdeva were seen only as citations or search snippets.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z56-1",
+    "Algorithm": "Wang's quantum-walk-based algorithm for effective resistance in large sparse electrical networks (ENA-ER as special case of ENA-P, Theorem 5 of arXiv:1311.1851; Quantum Inf. Comput. 17(11-12):987-1026, 2017)",
+    "Family": "Quantum Algorithm Zoo entry 'Electrical Resistance' (historical label)",
+    "Record class": "Documented",
+    "In 100-case sample": "not documented",
+    "Task": "Estimate the effective resistance R_st between two specified vertices s,t of an N-vertex graph to multiplicative error ε with success probability ≥ 2/3.",
+    "Input access": "Local graph oracles of Wang: P_v(i,k) -> k-th edge at vertex v_i, P_e(edge) -> endpoints and weight (coherent on the quantum side, classical queries on the classical side); P_i prepares (|s>-|t>)/√2 in poly(log N) gates. Oracle implementation unspecified beyond Wang's premise that P_v, P_e run in poly(log N) time.",
+    "Output and accuracy": "Classical scalar estimate R̂ with |R̂ − R_st| ≤ ε R_st (multiplicative), success probability ≥ 2/3.",
+    "Quantum primitive / cost": "Szegedy-type walk U(A,B)=Ref(B)Ref(A) with phase estimation and amplitude estimation; O(min{d^1.5/(ελ), d^0.5/(ελ^1.5)}·polylog(d/(ελ))) uses of P_v, P_e, P_i (Wang Thm 5 with c=1), plus poly(log N) gates per walk step; O(1) queries at fixed d, λ, ε.",
+    "Classical comparator / cost": "Local random-walk estimator of Peng–Lopatta–Yoshida–Goranci (KDD'21, Thm 4.2): additive ε' in O(ℓ^4 log ℓ/ε'^2), ℓ=log(4/(ε'(1−λ_P)))/log(1/λ_P), success ≥ 9/10; with ε'=ε/d and R_st ≥ 1/d (own derivation) gives multiplicative ε in O(d^2 ℓ^4 log ℓ/ε^2) = O(1) in N. Corroborated by Andoni–Krauthgamer–Pogrow (ITCS'19, Thm 1.1 and Sec. 1.1: (1±ε) in O(ε^-2 polylog(1/ε)) independent of n on d-regular expanders). Upper bounds on selected procedures.",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(ii) parameter-restricted",
+    "Logical scope": "Query model of Wang's local oracles, all quantum procedures with this interface (L_Q ≥ 1 query by indistinguishability), against documented classical local algorithms; unweighted bounded-degree graphs with absolute random-walk spectral gap ≥ λ, d, λ, ε fixed, N → ∞; worst-case cost, success ≥ 2/3. End-to-end: at most polylogarithmic ceiling under Wang's poly(log N) oracle-time premise.",
+    "Limiting mechanism": "Classical competition",
+    "Nominal-claim discrepancy": "Zoo label 'Exponential' (poly(log n) quantum vs classical poly(n)) does not survive: classical local random-walk algorithms in the same oracle model cost O(1) queries in N at fixed d, λ, ε (poly(log N) time end to end), so the query-model speedup in N is O(1) and the end-to-end speedup is at most polylogarithmic. Source of discrepancy: classical baseline (global nearly-linear Laplacian solvers instead of local estimators).",
+    "Scientific cautions": "Ceiling O(1) does not certify Θ(1); dependence on ε, λ, d (and c for weighted graphs) remains polynomial on both sides and is not resolved: quantum O(1/ε) vs classical Õ(1/ε^2) or Õ(√d/ε) (Yang et al. 2025, with classical local Ω(1/ε) lower bound on expanders), quantum λ^-1 to λ^-1.5 vs classical ~λ^-4 polylog — no classical lower bound certifies a gap. Peng et al. use simple-walk absolute gap λ_P (excludes bipartite graphs) and an adjacency-list model with degree queries; degree is obtained from Wang's P_v with ≤ d calls. Wang's lower bound on 1/λ dependence was not read. The rendered version of Wang's paper may not be v10; theorem numbering may differ. Weighted graphs (c>1) not covered by the verified classical statements.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Query model: S_query = O(1) in N with d, λ, ε fixed (for every quantum procedure with the interface). End-to-end: S_E2E = O(T_O^C(N)) = O(polylog N) under Wang's poly(log N) oracle premise; O(1) if the quantum per-call oracle cost is Ω(T_O^C(N)).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle queries to P_v, P_e (and P_i) for the query model; reference-machine logical work with oracle calls at poly(log N) implementation cost for end-to-end.",
+    "Type evidence": "Only upper bounds on both sides plus the trivial L_Q ≥ 1; ceiling O(1) in queries does not certify Θ(1); g undefined.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Restricted to unweighted graphs (c = 1) with maximum degree ≤ d and simple-random-walk second-largest eigenvalue magnitude ≤ 1−λ, with d, λ, ε fixed and N → ∞."
+   },
+   "taxonomy": {
+    "task_family": "Graph and network problems: estimation of a scalar graph quantity",
+    "subfamily": "Effective resistance (Laplacian quadratic form) estimation under local graph-oracle access"
+   },
+   "nominal_claim": {
+    "statement": "Wang gave two quantum algorithms running in time poly(log n, d, 1/φ, 1/ε) for (1+ε)-approximating the resistance between a pair of vertices given oracle access to a weighted graph of max degree d; known classical algorithms are polynomial in n rather than log n.",
+    "source": "Quantum Algorithm Zoo, entry 'Electrical Resistance' (citing Wang arXiv:1311.1851, HHL arXiv:0811.3171, Ito–Jeffery arXiv:1507.00432); Wang's introduction states the N-dependence is exponentially better than known classical algorithms (Spielman–Teng).",
+    "claimed_type": "Exponential",
+    "claimed_resource": "Time (oracle uses times poly(log N) gates)"
+   },
+   "contract": {
+    "task": "Estimate R_st = (e_s − e_t)^T L^+ (e_s − e_t) for specified vertices s, t.",
+    "claim_under_test": "Exponential (poly(log N) vs poly(N)) speedup in N for estimating R_st under local oracle access.",
+    "input": {
+     "classical": "Classical query access to Wang's P_v(i,k) (k-th edge at v_i) and P_e (edge endpoints and weight); vertex labels s, t; each query assumed poly(log N) time.",
+     "quantum": "Coherent access to P_v, P_e and P_i (P_i prepares (|s>−|t>)/√2 in poly(log N) gates); same graph functions."
+    },
+    "output": "Classical scalar estimate of R_st.",
+    "accuracy": "Multiplicative: |R̂ − R_st| ≤ ε R_st.",
+    "reliability": "Success probability ≥ 2/3 (both sides amplifiable by median of O(log 1/δ) runs).",
+    "instances": {
+     "N": "Number of vertices",
+     "family": "Connected unweighted graphs (c = 1), max degree ≤ d, simple-random-walk second-largest eigenvalue magnitude ≤ 1−λ (implies normalized-Laplacian gap ≥ λ).",
+     "parameters_and_scaling": "d, λ, ε fixed constants; c = 1; δ = 1/3 fixed; N → ∞; output length fixed (one scalar); M = 1; word size O(log N)."
+    },
+    "workload": "One pair (s,t) on one graph, M = 1.",
+    "resource": {
+     "measure": "Oracle queries (main, source model); end-to-end logical work reported with oracle cost T_O(N)=poly(log N) as Wang's premise",
+     "statistic": "Worst case over the instance family"
+    },
+    "comparator": "Best documented classical local estimator: Peng et al. KDD'21 Thm 4.2 (with additive-to-relative conversion), corroborated by Andoni–Krauthgamer–Pogrow ITCS'19 Thm 1.1 / Sec. 1.1.",
+    "route": "Wang's quantum-walk algorithm (Theorem 5, ENA-P specialised to ENA-ER)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, audit-restricted parameter regime)",
+    "cost_effect": "Not applicable",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None; case (i)/(iii) not triggered — graph given implicitly through oracles, no per-instance build.",
+     "number_of_runs": "1 run of the local estimator (success ≥ 9/10 per Peng Thm 4.2); O(log 1/δ) for smaller δ.",
+     "cost_per_run": "O(d^2 ℓ^4 log ℓ/ε^2) word operations and oracle queries (×≤d for degree discovery via P_v), ℓ = log(4d/(ε(1−λ_P)))/log(1/λ_P); each query costs T_O^C(N)=poly(log N) under Wang's premise. Evidence: S5 Thm 4.2 (source result) + R_st ≥ 1/d by Nash-Williams cut at s (own derivation).",
+     "postprocessing": "O(1) arithmetic to combine walk statistics (included in run cost).",
+     "total": "Queries: O(1) in N at fixed d, λ, ε. End-to-end: O(T_O^C(N)) = O(polylog N)."
+    },
+    "quantum": {
+     "construction": "Circuit for walk, phase and amplitude estimation is instance-independent up to s,t labels; case (ii), poly(log N) generation absorbed. No data loading beyond oracles.",
+     "number_of_runs": "O(1) amplitude-estimation runs (success ≥ 3/4 per run, median boosting O(log 1/δ)).",
+     "cost_per_run": {
+      "preparation": "P_i: (|s>−|t>)/√2 prepared in poly(log N) gates (Wang); called within Ref(B).",
+      "primitive": "O(min{d^1.5/(ελ), d^0.5/(ελ^1.5)}·polylog(d/(ελ))) total uses of P_v, P_e, P_i (Wang Thm 5 with c=1; Lemma 12: one walk step uses O(d) oracle calls and poly(log N) gates for reflections). Oracle calls charged as queries; per-call implementation cost T_O^Q(N) not specified.",
+      "measurement": "Measurement of phase/amplitude-estimation registers; O(1) per run."
+     },
+     "postprocessing": "O(1) classical arithmetic to form R̂ (median of runs).",
+     "total": "Queries: O(1) in N at fixed d, λ, ε. Gates: O(1)·[T_O^Q(N) + poly(log N)], i.e. poly(log N) under Wang's premise."
+    },
+    "shared_dependencies": "Both sides use the same graph functions; the oracle implementation cost T_O(N) is counted once per query on each side and not separately in loading. No double counting of P_i: it is part of the primitive's reflection."
+   },
+   "comparisons": [
+    {
+     "claim": "Exponential (any growing) speedup in N, query model",
+     "comparator": "Peng et al. Thm 4.2 (+ conversion); Andoni et al. expander application",
+     "L_C": null,
+     "U_C": "O(d^2 ℓ^4 log ℓ/ε^2) queries = O(1) in N (upper bound on a selected procedure; S5 Thm 4.2 + own conversion)",
+     "L_Q": "≥ 1 query for every successful procedure (own derivation: zero-query output is instance-independent while admissible instances with R ratio > (1+ε)^2 exist)",
+     "U_Q": "O(min{d^1.5/(ελ), d^0.5/(ελ^1.5)}·polylog) queries (S1 Thm 5)",
+     "inequality_for_S": "S_query ≤ U_C/L_Q = O(1)",
+     "propositions_used": [
+      "Interface ceiling (Proposition 1) with trivial L_in = 1 query",
+      "Evidence-to-claim matrix: U_C with L_Q valid for all procedures"
+     ],
+     "scope": "All quantum procedures with Wang's local oracle interface; restricted family with d, λ, ε fixed.",
+     "assumptions": [
+      "c = 1, λ_P ≤ 1−λ (non-bipartite)",
+      "classical degree discovery via ≤ d calls to P_v",
+      "success 2/3"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Classical local random-walk estimation needs a number of queries independent of N at fixed d, λ, ε, while every procedure needs at least one query; hence no speedup growing with N is possible in the query model under this contract, which excludes the claimed exponential separation for all algorithms with the interface. Parameter-restricted because the O(1) holds only with d, λ, ε fixed."
+    },
+    {
+     "claim": "Exponential speedup in N, end-to-end logical work",
+     "comparator": "Same classical local estimator with oracle calls at T_O^C(N)",
+     "L_C": null,
+     "U_C": "O(T_O^C(N)) = O(polylog N) under Wang's poly(log N) oracle premise",
+     "L_Q": "≥ 1 operation (trivial); Ω(T_O^Q(N)) per query if the oracle cost is known — unspecified",
+     "U_Q": "O(1)·[T_O^Q(N)+poly(log N)] gates",
+     "inequality_for_S": "S_E2E ≤ U_C/L_Q = O(polylog N); O(1) if T_O^Q = Ω(T_O^C)",
+     "propositions_used": [
+      "Ceiling levels (polylogarithmic)"
+     ],
+     "scope": "Conditional on Wang's premise that the graph oracles run in poly(log N) time; oracle implementation not specified.",
+     "assumptions": [
+      "Oracle functions computable in poly(log N) classical time"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(polylog N)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The polylogarithmic ceiling excludes N^c and exponential speedups in N; it does not exclude a positive g relative to C_C because log C_C = O(log log N). End-to-end type cannot be certified without the oracle implementation cost."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation)",
+      "cost": "poly(log N), case (ii)",
+      "S_j": "O(1) relative to classical O(polylog N) at most polylog"
+     },
+     {
+      "name": "Loading / oracle access (P_v, P_e, P_i calls)",
+      "cost": "O(1) queries × T_O^Q(N)",
+      "S_j": "O(1) in queries"
+     },
+     {
+      "name": "Quantum processing (reflections, phase estimation)",
+      "cost": "O(1)·poly(log N) gates",
+      "S_j": "O(polylog N)/poly(log N)"
+     },
+     {
+      "name": "Extraction (amplitude-estimation measurement and repetitions)",
+      "cost": "O(log 1/δ) runs",
+      "S_j": "O(1)"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(1)",
+      "S_j": "bounded by classical cost"
+     }
+    ],
+    "dominant_component": "Oracle access (O(1) queries at T_O(N) each); compared with classical O(1) queries at T_O^C(N) — the ratio is bounded in queries because the classical comparator is itself N-independent in query count.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Classical competition (local classical random-walk estimators match the N-independence of the quantum query count)",
+     "Unfavorable scaling not assessed (ε, λ fixed)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "G. Wang, Efficient Quantum Algorithms for Analyzing Large Sparse Electrical Networks, Quantum Inf. Comput. 17(11-12):987-1026 (2017)",
+     "identifier": "arXiv:1311.1851",
+     "locator": "Abstract; Sec. 1 (oracle model P_v, P_e, P_i; classical comparison with Spielman–Teng; 'exponentially better' N-dependence; Ω(1/λ^k) remark); Sec. 3 Cor. 2 (ENA-ER linear systems, O(cd^2/(λε)) queries); Sec. 4 Lemmas 12–14, Theorem 5 (quantum walk ENA-P bound)",
+     "supports": "Quantum route U_Q, oracle model, error notion, nominal classical baseline",
+     "status": "provided and consulted (arXiv abstract page and partial ar5iv HTML render; version of render not confirmed as v10; lower-bound section not read)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. W. Harrow, A. Hassidim, S. Lloyd, Quantum algorithm for solving linear systems of equations, PRL 103:150502 (2009)",
+     "identifier": "arXiv:0811.3171",
+     "locator": null,
+     "supports": "Basis of Wang's linear-systems route",
+     "status": "provided, not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "T. Ito, S. Jeffery, Approximate Span Programs, Algorithmica 81(6):2158-2195 (2019)",
+     "identifier": "arXiv:1507.00432",
+     "locator": "Abstract",
+     "supports": "Adjacency-matrix-model quantum bound Õ(n√R/ε^{3/2}) (different contract)",
+     "status": "provided, abstract consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Andoni, R. Krauthgamer, Y. Pogrow, On Solving Linear Systems in Sublinear Time, ITCS 2019",
+     "identifier": "arXiv:1809.02995",
+     "locator": "Thm 1.1 (Laplacian, d-regular, O(dε^-2 s^3 log s), s=O(κ̄ log(κ̄ n/ε))); Sec. 1.1 effective-resistance application ((1±ε) in O(ε^-2 polylog 1/ε) independent of n on d-regular expanders); Thm 1.3 (Ω̃(k^2) probes of b lower bound — not applicable to fixed b=e_s−e_t); Thm 5.1 SDD extension (statement not verified)",
+     "supports": "Classical comparator U_C (corroborating)",
+     "status": "identified by search, consulted (abstract and partial ar5iv render)"
+    },
+    {
+     "id": "S5",
+     "reference": "P. Peng, D. Lopatta, Y. Yoshida, G. Goranci, Local Algorithms for Estimating Effective Resistance, KDD 2021",
+     "identifier": "arXiv:2106.03476",
+     "locator": "Sec. 1 (adjacency-list model: degree, neighbor, uniform-vertex queries); Thm 4.2 (EstEff-TranProb, additive ε, O(ℓ^4 log ℓ/ε^2), success ≥ 9/10)",
+     "supports": "Classical comparator U_C (main)",
+     "status": "identified by search, consulted (ar5iv render)"
+    },
+    {
+     "id": "S6",
+     "reference": "Y. Yang, R.-H. Li, M. Liao, G. Wang, Improved Algorithms for Effective Resistance Computation on Graphs (2025 preprint)",
+     "identifier": "arXiv:2507.04674",
+     "locator": "Abstract",
+     "supports": "Classical local Õ(√d/ε) upper bound and Ω(1/ε) local lower bound on expanders (error notion not verified)",
+     "status": "identified by search, abstract consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "L. Li, S. Sachdeva, A New Approach to Estimating Effective Resistances and Counting Spanning Trees in Expander Graphs, SODA 2023",
+     "identifier": "arXiv:2211.01468",
+     "locator": null,
+     "supports": "Reported (1+ε) O(poly(log n)/ε) expander estimate (attribution seen only in search snippets)",
+     "status": "seen via search only, not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "D. A. Spielman, S.-H. Teng, nearly-linear-time Laplacian solvers",
+     "identifier": null,
+     "locator": null,
+     "supports": "Wang's nominal classical baseline",
+     "status": "cited in S1, not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "Quantum Algorithm Zoo, entry 'Electrical Resistance'",
+     "identifier": "https://quantumalgorithmzoo.org",
+     "locator": "Entry text as provided in input",
+     "supports": "Nominal claim",
+     "status": "provided in input, not fetched"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum route theorem for ENA-ER via quantum walk (final version numbering) and Wang's lower bound on 1/λ dependence",
+     "reason": "Rendered version of S1 truncated before Sec. 5 and possibly not v10",
+     "evidence_needed": "Read v10 / QIC version, Sections 4.3 and 5"
+    },
+    {
+     "field": "Oracle implementation cost T_O(N) on both sides",
+     "reason": "Wang only assumes poly(log N) time procedures",
+     "evidence_needed": "Concrete graph family with classical and reversible implementations of P_v, P_e"
+    },
+    {
+     "field": "Classical bound for weighted graphs (c > 1) and bipartite graphs",
+     "reason": "Verified classical statements cover unweighted graphs with absolute walk gap (S5) or d-regular graphs (S4 Thm 1.1); S4 Thm 5.1 not read",
+     "evidence_needed": "Exact statement of S4 Thm 5.1 or a weighted/lazy-walk version of S5 Thm 4.2"
+    },
+    {
+     "field": "Lower bounds on classical and quantum cost in ε, λ, d",
+     "reason": "Needed to decide any polynomial advantage when parameters vary with N",
+     "evidence_needed": "Classical local lower bounds matching Õ(1/ε^2) or λ-dependence; S6 error notion and theorem"
+    },
+    {
+     "field": "Exact query count of Peng et al. algorithm in Wang's oracle model (no uniform vertex sampling)",
+     "reason": "S5 model includes uniform vertex sampling and degree queries",
+     "evidence_needed": "Confirm EstEff-TranProb uses only walks from s and t (degree recoverable via ≤ d P_v calls)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z56-1",
+   "field": "Route",
+   "change": "Wang's linear-systems-based (HHL-type) algorithm, Corollary 2: O(c d^2/(λε)·polylog) uses of P_v, P_e (no P_i); this route is the one Wang's paper presents first",
+   "expected_effect": "Also O(1) queries in N at fixed parameters; the same O(1) query-model ceiling is expected because the ceiling relies on L_Q ≥ 1 for every procedure."
+  },
+  {
+   "based_on": "Z56-1",
+   "field": "Instances",
+   "change": "Weighted graphs with resistance ratio c > 1 (Wang's full family), and bipartite graphs",
+   "expected_effect": "Classical cost via the SDD extension of Andoni et al. (Thm 5.1) or a lazy weighted random walk, likely poly(c, d, 1/λ, 1/ε)·polylog n; the bounded ceiling is expected to persist with c fixed, pending a verified classical statement."
+  },
+  {
+   "based_on": "Z56-1",
+   "field": "Accuracy",
+   "change": "ε decreasing with N (e.g., ε = 1/polylog N or 1/N^a)",
+   "expected_effect": "Quantum Õ(1/ε) against classical Õ(1/ε^2) (Andoni et al.; Peng et al.) or Õ(√d/ε) (Yang et al., with an Ω(1/ε) classical local lower bound): at most a polynomial gap in 1/ε, likely bounded against Yang et al.; needs verified error notions and lower bounds."
+  },
+  {
+   "based_on": "Z56-1",
+   "field": "Instances",
+   "change": "Spectral gap λ shrinking with N (non-expanders, e.g., λ = 1/poly(N))",
+   "expected_effect": "Both sides become polynomial in N; quantum λ^-1 to λ^-1.5 against classical ~λ^-4·polylog suggests at most a polynomial advantage, and Wang's poly(1/λ) quantum lower bound limits it; classical lower bounds are needed to decide."
+  },
+  {
+   "based_on": "Z56-1",
+   "field": "Comparator",
+   "change": "Yang et al. 2025 Õ(√d/ε) local algorithm, or Li–Sachdeva O(poly(log n)/ε), as the classical comparator",
+   "expected_effect": "Improves the classical dependence on ε and d, which narrows any residual parameter-dependent gap."
+  },
+  {
+   "based_on": "Z56-1",
+   "field": "Input",
+   "change": "Adjacency-matrix query model on general (dense) n-vertex graphs, as in Ito–Jeffery (Õ(n√R/ε^{3/2}) quantum queries)",
+   "expected_effect": "A different contract: classical query lower bounds in the adjacency-matrix model (likely Ω(n^2)-type for general graphs) could support a polynomial query-model separation; it needs its own assessment."
+  },
+  {
+   "based_on": "Z56-1",
+   "field": "Input",
+   "change": "Graph supplied as explicit adjacency lists in classical memory (instead of poly(log N)-time oracles)",
+   "expected_effect": "Classical local reads stay O(1) per step; the quantum side needs a QRAM or active lookup costing up to O(N) per call; no advantage expected, and possibly a ratio that goes to zero."
+  },
+  {
+   "based_on": "Z56-1",
+   "field": "Output",
+   "change": "Full vector of node potentials or edge currents instead of a single scalar",
+   "expected_effect": "An output lower bound of Ω(N) for every procedure, against classical nearly-linear Spielman–Teng solvers: polylogarithmic or bounded ceiling."
+  }
+ ]
+}

@@ -1,0 +1,397 @@
+{
+ "written_assessment": "Record Z63-1: Freedman–Kitaev–Wang quantum simulation for the additive approximation of the Jones polynomial of a plat-closed braid at t = e^{2πi/5}. The problem is BQP-complete by Freedman–Larsen–Wang universality, and the explicit gate-level route used here is Aharonov–Jones–Landau. LLM assessment, pending human review.\n\nVerdict: Advantage under a named hypothesis, of kind (a), a standard complexity hypothesis. The hypothesis-qualified type is Superpolynomial. The task: given an n-strand braid word with m crossings, stored explicitly in classical memory, output a classical estimate of the Jones polynomial of its plat closure at e^{2πi/5}. The estimate must have additive error ε times the exponential normalization φ^{n/2−O(1)} (with ε^{-1} = O(poly(n))) and constant failure probability. The comparator is the class of all admissible classical algorithms, and the resource is end-to-end logical work on the reference machine.\n\nFreedman, Kitaev and Wang show that this kind of TQFT evaluation can be simulated efficiently on a quantum computer, which places it in BQP [S2, abstract]. Freedman, Larsen and Wang show that braiding in the SU(2) Chern–Simons functor at the fifth root of unity is universal for quantum computation [S1, abstract]. Aharonov and Arad restate and extend this hardness to every root of unity covered by the AJL algorithm [S4, abstract]. Together these make the additive-approximation problem BQP-complete. A polynomial-time bounded-error classical algorithm for it would therefore put PromiseBQP inside PromiseBPP. Through Shor's algorithm and these published reductions, it would also make integer factoring classically polynomial. The premise is that PromiseBQP is not contained in PromiseBPP. It is a standard complexity hypothesis, and no unconditional classical lower bound beyond the trivial input-reading cost is known. The favorable comparison therefore holds only in the limsup sense: under the premise, every classical algorithm is superpolynomial on infinitely many input sizes. Both certified type fields stay Not determined.\n\nHow access, output and accuracy enter the costs. The input is an explicit classical braid word of about m⌈log2 n⌉ bits. There is no oracle, so a query model does not apply, and both sides pay the same input-reading cost. On the quantum side, the controller translates each braid generator into a constant number of local controlled unitaries; for k = 5 the Fibonacci path-model encoding makes these unitaries act on O(1) qubits. This is case (ii) instance-dependent compilation of size O(m·polylog(m/ε)); synthesizing the finitely many fixed gate types is a case (i) up-front cost. Each run is a Hadamard test: O(n) gates prepare the path state |0101…⟩, about m controlled generators follow, and one qubit is measured. The real and imaginary parts at additive accuracy ε need R = O(ε^{-2} log(1/δ)) runs, followed by O(R + m) classical post-processing (averaging, writhe and normalization).\n\nAJL state only that the running time is polynomial in m, n and k [S3, abstract; S8]. The refined bound used here, U_Q = O((n + m)·polylog(m/ε)·ε^{-2}·log(1/δ)) gates, is my own derivation from the circuit structure in S3, S6 and S8. Laakkonen et al. report the same structure as time (c + n)·N_shots [S6, Table 1], and it is polynomial for ε^{-1} = poly(n). The required output is a single complex number at additive error relative to φ^{n/2}. This is much weaker than a relative (multiplicative) approximation: any value-dependent approximation at these roots of unity is #P-hard [S7], and so is an additive approximation without the exponential scale factor [S6, Sec. II.1, citing Kuperberg]. The quantum advantage therefore exists only for this specific additive-accuracy contract.\n\nThe best documented classical methods compute the value exactly, which also satisfies the additive contract. They are:\n- planar-separator state-sum algorithms in 2^{O(√m)}, attributed to Sekine–Imai–Imai (seen only through secondary citation);\n- fixed-parameter algorithms in 2^{O(tw)}·poly(m) in the diagram's treewidth (Makowsky; Burton for HOMFLY-PT; not consulted directly);\n- path-model state-vector simulation in O(m·φ^{n}) [S6, Table 1].\n\nTensor-network contractions benchmarked in S6 are heuristics without a worst-case guarantee at the contract's accuracy. These are all classical upper bounds. No published lower bound on their cost exists, so no best-known certificate (L_bk/U_Q) can be issued, and the procedure-relative comparison is Indeterminate. The exact algorithms do give an admissible ceiling: S_E2E ≤ U_C/L_Q ≤ 2^{O(√m)}·poly(m), which is subexponential in the input length. This does not cap the hypothesis-qualified Superpolynomial type. It does mean that any separation is at most subexponential in m.\n\nThe dominant quantum cost is the primitive (the m controlled generators) repeated O(ε^{-2}) times for readout. It is polynomial and not a limiting mechanism. It could be reduced to O(ε^{-1}) repetitions by coherent amplitude estimation, because the circuit and its inverse are known. The limiting-mechanism label is None.\n\nComparison with the nominal claim. The Zoo label \"Superpolynomial\" survives only as a type qualified by the complexity hypothesis. It is not certified in a query model (there is no oracle) and not certified end to end (there is no classical lower bound). The discrepancy comes from the classical baseline.\n\nSeveral data would sharpen the result:\n- an unconditional or fine-grained lower bound for classical additive approximation;\n- a published worst-case lower bound on the best exact classical algorithms (to obtain L_bk);\n- an explicit gate count for the AJL route at k = 5 with synthesis error included.\n\nThe defining algorithm paper [S2] states a general TQFT simulation result. The explicit Jones-polynomial formulation and the error normalization used here come from AJL and the later restatement in S6. The full AJL theorem text (its Theorem 3.2 normalization d^{3n/2}/N) could not be read in this run.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z63-1",
+    "Algorithm": "Freedman–Kitaev–Wang quantum simulation of the SU(2) Chern–Simons/Jones TQFT for additively approximating the Jones polynomial of a plat-closed braid at e^{2πi/5} (BQP-complete with Freedman–Larsen–Wang universality); explicit gate-level route: Aharonov–Jones–Landau Hadamard-test algorithm specialised to k = 5",
+    "Family": "Knot Invariants (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an n-strand braid word b with m crossings, output an additive approximation of the Jones polynomial V(b^{plat})(e^{2πi/5}) of its plat closure.",
+    "Input access": "Explicit classical braid word (≈ m⌈log2 n⌉ bits) in word-RAM memory for both procedures; the quantum controller compiles it into a circuit. No oracle.",
+    "Output and accuracy": "Classical complex estimate with additive error ε·φ^{n/2−O(1)} (normalisation of the BQP-complete formulation; S6 Sec. II.1 gives ε·φ^{n/2−3/2} with n−1 strands), ε^{-1} = O(poly(n)), success probability ≥ 1−δ, δ a constant.",
+    "Quantum primitive / cost": "Hadamard test on the path-model (Fibonacci) representation: O(n) preparation gates, m controlled local generator unitaries (O(polylog(m/ε)) gates each after synthesis), one-qubit measurement; R = O(ε^{-2} log(1/δ)) runs; total U_Q = O((n+m)·polylog(m/ε)·ε^{-2}·log(1/δ)) gates (own derivation from S3/S6/S8; source: poly(n,m,k)).",
+    "Classical comparator / cost": "All admissible classical algorithms (claim scope). Best documented: exact evaluation in 2^{O(√m)}·poly(m) by planar-separator state sum (Sekine–Imai–Imai, cited only), 2^{O(tw)}·poly(m) by treewidth DP (Makowsky; cited only), O(m·φ^{n}) by path-model state vector (S6 Table 1). These are upper bounds; no superpolynomial classical lower bound is known.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Task-wide claim against all classical algorithms, end-to-end logical work on the reference machine, explicit classical braid input, k = 5, plat closure, additive error ε·φ^{n/2−O(1)} with ε^{-1} = poly(n), constant failure probability. The superpolynomial type is a limsup statement conditional on premise (a), PromiseBQP ⊄ PromiseBPP, transferred by the published BQP-hardness reductions (S1, S4). Against the best-known exact classical algorithms the comparison is upper-vs-upper and gives no procedure-relative certificate.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's 'Superpolynomial' label survives only as a hypothesis-qualified type: it depends on PromiseBQP ⊄ PromiseBPP. There is no oracle model in which it is certified, and no end-to-end certificate exists because no classical lower bound is known. The best documented classical algorithms are subexponential, 2^{O(√m)}, in the number of crossings, so any separation is at most subexponential in m.",
+    "Scientific cautions": "(1) The accuracy is additive relative to an exponentially large scale φ^{n/2}. Value-dependent (multiplicative) approximation is #P-hard (S7), so the advantage is specific to this weak accuracy notion. (2) For bounded strand number n or bounded diagram treewidth, classical exact algorithms are polynomial, so a separation needs both to grow. Hard instances come from the BQP-hardness encodings. (3) The defining paper S2 states a general TQFT-simulation result. The explicit Jones-polynomial formulation and its normalisation are taken from AJL (S3) and S6; the full AJL theorem text (Theorem 3.2, d^{3n/2}/N normalisation) could not be read in this run. (4) The Hadamard-test readout costs ε^{-2} repetitions; coherent amplitude estimation could reduce this to ε^{-1}. (5) Sekine–Imai–Imai and Makowsky bounds were seen only through secondary citations. (6) The reduction from factoring is the published chain Shor + FLW/Aharonov–Arad BQP-hardness. No new reduction is constructed here.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "S_E2E ≤ U_C/L_Q ≤ 2^{O(√m)}·poly(m), using the cited exact planar-separator algorithm and L_Q = Ω(1). No polynomial or bounded ceiling exists. Under the hypothesis, the separation is superpolynomial in the limsup sense and at most subexponential in m.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (classical word operations plus logical gates and measurements) on the reference machine; explicit classical input; no query model applies.",
+    "Type evidence": "Hypothesis-qualified: U_Q = poly(n,m)·ε^{-2}, versus the premise that no polynomial classical algorithm exists (PromiseBQP ⊄ PromiseBPP) via BQP-hardness (S1, S4). Under the premise C_C is superpolynomial on infinitely many sizes, so g = 1 holds only in the limsup sense. Not certified: no classical lower bound and no L_bk.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "No audit restriction beyond the source: k = 5, plat closure, additive error ε·φ^{n/2−O(1)} with ε^{-1} = poly(n) and explicit classical braid input are those of the nominal BQP-complete formulation."
+   },
+   "taxonomy": {
+    "task_family": "Topological and link-invariant estimation",
+    "subfamily": "Additive approximation of the Jones polynomial (plat closure, fifth root of unity); BQP-complete amplitude/trace estimation"
+   },
+   "nominal_claim": {
+    "statement": "As shown by Freedman et al., finding a certain additive approximation to the Jones polynomial of the plat closure of a braid at e^{i2π/5} is a BQP-complete problem (reformulated and extended to e^{i2π/k} by Aharonov et al.).",
+    "source": "Quantum Algorithm Zoo, entry 'Knot Invariants', citing [42] Freedman–Larsen–Wang, [41] Freedman–Kitaev–Wang, [4] Aharonov–Jones–Landau, [2] Aharonov–Arad",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Additive approximation of V(b^{plat})(e^{2πi/5}) for a braid b ∈ B_n with m crossings",
+    "claim_under_test": "A polynomial-time quantum algorithm exists, while no polynomial-time classical algorithm is expected (superpolynomial separation), in end-to-end logical work.",
+    "input": {
+     "classical": "Braid word (sequence of m generators σ_i^{±1}, i < n) stored explicitly in memory; ≈ m⌈log2 n⌉ bits.",
+     "quantum": "Same explicit braid word, read by the classical controller and compiled into gates; no coherent oracle or QRAM."
+    },
+    "output": "Classical complex number (or its real and imaginary parts) estimating V(b^{plat})(e^{2πi/5}).",
+    "accuracy": "Additive error ≤ ε·φ^{n/2−O(1)} (S6 Sec. II.1: ε·φ^{n/2−3/2}, n−1 strands), ε^{-1} = O(poly(n)).",
+    "reliability": "Success probability ≥ 1−δ, δ constant (e.g. 1/4); amplifiable at O(log(1/δ)) cost.",
+    "instances": {
+     "N": "Input description size, governed by m (crossings) and n (strands): N ≈ m log n bits.",
+     "family": "All braid words; worst-case instances include those produced by BQP-hardness encodings of quantum circuits (n = Θ(qubits), m = poly(circuit size)).",
+     "parameters_and_scaling": "k = 5 fixed; n and m grow (n ≤ m+1 for connected nontrivial cases is not assumed); ε^{-1} ≤ poly(n); δ fixed; output length O(1) words; M = 1. Treewidth tw ≤ O(√m) is unconstrained otherwise."
+    },
+    "workload": "One braid, M = 1; R = O(ε^{-2} log(1/δ)) Hadamard-test shots on the quantum side.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine",
+     "statistic": "Worst case over instances, bounded-error"
+    },
+    "comparator": "All admissible classical algorithms (task-wide); best documented: exact evaluation algorithms (2^{O(√m)} planar separator, 2^{O(tw)} treewidth DP, φ^{n}·m path-model state vector)",
+    "route": "Aharonov–Jones–Landau Hadamard test on the path-model representation at k = 5 (implements the Freedman–Kitaev–Wang simulation)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None beyond reading the braid word (included in run); not applicable",
+     "number_of_runs": "1 (deterministic exact algorithm)",
+     "cost_per_run": "U_C = poly(m)·min{2^{O(√m)} [S11 via S9, cited only], 2^{O(tw)} [S10, cited only], O(φ^{n})·poly(n) [S6 Table 1]}; arithmetic in Z[e^{2πi/5}] with O(m)-bit coefficients adds poly(m) overhead (own remark). Upper bounds for selected implementations.",
+     "postprocessing": "O(1)",
+     "total": "U_C = 2^{O(min(√m, tw, n))}·poly(m) (upper bound). L_C: no nontrivial unconditional bound; Ω(1) trivially. Under premise (a), no polynomial upper bound exists for all sizes."
+    },
+    "quantum": {
+     "construction": "Case (ii): compile m braid generators into controlled local unitaries, O(m·polylog(m/ε)) operations, nearly linear and absorbed. Case (i): synthesis of the O(1) distinct fixed gate types at k = 5 is an instance-independent up-front cost.",
+     "number_of_runs": "R = O(ε^{-2} log(1/δ)), Hadamard tests for the real and imaginary parts (S6 Sec. IV: shots N = ε_shot^{-2})",
+     "cost_per_run": {
+      "preparation": "O(n) gates to prepare the path-model state |0101…⟩ plus a Hadamard on the control qubit",
+      "primitive": "m controlled generator unitaries, poly(n,k) gates each in AJL's generic statement (S8); O(1) local gates each at k = 5 in the Fibonacci encoding (S6 Sec. II.3: 3 two-qubit gates per generator with cfev, 8 for controlled-U), times polylog(m/ε) synthesis overhead; total O(m·polylog(m/ε))",
+      "measurement": "One control-qubit measurement, O(1)",
+      "oracle_charging": "No oracle: all input-dependent operations are charged at their gate implementation."
+     },
+     "postprocessing": "O(R) averaging plus O(m) classical computation of writhe and normalisation factor φ^{n/2−O(1)}",
+     "total": "U_Q = O((n+m)·polylog(m/ε)·ε^{-2}·log(1/δ)) logical operations (own derivation from S3, S6 and S8; source statement poly(n,m,k) for ε^{-1} = poly). L_Q not established beyond Ω(1) (an Ω(m) input-reading bound would need a common-witness sensitivity argument, not supplied).",
+     "shared_dependencies": "Reading the braid word is common to both sides and charged once in each account; on the quantum side, compilation is charged once (construction) and not again per run beyond issuing the gates."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup over all classical algorithms",
+     "comparator": "All admissible classical algorithms",
+     "L_C": null,
+     "U_C": "2^{O(√m)}·poly(m) (cited exact algorithm)",
+     "L_Q": "Ω(1)",
+     "U_Q": "O((n+m)·polylog(m/ε)·ε^{-2}·log(1/δ))",
+     "inequality_for_S": "No certified lower ratio. Under premise (a): S_E2E = N^{ω(1)} on infinitely many sizes for every classical algorithm. Ceiling S_E2E ≤ 2^{O(√m)}·poly(m).",
+     "propositions_used": "Verdict rule for a named hypothesis (complexity premise transferred by published reductions S1, S4); Prop. 1 is not used because no interface lower bound limits the quantum route",
+     "scope": "Task-wide, worst case, explicit input, k = 5, plat closure, additive error ε·φ^{n/2−O(1)}",
+     "assumptions": "Premise (a): PromiseBQP ⊄ PromiseBPP. Equivalently, the BQP-complete additive Jones approximation has no polynomial-time bounded-error classical algorithm; implied, for example, by classical hardness of factoring via Shor plus the BQP-hardness reductions.",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "2^{O(√m)}·poly(m)",
+     "type": "Superpolynomial (hypothesis-qualified, limsup)",
+     "g": "1 in the limsup sense under the premise; not certified",
+     "k": null,
+     "justification": "FKW place the problem in BQP and AJL give an explicit poly(n,m,k)-gate route. FLW and Aharonov–Arad show BQP-hardness, so a polynomial classical algorithm would collapse PromiseBQP into PromiseBPP. Without an unconditional classical lower bound, the separation rests on that standard complexity hypothesis."
+    },
+    {
+     "claim": "Advantage over best-known classical methods",
+     "comparator": "Best documented exact algorithms (Sekine–Imai–Imai 2^{O(√m)}, Makowsky treewidth DP, path-model state vector)",
+     "L_C": null,
+     "U_C": "2^{O(√m)}·poly(m); 2^{O(tw)}·poly(m); O(m φ^{n})",
+     "L_Q": null,
+     "U_Q": "poly(n,m)·ε^{-2}",
+     "inequality_for_S": "None certified: L_bk is missing",
+     "propositions_used": "Best-known evidence-to-claim rule (requires L_bk)",
+     "scope": "Procedure-relative",
+     "assumptions": "Cited upper bounds only",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Only upper bounds are published for the best-known classical algorithms. A worst-case lower bound on their cost (e.g. tightness of 2^{Θ(√m)} on hard braid families) would be needed for a procedure-relative certificate."
+    },
+    {
+     "claim": "Query-model separation",
+     "comparator": "Not applicable",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable",
+     "propositions_used": "None",
+     "scope": "No oracle exists in the contract",
+     "assumptions": "Explicit input",
+     "verdict": "Not applicable (resource absent)",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The input is an explicit braid word, so no designated oracle or query model applies, and the query-model type stays Not determined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit compilation from braid word)",
+      "cost": "O(m·polylog(m/ε))",
+      "S_j": "Not determined (classical cost not bounded below)"
+     },
+     {
+      "name": "Preparation over all runs",
+      "cost": "O(n·ε^{-2} log(1/δ))",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Primitive over all runs",
+      "cost": "O(m·polylog(m/ε)·ε^{-2} log(1/δ))",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Measurement over all runs",
+      "cost": "O(ε^{-2} log(1/δ))",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(ε^{-2} log(1/δ) + m)",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "Primitive repeated over R = O(ε^{-2}) readout shots: O(m·polylog(m/ε)·ε^{-2}), compared with classical 2^{O(√m)}·poly(m) (upper bound) or superpolynomial under premise (a).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting. Readout repetitions ε^{-2} are a route-specific interface cost that stays polynomial; unfavorable scaling would arise only if ε decreased exponentially with n (outside the contract)."
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "M. Freedman, M. Larsen, Z. Wang, A modular functor which is universal for quantum computation, Comm. Math. Phys. 227:605–622 (2002)",
+     "identifier": "arXiv:quant-ph/0001108",
+     "locator": "Abstract (consulted)",
+     "result": "Braiding in the Witten–Chern–Simons functor at a fifth root of unity is universal for quantum computation (BQP-hardness ingredient)",
+     "status": "provided and consulted (abstract)"
+    },
+    {
+     "id": "S2",
+     "reference": "M. Freedman, A. Kitaev, Z. Wang, Simulation of topological field theories by quantum computers, Comm. Math. Phys. 227:587–603 (2002)",
+     "identifier": "doi:10.1007/s002200200635; arXiv:quant-ph/0001071",
+     "locator": "Abstract (consulted)",
+     "result": "TQFTs are efficiently simulated on a quantum computer (containment in BQP; defining algorithm)",
+     "status": "provided and consulted (abstract)"
+    },
+    {
+     "id": "S3",
+     "reference": "D. Aharonov, V. Jones, Z. Landau, A polynomial quantum algorithm for approximating the Jones polynomial, STOC 2006",
+     "identifier": "arXiv:quant-ph/0511096",
+     "locator": "Abstract (consulted); Theorems 1.1/3.2 not readable in this run",
+     "result": "Explicit quantum algorithm, running time polynomial in m, n, k, for any primitive root e^{2πi/k}",
+     "status": "provided and consulted (abstract only; PDF not machine-readable here)"
+    },
+    {
+     "id": "S4",
+     "reference": "D. Aharonov, I. Arad, The BQP-hardness of approximating the Jones polynomial, New J. Phys. 13:035019 (2011)",
+     "identifier": "arXiv:quant-ph/0605181",
+     "locator": "Abstract (consulted)",
+     "result": "BQP-hardness of the additive approximation at k = 5 and k > 6 (FLW) extended to all k covered by AJL; BQP-completeness",
+     "status": "provided and consulted (abstract)"
+    },
+    {
+     "id": "S5",
+     "reference": "P. W. Shor, S. P. Jordan, Estimating Jones polynomials is a complete problem for one clean qubit, QIC 8:681–714 (2008)",
+     "identifier": "arXiv:0707.2831",
+     "locator": "Abstract (consulted)",
+     "result": "Trace-closure version at the fifth root of unity is DQC1-complete; plat-closure version is BQP-complete",
+     "status": "provided and consulted (abstract)"
+    },
+    {
+     "id": "S6",
+     "reference": "T. Laakkonen et al., End-to-end quantum algorithms for the Jones polynomial (2025)",
+     "identifier": "arXiv:2503.05625",
+     "locator": "Sec. I, II.1 (APPROX-JONES-PLAT, error ε·φ^{n/2−3/2}), II.2, II.3, IV, Table 1",
+     "result": "Normalisation of the BQP-complete formulation; necessity of the scale factor; shot count ε^{-2}; gate counts per generator; classical method scalings (state vector cφ^n, tensor networks)",
+     "status": "not in Zoo list; consulted (HTML, partial)"
+    },
+    {
+     "id": "S7",
+     "reference": "G. Kuperberg, How hard is it to approximate the Jones polynomial?, Theory of Computing 11 (2015)",
+     "identifier": "arXiv:0908.0512",
+     "locator": "Abstract (consulted)",
+     "result": "Any value-dependent approximation at non-lattice roots of unity is #P-hard",
+     "status": "not in Zoo list; consulted (abstract)"
+    },
+    {
+     "id": "S8",
+     "reference": "Wikipedia, Aharonov–Jones–Landau algorithm",
+     "identifier": "https://en.wikipedia.org/wiki/Aharonov%E2%80%93Jones%E2%80%93Landau_algorithm",
+     "locator": "Sections Statement, Algorithm, Complexity",
+     "result": "Secondary description: poly(n,k) gates per generator, poly(m,n,k) total, Hoeffding-based repetition",
+     "status": "secondary source, consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "B. A. Burton, The HOMFLY-PT polynomial is fixed-parameter tractable (2018)",
+     "identifier": "arXiv:1712.05776",
+     "locator": "Seen in search results only",
+     "result": "FPT in treewidth for HOMFLY-PT; cites Makowsky for Jones and Sekine–Imai–Imai 2^{O(√c)}",
+     "status": "seen in search results, not consulted"
+    },
+    {
+     "id": "S10",
+     "reference": "J. A. Makowsky, Coloured Tutte polynomials and Kauffman brackets for graphs of bounded tree width",
+     "identifier": null,
+     "locator": "Cited via S9 search snippets",
+     "result": "Polynomial-time Jones evaluation for bounded treewidth diagrams",
+     "status": "cited only, not consulted"
+    },
+    {
+     "id": "S11",
+     "reference": "K. Sekine, H. Imai, S. Imai, computation of the Jones polynomial in 2^{O(√c)} time",
+     "identifier": null,
+     "locator": "Cited via S9 search snippets",
+     "result": "Exact evaluation in 2^{O(√c(L))} for c crossings",
+     "status": "cited only, not consulted"
+    },
+    {
+     "id": "S12",
+     "reference": "P. Wocjan, J. Yard, The Jones polynomial: quantum algorithms and applications in quantum complexity theory, QIC 8:147–180 (2008)",
+     "identifier": "arXiv:quant-ph/0603069",
+     "locator": null,
+     "result": "HOMFLY generalisation (other contract)",
+     "status": "provided, not consulted"
+    },
+    {
+     "id": "S13",
+     "reference": "D. Aharonov, I. Arad, E. Eban, Z. Landau, Polynomial quantum algorithms for additive approximations of the Potts model and other points of the Tutte plane",
+     "identifier": "arXiv:quant-ph/0702008",
+     "locator": null,
+     "result": "Tutte polynomial additive approximation (other contract)",
+     "status": "provided, not consulted"
+    },
+    {
+     "id": "S14",
+     "reference": "H. Krovi, A. Russell, Quantum Fourier transforms and the complexity of link invariants for quantum doubles of finite groups, CMP 334:743–777 (2015)",
+     "identifier": "arXiv:1210.1550",
+     "locator": null,
+     "result": "Other contract",
+     "status": "provided, not consulted"
+    },
+    {
+     "id": "S15",
+     "reference": "C. Cade, P. M. Crichigno, Complexity of supersymmetric systems and the cohomology problem, Quantum 8:1325 (2024)",
+     "identifier": "arXiv:2107.00011",
+     "locator": null,
+     "result": "Betti numbers (other contract)",
+     "status": "provided, not consulted"
+    },
+    {
+     "id": "S16",
+     "reference": "A. Schmidhuber et al., A quantum algorithm for Khovanov homology (2025)",
+     "identifier": "arXiv:2501.12378",
+     "locator": null,
+     "result": "Khovanov homology (other contract)",
+     "status": "provided, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C (unconditional classical lower bound)",
+     "reason": "No superpolynomial unconditional lower bound is known for classical additive approximation",
+     "evidence_needed": "Unconditional or fine-grained (e.g. ETH-based) classical lower bound for APPROX-JONES-PLAT at k = 5"
+    },
+    {
+     "field": "L_bk",
+     "reason": "Only upper bounds published for the best exact classical algorithms",
+     "evidence_needed": "Worst-case lower bound (tightness) on the runtime of the 2^{O(√m)} / treewidth algorithms on hard braid families"
+    },
+    {
+     "field": "Exact AJL plat-closure normalisation and constants",
+     "reason": "The AJL PDF text could not be read in this run; normalisation taken from the S6 restatement",
+     "evidence_needed": "AJL Theorem 3.2 statement (normalisation d^{3n/2}/N) and explicit gate counts at k = 5 including synthesis error"
+    },
+    {
+     "field": "Classical cost of the cited exact algorithms",
+     "reason": "Sekine–Imai–Imai and Makowsky were not consulted directly",
+     "evidence_needed": "Primary statements with bit-complexity of cyclotomic arithmetic"
+    },
+    {
+     "field": "Quantum lower bound L_Q",
+     "reason": "No input-reading or sensitivity bound supplied",
+     "evidence_needed": "Common-witness sensitivity argument giving Ω(m) for the additive-approximation relation"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z63-1",
+   "field": "Accuracy",
+   "change": "Multiplicative (value-dependent) approximation, or additive error without the φ^{n/2} scale factor",
+   "expected_effect": "The task becomes #P-hard (Kuperberg S7). The AJL route no longer meets the accuracy, so the expected quantum cost is superpolynomial and no advantage is expected."
+  },
+  {
+   "based_on": "Z63-1",
+   "field": "Accuracy",
+   "change": "ε decreasing exponentially in n (for example ε = φ^{-n/2})",
+   "expected_effect": "Quantum repetitions ε^{-2} (or ε^{-1} with amplitude estimation) become exponential. This is unfavorable scaling that can erase the separation against the 2^{O(√m)} or φ^{n} classical bounds."
+  },
+  {
+   "based_on": "Z63-1",
+   "field": "Instances",
+   "change": "Number of strands n fixed, or diagram treewidth bounded",
+   "expected_effect": "Classical exact evaluation becomes polynomial (φ^{n}·m or 2^{O(tw)} poly(m)). The speedup becomes at most polynomial or bounded and is no longer superpolynomial under the hypothesis."
+  },
+  {
+   "based_on": "Z63-1",
+   "field": "Instances",
+   "change": "Trace (Markov) closure instead of plat closure (Shor–Jordan, S5)",
+   "expected_effect": "The task is DQC1-complete instead of BQP-complete. The named premise changes to the classical hardness of DQC1 (e.g. DQC1 ⊄ BPP)."
+  },
+  {
+   "based_on": "Z63-1",
+   "field": "Comparator",
+   "change": "Tensor-network heuristics (bracket-polynomial TN, MPO contraction) benchmarked in Laakkonen et al. (S6)",
+   "expected_effect": "These methods have empirical or heuristic costs without worst-case guarantees at the contract accuracy. They may narrow the speedup on practical instances, but cannot provide a certified comparator."
+  },
+  {
+   "based_on": "Z63-1",
+   "field": "Resource",
+   "change": "Physical time on noisy hardware with error mitigation (Quantinuum H2 demonstration, S6)",
+   "expected_effect": "Requires operation durations, noise and mitigation overheads. A finite-size crossover would need quantitative constants."
+  },
+  {
+   "based_on": "Z63-1",
+   "field": "Route",
+   "change": "Replace Hadamard-test sampling with coherent amplitude estimation",
+   "expected_effect": "Quantum repetitions drop from O(ε^{-2}) to O(ε^{-1}). The hypothesis-qualified verdict is unchanged; polynomial factors improve."
+  },
+  {
+   "based_on": "Z63-1",
+   "field": "Instances",
+   "change": "Other Zoo-entry contracts: HOMFLY (Wocjan–Yard), Tutte/Potts additive approximation (AAEL), quantum-double link invariants (Krovi–Russell), Betti numbers (Cade–Crichigno), Khovanov homology (Schmidhuber et al.)",
+   "expected_effect": "These are separate tasks with different hardness status (some are not known to be BQP-hard), so a different premise or an Indeterminate verdict is expected."
+  }
+ ]
+}

@@ -1,0 +1,327 @@
+{
+ "written_assessment": "V26-1: Quantum adiabatic algorithm of Farhi, Goldstone, Gutmann and Sipser (arXiv:quant-ph/0001106), source contract. LLM assessment, pending human review.\n\nVerdict: Indeterminate. The task is to find the satisfying assignment of an explicitly given 3-SAT instance on n bits with M clauses, under the source's promise that the assignment is unique. The output is the n-bit assignment, which can be checked classically, with a constant success probability. The comparator is the best documented classical method: PPSZ in its current analyses, O(1.306973^n) for Unique-3-SAT [S5] and O(1.30704^n) for Unique-3-SAT or O(1.308^n) for general 3-SAT [S4]. The resource is end-to-end logical work on the reference machine. The source sets the problem up in Sections 2.2 and 2.5. It builds H_P from clause energies (Eqs. 2.11–2.16) and H_B from clause-weighted single-bit σ_x terms (Eqs. 2.17–2.22), and it interpolates linearly between them (Eq. 2.23). Success requires T ≫ ℰ/g_min² (Eq. 2.8). Here ℰ is bounded by the norm of H_P − H_B, which is polynomial in n, but g_min is unknown. The authors write that they are \"unable to estimate the required running time T in general\" (Section 1). They do not claim any advantage over classical computation. They say only that their polynomial-time examples \"may provide a small bit of evidence\" that the algorithm could run quickly on harder instances (Section 6). No nominal claim was supplied in the input. The source states no speedup, so the Indeterminate verdict does not contradict any stated claim.\n\nCost accounts. The classical side has the instance stored explicitly. PPSZ is a randomized algorithm with one-sided error whose candidate solutions can be checked; its published bounds already include repetition. These are upper bounds for a selected implementation. No unconditional lower bound exists for 3-SAT or Unique-3-SAT; the exponential-time hypothesis is only a conjecture. On the quantum side, building the instance costs O(M): the controller computes the clause terms and the degrees d_i. Preparing the ground state of H_B takes n Hadamard gates. The source's Section 5 discretizes the evolution with a Lloyd-style Trotter decomposition. The number of steps is proportional to T² times a polynomial in n; [S2] gives O(T² n^{d+1}) steps in Theorem 1. Each step costs O(n + M) gates for single-qubit rotations and commuting diagonal phases on at most three qubits, plus a polylogarithmic synthesis overhead. Reading out the result takes n measurements and checking it takes O(M) classical work. Because the output can be verified, O(log 1/δ) repetitions reach any success target. The total is U_Q = O(log(1/δ)·T²·poly(n)·(n+M)·polylog), with T = Ω(ℰ/g_min²). No source supplies a scaling for g_min that is valid across the instance family. The quantum upper bound is therefore missing, and the dominant cost is the adiabatic evolution itself. No comparison is decided, so neither a limiting mechanism nor a shared/specific label applies.\n\nBounds and scope. The only bounds available are classical upper guarantees, a trivial input-reading lower bound of Ω(n+M) on the quantum side, and families on which this route is known to fail. Those failure results limit only the evaluated route on particular families. The source's own Grover example (Section 4.2) uses one n-bit clause queried as an oracle. Its gap is about 2·2^(−n/2), so T grows like 2^n, which the authors say is \"no better than the classical algorithm\" that checks every assignment. van Dam, Mosca and Vazirani (Section 7) build a classically easy cost function on which linear interpolation needs time Ω(2^n/n²). Neither result applies to all of Unique-3-SAT, and neither is a lower bound for every procedure. Query-model and end-to-end types are therefore both Not determined. Three kinds of evidence would complete the assessment:\n- a proven scaling of g_min, or a lower bound on T, for a declared 3-SAT family together with its constants;\n- an unconditional classical lower bound (otherwise any favorable result would be recorded under the hypothesis ETH);\n- for a best-known certificate, a tight analysis of the cost of PPSZ itself.\n\nThe source's polynomial-time examples run in roughly n³, n^(1+2p) and n^(2−2p) time. They are 2-SAT-type families that the source itself calls classically easy. They are listed as candidate variants, not assessed.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V26-1",
+    "Algorithm": "Quantum adiabatic evolution algorithm for satisfiability (Farhi, Goldstone, Gutmann, Sipser 2000), linear interpolation H(t)=(1−t/T)H_B+(t/T)H_P",
+    "Family": "Adiabatic optimization / satisfiability",
+    "Record class": "Documented",
+    "In 100-case sample": "Not documented",
+    "Task": "Given an explicit 3-SAT instance on n bits with M clauses and a unique satisfying assignment (source promise, Sec. 2.5), output that assignment.",
+    "Input access": "The clauses are stored explicitly in classical memory on both sides. The quantum route builds H_P (one diagonal term per clause, Eqs. 2.15–2.16) and H_B (clause-degree-weighted σ_x terms, Eq. 2.22) through controller-issued gates. There is no oracle.",
+    "Output and accuracy": "An exact n-bit satisfying assignment, checked classically in O(M). The success probability is a fixed constant 1−δ, amplified by verified repetition. The source requires the final state to be close to the ground state of H_P when T ≫ ℰ/g_min² (Eq. 2.8).",
+    "Quantum primitive / cost": "Trotterized adiabatic evolution (Sec. 5; [S2] Thm 1). There are r = O(T²·poly(n)) steps, each costing O(n+M) gates, so U_Q = O(log(1/δ)·T²·poly(n)·(n+M)·polylog) with T = Ω(ℰ/g_min²). g_min is unknown in general (Sec. 1, Sec. 2.6), so no upper bound on the quantum cost exists for the family.",
+    "Classical comparator / cost": "PPSZ (Paturi–Pudlák–Saks–Zane). Current analyses give O(1.306973^n) for Unique-3-SAT [S5] and O(1.30704^n) for Unique-3-SAT or O(1.308^n) for general 3-SAT [S4]. These are upper bounds for a selected randomized implementation. No unconditional lower bound exists.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Explicit-clause Unique-3-SAT search, worst case over the family. Resource: end-to-end logical work on the reference machine, with the source's continuous evolution time T as a secondary resource. The comparator is the best documented classical algorithm, PPSZ. The verdict concerns the linear-interpolation adiabatic route.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "No nominal claim was supplied, and the source claims no speedup. It concedes that its polynomial examples are classically easy (Sec. 2.6) and that its Grover example gives no speedup (Sec. 4.2). There is no discrepancy: the Indeterminate verdict matches the source's statement that it cannot estimate T in general.",
+    "Scientific cautions": "(1) The cost depends entirely on g_min, which is not bounded for any hard family. (2) Route-specific failures are documented: the source's Grover case (Sec. 4.2) needs T ~ 2^n with linear interpolation, the van Dam–Mosca–Vazirani spike family (Sec. 7) needs Ω(2^n/n²), and the bush of implications with alternative H_B′ (Sec. 4.3) shows an exponentially small numerical gap. None of these is a lower bound for every procedure or for all of 3-SAT. (3) Converting T into gates needs Trotterization with r ∝ T²·poly(n) and synthesis to a fixed gate set; physical time additionally needs an energy-scale normalization. (4) A classical lower bound would need ETH, which is a named hypothesis. (5) Polynomial equivalence of adiabatic and circuit models (Aharonov et al., seen only as a search result) concerns general adiabatic Hamiltonians, not this SAT route.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:quant-ph/0001106; MIT-CTP-2936",
+    "Speedup ceiling": "No informative ceiling. The trivial interface ceiling is S_E2E ≤ U_C/L_in = O(1.306973^n)/Ω(n+M), which excludes nothing of interest. On specific families where this route is known to fail exponentially, a route-specific ratio below 1 is possible, but it is not established for 3-SAT in general.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (gates plus word-RAM instructions); the source's resource is Hamiltonian evolution time T",
+    "Type evidence": "Only upper guarantees exist on the classical side (PPSZ), and no quantum upper bound exists because g_min is unknown. No unconditional classical lower bound is available. g is not defined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Combinatorial search and optimization",
+    "subfamily": "Constraint satisfaction (3-SAT, unique-solution search) by adiabatic evolution"
+   },
+   "nominal_claim": {
+    "statement": "No speedup is claimed. The source presents the algorithm, states that the running time is governed by g_min, which it cannot estimate in general, and shows polynomial running time on symmetric or classically easy special cases.",
+    "source": "S1, Abstract, Sec. 1, Sec. 2.6, Sec. 6",
+    "claimed_type": null,
+    "claimed_resource": "Continuous evolution time T (with polynomial gate conversion in Sec. 5)"
+   },
+   "contract": {
+    "task": "Unique-solution 3-SAT search: given the clauses C_1…C_M on n bits, output the satisfying assignment.",
+    "claim_under_test": "The linear-interpolation adiabatic route solves the source's SAT family with end-to-end cost asymptotically below the best documented classical method.",
+    "input": {
+     "classical": "An explicit clause list in word-RAM memory: M clauses of at most 3 literals each, O(M log n) bits.",
+     "quantum": "The same explicit list. The controller computes the clause terms and the degrees d_i and issues gates; there is no QRAM or oracle."
+    },
+    "output": "A classical n-bit assignment, verifiable in O(M).",
+    "accuracy": "Exact: the output must satisfy all clauses.",
+    "reliability": "Success probability at least 1−δ for a fixed constant δ < 1/2 (for example 1/3); verification permits amplification.",
+    "instances": {
+     "N": "n, the number of Boolean variables. Input size is Θ(M log n) with n ≤ 3M and M = O(n³).",
+     "family": "3-SAT instances with a unique satisfying assignment (source Sec. 2.2 and 2.5)",
+     "parameters_and_scaling": "n grows. M varies with n (between Ω(n/3) and O(n³)). ℰ ≤ ||H_P−H_B|| = O(M). g_min(n) is unspecified and stays explicit. δ is fixed. The output length is n bits."
+    },
+    "workload": "M = 1 task on one instance; repetitions only for amplification.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine; secondary measure is evolution time T",
+     "statistic": "Worst case over the admissible family (expected cost for randomized procedures)"
+    },
+    "comparator": "PPSZ for Unique-3-SAT, best documented: O(1.306973^n) [S5], earlier O(1.30704^n) [S4]",
+    "route": "Linear interpolation H_B → H_P with Lloyd-style Trotter discretization (S1 Sec. 5), measurement in the computational basis, classical verification"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(M) to read the clauses; case (iii) data-dependent, minimal",
+      "unit": "word-RAM operations",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": "Included in the PPSZ bound (randomized repetitions with one-sided error)",
+     "cost_per_run": "poly(n,M) per randomized trial",
+     "postprocessing": "O(M) verification per candidate",
+     "total": {
+      "expression": "O(1.306973^n) for Unique-3-SAT (poly factors absorbed)",
+      "direction": "upper bound, selected implementation",
+      "evidence": "S5 abstract; S4 abstract (1.30704^n unique, 1.308^n general)",
+      "lower_bound": "none unconditional; ETH-conditional 2^{Ω(n)} (S7, not consulted)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "O(M) to compute the clause terms of H_P and the degrees d_i of H_B; the Trotter circuit is generated in time linear in its size, case (ii), absorbed into the primitive",
+      "unit": "word-RAM operations",
+      "evidence": "S1 Eqs. 2.15–2.27; own derivation"
+     },
+     "number_of_runs": "R_Q = O(log 1/δ), provided each run succeeds with constant probability, which needs T ≫ ℰ/g_min² (S1 Eq. 2.8)",
+     "cost_per_run": {
+      "preparation": "n Hadamard gates to prepare the uniform superposition, the ground state of H_B (S1 Eq. 2.21)",
+      "primitive": "r = O(T²·poly(n)) Trotter steps (S1 Sec. 5; S2 Thm 1: O(T² n^{d+1})), each O(n+M) gates (n σ_x rotations plus M commuting diagonal phases on at most 3 qubits), times a polylog synthesis factor; T = Ω(ℰ/g_min²) with ℰ = O(M). There is no oracle; every operation is charged at its gate implementation.",
+      "measurement": "n single-qubit computational-basis measurements"
+     },
+     "postprocessing": "O(M) classical verification per run",
+     "total": {
+      "expression": "O(log(1/δ)·(T²·poly(n)·(n+M)·polylog + M)) with T = Ω(poly(n)/g_min²)",
+      "direction": "conditional upper bound; no explicit U_Q because g_min(n) is unknown for the family",
+      "evidence": "S1 Sec. 2.6, Sec. 5; S2 Thm 1"
+     },
+     "shared_dependencies": "The clauses are read once and charged to construction. The Trotter-step gates already include the clause terms, and verification is charged only in postprocessing."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end logical-work speedup of the adiabatic route over the best classical algorithm for Unique-3-SAT",
+     "comparator": "PPSZ [S4, S5]",
+     "L_C": null,
+     "U_C": "O(1.306973^n)",
+     "L_Q": "Ω(n+M) (input reading)",
+     "U_Q": null,
+     "inequality_for_S": "S_E2E ≤ U_C/L_Q = O(1.306973^n/(n+M)); no lower bound on S",
+     "propositions_used": [
+      "Proposition 1 (trivial interface ceiling)"
+     ],
+     "scope": "Worst case over the Unique-3-SAT family; linear-interpolation route",
+     "assumptions": "Explicit clause input; fixed δ; Trotter conversion per S1 Sec. 5",
+     "verdict": "Indeterminate",
+     "ceiling": "Uninformative exponential ceiling",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The quantum cost is controlled by g_min, which the source cannot estimate (Sec. 1, Sec. 2.6), so no U_Q exists. The classical side has only upper bounds. With neither L_C nor U_Q, the ratio cannot be certified in either direction. The end-to-end comparison remains open."
+    },
+    {
+     "claim": "Speedup in the source's resource, the continuous evolution time T",
+     "comparator": "PPSZ [S4, S5]",
+     "L_C": null,
+     "U_C": "O(1.306973^n)",
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "none",
+     "propositions_used": [],
+     "scope": "Same family; Hamiltonian time, which is not a cost unit of the reference machine",
+     "assumptions": "Energy scale fixed by ||H_B||, ||H_P|| = O(M)",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "T ≫ ℰ/g_min² gives only a sufficient condition that depends on an unknown g_min. Converting T into logical work needs the Trotter cost r ∝ T²·poly(n)."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "construction",
+      "cost": "O(M)",
+      "S_j": "O(1.307^n)/O(M) (not limiting)"
+     },
+     {
+      "name": "preparation",
+      "cost": "O(n)",
+      "S_j": "not limiting"
+     },
+     {
+      "name": "quantum processing (Trotterized adiabatic evolution)",
+      "cost": "O(T²·poly(n)·(n+M)), T = Ω(ℰ/g_min²) unknown",
+      "S_j": "undetermined"
+     },
+     {
+      "name": "measurement",
+      "cost": "O(n) per run",
+      "S_j": "not limiting"
+     },
+     {
+      "name": "classical verification and repetition",
+      "cost": "O(M log 1/δ)",
+      "S_j": "not limiting"
+     }
+    ],
+    "dominant_component": "Quantum processing: the adiabatic evolution, whose length is set by the unknown minimum gap g_min",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No comparison decided. The controlling unknown is the gap-dependent evolution time; on families with exponentially small gaps (S1 Sec. 4.2 and 4.3 with H_B′; S2 Sec. 7) the route has unfavorable scaling."
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "E. Farhi, J. Goldstone, S. Gutmann, M. Sipser, Quantum Computation by Adiabatic Evolution",
+     "identifier": "arXiv:quant-ph/0001106v1 (MIT-CTP-2936)",
+     "locator": "Abstract; Sec. 1; Sec. 2.2–2.7 (Eqs. 2.7–2.9, 2.11–2.27); Sec. 4.1 (Eq. 4.20); Sec. 4.2 (Eq. 4.43); Sec. 4.3 (Eq. 4.51); Sec. 4.4; Sec. 5 (Eqs. 5.3–5.7); Sec. 6",
+     "result": "Algorithm definition, adiabatic condition, gap-dependent cost, examples, Trotter conversion, absence of a speedup claim",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML; the PDF binary was not readable)"
+    },
+    {
+     "id": "S2",
+     "reference": "W. van Dam, M. Mosca, U. Vazirani, How Powerful is Adiabatic Quantum Computation?, FOCS 2001, pp. 279–287",
+     "identifier": "arXiv:quant-ph/0206003; DOI 10.1109/SFCS.2001.959902",
+     "locator": "Thm 1 (Sec. 4); Sec. 5; Sec. 7.2 (Eq. 5); Thm 2 (Sec. 6); Sec. 8",
+     "result": "Circuit simulation in O(T² n^{d+1}) steps; √N adiabatic search; classically easy instances needing exponential adiabatic time; no black-box exponential lower bound for 3-SAT",
+     "status": "Consulted (ar5iv HTML and abstract)"
+    },
+    {
+     "id": "S3",
+     "reference": "J. Roland, N. J. Cerf, Quantum search by local adiabatic evolution, Phys. Rev. A 65, 042308 (2002)",
+     "identifier": "arXiv:quant-ph/0107015",
+     "locator": "Abstract",
+     "result": "A local adiabatic schedule recovers √N for search, compared with N for the global linear schedule",
+     "status": "Consulted via search-result summaries and abstract only"
+    },
+    {
+     "id": "S4",
+     "reference": "T. Hertli, 3-SAT Faster and Simpler – Unique-SAT Bounds for PPSZ Hold in General, FOCS 2011",
+     "identifier": "arXiv:1103.2165",
+     "locator": "Abstract",
+     "result": "PPSZ: O(1.30704^n) for Unique-3-SAT; O(1.308^n) for general 3-SAT",
+     "status": "Consulted via search snippets of the abstract only"
+    },
+    {
+     "id": "S5",
+     "reference": "D. Scheder, PPSZ is better than you think",
+     "identifier": "arXiv:2207.11071",
+     "locator": "Abstract",
+     "result": "PPSZ: O(1.306973^n) for Unique-3-SAT",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S6",
+     "reference": "R. Paturi, P. Pudlák, M. Saks, F. Zane, An improved exponential-time algorithm for k-SAT, J. ACM 52 (2005)",
+     "identifier": null,
+     "locator": null,
+     "result": "Original PPSZ algorithm",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "C. Calabro, R. Impagliazzo, V. Kabanets, R. Paturi, The complexity of Unique k-SAT: an isolation lemma for k-CNFs, JCSS 2008",
+     "identifier": null,
+     "locator": null,
+     "result": "ETH implies Unique-3-SAT needs 2^{Ω(n)} time (conditional lower bound)",
+     "status": "Cited from background knowledge, not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "D. Aharonov et al., Adiabatic quantum computation is equivalent to standard quantum computation",
+     "identifier": "arXiv:quant-ph/0405098",
+     "locator": null,
+     "result": "Polynomial equivalence of adiabatic and circuit models (general Hamiltonians)",
+     "status": "Seen in search results only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "U_Q (quantum upper bound)",
+     "reason": "g_min(n) is unknown for Unique-3-SAT or any hard family (S1 Sec. 1, 2.6)",
+     "evidence_needed": "A proven gap scaling, or a matching lower bound on T, for a declared 3-SAT family with its constants"
+    },
+    {
+     "field": "L_C (classical lower bound)",
+     "reason": "No unconditional exponential lower bound for 3-SAT exists",
+     "evidence_needed": "An unconditional bound, or an explicit ETH premise (which would turn any favorable result into Advantage under a named hypothesis)"
+    },
+    {
+     "field": "L_bk (tight cost of PPSZ)",
+     "reason": "Only upper bounds on PPSZ were consulted",
+     "evidence_needed": "A published tight worst-case analysis of PPSZ on Unique-3-SAT"
+    },
+    {
+     "field": "Explicit Trotter constants and poly(n) degree",
+     "reason": "S1 Sec. 5 states only that the factor count is ∝ T² times a polynomial in n",
+     "evidence_needed": "An explicit commutator bound and step count for clause-weighted H_B and H_P"
+    },
+    {
+     "field": "Nominal claim",
+     "reason": "Not specified in the input; the source claims no speedup",
+     "evidence_needed": "A catalogue or literature speedup statement, if one exists"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V26-1",
+   "field": "Instances",
+   "change": "Restrict to the source's polynomial-gap families: 2-SAT on a ring with agree/disagree clauses (Sec. 4.1, T ≫ c·n³), the bush of implications (Sec. 4.3, T ~ n^(1+2p), p ≃ 3/8) and overconstrained 2-SAT (Sec. 4.4)",
+   "expected_effect": "Quantum U_Q becomes polynomial (T²·poly(n) gates after Trotterization). These families are classically solvable in linear time by 2-SAT propagation, which the source concedes are classically simple. An input-reading lower bound Ω(n+M) together with a linear classical upper bound would give at most a bounded or polylogarithmic ceiling, and the route's T² overhead would push the ratio toward zero."
+  },
+  {
+   "based_on": "V26-1",
+   "field": "Input",
+   "change": "The Grover problem of Sec. 4.2: a single n-bit clause supplied as a coherent oracle or projector Hamiltonian 1−|w⟩⟨w|, with N = 2^n",
+   "expected_effect": "With linear interpolation, T ~ 2^n = N (Eq. 4.43), matching classical exhaustive search, so S = Θ(1) in oracle-time units. The source's square-root lower bound caps any schedule at a quadratic advantage."
+  },
+  {
+   "based_on": "V26-1 (Grover input variant)",
+   "field": "Route",
+   "change": "Replace the global linear schedule with the local adiabatic schedule of Roland–Cerf (S3) or the gap-adapted schedule of S2 Sec. 5",
+   "expected_effect": "T = O(√N), matching the √N lower bound, which gives a quadratic query-model separation against classical Θ(N). The end-to-end account would depend on the oracle's implementation."
+  },
+  {
+   "based_on": "V26-1",
+   "field": "Instances",
+   "change": "The van Dam–Mosca–Vazirani Hamming-weight-with-spike cost functions (S2 Sec. 7.2–7.3)",
+   "expected_effect": "The adiabatic route needs Ω(2^n/n²) time while the problem is classically easy, a route-specific negative result where the ratio tends to zero."
+  },
+  {
+   "based_on": "V26-1",
+   "field": "Instances",
+   "change": "Random Exact Cover or 3-SAT instances near the satisfiability threshold, studied numerically in later work by the same group (not consulted)",
+   "expected_effect": "Only finite-size numerical gap data would be available; an asymptotic U_Q would still be missing unless a gap scaling is proven."
+  },
+  {
+   "based_on": "V26-1",
+   "field": "Comparator",
+   "change": "Use an ETH-conditional classical lower bound for Unique-3-SAT (S7) instead of upper-bound-only PPSZ",
+   "expected_effect": "Supplies a conditional L_C = 2^{Ω(n)}. Any polynomial or sub-1.307^n U_Q would then yield a result under a named complexity hypothesis; U_Q is still missing."
+  },
+  {
+   "based_on": "V26-1",
+   "field": "Resource",
+   "change": "Physical elapsed time of analog continuous-time evolution instead of logical work",
+   "expected_effect": "Requires an energy-scale normalization (||H|| = O(M)), control bandwidth and decoherence assumptions. The Trotter T² factor would disappear, but hardware assumptions would enter."
+  }
+ ]
+}

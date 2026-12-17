@@ -1,0 +1,321 @@
+{
+ "written_assessment": "Z50-1 — Iwama–Nishimura–Raymond–Teruyama quantum counterfeit-coin algorithm Find(k), the exact algorithm with O(k^{1/4}) queries (LLM assessment pending human review).\n\nVerdict: Established advantage, in the query model of the balance oracle (B-oracle). The task is to identify all k counterfeit coins among N coins, with k known and k < N/2. The output is an exact classical description of the counterfeit set, given as the N-bit string x of Hamming weight k. The comparator is every classical algorithm that queries the same balance oracle. According to the source (arXiv:1009.0416, Section 2, Theorem 1), the quantum algorithm makes O(k^{1/4}) queries to the phase oracle O_{B,x}|q> = (-1)^{χ(x;q)}|q>, where q ∈ {0,1,-1}^N places l coins on each pan and χ = 0 exactly when the pans balance. The algorithm is exact: Find*(k), which succeeds with probability at least 9/10, is wrapped in exact amplitude amplification together with the classical Check procedure (Appendix B). Each classical weighing returns one bit, so any classical procedure that outputs one of C(N,k) possible answers needs at least log2 C(N,k) ≥ k log2(N/k) weighings. For bounded-error randomized procedures, Fano's inequality gives (1-δ)log2 C(N,k) - 1. The source states this information-theoretic bound in its Introduction; the extension to randomized procedures is an own derivation. Because this lower bound L_C covers every classical algorithm with the same oracle, S_queries ≥ L_C/U_Q = Ω(k^{3/4} log(N/k)). This ratio diverges along every admissible family k(N) < N/2: if k stays bounded, log(N/k) grows; otherwise k^{3/4} grows. The certificate is therefore task-wide in the query model.\n\nThe speedup type is not determined for the declared family, even though the nominal claim is \"Polynomial (quartic)\". There are two reasons:\n- **Bounded k.** The quantum cost is Θ(1) queries; for k = 1 a single Bernstein–Vazirani query suffices (Terhal–Smolin, PRA 58:1822). The classical cost is Θ(log N); the source calls ⌈log N⌉ tight for k = 1. This gives g = 1.\n- **Growing k.** C_C ≥ L_C and C_Q = O(k^{1/4}) give only g ≥ 3/4, i.e. at least quartic. Placing g strictly below 1 needs a general quantum lower bound, which does not exist. The source proves only restricted lower bounds of order k^{1/4}: Theorem 2 covers algorithms with the \"big-pan\" property and Theorem 4 the quasi-B-oracle model. Belovs (arXiv:1311.6777) proves Θ(k^{1/4}) for the exact-half junta problem but states that no reduction to or from the counterfeit-coin problem is known.\n\nA route-restricted statement is possible. Take k = Θ(N) and the algorithm class covered by Theorem 2 with l = Θ(N), which the source says contains its own algorithm. The classical cost is then Θ(N). It is bounded above by an own-derivation procedure that weighs coin 1 against each other coin (N-1 weighings, after which the minority class is counterfeit). The ratio is therefore Θ(N^{3/4}), so g = 3/4 and k_deg = 4 (quartic) for that route only. The speedup ceiling for the whole task is just the trivial S ≤ U_C/1 = N-1 queries.\n\nEnd to end, the comparison stays Indeterminate, so the end-to-end type is Not determined. The balance oracle is a physical or abstract device whose coherent implementation on the reference machine is not specified, and neither the source nor the Zoo entry states its cost. The analysis therefore remains in the source's query model. Non-query work also limits any end-to-end extension, and this cost is specific to the quantum route. The algorithm acts on an N-position query register (|q>, with entries in {0,1,-1}), and Step 3 measures an N-qubit register R to output x. So, whatever an oracle call costs, the route uses at least N measurements, an own derivation. It also prepares and uncomputes a uniform superposition over balanced pan partitions in each of its O(k^{1/4}) amplitude-amplification iterations, which plausibly costs Ω(N k^{1/4}) gates. The source says only that the transformation W can be built in polynomial time (Appendix A).\n\nThe classical side is cheaper in some regimes. For k = 1, a binary search whose weighings are described by intervals uses O(log N) operations. For k = Θ(N), pairwise comparisons cost O(N). In both cases this route's non-query cost exceeds the classical cost when an oracle call is charged at unit cost; this belongs in the candidate variants, not in the verdict. Two data would sharpen the result: an oracle-implementation model (how a weighing in superposition is realized and what each call and each query description costs), and a general quantum lower bound Ω(k^c) for the B-oracle. A documented classical adaptive algorithm using O(k log(N/k)) weighings would also fix the exponent g for intermediate k.\n\nThe nominal Zoo label \"Polynomial\" survives as a lower bound: the query-model speedup is at least quartic in every regime with k → ∞. It does not survive as a certified type. For bounded k the exponent is g = 1, and for growing k no general quantum lower bound exists, so the label holds only for the restricted algorithm class. It is also not established end to end. The differences come from the free parameter k(N), the missing quantum lower bound, and the unspecified oracle implementation.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z50-1",
+    "Algorithm": "Iwama–Nishimura–Raymond–Teruyama quantum counterfeit-coin algorithm Find(k) (exact; built on Find*(k) with amplitude amplification and a Bernstein–Vazirani-type step), O(k^{1/4}) B-oracle queries (arXiv:1009.0416, Theorem 1)",
+    "Family": "Counterfeit Coins (Quantum Algorithm Zoo, oracular algorithms)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Identify all k counterfeit coins among N coins (k known, k < N/2) using a balance-scale oracle that returns only balanced/tilted for two equal-cardinality pan sets.",
+    "Input access": "Hidden x ∈ {0,1}^N with |x| = k. Quantum: phase oracle O_{B,x}|q> = (-1)^{χ(x;q)}|q> for q ∈ {0,1,-1}^N with l entries +1 and l entries -1, where χ = 0 iff Σ q_i x_i = 0. Classical: the same balance oracle queried with one classical q per weighing (1 output bit). Oracle implementation cost not specified.",
+    "Output and accuracy": "Exact classical identification of the counterfeit set (the N-bit string x of weight k); zero error for Find(k), success probability ≥ 9/10 for Find*(k).",
+    "Quantum primitive / cost": "Find*(k): W-based superposition over even-weight query strings, uniform superposition over balanced partitions, QSearch with c0·k^{1/4} B-oracle queries, uncompute, measure the N-qubit register R; wrapped in exact amplitude amplification with the classical Check procedure (O(log k) weighings). U_Q = O(k^{1/4}) queries (source, Theorem 1). Non-query gate count is not stated (W is constructible in polynomial time, Appendix A) and is at least N measurements (own derivation).",
+    "Classical comparator / cost": "All classical algorithms with the same balance oracle. L_C = log2 C(N,k) ≥ k log2(N/k) weighings for exact procedures (source, Introduction, information-theoretic bound); (1-δ)log2 C(N,k) - 1 for bounded-error randomized procedures (own derivation, Fano). U_C: ⌈log N⌉ for k = 1 (source, stated tight); N-1 weighings in general by comparing coin 1 with each coin i, the minority class being counterfeit since k < N/2 (own derivation).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Not determined",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model of the B-oracle, against every classical algorithm with the same oracle (task-wide classical lower bound). S_queries ≥ Ω(k^{3/4} log(N/k)) → ∞ for every admissible k(N) < N/2, with k known and exact output. End-to-end status: Indeterminate, because the oracle implementation and the non-query gate costs are unspecified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo label 'Polynomial' (quartic) survives only as a lower bound on the query-model speedup (g ≥ 3/4 when k → ∞). For bounded k, g = 1 (O(1) quantum queries against Θ(log N) classical). No general quantum lower bound exists, so the type is certified only for the big-pan algorithm class with k = Θ(N) (g = 3/4). The speedup is not established end to end because the oracle implementation is unspecified.",
+    "Scientific cautions": "(1) The source proves only restricted quantum lower bounds (Theorems 2 and 4: big-pan property or quasi-B-oracle); Belovs' Θ(k^{1/4}) concerns exact-half juntas, with no known reduction. (2) A coherent balance oracle acting on superpositions of pan placements has no specified physical or circuit implementation; queries are not converted into gates. (3) The quantum route uses an N-position query register and measures N qubits, so its non-query work is Ω(N) operations whatever an oracle call costs (own derivation). Under a unit-cost oracle, classical binary search for k = 1 costs O(log N), and pairwise comparisons for k = Θ(N) cost O(N), which would make this route's end-to-end ratio non-favourable. (4) Exactness requires knowing k; for unknown k, only the bounded-error Find* is available. (5) The randomized classical lower bound via Fano is an own derivation; the source states the information-theoretic bound without citation.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1009.0416; DOI 10.1016/j.tcs.2012.05.039 (TCS 456, 2012); arXiv:quant-ph/9705041; DOI 10.1103/PhysRevA.58.1822; arXiv:1311.6777",
+    "Speedup ceiling": "No nontrivial task-wide ceiling: S_queries ≤ U_C/1 = N-1 (no general quantum lower bound). Route class with the big-pan property (Theorem 2, l = Θ(N)): S_queries ≤ U_C/Ω((lk/N)^{1/4}) = O(N^{3/4}) when k = Θ(N). End-to-end: none established; the route-specific non-query floor of Ω(N) operations bounds the end-to-end ratio by U_C^{E2E}/Ω(N) whenever the oracle charge is O(1).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Queries to the balance (B-)oracle, worst-case input, exact (zero-error) output; classical lower bound for all classical oracle algorithms.",
+    "Type evidence": "g ≥ 3/4 whenever k → ∞, from C_C ≥ k log2(N/k) and C_Q = O(k^{1/4}); g = 1 for bounded k (C_Q = Θ(1), C_C ≥ log2 N). The interval g ∈ [3/4, 1] cannot be narrowed for growing k without a general quantum lower bound. For the big-pan route class with k = Θ(N): C_C = Θ(N) (L_C = Ω(N), U_C = N-1) and C_Q = Θ(N^{1/4}), so g = 3/4 and degree k = 4 (route-restricted).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Oracle identification / learning a hidden string (combinatorial search with restricted-answer oracles)",
+    "subfamily": "Counterfeit-coin identification with a balance (B-)oracle; classical bit-string output"
+   },
+   "nominal_claim": {
+    "statement": "Classically, Ω(k log(N/k)) weighings are needed to identify all counterfeit coins; on a quantum computer one can identify them with O(k^{1/4}) queries to a balanced/unbalanced oracle (Iwama et al., building on Terhal–Smolin); core techniques are amplitude amplification and Bernstein–Vazirani. Source abstract: a 'quartic speed-up'.",
+    "source": "Quantum Algorithm Zoo, entry 'Counterfeit Coins'; Iwama, Nishimura, Raymond, Teruyama, arXiv:1009.0416 (abstract)",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Queries (weighings) to the balance oracle"
+   },
+   "contract": {
+    "task": "Given N coins of which k (known, k < N/2) are counterfeit, all counterfeit coins having one common weight and all genuine coins another, identify the set of counterfeit coins.",
+    "claim_under_test": "Quantum query complexity O(k^{1/4}) against classical Ω(k log(N/k)); the nominal claim is a polynomial (quartic) speedup.",
+    "input": {
+     "classical": "Balance oracle: a query q ∈ {0,1,-1}^N with equal numbers l ≤ ⌊N/2⌋ of +1 and -1 entries returns χ(x;q) ∈ {0,1} (balanced/tilted). Each weighing is charged as one query; its implementation is unspecified.",
+     "quantum": "Phase oracle O_{B,x}|q> = (-1)^{χ(x;q)}|q> on superpositions of admissible q; each call is charged as one query; its implementation is unspecified (source, Section 1/2)."
+    },
+    "output": "Classical description of the counterfeit set: the N-bit string x of Hamming weight k (equivalently, the list of k indices).",
+    "accuracy": "Exact identification.",
+    "reliability": "Find(k): success probability 1 (k known). Classical comparator: exact, or bounded-error at fixed δ < 1/2 for the randomized lower bound.",
+    "instances": {
+     "N": "Number of coins",
+     "family": "All x ∈ {0,1}^N with |x| = k, for k < N/2 (x and its complement are indistinguishable, hence the restriction)",
+     "parameters_and_scaling": "k is free, with 1 ≤ k < N/2 and its dependence on N unspecified by the source, so it remains explicit in the bounds. ε = 0 (exact output); δ = 0 (Find) or fixed (Find*); output length N bits or k indices; M = 1."
+    },
+    "workload": "One identification task on one hidden x (M = 1).",
+    "resource": {
+     "measure": "Oracle queries (weighings); end-to-end operations recorded as undetermined",
+     "statistic": "Worst case over admissible x (exact algorithm); expected or worst-case queries for bounded-error classical lower bounds"
+    },
+    "comparator": "All classical algorithms with the same balance oracle (information-theoretic lower bound); documented and own-derivation classical upper bounds for type analysis.",
+    "route": "Find(k) of Iwama et al.: Find*(k) (W, superposition over balanced partitions, QSearch with c0·k^{1/4} queries, uncompute, W^-1, measurement), wrapped by exact amplitude amplification and Check (Appendix B)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "(i) none; the comparison procedure is instance-independent",
+      "unit": "operations",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": {
+      "expression": "1 (deterministic adaptive weighing sequence)",
+      "evidence": "own derivation"
+     },
+     "cost_per_run": {
+      "expression": "Between L_C = ⌈log2 C(N,k)⌉ ≥ k log2(N/k) weighings (all exact procedures; bounded-error: (1-δ)log2 C(N,k) - 1) and U_C = N-1 weighings (compare coin 1 with coin i; minority class is counterfeit). For k = 1: ⌈log N⌉ weighings, tight.",
+      "unit": "oracle queries (weighings)",
+      "conditions": "k < N/2 known; worst case",
+      "evidence": "S1 Introduction (information-theoretic bound; k = 1 tightness); own derivation (Fano extension; N-1 procedure)"
+     },
+     "postprocessing": {
+      "expression": "O(N) word operations to write the output, or O(k) words for an index list",
+      "unit": "classical operations (not counted in the query model)",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "Θ(k log(N/k)) ≤ C_C ≤ N-1 queries is not known to be tight for intermediate k. C_C = Θ(N) for k = Θ(N); C_C = Θ(log N) for k = 1.",
+      "unit": "queries",
+      "evidence": "S1; own derivation"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Classical construction of the transformation W: polynomial in N (no explicit bound)",
+      "case": "(i) instance-independent (depends only on N, k); reported as an up-front cost",
+      "unit": "classical operations",
+      "evidence": "S1 Appendix A"
+     },
+     "number_of_runs": {
+      "expression": "1 (exact amplitude amplification makes Find(k) succeed with certainty)",
+      "evidence": "S1 Appendix B"
+     },
+     "cost_per_run": {
+      "preparation": "Apply W to prepare a superposition over even-weight query strings, then a uniform superposition over balanced pan partitions (Steps 1, 2.1): 0 queries; gate count unspecified but ≥ Ω(N) on an N-position register (own derivation)",
+      "primitive": "QSearch with c0·k^{1/4} B-oracle queries inside Find*(k), Find* invoked O(1) times by exact amplitude amplification, plus Check with O(log k) weighings: O(k^{1/4}) queries in total (S1 Theorem 1, Appendix B). Oracle calls charged as queries, implementation unspecified; non-query gates (reflections, partition-state preparation and uncomputation per iteration) unspecified, plausibly Ω(N·k^{1/4}).",
+      "measurement": "Apply W^-1 and measure the N-qubit register R to obtain x: N single-qubit measurements (own derivation from S1 Step 3)"
+     },
+     "postprocessing": {
+      "expression": "Read out the N-bit string: O(N/w) words",
+      "unit": "classical operations",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_Q = O(k^{1/4}) queries. Non-query operations ≥ N (measurements), otherwise unspecified. End-to-end: unspecified (oracle implementation missing).",
+      "unit": "queries; operations (incomplete)",
+      "evidence": "S1 Theorem 1; own derivation"
+     },
+     "shared_dependencies": "The Check weighings are coherent subroutine calls already counted in the O(k^{1/4}) query bound. W is constructed once (instance-independent) and not recharged per iteration. The classical output-writing cost appears on both sides and is not counted in the query model."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quantum query advantage for exact identification of k counterfeit coins",
+     "comparator": "All classical algorithms with the same balance oracle",
+     "L_C": "⌈log2 C(N,k)⌉ ≥ k log2(N/k) weighings (exact); (1-δ)log2 C(N,k) - 1 (bounded error); lower bound for every classical procedure",
+     "U_C": "N-1 weighings in general (own derivation, selected procedure); ⌈log N⌉ for k = 1 (source, tight)",
+     "L_Q": "No general bound. Restricted: Ω((lk/N)^{1/4}) for big-pan algorithms (Theorem 2), Ω(k^{1/4}) for the quasi-B-oracle (Theorem 4). Trivially ≥ 1 query.",
+     "U_Q": "O(k^{1/4}) queries, exact (Theorem 1)",
+     "inequality_for_S": "S_queries ≥ L_C/U_Q = Ω(k^{3/4} log(N/k)); S_queries ≤ U_C/1 = N-1",
+     "propositions_used": "Evidence-to-claim matrix (classical L_C with quantum U_Q); information-theoretic lower bound for one-bit oracle answers",
+     "scope": "Task-wide classical lower bound in the B-oracle query model; quantum upper bound for the specific route; k known, k < N/2",
+     "assumptions": "Coherent balance oracle as defined in S1; exact output; worst-case input",
+     "verdict": "Established advantage",
+     "ceiling": "No nontrivial task-wide ceiling (N-1); route class with big-pan property: O(N^{3/4}) when k = Θ(N)",
+     "type": "Not determined",
+     "g": "g = 1 for bounded k; g ∈ [3/4, 1] for k → ∞; g = 3/4 for the big-pan route class with k = Θ(N)",
+     "k": "≥ 4 for k → ∞ (quartic or better); exactly 4 for the big-pan route class with k = Θ(N)",
+     "justification": "Every classical weighing returns one bit and the output ranges over C(N,k) sets, so every classical procedure needs log2 C(N,k) ≥ k log2(N/k) weighings. The quantum route uses O(k^{1/4}) queries, so S ≥ Ω(k^{3/4} log(N/k)), which diverges along every admissible k(N), giving a task-wide query-model advantage. A precise exponent for growing k would need a general quantum lower bound, which neither the source nor Belovs (no reduction) supplies."
+    },
+    {
+     "claim": "End-to-end operation count on the reference machine",
+     "comparator": "Classical algorithms with the balance oracle implemented on the same machine",
+     "L_C": null,
+     "U_C": "(N-1)·(c_B + O(1)) for an oracle charge c_B per weighing; O(log N·(c_B+1)) for k = 1 with interval-described weighings (own derivation)",
+     "L_Q": "≥ N measurement operations for this route (own derivation); oracle cost unspecified",
+     "U_Q": null,
+     "inequality_for_S": "Route-specific: S_E2E ≤ U_C^{E2E}/Ω(N) whenever the oracle charge is O(1); no lower bound on S",
+     "propositions_used": "Component-level diagnosis (Proposition 4), route-specific",
+     "scope": "Specific route; oracle implementation unspecified",
+     "assumptions": "None adopted; the analysis stays in the query model",
+     "verdict": "Indeterminate",
+     "ceiling": "Route-specific: under unit-cost oracle calls, S_E2E = O(log N/N) for k = 1 and O(1) for k = Θ(N) (own derivation, not adopted as a verdict)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source states only query bounds and a polynomial-time construction of W; no implementation of the coherent balance oracle and no gate count for the non-query steps is given. Queries are therefore not converted into operations, and the end-to-end comparison remains undetermined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (B-oracle), charged as queries",
+      "cost": "O(k^{1/4}) queries",
+      "S_j": "Ω(k^{3/4} log(N/k)) in queries"
+     },
+     {
+      "name": "Non-query quantum processing (W, partition-state preparation and uncomputation, reflections)",
+      "cost": "Unspecified; polynomial in N (Appendix A); plausibly Ω(N·k^{1/4}) gates",
+      "S_j": "Not defined in the query model; end-to-end unclassified"
+     },
+     {
+      "name": "Measurement of the N-qubit register R",
+      "cost": "N measurements",
+      "S_j": "Not defined in the query model; end-to-end ≤ U_C^{E2E}/N"
+     },
+     {
+      "name": "Instance-independent construction of W",
+      "cost": "poly(N) classical (up-front, case (i))",
+      "S_j": "Excluded from the per-instance account"
+     }
+    ],
+    "dominant_component": "In the query model: oracle queries, O(k^{1/4}), against a classical cost ≥ k log2(N/k) weighings. End to end: undetermined; the route-specific non-query register work (≥ N operations) would dominate when the oracle charge is O(1).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting the query-model verdict",
+     "Route-specific interface/overhead (N-qubit register preparation and readout) restricts any end-to-end extension",
+     "Unspecified oracle implementation (interface) keeps the end-to-end comparison undetermined"
+    ],
+    "nominal_discrepancy_source": "Varying parameter"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "K. Iwama, H. Nishimura, R. Raymond, J. Teruyama, 'Quantum Counterfeit Coin Problems', ISAAC 2010, LNCS 6506, pp. 73–84; journal version Theoretical Computer Science 456 (2012) 51–64",
+     "identifier": "arXiv:1009.0416; DOI 10.1016/j.tcs.2012.05.039",
+     "locator": "Abstract; Introduction (B-oracle definition, classical Ω(k log(N/k)) information-theoretic bound, k = 1 ⌈log N⌉ tight); Section 2 Theorem 1, Lemmas 1–2; Theorems 2, 4, 5, 6 (restricted lower bounds); Appendix A (W in polynomial time); Appendix B (exact Find(k), Check with O(log k) weighings)",
+     "result": "U_Q = O(k^{1/4}) exact for k < N/2; classical lower bound; restricted quantum lower bounds",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML; PDF not machine-readable)"
+    },
+    {
+     "id": "S2",
+     "reference": "B. M. Terhal, J. A. Smolin, 'Single quantum querying of a database', Phys. Rev. A 58, 1822 (1998)",
+     "identifier": "arXiv:quant-ph/9705041; DOI 10.1103/PhysRevA.58.1822",
+     "locator": "Abstract",
+     "result": "Bernstein–Vazirani-based single-query algorithms including coin weighing; basis of the k = 1 one-query algorithm",
+     "status": "Provided; abstract consulted only"
+    },
+    {
+     "id": "S3",
+     "reference": "A. Belovs, 'Quantum Algorithms for Learning Symmetric Juntas via the Adversary Bound'",
+     "identifier": "arXiv:1311.6777 (journal version reported as Computational Complexity 24 (2015) 255–293; not verified on arXiv page)",
+     "locator": "Abstract; Section 1 (comparison with counterfeit coins, 'not aware of any reduction'); Theorem 7 (exact-half Θ(k^{1/4}))",
+     "result": "No general quantum lower bound transfers to the counterfeit-coin problem",
+     "status": "Found by search; abstract and HTML consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "Quantum Algorithm Zoo, entry 'Counterfeit Coins'",
+     "identifier": null,
+     "locator": "Entry text as quoted in the input",
+     "result": "Nominal claim (Polynomial)",
+     "status": "Provided in the input; not fetched"
+    },
+    {
+     "id": "S5",
+     "reference": "Brassard, Høyer, Mosca, Tapp, amplitude amplification (cited by S1 for exact amplitude amplification)",
+     "identifier": null,
+     "locator": "Theorem 4 as cited by S1",
+     "result": "Exact amplitude amplification with known success probability",
+     "status": "Cited by S1; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "A. Ambainis, A. Montanaro, 'Quantum algorithms for search with wildcards and combinatorial group testing'",
+     "identifier": "arXiv:1210.1148",
+     "locator": null,
+     "result": "Related work mentioning counterfeit coins; no tight bound reported in search snippet",
+     "status": "Seen in search results only; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_Q (general quantum lower bound)",
+     "reason": "The source proves Ω(k^{1/4}) only for restricted algorithm classes; Belovs states no reduction from exact-half juntas",
+     "evidence_needed": "An adversary or polynomial-method lower bound Ω(k^c), c > 0, for all bounded-error quantum algorithms with the B-oracle"
+    },
+    {
+     "field": "U_C for intermediate k",
+     "reason": "No documented classical adaptive algorithm with O(k log(N/k)) weighings under the binary balance oracle was consulted; the own-derivation bound N-1 is tight only for k = Θ(N)",
+     "evidence_needed": "A published classical algorithm, e.g. a reduction to adaptive group testing via reference genuine coins, with a weighing count"
+    },
+    {
+     "field": "Oracle implementation / end-to-end cost",
+     "reason": "Coherent balance oracle and the cost of describing query strings are unspecified; non-query gate counts of W and the partition-state preparation are not given",
+     "evidence_needed": "Circuit or physical model of O_{B,x} with per-call cost, plus explicit gate counts of the route"
+    },
+    {
+     "field": "Dependence k(N)",
+     "reason": "The source leaves k free; the speedup type depends on it",
+     "evidence_needed": "A declared regime (e.g. k = Θ(N) or k = O(1)) for a type certificate"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z50-1",
+   "field": "Input",
+   "change": "x stored explicitly in classical memory instead of a balance oracle",
+   "expected_effect": "Proposition 3 applies with randomized query complexity Θ(N): even for k = 1, finding the marked bit needs Ω(N) reads. Both sides cost Θ(N) and the classical side simply reads x, so a bounded O(1) ceiling is expected."
+  },
+  {
+   "based_on": "Z50-1",
+   "field": "Resource",
+   "change": "End-to-end operations with each oracle call charged at unit cost and query descriptions charged at their length",
+   "expected_effect": "The quantum route needs ≥ N operations (N-qubit register, N measurements), plausibly Ω(N·k^{1/4}). Classically, k = 1 binary search costs O(log N) with interval queries and k = Θ(N) costs O(N), so the route-specific ratio tends to 0 or is O(1)."
+  },
+  {
+   "based_on": "Z50-1",
+   "field": "Instances",
+   "change": "Fix k = Θ(N) (or k = O(1))",
+   "expected_effect": "k = Θ(N): C_C = Θ(N), g ≥ 3/4, and g = 3/4 (quartic) for the big-pan route class. k = O(1): C_Q = Θ(1), C_C = Θ(log N), so g = 1."
+  },
+  {
+   "based_on": "Z50-1",
+   "field": "Reliability",
+   "change": "k unknown, bounded-error output with the source's Find*(k) (success ≥ 9/10)",
+   "expected_effect": "Quantum cost stays O(k^{1/4}) queries; classical bounded-error lower bound via Fano is unchanged up to a (1-δ) factor."
+  },
+  {
+   "based_on": "Z50-1",
+   "field": "Output",
+   "change": "Ternary balance oracle (reports which pan is heavier)",
+   "expected_effect": "Classical lower bound becomes log3 C(N,k); the source says the quantum algorithm adapts. The query-model comparison is expected to change only by constant factors."
+  },
+  {
+   "based_on": "Z50-1",
+   "field": "Comparator",
+   "change": "Documented classical adaptive algorithm with O(k log(N/k)) weighings for the binary balance oracle",
+   "expected_effect": "Would make C_C = Θ(k log(N/k)) and narrow the g interval for intermediate k, given a general quantum lower bound."
+  },
+  {
+   "based_on": "Z50-1",
+   "field": "Route",
+   "change": "Terhal–Smolin / Bernstein–Vazirani single-query algorithm for k = 1",
+   "expected_effect": "1 query against ⌈log N⌉ classical weighings (tight), so g = 1 in the query model; end-to-end limited by the N-qubit register."
+  }
+ ]
+}

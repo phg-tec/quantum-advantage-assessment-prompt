@@ -1,0 +1,389 @@
+{
+ "written_assessment": "Z93-1 — Quantum rejection sampling for Bayesian-network inference (Low, Yoder and Chuang, Phys. Rev. A 89, 062315 (2014), arXiv:1402.7359). Verdict: Advantage over best-known classical methods. The task is to output one sample from the posterior P(Q | E = e) of a Bayesian network. The network is supplied explicitly as conditional probability tables (CPTs) in classical memory and has n binary nodes and maximum indegree m. The classical comparator is classical rejection sampling (logic sampling), and the resource is expected end-to-end logical work per accepted sample on the reference machine. This is the first algorithm the Zoo entry describes, and it carries the \"polynomial\" part of the entry's label, so it is the headline algorithm assessed here. The source leaves graph structure, CPT values and the scaling of P(e) free, so record 1 is audit-restricted. Indegree m is fixed. The evidence probability satisfies log(1/P(e)) = ω(log n). The instances are networks for which documented exact inference is no cheaper than rejection sampling (treewidth tw with 2^tw = Ω(1/P(e))) and whose CPTs may be extreme, so the Dagum–Luby bounded-variance regime is excluded. Within this restriction, rejection sampling is the most competitive classical method with a documented guarantee for exact posterior samples. Its cost is tight: the expected number of trials is 1/P(e), and each trial samples all n nodes top-down at O(m) per node, giving Θ(nm/P(e)) (Low et al., Sec. II). The quantum route builds the q-sample circuit A_P from the explicit CPTs. Each node needs one uniformly controlled R_y rotation with at most m controls, at O(2^m) gates, for O(n 2^m) in total (Sec. VI B, Theorem 2). Amplitude amplification then uses the phase flips S_0 and S_e (Sec. VI C, Eqs. 6–8) and a doubling schedule for unknown P(e) (Sec. V, Algorithm 1), which needs O(P(e)^{-1/2}) iterations in expectation. The total is U_Q = O(n 2^m P(e)^{-1/2}) gates per accepted sample (Sec. VI D, Table I).\n\nAccess, output and accuracy match. Neither side uses an oracle or QRAM: the quantum controller reads the same CPT entries and turns them into rotation angles. This step is instance-dependent construction (case iii) with cost O(n m 2^m). It is paid once, reused in every Grover iteration, and dominated by the iterations. Both procedures are Las Vegas. Each checks the evidence register and returns an exact posterior sample, so both have the same output (a classical sample), the same error notion and the same expected-cost statistic. The source gives costs over {CNOT, arbitrary single-qubit rotations} and no precision analysis. Synthesis into a finite gate set to a fixed total-variation budget adds a polylogarithmic factor (own derivation, assumption-level). Under the restriction, this factor and any polynomial-in-n routing overhead are C_C^{o(1)}. Two ratios bound the speedup. The first, against the specified classical algorithm, is L_bk/U_Q = Ω(P(e)^{-1/2}/(2^m polylog)). The second is route-specific: rejection sampling's upper bound against a lower bound for this route (Ω(P(e)^{-1/2}) expected Grover iterations of Ω(n) gates each; own derivation) gives S_E2E = O(m P(e)^{-1/2}). Hence S_E2E = Θ̃(P(e)^{-1/2}) for fixed m. With C_C = Θ(n/P(e)) and log(1/P(e)) = ω(log n), g = 1/2: a quadratic (k = 2) end-to-end speedup over rejection sampling. The same exponent holds in the sampler-call model, with Θ(1/P(e)) forward samples against Θ(P(e)^{-1/2}) applications of A_P and its inverse. That count is relative to rejection sampling and uses different access resources on the two sides.\n\nThe certificate is procedure-relative, not task-wide. No lower bound valid for every classical algorithm with explicit-CPT access is available. The hardness results the source cites (exact inference #P-hard, approximate inference NP-hard; Dagum–Luby 1993) exclude polynomial-time algorithms under standard hypotheses. They do not give an Ω(1/P(e)) bound, so an Established advantage is Indeterminate. The controlling cost is the quantum primitive (the Grover iterations, each with two applications of A_P), which is specific to the quantum route. Construction, readout and classical control are lower order, so the limiting-mechanism label is None. Outside the restriction the verdict would change through other mechanisms:\n- **Classical competition.** Variable elimination or junction-tree inference costs about n·2^(tw+1) regardless of P(e) and beats both routes on low-treewidth networks. The Dagum–Luby (1997) bounded-variance algorithm may remove the P(e) dependence when CPTs are not extreme, but its cost and its conversion to a sampling output were not verified here.\n- **Unfavorable scaling.** The quantum per-node cost is 2^m against m classically, so growing indegree erodes the gain. If P(e) is constant there is no speedup, and if P(e) is polynomially small the degree is below quadratic.\n\nThe Zoo label \"Polynomial to superpolynomial for specified tasks\" holds for this algorithm only in its polynomial (quadratic) part, and only against classical rejection sampling. The discrepancy comes from the classical baseline. The superpolynomial part of the label belongs to other algorithms in the entry ([666], [667], [669]); those are separate source contracts, listed as candidate variants and not assessed. The result would be sharpened by four kinds of evidence:\n- a classical lower bound in the explicit-CPT model for high-treewidth, extreme-CPT families;\n- a cost analysis of MCMC, importance-sampling or Dagum–Luby-type methods at the contract's accuracy;\n- an explicit gate-synthesis error budget;\n- a declared connectivity.\n\nThis record is an LLM assessment pending human review. Consulted: the arXiv abstract and full text of Low et al. (via ar5iv), and secondary pages on Dagum–Luby. Seen only as citations or search results: the Zoo entry text (supplied in the input), Bergholm et al., Boyer et al., Dagum–Luby 1993/1997 primary texts, exact-inference textbooks, and Ozols–Roetteler–Roland.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z93-1",
+    "Algorithm": "Quantum rejection sampling for Bayesian-network inference (q-sample preparation with uniformly controlled rotations + amplitude amplification with unknown P(e)), Low, Yoder & Chuang, Phys. Rev. A 89, 062315 (2014), arXiv:1402.7359",
+    "Family": "Neural Networks and Probabilistic Models (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an explicitly specified Bayesian network on n binary variables with maximum indegree m and an evidence assignment E=e, output one sample of the query variables Q from P(Q | E=e).",
+    "Input access": "Explicit CPTs (at most 2^m entries per node) in classical memory for both sides; the quantum controller converts CPT entries into rotation angles of an explicit circuit (no oracle, no QRAM).",
+    "Output and accuracy": "One classical sample from P(Q|e); exact distribution for both Las Vegas procedures in the source's gate model; for a finite gate set, total-variation error ≤ ε (fixed) from rotation synthesis (assumption).",
+    "Quantum primitive / cost": "A_P built from n uniformly controlled R_y rotations (O(2^m) gates each, Thm. 2) and phase flips S_0 (O(n)), S_e (O(|E|)); amplitude amplification with a doubling schedule for unknown P(e) (Alg. 1); expected O(n 2^m P(e)^{-1/2}) gates per accepted sample (Sec. VI D), times polylog for gate synthesis.",
+    "Classical comparator / cost": "Classical rejection (logic) sampling: expected 1/P(e) trials, each Θ(nm) word operations; tight Θ(nm P(e)^{-1}) expected per accepted sample (Low et al. Sec. II). Exact inference (variable elimination / junction tree, ~n·2^(tw+1)) and Dagum–Luby bounded-variance methods are considered and excluded by the audit restriction.",
+    "Verdict": "Advantage over best-known classical methods",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Procedure-relative certificate against classical rejection sampling, in expected end-to-end logical work per exact posterior sample. Conditions: binary nodes; fixed indegree m; log(1/P(e)) = ω(log n); 2^tw = Ω(1/P(e)); CPTs may be extreme. Not task-wide: no lower bound for all classical algorithms.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's 'polynomial to superpolynomial' label holds for this algorithm only as a quadratic improvement in the P(e) dependence. The improvement is relative to classical rejection sampling and requires fixed m and superpolynomially small P(e) for g = 1/2. The superpolynomial part of the label refers to other algorithms in the entry ([666], [667], [669]). Exact inference at low treewidth, and possibly Dagum–Luby methods for non-extreme CPTs, can beat both routes.",
+    "Scientific cautions": "(1) Comparator scope: rejection sampling is the best documented exact-guarantee method only in the restricted family. Junction tree is independent of P(e) at low treewidth. MCMC and importance sampling have no worst-case cost analysis at this accuracy. The Dagum–Luby bounded-variance cost and its conversion to sampling were not verified. (2) The per-node cost is 2^m quantum against m classical, so the advantage erodes for growing indegree. (3) The source gives no gate-precision analysis; the synthesis overhead (polylog) is an own derivation. (4) The circuit width is n qubits and connectivity is not declared. Routing overhead is poly(n), which is C_C^{o(1)} only under log(1/P(e)) = ω(log n). (5) Finding the indegree-minimizing ordering is NP-hard (cited in the source); m is taken as given. (6) Quantum cost remains exponential when P(e) is exponentially small, and BBBV-type bounds limit the gain to quadratic (source Sec. VII). (7) LLM assessment pending human review.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Route-specific: S_E2E = O(m·P(e)^{-1/2}) against rejection sampling (U_C/L_Q^route). No task-wide ceiling established.",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Polynomial",
+    "Type resource model": "End-to-end: expected logical work per accepted sample on the reference machine (gates plus classical word operations), worst case over the restricted family, against rejection sampling. Query model: forward-sampler calls (classical samples against coherent applications of A_P and A_P^†), against rejection sampling.",
+    "Type evidence": "C_C = Θ(n m/P(e)) (S1 Sec. II). C_Q = O(n 2^m P(e)^{-1/2} polylog) (S1 Thm. 2, Alg. 1, Sec. VI D, plus synthesis). Route lower bound Ω(n P(e)^{-1/2}) (own derivation). So S = Θ̃(P(e)^{-1/2}) for fixed m, and g = lim (½ log(1/P))/log(n/P) = 1/2, k = 2, when log(1/P(e)) = ω(log n). Sampler calls: Θ(1/P) against Θ(P^{-1/2}), so g = 1/2.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Restricted to fixed indegree m, log(1/P(e)) = ω(log n), and networks whose treewidth satisfies 2^tw = Ω(1/P(e)) with possibly extreme CPTs, so that rejection sampling is the best documented exact-guarantee classical method."
+   },
+   "taxonomy": {
+    "task_family": "Sampling and probabilistic inference",
+    "subfamily": "Exact posterior (conditional) sampling from explicitly specified Bayesian networks"
+   },
+   "nominal_claim": {
+    "statement": "Polynomial to superpolynomial for specified tasks; general neural-network training speedup unknown. For Bayesian networks with bounded indegree, quantum rejection sampling constructs explicit circuits and quadratically improves the dependence on the probability of the observed evidence relative to classical rejection sampling [657].",
+    "source": "Quantum Algorithm Zoo, entry 'Neural Networks and Probabilistic Models' (text supplied in the input); primary: Low, Yoder & Chuang 2014",
+    "claimed_type": "Polynomial (quadratic in the P(e) dependence: O(n2^m P(e)^{-1/2}) against O(nm P(e)^{-1}))",
+    "claimed_resource": "Primitive operations (unrelativized gate/operation count, no oracle queries), per sample"
+   },
+   "contract": {
+    "task": "Output one sample of Q from P(Q|E=e) for an explicit Bayesian network",
+    "claim_under_test": "The quantum route samples with quadratically better dependence on P(e) than classical rejection sampling, end to end",
+    "input": {
+     "classical": "Explicit DAG with topological order and CPTs (n binary nodes, ≤ 2^m entries per node) in word-RAM memory; evidence assignment e",
+     "quantum": "The same explicit CPTs, read by the classical controller and compiled into rotation angles of A_P (uniformly controlled R_y); no QRAM or oracle"
+    },
+    "output": "One classical sample of Q distributed as P(Q|e)",
+    "accuracy": "Exact distribution in the source's gate model; total-variation error ≤ ε (fixed) after finite-gate-set synthesis (assumption, applied to both sides' finite-precision arithmetic)",
+    "reliability": "Las Vegas: the output is always a correct sample once evidence is verified; the cost is a random variable",
+    "instances": {
+     "N": "n = number of binary variables",
+     "family": "Bayesian networks with indegree ≤ m (fixed), treewidth tw with 2^tw = Ω(1/P(e)), possibly extreme CPT entries",
+     "parameters_and_scaling": "m fixed; n grows; P(e) varies with log(1/P(e)) = ω(log n) (e.g. P(e) = 2^{-Θ(|E|)} with growing evidence); ε fixed; |Q|, |E| ≤ n; output length |Q| bits"
+    },
+    "workload": "M = 1 accepted sample (repetitions internal to each Las Vegas procedure)",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations + logical gates/measurements); secondary: sampler calls",
+     "statistic": "Expected cost on the worst-case instance of the restricted family for given (n, m, P(e))"
+    },
+    "comparator": "Classical rejection sampling (Low et al. Sec. II), the best documented exact-guarantee method in the restricted family",
+    "route": "Low–Yoder–Chuang: A_P via Bergholm-type uniformly controlled rotations, phase flips S_0 and S_e, doubling-schedule amplitude amplification (Alg. 1)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, audit-restricted)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(nm) for a topological order if not supplied; no data-dependent build (case (iii) not required)",
+      "unit": "word operations",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": {
+      "expression": "Geometric with mean 1/P(e) trials",
+      "evidence": "S1 Sec. II"
+     },
+     "cost_per_run": {
+      "expression": "Θ(nm): sample n nodes top-down, each indexing a CPT entry from m parent bits; plus O(|E|) evidence check",
+      "unit": "word operations",
+      "evidence": "S1 Sec. II"
+     },
+     "postprocessing": {
+      "expression": "O(|Q|) to write the accepted sample",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "Θ(nm P(e)^{-1}) expected per accepted sample (tight for the specified algorithm; L_bk = Ω(n P(e)^{-1}))",
+      "unit": "word operations",
+      "conditions": "Finite-precision random numbers; expected cost",
+      "evidence": "S1 Sec. II"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "O(n m 2^m) classical work to compute the angles 2·arcsin√P(x_i=1|π) and the uniformly-controlled-rotation angle transform; gate list of length O(n 2^m); finite-gate-set synthesis O(n 2^m polylog(n 2^m P(e)^{-1/2}/ε))",
+      "case": "(iii) data-dependent construction from explicit CPTs, plus (ii) instance-dependent compilation absorbed by execution; built once and reused by every iteration",
+      "unit": "word operations + gates",
+      "evidence": "S1 Thm. 2 and ref. to Bergholm et al. (S6); synthesis overhead is own derivation"
+     },
+     "number_of_runs": {
+      "expression": "Doubling rounds k = 0,1,2,... with 2^k Grover iterations each; O(log(1/P(e))) rounds and O(P(e)^{-1/2}) total iterations in expectation",
+      "evidence": "S1 Sec. V Alg. 1 (citing an exponential-search result, not consulted)"
+     },
+     "cost_per_run": {
+      "preparation": "O(n) register initialization + one A_P = O(n 2^m) gates per round",
+      "primitive": "2^k iterations, each with A_P, A_P^† (O(n 2^m)), S_0 (O(n) with ancillas), S_e (O(|E|)); expected total O(n 2^m P(e)^{-1/2})",
+      "measurement": "Measure evidence qubits O(|E|) per round; on success measure Q, O(|Q|)",
+      "oracle_charging": "No oracle: all operations charged by implementation (unrelativized, S1 abstract)",
+      "unit": "logical gates/measurements",
+      "evidence": "S1 Sec. VI B–D, Table I"
+     },
+     "postprocessing": {
+      "expression": "O(|E|) evidence comparison per round, O(|E| log(1/P(e))) total; O(|Q|) output",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "O(n 2^m P(e)^{-1/2}) gates in {CNOT, arbitrary single-qubit} (S1); O(n 2^m P(e)^{-1/2} polylog(n P(e)^{-1}/ε)) in a finite gate set with all-to-all connectivity",
+      "unit": "logical operations, expected per accepted sample",
+      "conditions": "Fixed m, binary nodes, ε fixed, all-to-all connectivity (routing on a line adds at most poly(n))",
+      "evidence": "S1 Sec. VI D; synthesis and routing remarks are own derivations"
+     },
+     "shared_dependencies": "Both sides read the same CPT entries. The classical controller reads them once to build A_P, and the cost is not counted again inside iterations. The evidence check is charged to postprocessing, the measurement to meas, and the doubling-schedule control to prim."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic improvement in P(e) dependence, end-to-end logical work per sample",
+     "comparator": "Classical rejection sampling",
+     "L_C": null,
+     "U_C": "O(nm P(e)^{-1}) (S1 Sec. II)",
+     "L_bk": "Ω(n P(e)^{-1}) (tight cost Θ(nm P(e)^{-1}) of the specified algorithm, S1 Sec. II)",
+     "L_Q": "Route-specific Ω(n P(e)^{-1/2}) (own derivation: expected Ω(P^{-1/2}) iterations each touching n qubits)",
+     "U_Q": "O(n 2^m P(e)^{-1/2} polylog(n/(P(e)ε)))",
+     "inequality_for_S": "Ω(P(e)^{-1/2}/(2^m polylog)) ≤ S_E2E ≤ O(m P(e)^{-1/2}) (upper bound for this route)",
+     "propositions_used": [
+      "Best-known ratio L_bk/U_Q",
+      "Route-specific U_C/L_Q",
+      "Appendix gate-set proposition (polylog synthesis)"
+     ],
+     "scope": "Specified classical procedure (rejection sampling); restricted instance family",
+     "assumptions": "Fixed m; log(1/P(e)) = ω(log n); 2^tw = Ω(1/P(e)); fixed ε; all-to-all connectivity or routing overhead poly(n)",
+     "verdict": "Advantage over best-known classical methods",
+     "ceiling": "O(m P(e)^{-1/2}) route-specific",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "Rejection sampling's expected cost is tight at Θ(nm/P(e)), with geometric trials of acceptance probability P(e). The quantum route costs O(n 2^m P(e)^{-1/2}) up to polylog synthesis. For fixed m, the ratio is Θ̃(P(e)^{-1/2}). Since log C_C = log(n/P(e))(1+o(1)) ~ log(1/P(e)) when log(1/P) = ω(log n), and the polylog and poly(n) factors are C_C^{o(1)}, g = 1/2."
+    },
+    {
+     "claim": "Sampler-call (query-model) comparison",
+     "comparator": "Classical rejection sampling using forward samples",
+     "L_C": null,
+     "U_C": "O(1/P(e)) forward samples",
+     "L_bk": "Ω(1/P(e)) forward samples (geometric trials)",
+     "L_Q": "Ω(P(e)^{-1/2}) applications of A_P for this route (own derivation; search-type optimality not verified from a consulted source)",
+     "U_Q": "O(P(e)^{-1/2}) applications of A_P and A_P^†",
+     "inequality_for_S": "S_calls = Θ(P(e)^{-1/2})",
+     "propositions_used": [
+      "Best-known ratio in the sampler-call model"
+     ],
+     "scope": "Procedure-relative; the access resources differ (classical samples against coherent unitary with inverse)",
+     "assumptions": "Calls counted as unit cost",
+     "verdict": "Advantage over best-known classical methods",
+     "ceiling": "Θ(P(e)^{-1/2})",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "C_C = Θ(1/P), C_Q = Θ(P^{-1/2}), so log S/log C_C = 1/2 exactly."
+    },
+    {
+     "claim": "Task-wide separation against all classical algorithms with explicit CPT access",
+     "comparator": "All admissible classical algorithms",
+     "L_C": "Only input-reading bounds; no Ω(1/P(e)) lower bound known",
+     "U_C": "min(rejection sampling, exact inference ~n 2^(tw+1), other methods)",
+     "L_Q": null,
+     "U_Q": "O(n 2^m P(e)^{-1/2} polylog)",
+     "inequality_for_S": "Not certifiable",
+     "propositions_used": [],
+     "scope": "Entire admissible classical class",
+     "assumptions": "None",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The cited hardness results (#P/NP-hardness of exact and approximate inference) exclude polynomial-time classical algorithms under standard hypotheses. They give no lower bound scaling as 1/P(e), so a task-wide certificate is missing."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (angle computation + synthesis)",
+      "cost": "O(n m 2^m polylog)",
+      "S_j": "Ω(P(e)^{-1}/(2^m polylog)) → ∞"
+     },
+     {
+      "name": "Preparation (initial A_P per doubling round)",
+      "cost": "O(n 2^m log(1/P(e)))",
+      "S_j": "Ω(P(e)^{-1}/(2^m log(1/P)))"
+     },
+     {
+      "name": "Quantum processing (Grover iterations)",
+      "cost": "O(n 2^m P(e)^{-1/2} polylog)",
+      "S_j": "Θ̃(m P(e)^{-1/2}/2^m)"
+     },
+     {
+      "name": "Measurement (evidence and query readout)",
+      "cost": "O(n log(1/P(e)))",
+      "S_j": "Ω(P(e)^{-1}/log(1/P))"
+     },
+     {
+      "name": "Classical control/postprocessing",
+      "cost": "O(|E| log(1/P(e)) + |Q|)",
+      "S_j": "Ω(n P(e)^{-1}/log(1/P))"
+     }
+    ],
+    "dominant_component": "Quantum processing: Grover iterations, O(n 2^m P(e)^{-1/2}), against the classical Θ(nm P(e)^{-1})",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting bottleneck within the restricted contract.",
+     "The type is controlled by the route-specific amplitude-amplification primitive.",
+     "Outside the restriction, classical competition applies: exact inference at low treewidth, and possibly Dagum–Luby bounded-variance methods for non-extreme CPTs.",
+     "Unfavorable scaling: the per-node cost is 2^m against m, and the degree drops below quadratic when P(e) is only polynomially small.",
+     "Quantum overhead: gate synthesis (polylog) and routing (poly(n)) are absorbed only when log(1/P(e)) = ω(log n)."
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "G. H. Low, T. J. Yoder, I. L. Chuang, Quantum inference on Bayesian networks, Phys. Rev. A 89, 062315 (2014)",
+     "identifier": "arXiv:1402.7359; DOI 10.1103/PhysRevA.89.062315",
+     "locator": "Abstract; Sec. I (hardness); Sec. II (rejection sampling O(nmP(e)^{-1})); Sec. V Alg. 1 (unknown P(e)); Sec. VI B Thm. 2 (O(n2^m) q-sample); Sec. VI C Eqs. 6–8 (phase flips); Sec. VI D and Table I (total); Sec. VII (BBBV remark)",
+     "supports": "Task, both cost accounts, nominal quadratic claim",
+     "status": "Consulted (arXiv abstract page and ar5iv full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Neural Networks and Probabilistic Models'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text as supplied in the input",
+     "supports": "Nominal claim and headline-algorithm identification",
+     "status": "Provided in the input; the site was fetched but the entry was not reached in the retrieved portion"
+    },
+    {
+     "id": "S3",
+     "reference": "P. Dagum, M. Luby, Approximating probabilistic inference in Bayesian belief networks is NP-hard, Artificial Intelligence 60, 141–153 (1993)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Hardness of approximate inference (no task-wide polynomial algorithm under standard hypotheses)",
+     "status": "Seen through search results and secondary summary (S5); primary not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "P. Dagum, M. Luby, An optimal approximation algorithm for Bayesian inference, Artificial Intelligence 93, 1–27 (1997)",
+     "identifier": "DOI 10.1016/S0004-3702(97)00013-1",
+     "locator": null,
+     "supports": "Bounded-variance algorithm, polynomial for non-extreme CPTs (bounded local variance bound); a potential classical competitor",
+     "status": "Abstract-level information via search; primary not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "Princeton LIPS blog, 'Complexity of Inference in Bayes Nets'",
+     "identifier": "https://lips.cs.princeton.edu/complexity-of-inference-in-bayes-nets",
+     "locator": "Sections on Dagum–Luby 1993/1997",
+     "supports": "Secondary summary of S3 and S4 (LVB condition)",
+     "status": "Consulted (secondary)"
+    },
+    {
+     "id": "S6",
+     "reference": "Bergholm et al., uniformly controlled rotations decomposition (ref. 23 of S1)",
+     "identifier": null,
+     "locator": null,
+     "supports": "O(2^m) gates per uniformly controlled R_y",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "Exact inference by variable elimination / junction tree, cost exponential in treewidth (standard textbook result, e.g. Koller & Friedman, Probabilistic Graphical Models, 2009)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Classical alternative cost ~n·2^(tw+1), independent of P(e)",
+     "status": "Background knowledge; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "M. Ozols, M. Roetteler, J. Roland, Quantum rejection sampling (ITCS 2012; ACM TOCT)",
+     "identifier": "arXiv:1103.2774",
+     "locator": null,
+     "supports": "Different problem (quantum state resampling) with the same name; not used for bounds",
+     "status": "Seen in search results only"
+    },
+    {
+     "id": "S9",
+     "reference": "Zoo refs [666] Sweke et al. arXiv:2007.14451; [667] Pirnay et al. arXiv:2210.14936; [669] Gao, Zhang, Duan arXiv:1711.02038",
+     "identifier": "arXiv:2007.14451; arXiv:2210.14936; arXiv:1711.02038",
+     "locator": null,
+     "supports": "Superpolynomial part of the Zoo label (candidate variants only)",
+     "status": "Provided in the input; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound (task-wide)",
+     "reason": "No Ω(1/P(e)) bound for all classical algorithms with explicit CPT access",
+     "evidence_needed": "A necessary-cost theorem for exact or ε-TV posterior sampling on high-treewidth, extreme-CPT families"
+    },
+    {
+     "field": "Admissible comparator analysis",
+     "reason": "MCMC and importance-sampling methods lack worst-case costs at this accuracy; the Dagum–Luby 1997 cost and its conversion to sampling were not verified",
+     "evidence_needed": "Cost bounds for these methods at ε-TV accuracy on the restricted family"
+    },
+    {
+     "field": "Gate-synthesis precision",
+     "reason": "S1 gives exact decompositions with arbitrary-angle rotations and no error analysis",
+     "evidence_needed": "Error budget per rotation and the resulting synthesis cost for a finite gate set"
+    },
+    {
+     "field": "Connectivity/topology",
+     "reason": "Width is n qubits; no topology declared",
+     "evidence_needed": "Routing cost for the uniformly controlled rotations on a declared architecture"
+    },
+    {
+     "field": "Unknown-P(e) schedule constants",
+     "reason": "S1 cites an exponential-search result for O(P(e)^{-1/2}) expected iterations; that reference was not consulted",
+     "evidence_needed": "Verification of the cited expected-iteration bound and its constants"
+    },
+    {
+     "field": "Instance-regime relevance",
+     "reason": "The audit restriction (2^tw = Ω(1/P(e)), extreme CPTs) is not characterized in the source",
+     "evidence_needed": "Characterization of the network families of interest by treewidth and local variance bound"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z93-1",
+   "field": "Comparator",
+   "change": "Exact inference (variable elimination / junction tree) on bounded- or low-treewidth families",
+   "expected_effect": "Classical cost O(n·2^(tw+1)) for calibration plus O(n) per sample, independent of P(e). This removes the quantum advantage whenever 2^tw = O(P(e)^{-1/2}·2^m) (classical competition)."
+  },
+  {
+   "based_on": "Z93-1",
+   "field": "Comparator",
+   "change": "Dagum–Luby bounded-variance algorithm or likelihood weighting for networks without extreme CPTs (bounded local variance bound)",
+   "expected_effect": "Classical cost may depend on the local variance bound instead of 1/P(e), possibly removing the quadratic advantage. Requires a verified cost and a conversion from posterior estimates to samples."
+  },
+  {
+   "based_on": "Z93-1",
+   "field": "Comparator",
+   "change": "MCMC (Gibbs or Metropolis) posterior samplers at ε-TV accuracy on rapidly mixing subfamilies",
+   "expected_effect": "Cost governed by mixing time rather than 1/P(e); can beat both routes where mixing is fast. Quantum-walk variants would change the quantum route."
+  },
+  {
+   "based_on": "Z93-1",
+   "field": "Input",
+   "change": "Black-box sampler access: classical independent forward samples of the joint, against coherent A_P and A_P^†",
+   "expected_effect": "Query-model separation Θ(1/P(e)) against Θ(P(e)^{-1/2}), possibly with task-wide lower bounds in each access model. The access resources differ, so this is a constructed variant."
+  },
+  {
+   "based_on": "Z93-1",
+   "field": "Instances",
+   "change": "P(e) constant or polynomially small (log(1/P(e)) = O(log n)), or indegree m growing with n",
+   "expected_effect": "Constant P(e) gives a bounded speedup. Polynomial P(e) = n^{-c} gives g = (c/2)/(1+c) < 1/2. Growing m makes the 2^m-versus-m factor erode or reverse the gain (unfavorable scaling)."
+  },
+  {
+   "based_on": "Z93-1",
+   "field": "Output",
+   "change": "Estimate P(Q=q|e) or P(e) to relative error ε instead of producing one sample",
+   "expected_effect": "Amplitude estimation Θ((√P ε)^{-1}) against classical sampling Θ((P ε²)^{-1}) in sampler calls; end-to-end comparison requires the Dagum–Luby-type classical estimators."
+  },
+  {
+   "based_on": "Z93-1",
+   "field": "Route",
+   "change": "Other headline candidates of the Zoo entry: Sweke et al. [666] / Pirnay et al. [667] (DDH-based distribution learning via Shor's discrete log) and Gao–Zhang–Duan [669] (quantum generative models)",
+   "expected_effect": "Separate source contracts carrying the superpolynomial part of the label. These would likely be 'Advantage under a named hypothesis' (DDH; BPP ≠ BQP or a non-collapse premise), with spectral-gap and overlap conditions for [669]."
+  }
+ ]
+}

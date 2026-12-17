@@ -1,0 +1,280 @@
+{
+ "written_assessment": "Record V73-1: Forrelation (Aaronson and Ambainis), source contract in the oracle (query) model. LLM assessment pending human review.\n\nVerdict: Established advantage, in the query model. The task is the Forrelation promise problem. Two Boolean functions f, g: {0,1}^n → {−1,1} are given as black boxes, with N = 2^n. Define Φ_{f,g} = 2^{−3n/2} Σ_{x,y} f(x)(−1)^{x·y} g(y). The algorithm must decide whether |Φ_{f,g}| ≤ 1/100 or Φ_{f,g} ≥ 3/5, with bounded error (arXiv:1411.5729, Sec. 1.1.1). The comparator is the class of all bounded-error classical randomized query algorithms.\n\nThe quantum route is Proposition 6 (Sec. 3.2) with k = 2. It makes one query to the combined oracle for (f, g), with O(n) = O(log N) Hadamard gates and measurements around it. The core circuit accepts with probability (1+Φ)/2, which gives error at most 0.4. A constant number of repetitions brings the error to 1/3, so U_Q = O(1) queries.\n\nOn the classical side, Theorem 1 (proved in Sec. 4 through Corollary 10 and Theorem 11) shows that every randomized algorithm needs Ω(√N/log N) queries. The bound is proved by distinguishing two input distributions with constant bias, so it covers bounded-error worst-case query complexity. Theorem 3 gives a matching upper bound: any 1-query quantum algorithm can be simulated with O(√N) nonadaptive randomized queries (Sec. 1.2.2, App. 8). So the classical query complexity is Θ̃(√N) and S_queries lies between Ω(√N/log N) and O(√N). Then g_queries = lim log S / log C_C = 1, a Superpolynomial query-model type under the convention that a constant quantum cost against a polynomial classical cost gives g = 1. In N itself the gap is polynomial (√N up to logarithmic factors), and Theorem 3 shows that no 1-query problem can do better. The nominal claim, \"1 versus Ω̃(√N) queries, optimal\", holds exactly in the query model, so there is no discrepancy.\n\nThe end-to-end comparison is Not determined. The source leaves the oracle implementation unspecified, so per-call costs cannot be charged on the reference machine. A conditional calculation shows what is at stake. If both sides pay the same per-call cost c(N) for a relativized black box, the quantum cost is O(log N + c(N)) and the classical cost is Ω(c(N)·√N/log N), and g would remain 1. That assumption fails for any concrete instance, however. If f and g are given as polynomial-size circuits, a classical algorithm can read the circuits, and the query lower bound no longer applies. The source treats this succinct setting separately: k-fold Forrelation with k = poly(n) is BQP-complete (Theorem 5, Sec. 6), and Section 1.3 leaves open whether natural efficiently computable f, g exist with no fast classical estimate of their forrelation. If f and g are given as explicit truth tables, the classical side reads N items and computes Φ exactly with a fast Walsh–Hadamard transform in O(N log N). Proposition 3 transfers the Ω(√N/log N) bound to every hybrid procedure in that setting, and the cost of each quantum lookup becomes decisive.\n\nWithin this contract there is no controlling interface cost: the separation holds and the limiting mechanism is None. The cost that limits the end-to-end extension is the unspecified oracle implementation, which is specific to the quantum route. The query separation's dependence on Gaussian/distributional constructions, and its sharpening in later work, are recorded only as context. Bansal and Sinha (arXiv:2008.07003) prove Ω̃(N^{1−1/k}) for k-fold Forrelation. Sherstov, Storozhenko and Wu (arXiv:2008.10223) give k versus Ω̃(N^{1−1/(2k)}) separations. Both records were consulted at abstract level only.\n\nSources consulted: the arXiv abstract page and the ar5iv full text of 1411.5729 (the first ~100k characters, which cover Sections 1–4, the theorem statements and Proposition 6), and the arXiv abstracts of 2008.07003 and 2008.10223. The SIAM J. Comput. version (doi:10.1137/15m1050902) was not consulted directly. Theorem and proposition numbers follow the arXiv v1 numbering and may differ in the journal version.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V73-1",
+    "Algorithm": "Forrelation one-query quantum algorithm (Aaronson–Ambainis, Proposition 6 with k=2)",
+    "Family": "Oracular / query-complexity separations",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Promise problem: given black-box f,g:{0,1}^n→{−1,1} (N=2^n), decide whether |Φ_{f,g}| ≤ 1/100 or Φ_{f,g} ≥ 3/5, where Φ_{f,g}=2^{−3n/2} Σ_{x,y} f(x)(−1)^{x·y} g(y).",
+    "Input access": "Oracle (query) model: quantum side gets a coherent oracle for the concatenated input (f,g); classical side gets classical queries returning f(x) or g(y). The oracle implementation is not specified.",
+    "Output and accuracy": "Decision bit under the promise gap (1/100 vs 3/5). Quantum error ≤ 0.4 per run; bounded error (≤1/3) after O(1) repetitions.",
+    "Quantum primitive / cost": "1 query (combined f/g oracle in superposition over a control qubit) plus O(n)=O(log N) Hadamards and n+1 single-qubit measurements per run; O(1) runs. U_Q = O(1) queries.",
+    "Classical comparator / cost": "All bounded-error randomized query algorithms: L_C = Ω(√N/log N) queries (Theorem 1); U_C = O(√N) nonadaptive queries (Theorem 3 / App. 8). Classical query complexity Θ̃(√N).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model with black-box f,g, against every bounded-error randomized classical query algorithm (task-wide in the query model); worst-case query count at bounded error; N=2^n with fixed promise thresholds. The end-to-end account is not determined because the oracle implementation is unspecified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "None in the query model: the source's 1 vs Ω(√N/log N) separation is confirmed, and Theorem 3 makes it optimal up to logarithmic factors. The source makes no end-to-end claim. The type is Superpolynomial under the classical-cost-relative convention (g=1); measured in N, the gap is Θ̃(√N).",
+    "Scientific cautions": "(1) The separation is relativized. For succinct f,g (circuits), classical algorithms can inspect the circuit and the query lower bound does not apply; the source leaves open whether natural efficiently computable instances exist (Sec. 1.3). (2) With explicit truth tables, classical FWHT gives O(N log N) exactly, and each quantum oracle call needs a lookup of unspecified cost. (3) A single quantum run has error 0.4, not 1/3 (Sec. 1.3, open problem 4); O(1) repetitions fix this. (4) Theorem 3 bounds classical queries, not running time. (5) Theorem numbering follows arXiv v1; the SIAM version was not consulted directly.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1137/15m1050902; arXiv:1411.5729",
+    "Speedup ceiling": "Query model: S_queries = O(√N) (U_C/L_Q with L_Q = Ω(1)); for every 1-query quantum algorithm this is optimal by Theorem 3. End-to-end: no ceiling established.",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle query complexity (bounded-error, worst case); end-to-end not determined",
+    "Type evidence": "Quantum Θ(1) queries vs classical Ω(√N/log N) (Theorem 1) and O(√N) (Theorem 3). g_queries = lim log S/log C_C = 1; k undefined (superpolynomial). In N the gap is Θ̃(√N).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Decision / property testing in the oracle model",
+    "subfamily": "Fourier-correlation (Forrelation) promise problem; query-complexity separation"
+   },
+   "nominal_claim": {
+    "statement": "Forrelation can be solved with one quantum query, while any randomized algorithm needs Ω(√N/log N) queries; any t-query quantum algorithm can be simulated with O(N^{1−1/2t}) randomized queries, so 1 vs Ω̃(√N) is an optimal separation.",
+    "source": "Aaronson & Ambainis, arXiv:1411.5729 abstract, Sec. 1.1 (Theorems 1, 3); SIAM J. Comput. 47(3):982–1038 (2018). Field 7 of the input: not specified.",
+    "claimed_type": "1 vs Ω̃(√N) query separation (constant vs polynomial)",
+    "claimed_resource": "Queries (bounded-error randomized vs quantum query complexity)"
+   },
+   "contract": {
+    "task": "Decide the Forrelation promise problem for black-box f,g:{0,1}^n→{−1,1}",
+    "claim_under_test": "Quantum O(1) queries vs classical randomized Ω(√N/log N) queries (asymptotic, worst case, bounded error)",
+    "input": {
+     "classical": "Classical oracle queries to f(x), g(y); no other access to f,g",
+     "quantum": "Coherent (phase/standard) oracle to the concatenated 2N-bit string (f,g); implementation unspecified"
+    },
+    "output": "Single decision bit (forrelated vs unforrelated)",
+    "accuracy": "Promise gap: |Φ| ≤ 1/100 vs Φ ≥ 3/5 (exact decision under promise)",
+    "reliability": "Bounded error: quantum single-run error ≤ 0.4, amplified to ≤ 1/3 with O(1) repetitions; classical lower bound holds for any constant advantage",
+    "instances": {
+     "N": "N = 2^n, the size of the truth table of each function",
+     "family": "All pairs (f,g) satisfying the promise",
+     "parameters_and_scaling": "Promise thresholds and error fixed; n = log2 N; data-register width n+1 qubits; M=1; output length 1 bit"
+    },
+    "workload": "M = 1: one decision on one input pair",
+    "resource": {
+     "measure": "Oracle queries (query model); end-to-end work also assessed as not determined",
+     "statistic": "Worst-case query count at bounded error"
+    },
+    "comparator": "All bounded-error classical randomized query algorithms (task-wide lower bound, Theorem 1); best upper bound Theorem 3 simulation, O(√N)",
+    "route": "Proposition 6 (k=2): one-query algorithm with Hadamards on n qubits and a control qubit, O(1) repetitions"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "(i) none required; black-box oracle given",
+      "unit": "operations",
+      "evidence": "S1 Sec. 1.1.1"
+     },
+     "number_of_runs": {
+      "expression": "1 (randomized algorithm with bounded error)",
+      "evidence": "S1 Theorem 3"
+     },
+     "cost_per_run": {
+      "expression": "Upper: O(√N) nonadaptive queries (Theorem 3, App. 8); lower: Ω(√N/log N) queries for every randomized algorithm (Theorem 1)",
+      "unit": "oracle queries",
+      "conditions": "Bounded error, worst case; Theorem 3 hides exp(t) constants (t=1 here)",
+      "evidence": "S1 Theorems 1, 3; Sec. 4; Sec. 1.2.2"
+     },
+     "postprocessing": {
+      "expression": "Estimation of a degree-2 polynomial from sampled queries; running time not analysed in source",
+      "unit": "word operations",
+      "evidence": "S1 Sec. 1.2.2"
+     },
+     "total": {
+      "expression": "Θ̃(√N) queries; end-to-end time not determined (oracle cost unspecified; simulation runtime not analysed)",
+      "unit": "queries"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "O(n) gate circuit, instance-independent",
+      "case": "(i) instance-independent compilation, reported up-front; oracle synthesis (iii) unspecified",
+      "evidence": "S1 Prop. 6"
+     },
+     "number_of_runs": {
+      "expression": "O(1) to reduce error from 0.4 to ≤1/3",
+      "evidence": "S1 Prop. 6, Sec. 1.3"
+     },
+     "cost_per_run": {
+      "preparation": "Initialize n+1 qubits; O(n) Hadamards",
+      "primitive": "1 oracle query, charged as a query (implementation unspecified); O(n) Hadamards",
+      "measurement": "n+1 single-qubit measurements; accept test on outcome",
+      "expression": "1 query + O(log N) gates",
+      "unit": "queries; logical gates"
+     },
+     "postprocessing": {
+      "expression": "O(1) majority vote",
+      "unit": "word operations"
+     },
+     "total": {
+      "expression": "O(1) queries; O(log N) non-oracle gates + O(1)·C_oracle(N), with C_oracle unspecified",
+      "unit": "queries (end-to-end not determined)"
+     },
+     "oracle_charging": "Charged as queries in the source model; implementation cost not specified, so the comparison stays in the query model"
+    },
+    "shared_dependencies": "Both sides access f,g only through the same oracle; the per-call implementation cost (unknown) multiplies both query counts and is not double counted."
+   },
+   "comparisons": [
+    {
+     "resource": "Oracle queries (worst case, bounded error)",
+     "claim": "O(1) quantum vs Ω(√N/log N) classical queries",
+     "comparator": "All randomized classical query algorithms",
+     "L_C": "Ω(√N/log N) (S1 Theorem 1; source result, valid for every randomized algorithm)",
+     "U_C": "O(√N) (S1 Theorem 3; source result, upper bound for a specific simulation)",
+     "L_Q": "Ω(1) (trivial)",
+     "U_Q": "O(1) (S1 Prop. 6 plus O(1) repetitions)",
+     "inequality_for_S": "Ω(√N/log N) ≤ S_queries ≤ O(√N)",
+     "propositions_used": "Evidence-to-claim matrix: L_C/U_Q and U_C/L_Q",
+     "scope": "Task-wide in the query model",
+     "assumptions": "Black-box oracle; promise holds",
+     "verdict": "Established advantage",
+     "ceiling": "O(√N)",
+     "type": "Superpolynomial",
+     "g": "1",
+     "k": null,
+     "justification": "Theorem 1 bounds every randomized algorithm from below by Ω(√N/log N) queries, and the quantum route uses O(1) queries. The lower ratio therefore diverges, and log S / log C_C → 1 because C_C = Θ̃(√N)."
+    },
+    {
+     "resource": "End-to-end work on the reference machine",
+     "claim": "Not claimed by source",
+     "comparator": "Not determined",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": "Ω(log N) gates (Hadamards) + oracle cost",
+     "U_Q": "O(log N) + O(1)·C_oracle(N), with C_oracle unspecified",
+     "inequality_for_S": "Not available",
+     "propositions_used": "None applicable without an oracle implementation; Proposition 3 would apply under an explicit-data contract (candidate variant)",
+     "scope": "Not determined",
+     "assumptions": "Oracle implementation unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "With unknown oracle cost and no specified concrete input representation, neither the classical nor the quantum end-to-end cost can be fixed. Concrete representations (circuits, truth tables) change the classical access and void the query lower bound or the size of the gap."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Quantum oracle queries",
+      "cost": "O(1) queries",
+      "S_j": "Ω(√N/log N) in queries"
+     },
+     {
+      "name": "Non-oracle gates (Hadamards, preparation)",
+      "cost": "O(log N) gates",
+      "S_j": "Not comparable in query model"
+     },
+     {
+      "name": "Measurement and majority vote",
+      "cost": "O(log N) measurements + O(1)",
+      "S_j": "Not comparable in query model"
+     },
+     {
+      "name": "Oracle implementation",
+      "cost": "Unspecified",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "In the query model, the O(1) oracle queries set the separation, compared against classical Θ̃(√N) queries. For an end-to-end extension, the unspecified oracle implementation would control the cost.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None within the query contract",
+     "End-to-end extension limited by unspecified oracle implementation (interface; route-specific in an explicit-data contract)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. Aaronson, A. Ambainis, Forrelation: A Problem That Optimally Separates Quantum from Classical Computing",
+     "identifier": "arXiv:1411.5729 (v1); SIAM J. Comput. 47(3):982–1038 (2018), doi:10.1137/15m1050902",
+     "locator": "Sec. 1.1.1 (definition, Theorem 1), Sec. 1.1.2 (Theorem 3), Sec. 1.2.2, Sec. 3.2 (Prop. 6), Sec. 4 (Cor. 10, Thm. 11), Sec. 6 / Thm. 5, Sec. 1.3, App. 8",
+     "result": "Definition; 1-query quantum algorithm; Ω(√N/log N) randomized lower bound; O(√N) simulation upper bound; BQP-completeness of succinct k-fold Forrelation",
+     "status": "Provided; consulted (arXiv abstract and ar5iv full text, first ~100k characters). SIAM version not consulted directly."
+    },
+    {
+     "id": "S2",
+     "reference": "N. Bansal, M. Sinha, k-Forrelation Optimally Separates Quantum and Classical Query Complexity",
+     "identifier": "arXiv:2008.07003",
+     "locator": "Abstract",
+     "result": "Ω̃(N^{1−1/k}) randomized lower bound for k-Forrelation (context and candidate variant)",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S3",
+     "reference": "A. A. Sherstov, A. A. Storozhenko, P. Wu, An Optimal Separation of Randomized and Quantum Query Complexity",
+     "identifier": "arXiv:2008.10223",
+     "locator": "Abstract",
+     "result": "k quantum queries vs Ω̃(n^{1−1/(2k)}) randomized queries (context)",
+     "status": "Consulted (abstract only)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation cost",
+     "reason": "The source works in the black-box query model",
+     "evidence_needed": "A concrete representation of f,g (circuit or explicit table) with per-call costs on both sides"
+    },
+    {
+     "field": "End-to-end classical cost",
+     "reason": "Theorem 3 bounds queries only; running time of the classical simulation is not analysed",
+     "evidence_needed": "A time analysis of the classical estimator under a concrete access model"
+    },
+    {
+     "field": "SIAM journal locators",
+     "reason": "Only the arXiv v1 / ar5iv rendering was consulted",
+     "evidence_needed": "Cross-check of theorem numbers in doi:10.1137/15m1050902"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V73-1",
+   "field": "Input",
+   "change": "f and g are given as explicit truth tables (2N bits) in classical memory instead of black-box oracles.",
+   "expected_effect": "The classical side computes Φ exactly by fast Walsh–Hadamard transform in O(N log N), and Theorem 3 sampling needs O(√N) reads. Proposition 3 transfers the Ω(√N/log N) read bound to every hybrid procedure. A quantum oracle call costs O(N) with active lookup, or an assumed QRAM cost. The ceiling falls to at most Õ(√N) and, with active lookup, the quantum route becomes slower than classical, so the superpolynomial type would not survive."
+  },
+  {
+   "based_on": "V73-1",
+   "field": "Input",
+   "change": "f and g are given succinctly as poly(n)-size classical circuits (and k-fold Forrelation with k = poly(n), Theorem 5).",
+   "expected_effect": "The query lower bound no longer applies because the classical side can read the circuits. The quantum cost is poly(n). The best-known classical method is exponential (FWHT, about 2^n n). Any advantage would rest on a named complexity hypothesis such as BPP ≠ BQP, through BQP-completeness for k = poly(n); for k = 2 the source gives no hardness result."
+  },
+  {
+   "based_on": "V73-1",
+   "field": "Instances",
+   "change": "k-fold Forrelation with ⌈k/2⌉ quantum queries instead of 2-fold Forrelation.",
+   "expected_effect": "The classical lower bound becomes Ω̃(N^{1−1/k}) at advantage 2^{−O(k)} (Bansal–Sinha, arXiv:2008.07003). The query separation grows to O(1) vs Ω(N^{1−ε}) after amplification."
+  },
+  {
+   "based_on": "V73-1",
+   "field": "Resource",
+   "change": "End-to-end work with a specified polylog-size oracle implementation that is charged equally on both sides in a relativized model.",
+   "expected_effect": "The quantum cost would be O(polylog N) and the classical cost Ω̃(√N)·polylog N, so g would stay 1 provided the classical side remains restricted to oracle access."
+  },
+  {
+   "based_on": "V73-1",
+   "field": "Comparator",
+   "change": "Restricted classical circuit classes, e.g. AC0 distinguishers of the forrelation distribution (Raz–Tal oracle separation of BQP and PH; cited from analyst knowledge, not consulted).",
+   "expected_effect": "This would give a circuit-depth separation, which is not a cost-model resource; it would be reported in the diagnosis rather than as a verdict."
+  }
+ ]
+}

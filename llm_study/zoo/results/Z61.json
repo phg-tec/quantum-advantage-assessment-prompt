@@ -1,0 +1,295 @@
+{
+ "written_assessment": "Z61-1: Abrams–Lloyd phase estimation of a guided local-Hamiltonian energy (Quantum Algorithm Zoo, \"Ground States and Selected Excited States\"). LLM assessment, pending human review.\n\nVerdict: Advantage under a named hypothesis. The hypothesis is of kind (a), a standard complexity hypothesis: the guided local Hamiltonian estimation problem is not in (promise-)BPP, which is equivalent to BPP ≠ BQP for promise problems. The task is to estimate, to additive error ε·Σ‖H_i‖ with ε = 1/poly(n) and success probability at least 2/3, the ground energy of a k-local Hamiltonian H = Σ_i H_i on n qubits. The m = poly(n) terms are given explicitly. A guiding state is also given, as an explicit classical description of a semi-classical (subset) state with constant overlap with the ground space. The comparator is the best documented classical method with a guarantee at this accuracy, and the resource is end-to-end logical work.\n\nThe entry's first algorithm that carries the speedup label is phase estimation applied to Hamiltonian evolution from a trial state [682, consulted]. It prepares a trial state |V_a⟩, applies controlled U^j with U built from Trotterised local terms e^{-iH_i t/m}, applies a quantum Fourier transform and measures. Each eigenvalue is returned with probability |c_k|² (Eqs. 1–10). The paper assumes the overlap is not exponentially small and states a running time proportional to 1/|⟨V_a|V⟩|² and 1/ε. It claims an exponential speed-up over \"the best known classical techniques\", with full configuration interaction (CI) as the comparator. The source leaves the precision, the overlap and the classical form of the trial state free, and these decide the comparison. Record 1 therefore fixes three things:\n- the precision at ε = 1/poly(n);\n- the overlap at a constant;\n- the guide as a classically described state, which the source suggests (Hartree–Fock/CI guesses) and which supplies the classical side with the same information.\n\nThis is an audit-restricted source-linked contract.\n\n**Quantum cost.** On the reference machine the quantum cost has four parts, and none is free:\n- Construction from the explicit term list: generating the circuit is instance-dependent, nearly linear in size, and absorbed (case ii).\n- Preparation: loading the guide from its poly(n)-size description costs poly(n) gates (case iii).\n- Primitive: controlled Hamiltonian simulation within phase estimation is polynomial in m, 1/ε and the evolution time.\n- Measurement and postprocessing: about O(γ^{-2} log 1/δ) repetitions, then a classical minimum or median.\n\nGharibian and Le Gall [685, consulted, §1.2] state that phase-estimation or QSVT algorithms solve the guided problem in poly(n) time even for ε, δ = 1/poly(n), whenever the guide can be prepared efficiently. This gives U_Q = poly(n) end to end. The gate-set change is polylogarithmic under the appendix proposition, and no oracle is involved: the Hamiltonian is explicit and every call is implemented by gates.\n\n**Classical side.** The same source proves BQP-hardness of the decision version: Theorem 1.2 covers 6-local Hamiltonians, 1/poly promise gap, overlap below 1/√2 and semi-classical guides. Cade et al. [686, abstract consulted] extend it to 2-local and lattice Hamiltonians, to fidelity close to 1, and to excited-state energies. The best documented guaranteed classical methods at this precision are exponential:\n- direct state-vector simulation or exact diagonalisation, 2^{O(n)} (own derivation; an admissible upper bound U_C);\n- Gharibian–Le Gall's dequantised algorithm, n^{O(log(1/χ)/ε)};\n- Le Gall's algorithm [687, consulted, Theorem 1], poly(χ^{-k/ε}, n), which is exponential when ε = 1/poly(n).\n\nNo unconditional classical lower bound exists, and these published costs are upper bounds rather than tight bounds on a specified algorithm, so neither an established nor a best-known certificate follows. The favourable superpolynomial gap rests on the hypothesis, through the published reductions in [685, 686]. Under that hypothesis the type is Superpolynomial in the limsup sense: superpolynomial classical cost on infinitely many n against poly(n) quantum work. The query-model and end-to-end type fields stay \"Not determined\".\n\n**Dominant cost and discrepancies.** The dominant quantum component is the controlled Hamiltonian evolution inside phase estimation, multiplied by the γ^{-2} repetitions. It is polynomial and does not limit the claim, so the limiting mechanism is \"None\". The separation depends strongly on the precision regime:\n- At ε equal to a fixed fraction of Σ‖H_i‖, Le Gall's algorithm runs in classical polynomial time with sample-and-query access to the guide.\n- By own derivation from that theorem, the same holds for ε = Θ(1/log n) with constant overlap, since χ^{-k/ε} = n^{O(k log(1/χ))}.\n\nSo the superpolynomial claim requires ε = o(1/log n) together with the hypothesis. If the guide is absent or its overlap is exponentially small, the problem is QMA-hard and the quantum route loses its polynomial bound.\n\nThe Zoo label \"Superpolynomial for some families\" survives as a hypothesis-qualified claim in the inverse-polynomial-precision guided regime. It is not a certified type. Abrams and Lloyd's comparison against full CI is weaker than the BQP-completeness evidence, because full CI is not the most competitive classical method.\n\nTo sharpen the record one would need:\n- an unconditional classical lower bound, which is unavailable;\n- an explicit gate count for the Trotterised route at the contract parameters, beyond the source's O(t²/ε) remark;\n- a tight published worst-case cost of a specified classical method, if a best-known certificate is wanted.\n\nSources consulted: [682] abstract and full text via ar5iv; [685] abstract and HTML; [686] abstract; [687] abstract and HTML. All other references in the entry were seen only as citations.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z61-1",
+    "Algorithm": "Quantum phase estimation of a local Hamiltonian's evolution operator from a trial (guiding) state (Abrams–Lloyd 1999, arXiv:quant-ph/9807070), applied to ground-energy estimation",
+    "Family": "Ground States and Selected Excited States (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": "not documented",
+    "Task": "Estimate the ground-state energy of an explicitly given k-local Hamiltonian H = Σ_i H_i on n qubits, given a classically described guiding state with constant overlap with the ground space.",
+    "Input access": "Classical side: explicit list of m = poly(n) local terms (2^k×2^k matrices, poly(n)-bit entries) plus a classical description of a semi-classical (subset) guiding state, which gives sample-and-query access. Quantum side: the same classical data, from which the controller generates the Trotter or simulation circuit and the guide-preparation circuit. No oracle.",
+    "Output and accuracy": "Classical value Ê with |Ê − λ_0(H)| ≤ ε·Σ‖H_i‖, with ε = n^{-c} for c large enough that the BQP-hardness reduction applies; success probability ≥ 2/3, amplifiable.",
+    "Quantum primitive / cost": "Guide preparation poly(n); phase estimation using controlled e^{-iHt} via Trotterisation (source: O(t²/ε) operations per U(t), running time ∝ 1/(|⟨V_a|V⟩|² ε)); O(γ^{-2} log 1/δ) repetitions; total U_Q = poly(n, 1/ε, 1/γ) = poly(n) logical gates [S1 Eqs. 1–10; S2 §1.2].",
+    "Classical comparator / cost": "Best documented methods with a guarantee at inverse-polynomial precision: state-vector simulation or exact diagonalisation, 2^{O(n)} (own derivation, upper bound); Gharibian–Le Gall dequantised QSVT, n^{O(log(1/χ)/ε)} (upper bound) [S2]; Le Gall, poly(χ^{-k/ε}, n) (upper bound) [S4 Thm 1]; all exponential when ε = 1/poly(n). The source's comparator, full CI, is exponential but not the most competitive. No unconditional lower bound.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Task-level, end-to-end logical work. Holds for guided k-local Hamiltonians (k ≥ 2), inverse-polynomial precision and a classically described guide with constant overlap. The premise, kind (a), is that the guided local Hamiltonian problem is not in (promise-)BPP, i.e. BPP ≠ BQP for promise problems, via the published BQP-hardness reductions of Gharibian–Le Gall (Thm 1.2) and Cade et al. The Superpolynomial type is hypothesis-qualified, in the limsup sense.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo's 'Superpolynomial for some families' survives only as a hypothesis-qualified claim, for ε = o(1/log n) and a classically described guide with non-negligible overlap. At ε equal to a constant fraction of Σ‖H_i‖ (and, by own derivation from Le Gall Thm 1, at ε = Θ(1/log n)) classical polynomial-time algorithms exist. Abrams–Lloyd's 'exponential' claim is relative to full CI, not to the best documented classical method, and is not unconditionally certified.",
+    "Scientific cautions": "(1) No unconditional classical lower bound exists; the gap rests on BPP ≠ BQP. (2) The hardness holds for worst-case constructed (circuit-to-Hamiltonian) instances; it does not certify advantage for molecular Hamiltonians, where heuristic classical methods (CCSD(T), DMRG, selected CI) have no worst-case guarantees but often work. (3) The quantum route needs the overlap promise; finding a good guide is not part of the cost, and with exponentially small overlap the problem is QMA-hard. (4) Naive phase estimation can report values below λ_0 because of spectral leakage; robust or filtered variants (Lin–Tong, Ge–Tura–Cirac, QSVT) avoid this at polynomial cost. (5) Abrams–Lloyd's own cost statements (O(t²/ε) per U(t), and an ε^{-2} remark in a footnote) are informal. (6) Error notions differ between sources (‖H‖ ≤ 1 absolute in [S2], ε·Σ‖H_i‖ in [S4]); both are inverse-polynomial when ε = 1/poly(n).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:quant-ph/9807070; arXiv:2111.09079; arXiv:2207.10250; arXiv:2410.21833",
+    "Speedup ceiling": "No task-wide ceiling below exponential: U_C = 2^{O(n)} (own derivation) against L_Q ≥ Ω(m) input reading, so S ≤ 2^{O(n)}. Under the hypothesis S is superpolynomial infinitely often; at most g ≤ 1.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (explicit classical input, no oracle); the hypothesis-qualified type is a limsup statement.",
+    "Type evidence": "U_Q = poly(n) [S2 §1.2; S1]. Classical: only upper bounds of the form 2^{O(n)} at ε = 1/poly(n) [S2, S4, own derivation]. BQP-hardness [S2 Thm 1.2; S3] means that a poly(n) classical algorithm would put the BQP-complete promise problem in BPP. Hence a Superpolynomial type under the hypothesis; no certified g.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Precision fixed at ε = 1/poly(n) relative to Σ‖H_i‖, guide overlap fixed at a constant, and the trial state fixed as a classically described (semi-classical) state with an efficient preparation circuit, so that both sides receive the same guide information."
+   },
+   "taxonomy": {
+    "task_family": "Hamiltonian spectral problems / energy estimation",
+    "subfamily": "Guided ground-state energy estimation (classical scalar output)"
+   },
+   "nominal_claim": {
+    "statement": "Superpolynomial for some families. Phase estimation applied to Hamiltonian evolution, from a trial-state circuit, returns each resolvable energy with probability equal to the trial state's weight; guided ground-energy estimation to inverse-polynomial precision can be BQP-complete; at constant-fraction precision a classical randomized algorithm suffices.",
+    "source": "Quantum Algorithm Zoo, entry 'Ground States and Selected Excited States'; primary source Abrams & Lloyd, PRL 83, 5162 (1999)",
+    "claimed_type": "Superpolynomial (for some families); Abrams–Lloyd claim exponential",
+    "claimed_resource": "Running time (polynomial quantum vs exponential known classical); not stated as queries vs gates"
+   },
+   "contract": {
+    "task": "Ground-energy estimation of an explicit k-local Hamiltonian with a classically described guiding state",
+    "claim_under_test": "Quantum polynomial-time estimation vs superpolynomial classical cost (Zoo: superpolynomial for some families)",
+    "input": {
+     "classical": "Explicit list of m = poly(n) k-local terms and a classical description of a semi-classical guide (sample-and-query access derivable in poly(n) time)",
+     "quantum": "The same classical data, loaded by controller-issued gates (guide preparation circuit and Hamiltonian-simulation circuit generated from the term list)"
+    },
+    "output": "Classical scalar estimate of λ_0(H)",
+    "accuracy": "Additive ε·Σ‖H_i‖ with ε = 1/poly(n) (inverse-polynomial)",
+    "reliability": "Success probability ≥ 2/3 (amplifiable to 1 − δ at O(log 1/δ) cost)",
+    "instances": {
+     "N": "n = number of qubits (Hilbert dimension 2^n); input length poly(n)",
+     "family": "k-local Hamiltonians (k ≥ 2 constant; includes the 2-local and lattice families of Cade et al.) with a semi-classical guide of overlap ≥ δ_0 constant",
+     "parameters_and_scaling": "k fixed; m = poly(n); ε = n^{-c} decreasing; guide overlap γ fixed constant; δ fixed; output length O(log 1/ε) bits; M = 1"
+    },
+    "workload": "One Hamiltonian, one estimate (M = 1); O(γ^{-2} log 1/δ) quantum repetitions within the task",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations + logical gates/measurements)",
+     "statistic": "Worst case over admissible instances, bounded-error"
+    },
+    "comparator": "Best documented classical methods with guarantees at this accuracy: exact diagonalisation / state-vector simulation; Gharibian–Le Gall dequantised QSVT; Le Gall 2025",
+    "route": "Abrams–Lloyd QPE with Trotterised controlled evolution, standard repetition and minimum/median postprocessing (polynomial cost as stated in [S2 §1.2])"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract, audit-restricted)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): reading the explicit input, O(poly(n)); nothing further",
+     "number_of_runs": "1 for deterministic diagonalisation; poly for the randomized dequantised algorithms (success 1 − 1/exp(n) [S4])",
+     "cost_per_run": "Upper bounds at ε = 1/poly(n): 2^{O(n)} (state-vector simulation or exact diagonalisation, own derivation); n^{O(log(1/χ)/ε)} [S2 via S4 summary]; poly(χ^{-k/ε}, n) [S4 Thm 1]",
+     "postprocessing": "Negligible (median/min of estimates)",
+     "total": "U_C = 2^{O(n)} (own derivation, upper bound, selected procedure); no unconditional lower bound L_C; no published tight L_bk at this accuracy"
+    },
+    "quantum": {
+     "construction": "Case (ii): instance-dependent generation of the Trotter/simulation circuit from the term list, nearly linear in circuit size, absorbed. Case (iii): guide-preparation parameters from the poly(n)-size description, poly(n)",
+     "number_of_runs": "R_Q = O(γ^{-2} log 1/δ) (probability γ² of projecting onto the ground space per run [S1])",
+     "cost_per_run": {
+      "preparation": "Guide (subset state over poly(n) strings) prepared in poly(n) gates; m_idx = O(log 1/ε) index qubits in uniform superposition",
+      "primitive": "Controlled e^{-iHt} for t up to O(1/ε), implemented by Trotter product of local exponentials: source O(t²/ε_sim) operations per U(t) [S1]; overall poly(n, 1/ε). Charged by implementation (explicit gates); no oracle",
+      "measurement": "Inverse QFT on O(log 1/ε) qubits and measurement, O(log² 1/ε) gates"
+     },
+     "postprocessing": "Classical selection of the minimum or median-of-means over R_Q outcomes, O(R_Q) word operations",
+     "total": "U_Q = poly(n, 1/ε, 1/γ, log 1/δ) = poly(n) logical gates [S2 §1.2 statement; S1]; gate-set and topology changes add polylog factors (appendix proposition)"
+    },
+    "shared_dependencies": "Reading the explicit term list (Ω(m)) is shared and charged once to construction on each side; Hamiltonian-simulation gates are charged under primitive only; guide loading only under preparation."
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup for guided ground-energy estimation at inverse-polynomial precision",
+     "comparator": "Best documented classical methods (exact diagonalisation / simulation; [S2]; [S4])",
+     "L_C": null,
+     "U_C": "2^{O(n)} (own derivation; upper; selected procedure)",
+     "L_Q": "Ω(m) (input reading; own derivation)",
+     "U_Q": "poly(n) [S2 §1.2]",
+     "inequality_for_S": "S_E2E ≤ U_C/L_Q = 2^{O(n)}; no lower ratio without L_C. Under the hypothesis BPP ≠ BQP, C_C is superpolynomial infinitely often, so S is superpolynomial along a subsequence.",
+     "propositions_used": "Evidence-to-claim matrix (upper bounds only) plus the named complexity hypothesis through the published reductions [S2 Thm 1.2, S3]",
+     "scope": "Every classical algorithm, conditional on the hypothesis; task-wide for the BQP-hard instance family",
+     "assumptions": "BQP-hardness of GLH at inverse-polynomial gap with a semi-classical guide (6-local, overlap < 1/√2 [S2]; 2-local, overlap close to 1 [S3]); the estimation task solves the decision version",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "None below exponential",
+     "type": "Superpolynomial (hypothesis-qualified, limsup)",
+     "g": null,
+     "k": null,
+     "justification": "The quantum route is polynomial [S2 §1.2]. All documented guaranteed classical methods are exponential at ε = 1/poly(n), but they are upper bounds only. BQP-completeness [S2, S3] means that a polynomial classical algorithm would collapse promise-BQP to BPP, so the superpolynomial separation is conditional on that standard hypothesis. Query-model and end-to-end types are not certified."
+    },
+    {
+     "claim": "Same, in the query model",
+     "comparator": "Not applicable (explicit input; no designated oracle)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable",
+     "propositions_used": "None",
+     "scope": "No oracle model is defined by the source contract",
+     "assumptions": "None",
+     "verdict": "Not determined",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The task is stated on explicit data; no query separation is claimed or assessed."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation, guide parameters)",
+      "cost": "poly(n), nearly linear in circuit size",
+      "S_j": "C_C/poly(n); superpolynomial under the hypothesis"
+     },
+     {
+      "name": "Loading (guide preparation × R_Q)",
+      "cost": "poly(n)·γ^{-2}",
+      "S_j": "superpolynomial under the hypothesis"
+     },
+     {
+      "name": "Quantum processing (controlled Hamiltonian evolution in QPE × R_Q)",
+      "cost": "poly(n, 1/ε)·γ^{-2}",
+      "S_j": "superpolynomial under the hypothesis; dominant"
+     },
+     {
+      "name": "Extraction (inverse QFT + measurement × R_Q)",
+      "cost": "O(log² (1/ε))·γ^{-2}",
+      "S_j": "superpolynomial under the hypothesis"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(R_Q)",
+      "S_j": "superpolynomial under the hypothesis"
+     }
+    ],
+    "dominant_component": "Quantum processing: controlled e^{-iHt} with t = O(1/ε) via Trotterisation, poly(n, 1/ε) gates per run, times γ^{-2} repetitions; compared with classical upper cost 2^{O(n)}",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting under the hypothesis",
+     "Unfavorable scaling if ε is relaxed to Ω(1/log n): Le Gall's classical algorithm becomes polynomial",
+     "Interface (overlap promise): with exponentially small guide overlap the route's repetitions become exponential (QMA-hard regime)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. S. Abrams, S. Lloyd, Quantum algorithm providing exponential speed increase for finding eigenvalues and eigenvectors, PRL 83, 5162 (1999)",
+     "identifier": "arXiv:quant-ph/9807070",
+     "locator": "Eqs. 1–10, footnote 2, discussion of trial state, full CI and boron estimate (ar5iv full text)",
+     "supports": "Algorithm definition; cost ∝ 1/(|⟨V_a|V⟩|² ε), O(t²/ε) per U(t); trial state from classical HF/CI; exponential claim vs full CI",
+     "status": "consulted (abstract and full text via ar5iv)"
+    },
+    {
+     "id": "S2",
+     "reference": "S. Gharibian, F. Le Gall, Dequantizing the quantum singular value transformation, SIAM J. Comput. 52(4), 2023",
+     "identifier": "arXiv:2111.09079",
+     "locator": "§1.2 definition of GLH^est; Theorem 1.1 (classical poly time for constant ε, δ); Theorem 1.2 (BQP-hardness, 6-local, 1/poly gap, semi-classical guide, δ < 1/√2); §1.2 statement that QPE/QSVT solves GLH in poly(n) for ε, δ = 1/poly",
+     "supports": "Quantum upper bound; BQP-hardness; classical dequantisation at constant precision",
+     "status": "consulted (abstract and HTML)"
+    },
+    {
+     "id": "S3",
+     "reference": "C. Cade et al., Improved hardness results for the guided local Hamiltonian problem, ICALP 2023",
+     "identifier": "arXiv:2207.10250",
+     "locator": "Abstract",
+     "supports": "BQP-hardness for 2-local and 2D-lattice Hamiltonians, fidelity close to 1, excited states",
+     "status": "consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "F. Le Gall, Classical algorithms for constant approximation of the ground state energy of local Hamiltonians, ESA 2025",
+     "identifier": "arXiv:2410.21833",
+     "locator": "Definition 2 (sample-and-query access); Theorem 1 (poly(1/χ^{k/ε}, n) time); Theorem 2 (2^{O(kn/ε)} unguided); Table 1; summary of [GL23] runtime n^{O(log(1/χ)/ε)}",
+     "supports": "Classical comparator upper bounds; BQP-completeness at ε = 1/poly with constant χ",
+     "status": "consulted (abstract and HTML, first 100k characters)"
+    },
+    {
+     "id": "S5",
+     "reference": "Y. Ge, J. Tura, J. I. Cirac (JMP 2019); L. Lin, Y. Tong (Quantum 2020); A. Gilyén et al. (STOC 2019); K. Choi et al. (PRL 2021)",
+     "identifier": "arXiv:1712.03193; arXiv:2002.12508; arXiv:1806.01838; arXiv:2009.04092",
+     "locator": null,
+     "supports": "Improved quantum routes (filtering, rodeo)",
+     "status": "cited only, not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "Other Zoo references [102, 231–235, 380, 381, 308, 321, 322, 463, 704, 323–328, 533, 594]",
+     "identifier": null,
+     "locator": null,
+     "supports": "Applications and related methods",
+     "status": "cited only, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C (unconditional classical lower bound)",
+     "reason": "None exists; BQP-hardness gives only conditional evidence",
+     "evidence_needed": "An unconditional superpolynomial classical lower bound (not expected) or acceptance of the named hypothesis"
+    },
+    {
+     "field": "L_bk (best-known certificate)",
+     "reason": "Documented classical costs at inverse-polynomial precision are published upper bounds, not tight costs",
+     "evidence_needed": "A published tight worst-case cost of a specified best classical algorithm (e.g. exact diagonalisation or the [S4] algorithm) on the contract's instance family"
+    },
+    {
+     "field": "Explicit quantum gate count",
+     "reason": "Abrams–Lloyd give only informal O(t²/ε) scaling; the Trotter error constants and the dependence on m are not specified",
+     "evidence_needed": "Explicit Trotter or qubitization gate count with commutator/norm bounds at ε = 1/poly(n), including handling of phase-estimation leakage"
+    },
+    {
+     "field": "Overlap-preserving guide in applications",
+     "reason": "The contract assumes a classically described guide with constant overlap; for chemistry instances this is not guaranteed",
+     "evidence_needed": "Instance-family evidence of overlap (e.g. Hartree–Fock overlap scaling)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z61-1",
+   "field": "Accuracy",
+   "change": "ε equal to a fixed constant fraction of Σ‖H_i‖ (or ε = Θ(1/log n)), guide with sample-and-query access",
+   "expected_effect": "Classical cost becomes poly(χ^{-k/ε}, n), which is polynomial [S4 Thm 1; S2 Thm 1.1]. A superpolynomial gap is excluded; at most a polynomial advantage, with no lower bound to certify it."
+  },
+  {
+   "based_on": "Z61-1",
+   "field": "Input",
+   "change": "No guiding state, or a guide with exponentially small overlap",
+   "expected_effect": "The problem is QMA-hard at inverse-polynomial precision. The quantum route needs γ^{-2} = exponential repetitions, and both sides become exponential."
+  },
+  {
+   "based_on": "Z61-1",
+   "field": "Input",
+   "change": "Guide available only as a quantum preparation circuit, without a classical description or sample-and-query access",
+   "expected_effect": "The classical side loses the guide information. The comparison needs a different interface and hardness evidence (e.g. a guide given as a general quantum circuit)."
+  },
+  {
+   "based_on": "Z61-1",
+   "field": "Instances",
+   "change": "Molecular electronic-structure Hamiltonians (Abrams–Lloyd atomic and chemistry applications) with Hartree–Fock guides",
+   "expected_effect": "The BQP-hardness does not transfer. Classical heuristics (CCSD(T), DMRG, selected CI) lack worst-case guarantees, and overlap may decay with system size. Likely Indeterminate."
+  },
+  {
+   "based_on": "Z61-1",
+   "field": "Output",
+   "change": "Eigenstate preparation (quantum-state output) or estimation of an observable in the eigenstate",
+   "expected_effect": "A state output needs a readout conversion; estimating an observable adds O(1/ε_obs) to O(1/ε_obs²) repetitions. The verdict depends on the BQP-hardness of that readout task."
+  },
+  {
+   "based_on": "Z61-1",
+   "field": "Route",
+   "change": "Near-optimal filtered ground-state preparation and energy estimation (Lin–Tong [683], Ge–Tura–Cirac [373], QSVT [433])",
+   "expected_effect": "Improves the quantum dependence to about γ^{-1}·ε^{-1}·polylog. This changes polynomial factors only; the hypothesis-qualified type is expected to stay the same."
+  },
+  {
+   "based_on": "Z61-1",
+   "field": "Instances",
+   "change": "Designated low-lying excited-state energies (rodeo algorithm [684]; Cade et al. excited-state hardness)",
+   "expected_effect": "Similar hypothesis-qualified status if the excited-state BQP-hardness of [S3] applies; the quantum route needs overlap with the target eigenspace."
+  },
+  {
+   "based_on": "Z61-1",
+   "field": "Comparator",
+   "change": "Abrams–Lloyd's stated comparator, full configuration interaction",
+   "expected_effect": "Exponential classical cost, but not the most competitive method; it gives no best-known certificate on its own."
+  }
+ ]
+}

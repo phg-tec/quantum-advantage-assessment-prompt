@@ -1,0 +1,336 @@
+{
+ "written_assessment": "Z94-1: reflective projective simulation (RPS) with quantum-walk deliberation (Paparo, Dunjko, Makmal, Martin-Delgado and Briegel, PRX 4, 031002 (2014), arXiv:1401.4997), assessed against the classical RPS agent. LLM assessment pending human review.\n\nVerdict: Advantage under a named hypothesis. The task is one deliberation of the agent: from the reversible, ergodic Markov chain P_s over N clips, output an action drawn from the tailed distribution, which is the stationary distribution π_s renormalised to the flagged action set f(s). The comparator is the classical RPS agent of the source (Sec. III.A). The resource is the source's query model: calls to the diffusion operator (one step of the chain) plus flag checks. The premise is of kind (b), an unproven interface assumption. The quantum agent is assumed to have the coherent stationary state |π_s⟩, as the source states: \"we assume that the state |π_s⟩ is available\". It is also assumed to have coherent unit-cost diffusion unitaries U_P and V_P for the same chain that the classical agent samples step by step.\n\nUnder that premise, the quantum route uses Õ(1/√(δ_s ε_s)) diffusion calls and Õ(1/√ε_s) flag reflections, where δ_s is the spectral gap and ε_s the stationary mass of the flagged actions. The route works as follows:\n- One U_P call is applied to |π_s⟩.\n- A uniformly random number of checks is drawn from [0, Õ(1/√ε_s)], in the style of the randomised search of Boyer, Brassard, Høyer and Tapp.\n- Each iteration uses an approximate reflection about the stationary state, built by phase estimation on the Szegedy walk; each walk step uses four diffusion calls.\n- Each attempt misses the flagged set with probability at most a constant β < 1. Repeating it O(log 1/η) times gives total-variation error η plus an exponentially small phase-estimation error (Sec. III.B and App. V.D, Theorems 3–5).\n\nThe classical RPS agent mixes for t_mix = Õ(1/δ_s) steps and checks the flag, repeating for a geometric number of rounds with mean 1/ε_s. Its tight cost is therefore Θ̃(1/(δ_s ε_s)). The 1/ε_s factor is exact for rejection sampling. The 1/δ_s factor is supported by the mixing-time lower bounds for reversible chains that the source invokes; the standard relaxation-time bound is in Levin–Peres–Wilmer, Ch. 12, which was not consulted in this run. The ratio L_bk/U_Q therefore grows as Ω̃(1/√(δ_s ε_s)). This gives g = 1/2, a quadratic advantage relative to this classical procedure in the diffusion-call model, measured against the classical cost and not against N; both costs are essentially independent of N.\n\nThe certificate has two limits. It is procedure-relative: the source's optimality claim holds only if no mechanism other than diffusion and checking is available (its footnote), and no lower bound covering every classical procedure with step-and-check access to P_s was found for the δ_s factor. It is also conditional on the |π_s⟩ premise, which the source discharges only for the rank-one example (App. V.E), where δ_s = 1. In general, preparing |π_s⟩ costs about Õ(√(N/δ)) in quantum time, per the abstract of Orsucci, Briegel and Dunjko, Quantum 2, 105 (2018). For slowly evolving sequences of chains that work gives Õ(N^{1/4}/√δ). A preparation term of this kind is N-dependent and specific to the quantum route. Adding it to the account erodes the advantage whenever 1/ε_s is not large compared with N; this is an own derivation and is not part of the verdict. Each failed attempt also needs a fresh |π_s⟩, or an \"unsearching\" step that the source calls possibly costly.\n\nUnder the premise, the dominant quantum component is the diffusion calls inside the approximate reflections. The cost that limits extension beyond the premise is the |π_s⟩ preparation together with the U_P implementation. Both are interface costs specific to the quantum route. In the record the limiting-mechanism label is None, because the advantage is supported under its premise.\n\nThe end-to-end comparison is not established. The source does not specify:\n- how U_P and V_P are compiled from the agent's classical h-values (per-row amplitude state preparation, QRAM or a native physical walk);\n- the gate cost of the phase-estimation reflections;\n- the cost of a classical step.\n\nA classical step costs O(1) to O(log N) with alias tables after an O(nnz) construction. The end-to-end type therefore stays Not determined, and both type fields stay Not determined under the named premise. The hypothesis-qualified advantage type is Polynomial (quadratic).\n\nCompared with the Zoo's nominal claim (\"Polynomial query speedups; runtime depends on access model\"; quantum walks \"quadratically accelerate an agent's internal deliberation\"):\n- The quadratic factor survives only in the diffusion-call query model.\n- It holds only against the classical RPS procedure, not against all classical methods with the same access.\n- It holds only under the |π_s⟩-availability premise, which the catalogue description does not mention.\n- It is not certified as a reduction in runtime.\n\nThe source also states that the agent's learning rule and its number of environment interactions are unchanged; only internal deliberation time is reduced. Three data would sharpen the result:\n- a quantum preparation bound for |π_s⟩ on the admissible chain family, or a restriction to chains where it is cheap, such as rank-one chains;\n- a lower bound covering every classical procedure with diffusion and check access;\n- a gate-level implementation of U_P from classical memory.\n\nSources consulted in this run: S1 (ar5iv HTML full text and the PRX abstract page; the PDF could not be parsed), S3 (arXiv abstract) and S4 (arXiv abstract). The Zoo entry S2 was taken from the input text, because the fetch of the Zoo page did not reach the entry. S5–S9 were seen only as citations.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z94-1",
+    "Algorithm": "Reflective projective simulation (RPS) agent with quantum-walk deliberation (Szegedy-walk approximate reflection + randomized Grover-type amplification), Paparo, Dunjko, Makmal, Martin-Delgado, Briegel, 'Quantum speedup for active learning agents', Phys. Rev. X 4, 031002 (2014), arXiv:1401.4997",
+    "Family": "Reinforcement Learning (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Single deliberation of a reflective PS agent: given percept s and its reversible, irreducible, aperiodic Markov chain P_s over N clips with flagged action set f(s), output an action sampled (approximately, in total variation) from the tailed distribution π̃_s = π_s restricted to f(s) and renormalised.",
+    "Input access": "Source oracle model: classical agent performs diffusion steps (sample a successor clip from P_s) and flag checks on the current clip; quantum agent applies coherent diffusion unitaries U_P, V_P (Szegedy walk W(P) = 4 diffusion calls) and a reflection about f(s), and is assumed to hold the coherent stationary state |π_s⟩ (source premise). The agent's memory (h-values) is classical; implementation of U_P from it is not specified.",
+    "Output and accuracy": "One classical action sample; total-variation distance to π̃_s at most η (classical: exponentially small in mixing steps beyond t_mix; quantum: β^{k3} + 4·2^{1−c} phase-estimation term, Theorem 5 of S1); success with probability ≥ 1−η after O(log 1/η) attempts.",
+    "Quantum primitive / cost": "Õ(1/√(δ_s ε_s)) diffusion-operator calls + Õ(1/√ε_s) flag reflections per deliberation (S1 Sec. III.B), plus O(log 1/η) copies of |π_s⟩ (assumed available, cost not charged by source); U_P gate implementation not specified.",
+    "Classical comparator / cost": "Classical RPS agent (S1 Sec. III.A): mix t_mix = Θ̃(1/δ_s) steps, check, repeat geometric number of rounds with mean 1/ε_s; tight cost Θ̃(1/(δ_s ε_s)) diffusion steps (expected). Optimal only among procedures using diffusion and checking alone (S1 footnote).",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Procedure-relative (classical RPS agent) in the source's diffusion-call/check query model, worst-case expected count, for reversible ergodic chains with 1/(δ_s ε_s) → ∞; premise (b) unproven interface assumption: coherent stationary state |π_s⟩ available at no charged cost and coherent unit-cost U_P/V_P. Hypothesis-qualified g = 1/2, k = 2 (quadratic). End-to-end comparison not established.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "Zoo states polynomial (quadratic) query speedup for deliberation. Assessment: the quadratic factor survives only in the diffusion-call query model, only relative to the classical RPS procedure (no class-wide classical lower bound for the δ factor), and only under the premise that |π_s⟩ is available—an assumption the catalogue description omits; general preparation of |π_s⟩ costs ~Õ(√(N/δ)) (S3 abstract), which can erode the gain. Not certified end to end; source of discrepancy: contract/model (premise and query model).",
+    "Scientific cautions": "(1) |π_s⟩ availability is assumed (S1 Sec. III.B); discharged only for the rank-one example (δ_s = 1). (2) Fresh |π_s⟩ needed after each failed attempt, or costly 'unsearching'. (3) Optimality of the classical agent is restricted to diffusion+checking mechanisms; with explicit classical memory a classical agent can compute π_s by linear algebra in poly(N) time independent of ε_s. (4) U_P from classical h-values requires per-row amplitude state preparation or QRAM; cost unspecified. (5) Learning rule and number of environment interactions unchanged; only internal deliberation time is affected. (6) Õ hides logarithmic factors including log(1/π_min) and log(1/η). (7) Own derivation (not part of verdict): adding a generic Õ(√(N/δ)) preparation gives ratio ≈ (1/(δε))/(√(N/δ)+1/√(δε)), favourable only when 1/ε_s is large relative to N.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1401.4997; doi:10.1103/PhysRevX.4.031002",
+    "Speedup ceiling": "No ceiling derived: no quantum lower bound valid for all procedures and no admissible classical upper bound below Θ̃(1/(δε)) within the source access model were established. Under premise, S ≥ Ω̃(1/√(δ_s ε_s)) relative to classical RPS.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query model: number of diffusion-operator (Markov-chain step) calls and flag checks, expected count on worst-case instance; hypothesis-qualified.",
+    "Type evidence": "L_bk = Ω̃(1/(δ_s ε_s)) for classical RPS (geometric 1/ε_s rounds, relaxation-time lower bound on mixing, S1 Sec. III.A and cited mixing bounds); U_Q = Õ(1/√(δ_s ε_s)) (S1 Sec. III.B, Theorems 3–5) given |π_s⟩; g = 1/2, k = 2 under premise; both type fields Not determined because the result depends on a named premise.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Sampling",
+    "subfamily": "Sampling from a Markov-chain stationary distribution conditioned on a marked set (agent deliberation in projective simulation)"
+   },
+   "nominal_claim": {
+    "statement": "Polynomial query speedups; runtime depends on access model. Quantum walks can quadratically accelerate an agent's internal deliberation in the projective-simulation framework [342].",
+    "source": "Quantum Algorithm Zoo, entry 'Reinforcement Learning' (as provided in input); primary source S1",
+    "claimed_type": "Polynomial (quadratic)",
+    "claimed_resource": "Queries (deliberation steps / diffusion calls); runtime said to depend on access model"
+   },
+   "contract": {
+    "task": "Output one action sampled from the tailed stationary distribution π̃_s of reversible ergodic Markov chain P_s restricted to flagged actions f(s).",
+    "claim_under_test": "Quantum RPS deliberation uses quadratically fewer primitive operations (diffusion calls and checks) than the classical RPS agent: Õ(1/√(δε)) vs Õ(1/(δε)).",
+    "input": {
+     "classical": "Diffusion step oracle (sample successor of current clip under P_s) and flag check on the current clip; agent memory (h-values) classical.",
+     "quantum": "Coherent diffusion unitaries U_P, V_P for the same P_s, reflection about f(s), and copies of |π_s⟩ = Σ√π_s(i)|i⟩ (assumed available by the source; named premise)."
+    },
+    "output": "One classical action sample.",
+    "accuracy": "Total-variation distance ≤ η to π̃_s (both sides).",
+    "reliability": "Probability of producing a flagged action ≥ 1−η (quantum: failure ≤ β^{k3}).",
+    "instances": {
+     "N": "Number of clips (state-space size of P_s)",
+     "family": "Reversible, irreducible, aperiodic chains P_s with spectral gap δ_s and flagged stationary mass ε_s",
+     "parameters_and_scaling": "δ_s and ε_s vary independently of N; the growing parameter is Λ = 1/(δ_s ε_s); query costs independent of N up to log(1/π_min) factors; η fixed or polylog-dependent."
+    },
+    "workload": "M = 1 deliberation for one percept; O(log 1/η) attempts.",
+    "resource": {
+     "measure": "Queries: diffusion-operator calls plus flag checks (source query model); end-to-end work reported as not determined",
+     "statistic": "Expected count on worst-case instance"
+    },
+    "comparator": "Classical RPS agent (mixing + rejection by checking), S1 Sec. III.A",
+    "route": "Quantum RPS: U_P on |π_s⟩, randomized number of iterations of [flag reflection, MNRS/Szegedy approximate reflection via phase estimation], measurement; repeat on failure (S1 Sec. III.B, App. V.D)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii) if the agent builds alias tables for sampling rows of P_s from h-values: O(nnz(P_s)) word operations, reusable; not charged in source query model. Expression: O(nnz); evidence: own estimate; null in source.",
+     "number_of_runs": "Geometric number of rounds, mean 1/ε_s (exact for rejection sampling), times O(log 1/η) for reliability if required",
+     "cost_per_run": "t_mix = Θ̃(1/δ_s) diffusion steps + 1 check (S1 Sec. III.A; lower bound via relaxation time for reversible chains, cited mixing bounds, S8)",
+     "postprocessing": "O(1)",
+     "total": "Θ̃(1/(δ_s ε_s)) diffusion steps expected (S1 Sec. III.A); each step O(1)–O(log N) word operations with alias tables (own estimate, not in source)"
+    },
+    "quantum": {
+     "construction": "Case (iii): implementation of U_P, V_P from classical h-values (row amplitude state preparation or QRAM) — not specified (unknown, not zero); preparation of |π_s⟩ — assumed available (named premise), generic quantum cost ~Õ(√(N/δ)) per S3 abstract.",
+     "number_of_runs": "O(log 1/η) attempts (failure per attempt ≤ β < 1, S1 Theorem 5)",
+     "cost_per_run": {
+      "preparation": "One copy of |π_s⟩ (premise, uncharged) + 1 U_P call",
+      "primitive": "Uniformly random j ∈ [0, Õ(1/√ε_s)] iterations; each = one flag reflection + approximate reflection R(P)(q,k) with Õ(1/√δ_s) walk steps (4 diffusion calls each); total Õ(1/√(δ_s ε_s)) diffusion calls charged as queries",
+      "measurement": "One computational-basis measurement of the clip register + flag check"
+     },
+     "postprocessing": "O(1) classical control per attempt",
+     "total": "Õ(1/√(δ_s ε_s)) diffusion calls + Õ(1/√ε_s) checks + O(log 1/η) copies of |π_s⟩ (premise); oracle calls charged as queries, gate cost of U_P not specified",
+     "shared_dependencies": "Both sides use the same P_s and flag predicate; the h-value memory is shared and its construction is not charged to either in the query model; |π_s⟩ is a quantum-only input."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic reduction in diffusion calls for deliberation",
+     "comparator": "Classical RPS agent (S1)",
+     "L_C": null,
+     "U_C": "Õ(1/(δ_s ε_s)) (S1 Sec. III.A)",
+     "L_bk": "Ω̃(1/(δ_s ε_s)) for classical RPS itself (geometric rounds + relaxation-time mixing lower bound; S1, S8)",
+     "L_Q": null,
+     "U_Q": "Õ(1/√(δ_s ε_s)) diffusion calls given |π_s⟩ (S1 Sec. III.B, Theorems 3–5)",
+     "inequality_for_S": "S ≥ L_bk/U_Q = Ω̃(1/√(δ_s ε_s)) relative to classical RPS, under premise",
+     "propositions_used": "Best-known evidence-to-claim rule (L_bk and U_Q)",
+     "scope": "Procedure-relative, diffusion/check query model, reversible ergodic chains",
+     "assumptions": "Named premise (b): |π_s⟩ available; coherent unit-cost U_P, V_P",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": null,
+     "type": "Polynomial (hypothesis-qualified)",
+     "g": 0.5,
+     "k": 2,
+     "justification": "The classical RPS cost is tight at Θ̃(1/(δε)) because rejection needs 1/ε rounds in expectation and each round must mix for Ω(t_rel) steps. The quantum upper bound is Õ(1/√(δε)), giving a diverging ratio with g = 1/2. The quantum bound holds only when |π_s⟩ is supplied, which the source assumes, so the favourable result rests on an unproven interface premise."
+    },
+    {
+     "claim": "Same, without the |π_s⟩ premise (state prepared from U_P calls)",
+     "comparator": "Classical RPS agent",
+     "L_C": null,
+     "U_C": "Õ(1/(δ_s ε_s))",
+     "L_Q": null,
+     "U_Q": "Not established in S1; generic preparation ~Õ(√(N/δ)) per attempt (S3 abstract) would add an N-dependent term",
+     "inequality_for_S": "Not determinable from sources",
+     "propositions_used": "None",
+     "scope": "Query model",
+     "assumptions": "None beyond source access model",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Without a preparation bound for |π_s⟩ valid for the chain family, U_Q is incomplete. S3 indicates an N-dependent generic cost, so the sign and type of the comparison depend on how ε_s scales with N."
+    },
+    {
+     "claim": "End-to-end logical work",
+     "comparator": "Classical RPS agent with alias-table sampling",
+     "L_C": null,
+     "U_C": "Õ(1/(δ_s ε_s)) · O(log N) word operations plus O(nnz) construction (own estimate)",
+     "L_Q": null,
+     "U_Q": "Not specified: U_P gate cost from classical memory, phase-estimation overhead and |π_s⟩ preparation are missing",
+     "inequality_for_S": "Not determinable",
+     "propositions_used": "None",
+     "scope": "Reference machine",
+     "assumptions": "None",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source does not implement U_P or V_P from the classical h-values and does not charge |π_s⟩, so no end-to-end quantum upper bound exists."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "|π_s⟩ preparation (O(log 1/η) copies)",
+      "cost": "Assumed available (premise); generic ~Õ(√(N/δ)) per copy (S3)",
+      "S_j": "Unclassified (premise); own derivation: (1/(δε))/√(N/δ) if generic preparation is used"
+     },
+     {
+      "name": "Diffusion calls in approximate reflections",
+      "cost": "Õ(1/√(δ_s ε_s))",
+      "S_j": "Ω̃(1/√(δ_s ε_s)) vs classical RPS"
+     },
+     {
+      "name": "Flag reflections",
+      "cost": "Õ(1/√ε_s)",
+      "S_j": "Ω̃(1/(δ_s √ε_s))"
+     },
+     {
+      "name": "Measurement and classical control",
+      "cost": "O(log 1/η)",
+      "S_j": "Ω̃(1/(δ_s ε_s))"
+     },
+     {
+      "name": "U_P/V_P implementation (gate level)",
+      "cost": "Not specified",
+      "S_j": "Unclassified"
+     }
+    ],
+    "dominant_component": "Under the premise: diffusion calls inside the approximate reflections, Õ(1/√(δ_s ε_s)), compared with classical Θ̃(1/(δ_s ε_s)). Beyond the premise: |π_s⟩ preparation and U_P implementation (unknown).",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Route-specific interface bottleneck (|π_s⟩ state preparation and coherent U_P from classical memory) restricts extension beyond the premise and end to end",
+     "Classical competition possible outside the diffusion+checking model (explicit-memory linear algebra)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "G. D. Paparo, V. Dunjko, A. Makmal, M. A. Martin-Delgado, H. J. Briegel, Quantum speedup for active learning agents, Phys. Rev. X 4, 031002 (2014)",
+     "identifier": "arXiv:1401.4997; doi:10.1103/PhysRevX.4.031002",
+     "locator": "Sec. III.A (classical r-PS, t_mix ∈ Õ(1/δ), t_check ∈ Õ(1/ε)); Sec. III.B (quantum cost Õ(1/√(εδ)), assumption that |π_s⟩ is available); App. V.B–V.E (Defs. 3–5, Theorems 1, 3–5, rank-one example); footnotes on optimality restricted to diffusion and checking, and on reversibility",
+     "result": "Defines the task, both routes and their costs; the quadratic claim; the |π_s⟩ premise",
+     "status": "Provided and consulted (ar5iv HTML full text; PRX abstract page; PDF not parseable)"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Reinforcement Learning'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Reinforcement Learning'",
+     "result": "Nominal claim",
+     "status": "Provided as input text; page fetch did not reach the entry"
+    },
+    {
+     "id": "S3",
+     "reference": "D. Orsucci, H. J. Briegel, V. Dunjko, Faster quantum mixing for slowly evolving sequences of Markov chains, Quantum 2, 105 (2018)",
+     "identifier": "arXiv:1503.01334; doi:10.22331/q-2018-11-09-105",
+     "locator": "Abstract",
+     "result": "Generic quantum mixing (preparation of coherent stationary encodings) costs ~Õ(√(N/δ)); slowly evolving sequences Õ(N^{1/4}/√δ)",
+     "status": "Not provided; consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "D. Wang, A. Sundaram, R. Kothari, A. Kapoor, M. Roetteler, Quantum algorithms for reinforcement learning with a generative model, ICML 2021",
+     "identifier": "arXiv:2112.08451",
+     "locator": "Abstract",
+     "result": "Other algorithm in the entry (quadratic query speedups with coherent generative model); used only for candidate variants",
+     "status": "Provided; consulted (abstract only)"
+    },
+    {
+     "id": "S5",
+     "reference": "V. Dunjko, J. M. Taylor, H. J. Briegel, Quantum-enhanced machine learning, Phys. Rev. Lett. 117, 130501 (2016)",
+     "identifier": "doi:10.1103/PhysRevLett.117.130501",
+     "locator": null,
+     "result": "Coherent environment access framework (context)",
+     "status": "Provided; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "S. Jerbi, A. Cornelissen, M. Ozols, V. Dunjko, Quantum Policy Gradient Algorithms, TQC 2023",
+     "identifier": "arXiv:2212.09328",
+     "locator": null,
+     "result": "Context only",
+     "status": "Provided; not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "H. Zhong, J. Hu, Y. Xue, T. Li, L. Wang, Provably Efficient Exploration in Quantum RL with Logarithmic Worst-Case Regret, ICML 2024",
+     "identifier": "arXiv:2302.10796",
+     "locator": null,
+     "result": "Context only",
+     "status": "Provided; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "D. A. Levin, Y. Peres, E. L. Wilmer, Markov Chains and Mixing Times (relaxation-time lower bound on mixing time for reversible chains)",
+     "identifier": null,
+     "locator": "Chapter 12 (relaxation time)",
+     "result": "t_mix(η) ≥ (t_rel − 1) log(1/(2η)), supporting the Ω(1/δ) per-round cost of classical RPS",
+     "status": "Not provided; not consulted (standard result invoked by S1 as mixing-time lower bounds)"
+    },
+    {
+     "id": "S9",
+     "reference": "M. Boyer, G. Brassard, P. Høyer, A. Tapp, Tight bounds on quantum searching (cited by S1); Szegedy / Magniez–Nayak–Roland–Santha quantum-walk reflection (cited by S1)",
+     "identifier": null,
+     "locator": null,
+     "result": "Randomized iteration count and approximate reflection used in the quantum route",
+     "status": "Seen only as citations in S1"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum preparation cost of |π_s⟩",
+     "reason": "Assumed available by S1; general cost N-dependent (S3)",
+     "evidence_needed": "Preparation bound for the admissible chain family, or restriction to chains where it is cheap (e.g., rank-one, slowly evolving sequences with amortisation)"
+    },
+    {
+     "field": "Gate-level implementation of U_P, V_P",
+     "reason": "Not specified in S1",
+     "evidence_needed": "Circuit or QRAM construction from classical h-values with gate count per call"
+    },
+    {
+     "field": "Classical lower bound for every procedure with diffusion+check access",
+     "reason": "S1's optimality is restricted to diffusion and checking mechanisms; no class-wide bound for the δ factor found",
+     "evidence_needed": "Query lower bound Ω(1/(δε)) for all classical procedures with step/check access to reversible chains"
+    },
+    {
+     "field": "End-to-end classical step cost and construction",
+     "reason": "Not in source",
+     "evidence_needed": "Data-structure cost for sampling rows of P_s from h-values"
+    },
+    {
+     "field": "Quantum lower bound",
+     "reason": "None stated for the deliberation task",
+     "evidence_needed": "Ω(1/√(δε)) lower bound for all quantum procedures with the same interface (needed for a ceiling)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z94-1",
+   "field": "Route",
+   "change": "Charge preparation of |π_s⟩ from U_P calls, using generic quantum mixing ~Õ(√(N/δ)) or the slowly-evolving-sequence method Õ(N^{1/4}/√δ) (S3)",
+   "expected_effect": "This adds an N-dependent per-attempt term to U_Q. The advantage over classical RPS survives only when 1/ε_s is large relative to N (or N^{1/2} for slowly evolving sequences); otherwise the ratio falls below the classical cost."
+  },
+  {
+   "based_on": "Z94-1",
+   "field": "Instances",
+   "change": "Restrict to rank-one chains (δ_s = 1), where |π_s⟩ is obtained from one U_P call (S1 App. V.E)",
+   "expected_effect": "The premise is discharged and the task reduces to Grover-type sampling: O(1/√ε) versus O(1/ε) calls. A class-wide classical sampling lower bound in ε would give a query-model polynomial advantage without a premise."
+  },
+  {
+   "based_on": "Z94-1",
+   "field": "Input",
+   "change": "Explicit classical memory of the h-matrix (N clips, nnz entries), with classical access to all entries",
+   "expected_effect": "Classical can compute π_s by linear algebra or power iteration at a cost independent of ε_s, then sample in O(1). The 1/ε_s factor disappears classically, and the quantum route must pay for loading U_P. This may remove the advantage for M = 1."
+  },
+  {
+   "based_on": "Z94-1",
+   "field": "Comparator",
+   "change": "Classical procedures beyond diffusion+checking (multiple walkers, exact sampling or coupling-from-the-past, explicit stationary computation)",
+   "expected_effect": "May narrow the δ-dependence of the classical cost, which S1's optimality caveat does not cover."
+  },
+  {
+   "based_on": "Z94-1",
+   "field": "Resource",
+   "change": "End-to-end gate count with U_P implemented from classical memory via state preparation or QRAM",
+   "expected_effect": "This multiplies U_Q by the per-call implementation cost (up to O(row support) or QRAM-dependent). The end-to-end type depends on that cost."
+  },
+  {
+   "based_on": "Z94-1",
+   "field": "Workload",
+   "change": "Amortise across many deliberations during learning (M > 1, slowly changing P_s)",
+   "expected_effect": "Allows reuse or incremental preparation of |π_s⟩ (S3) and of classical stationary estimates, changing both accounts."
+  },
+  {
+   "based_on": "Zoo entry 'Reinforcement Learning' (other algorithm)",
+   "field": "Route",
+   "change": "Assess Wang et al. (S4) quantum value-iteration algorithms for discounted MDPs with a coherent generative model as a separate source contract",
+   "expected_effect": "Quadratic query speedups in ε, 1/(1−γ) and A against classical sample-complexity lower bounds, with a matching quantum lower bound for q*. Likely an established query-model advantage, with runtime depending on unit-cost simulator calls and QRAM."
+  }
+ ]
+}

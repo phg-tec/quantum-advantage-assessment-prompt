@@ -1,0 +1,363 @@
+{
+ "written_assessment": "Z22-1 — Bernstein–Vazirani one-query algorithm for the parity (hidden-string) problem [LLM assessment pending human review]\n\nThe verdict for the source contract is Established advantage in the black-box query model. The task is to recover the hidden string h ∈ {0,1}^n exactly as an n-bit classical output, given an oracle for f_h(x) = x·h mod 2. The classical comparator is the best documented method, the deterministic algorithm that queries the n unit vectors e_1, …, e_n (Zoo entry S1; Wikipedia summary S3). That method is optimal for every classical randomized query algorithm. The bound comes from a standard counting argument (own derivation, S14) applied through Yao's principle. A deterministic decision tree with q one-bit answers has at most 2^q leaves. On uniformly random h it therefore succeeds with probability at most 2^(q−n). Any classical procedure that succeeds with probability at least 1−δ on every h thus needs L_C ≥ n − log2(1/(1−δ)) queries in the worst case, and Ω(n) expected queries after a Markov truncation. An exact classical procedure needs exactly n. The quantum route applies H^⊗n to |0^n⟩ and makes one call to the standard oracle with the ancilla in |−⟩, so that phase kickback applies (−1)^(x·h). It then applies H^⊗n and measures, returning h with certainty (S1, S3, S5). So U_Q = L_Q = 1 query and S_query = n − O(1) for bounded-error classical algorithms (exactly n against exact ones). This lower bound covers every classical algorithm, so the certificate holds for the whole task in the oracle model.\n\nThe classical cost C_C = Θ(n) grows while the quantum query cost stays Θ(1). So g_query = lim log S / log C_C = 1, and the query-model type is Superpolynomial under the methodology's classical-cost-relative convention. The Zoo label \"Polynomial Directly\" describes the same n-fold query reduction as a polynomial factor in n. This is a discrepancy of labelling convention (contract or model), not of evidence. The quantitative separation itself (n versus 1 query) is confirmed. One historical detail could not be verified: whether the original Bernstein–Vazirani construction used one oracle call or two (compute and uncompute) per Fourier sample. The text of the Bernstein–Vazirani PDF (S2) could not be extracted. A secondary search summary attributes a two-query original and a phase-kickback one-query refinement (Cleve et al., S5). Either way the quantum query count is O(1), so the type does not change. The controlling component is the single oracle query, and no limiting mechanism applies to the query-model verdict.\n\nThe end-to-end comparison is Indeterminate, and the end-to-end type is Not determined, because the source fixes no implementation for the oracle. Outside the oracle, the quantum route uses n+1 qubits, 2n+O(1) single-qubit gates and n measurements, and it writes an n-bit result. Every procedure must write n output bits, which gives the shared output floor L_out = Ω(n/log n) word writes (Proposition 1). On the classical side, n oracle calls cost n·c_C plus O(n) to O(n²/log n) control work, depending on how the query register is updated. If both sides had a black-box parity subroutine of cost Θ(n) per call, an own derivation not supported by a source gives C_C = Θ(n²) and C_Q = Θ(n). That would mean S_E2E = Θ(n) and g ≈ 1/2, a quadratic end-to-end advantage. If instead the oracle is supplied as a readable circuit, a classical program can read h from its description in O(n) time, and the separation disappears. The missing datum is a declared oracle implementation that is opaque to the classical side, with matched per-call costs on both sides. Several related contracts in the Zoo entry are listed only as candidate variants, without verdicts: recursive Fourier sampling, Høyer's Z_q^n generalization, Adcock–Cleve's quantum Goldreich–Levin setting, Hadamard-code property testing, and the quantum-example versus random-classical-example setting.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z22-1",
+    "Algorithm": "Bernstein–Vazirani algorithm (one-query Fourier sampling for the parity / hidden-string problem; Bernstein & Vazirani, STOC 1993, doi:10.1145/167088.167097; SIAM J. Comput. 26(5):1411–1473, 1997)",
+    "Family": "Oracular algorithms (Quantum Algorithm Zoo entry 'Bernstein-Vazirani')",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given oracle access to f_h(x) = x·h mod 2 for an unknown h ∈ {0,1}^n, output h exactly.",
+    "Input access": "Classical side: classical queries x → f_h(x). Quantum side: coherent standard oracle U_f|x⟩|b⟩ = |x⟩|b ⊕ f_h(x)⟩ (phase oracle obtained by phase kickback with an ancilla in |−⟩). The oracle implementation is unspecified, so oracle calls are charged as queries.",
+    "Output and accuracy": "Explicit n-bit classical string h; exact (zero error). Quantum route succeeds with probability 1. Classical comparator bound stated for success probability ≥ 1−δ, δ < 1/2.",
+    "Quantum primitive / cost": "H^⊗n on |0^n⟩, one oracle call with the ancilla in |−⟩, H^⊗n, then measure n qubits. 1 query (exact). Non-oracle logical work Θ(n): 2n+O(1) single-qubit gates and n measurements.",
+    "Classical comparator / cost": "Deterministic queries at e_1,…,e_n: exactly n queries (tight). Every randomized classical algorithm with success ≥ 1−δ needs ≥ n − log2(1/(1−δ)) queries in the worst case and Ω(n) in expectation (counting argument via Yao's principle; own derivation from standard results).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Black-box query model: the classical lower bound covers every classical randomized query algorithm; the quantum route is exact with one query. Task-wide within the oracle model. No end-to-end (gate or logical-work) claim is certified, because the oracle implementation is unspecified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "Zoo: 'Polynomial Directly' (n classical queries vs 1 quantum query). The n-vs-1 separation is confirmed in queries. Under the methodology's classical-cost-relative convention, Θ(1) vs Θ(n) gives g_query = 1, i.e. Superpolynomial in the query model. The difference is one of labelling convention (contract or model), not of evidence. The nominal claim does not extend to end-to-end cost, which stays undetermined without an oracle implementation. 'Requires n queries' holds exactly for exact classical algorithms; bounded-error algorithms need n − O(1).",
+    "Scientific cautions": "(1) The text of the Bernstein–Vazirani PDF could not be extracted. Whether the original construction used one or two oracle calls per Fourier sample (compute/uncompute) could not be checked; a secondary search summary attributes the one-query phase-kickback form to later work (Cleve et al. 1998). The quantum cost is O(1) queries either way. (2) The end-to-end speedup depends on the oracle implementation. With a Θ(n)-cost black-box parity subroutine on both sides, an own derivation gives S_E2E = Θ(n) and g ≈ 1/2 (quadratic). If the oracle is a white-box circuit, a classical program reads h in O(n) time and the separation vanishes. (3) The shared output floor is Ω(n/log n) word writes. (4) Gate-set and topology changes are irrelevant to the query count.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Queries: S_query ≤ n (C_C ≤ n via e_i queries; C_Q ≥ 1), and S_query ≥ n − log2(1/(1−δ)); so S_query = Θ(n). End-to-end: no ceiling established; it depends on the oracle implementation.",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle query count (worst case; bounded-error or exact classical vs exact quantum)",
+    "Type evidence": "C_C = Θ(n) (tight: n − O(1) ≤ C_C ≤ n), C_Q = 1 (tight). g_query = lim log(n)/log(n) = 1, so Superpolynomial; k is undefined for g = 1. End-to-end g not determined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Oracle identification / hidden structure (provisional; taxonomy supplement not supplied)",
+    "subfamily": "Exact learning of a hidden linear function over GF(2) (parity / Fourier sampling), explicit classical string output"
+   },
+   "nominal_claim": {
+    "statement": "On a classical computer this requires n queries. As shown by Bernstein and Vazirani [11], this can be achieved on a quantum computer using a single query. Speedup label: 'Polynomial Directly, Superpolynomial Recursively'.",
+    "source": "Quantum Algorithm Zoo, entry 'Bernstein-Vazirani' (citing [11] Bernstein & Vazirani, STOC 1993)",
+    "claimed_type": "Polynomial (direct); Superpolynomial (recursive Fourier sampling)",
+    "claimed_resource": "Oracle queries"
+   },
+   "contract": {
+    "task": "Identify the hidden string h ∈ {0,1}^n from an oracle for f_h(x) = x·h mod 2.",
+    "claim_under_test": "1 quantum query vs n classical queries (query-model separation); status of the end-to-end comparison.",
+    "input": {
+     "classical": "Classical query access: submit x ∈ {0,1}^n, receive f_h(x). Interface (implementation) cost unspecified.",
+     "quantum": "Coherent standard oracle U_f|x⟩|b⟩ = |x⟩|b ⊕ f_h(x)⟩, usable as a phase oracle via an ancilla in |−⟩. Implementation cost unspecified."
+    },
+    "output": "Explicit n-bit classical string h.",
+    "accuracy": "Exact (h must be correct).",
+    "reliability": "Quantum: success probability 1. Classical comparator: success ≥ 1−δ for a fixed δ < 1/2 (deterministic comparator is exact).",
+    "instances": {
+     "N": "n = length of the hidden string = number of oracle input bits (= output length)",
+     "family": "All h ∈ {0,1}^n (worst case over h)",
+     "parameters_and_scaling": "n grows. ε = 0 (exact). δ fixed (quantum δ = 0). Output length n. No s, κ, t parameters. M = 1."
+    },
+    "workload": "One instance (M = 1), one run.",
+    "resource": {
+     "measure": "Oracle query count (primary); end-to-end logical work assessed for status only",
+     "statistic": "Worst case over h (classical randomized: worst-case query count with success ≥ 1−δ on every instance; expected count also Ω(n))"
+    },
+    "comparator": "Deterministic classical algorithm querying e_1,…,e_n (best documented, and optimal among all classical randomized query algorithms up to an additive constant).",
+    "route": "Bernstein–Vazirani circuit: H^⊗n, one oracle call with phase kickback, H^⊗n, computational-basis measurement of n qubits."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "(i) none; the query sequence e_1..e_n is instance-independent",
+      "unit": "operations",
+      "evidence": "S1, S3"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic, exact)",
+      "evidence": "S1, S3"
+     },
+     "cost_per_run": {
+      "expression": "n oracle queries; plus control work O(n) to O(n^2/log n) word operations to issue queries, depending on whether the n-bit query register is updated incrementally (O(1) words per query) or rewritten (Θ(n/log n) words per query); each oracle call's implementation cost c_C is unspecified",
+      "unit": "queries (primary); word-RAM operations for non-oracle work",
+      "conditions": "Oracle charged as a query; implementation unknown, so not zero but not quantified",
+      "evidence": "S1, S3; non-oracle work is an own derivation"
+     },
+     "postprocessing": {
+      "expression": "Assemble h from the n answers: O(n/log n) word writes (or O(n) bit operations)",
+      "unit": "word-RAM operations",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "C_C = n queries (tight; any randomized algorithm needs ≥ n − log2(1/(1−δ))). End-to-end: n·c_C + O(n)…O(n^2/log n), with c_C unspecified",
+      "unit": "queries; logical work not determined",
+      "evidence": "S1, S3, S14"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "0 per instance; the circuit on n+1 qubits is independent of h and compiled once per n",
+      "case": "(i) instance-independent compilation, reported up front; the oracle's construction (iii) is unspecified",
+      "unit": "operations",
+      "evidence": "S3, S5"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = 1 (exact algorithm)",
+      "evidence": "S1, S3, S5"
+     },
+     "cost_per_run": {
+      "preparation": "Initialise n+1 qubits; X and H on the ancilla; H^⊗n on the data register: n+2 gates",
+      "primitive": "1 oracle call (charged as a query; implementation cost c_Q unspecified)",
+      "measurement": "H^⊗n then n single-qubit measurements: 2n operations",
+      "expression": "1 query + (3n + O(1)) non-oracle operations",
+      "unit": "queries; logical gates/measurements",
+      "evidence": "S3, S5; gate counts are an own derivation from the standard circuit"
+     },
+     "postprocessing": {
+      "expression": "Write the n measured bits as h: O(n/log n) word writes",
+      "unit": "word-RAM operations",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "C_Q = 1 query (tight: zero queries succeed with probability ≤ 2^-n). End-to-end: c_Q + Θ(n) logical operations, with c_Q unspecified",
+      "unit": "queries; logical work not determined",
+      "evidence": "S1, S3, S5"
+     },
+     "shared_dependencies": "Both sides must write the n-bit output (Ω(n/log n) word writes). In the query count, oracle implementation costs are excluded on both sides. End-to-end, they would be charged once per call on each side. Measurement-outcome readout is charged to quantum measurement, and its storage to postprocessing, without double counting."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quantum query reduction from n to 1 for exact identification of h",
+     "comparator": "All classical randomized query algorithms (deterministic e_i strategy attains the bound)",
+     "L_C": "n − log2(1/(1−δ)) queries in the worst case for success ≥ 1−δ (exactly n for exact algorithms); Ω(n) expected; valid for every classical query procedure (own derivation, S14)",
+     "U_C": "n queries (deterministic e_i strategy; S1, S3)",
+     "L_Q": "1 query (zero queries give success ≤ 2^-n)",
+     "U_Q": "1 query, exact (S3, S5; attributed to S2)",
+     "inequality_for_S": "n − log2(1/(1−δ)) ≤ S_query ≤ n",
+     "propositions_used": "Evidence-to-claim matrix: L_C/U_Q for certification; U_C/L_Q for the tight range. Classical information-theoretic counting with Yao's principle.",
+     "scope": "Task-wide in the black-box query model (all classical randomized algorithms vs the exact quantum route)",
+     "assumptions": "The classical algorithm accesses h only through oracle answers (opaque oracle); quantum has a coherent standard oracle.",
+     "verdict": "Established advantage",
+     "ceiling": "S_query ≤ n",
+     "type": "Superpolynomial",
+     "g": "1",
+     "k": null,
+     "justification": "Each classical query returns one bit, so a q-query decision tree has ≤ 2^q leaves and succeeds on uniform h with probability ≤ 2^(q−n). Hence q ≥ n − log2(1/(1−δ)) for every randomized algorithm by Yao's principle. The quantum circuit makes one call and outputs h with certainty. C_C = Θ(n) against C_Q = Θ(1) gives g = 1."
+    },
+    {
+     "claim": "End-to-end logical-work advantage on the reference machine",
+     "comparator": "Same classical algorithm with oracle calls charged at their implementation cost",
+     "L_C": "Ω(n/log n) word writes (output floor); n·(per-call cost) under an opaque oracle with unspecified per-call cost",
+     "U_C": null,
+     "L_Q": "max{Ω(n/log n) output writes, c_Q}; the route itself uses Θ(n) non-oracle operations",
+     "U_Q": null,
+     "inequality_for_S": "Not determinable without the oracle implementation cost on both sides",
+     "propositions_used": "Proposition 1 (output floor only)",
+     "scope": "Evaluated route; oracle implementation unspecified",
+     "assumptions": "None adopted. Illustrative own derivation: per-call cost Θ(n) on both sides gives S_E2E = Θ(n) and g ≈ 1/2. A white-box oracle lets a classical program read h in O(n) time, giving S = O(1).",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source defines the task in the oracle model and specifies no oracle implementation, so the comparison stays in the query model. The end-to-end ratio depends on the per-call cost and on whether the classical side can inspect the oracle's description."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Quantum preparation (n+1 qubit initialisation, H^⊗n, ancilla |−⟩)",
+      "cost": "n+2 gates",
+      "S_j": "End-to-end: not determined (C_C^E2E unknown); not a query-model component"
+     },
+     {
+      "name": "Quantum primitive (single oracle call)",
+      "cost": "1 query; implementation c_Q unspecified",
+      "S_j": "Query model: n/1 = n"
+     },
+     {
+      "name": "Quantum measurement (H^⊗n + n measurements)",
+      "cost": "2n operations",
+      "S_j": "End-to-end: not determined"
+     },
+     {
+      "name": "Classical postprocessing (store n-bit h)",
+      "cost": "O(n/log n) word writes",
+      "S_j": "End-to-end: not determined; shared output floor"
+     }
+    ],
+    "dominant_component": "Query model: the single oracle call (C_Q = 1 vs C_C = Θ(n) queries). End-to-end: undetermined; it would be max{c_Q, Θ(n)} non-oracle work.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None for the query-model verdict",
+     "End-to-end status limited by the unspecified oracle implementation (interface; not decided)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Bernstein-Vazirani'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Bernstein-Vazirani' (Oracular algorithms)",
+     "supports": "Nominal claim: n classical queries vs 1 quantum query; label 'Polynomial Directly, Superpolynomial Recursively'",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "E. Bernstein and U. Vazirani, Quantum complexity theory, STOC 1993, pp. 11–20; SIAM J. Comput. 26(5):1411–1473, 1997",
+     "identifier": "doi:10.1145/167088.167097; doi:10.1137/S0097539796300921",
+     "locator": "Fourier sampling and recursive Fourier sampling sections (exact locators not verified)",
+     "supports": "Defining paper of the parity/Fourier-sampling algorithm and recursive Fourier sampling",
+     "status": "Provided. PDF retrieved (Berkeley and Miami copies) but its text was not machine-readable, so the content was verified only through secondary sources (S3, S6, search summaries)."
+    },
+    {
+     "id": "S3",
+     "reference": "Wikipedia, 'Bernstein–Vazirani algorithm'",
+     "identifier": "https://en.wikipedia.org/wiki/Bernstein%E2%80%93Vazirani_algorithm",
+     "locator": "Problem statement; classical and quantum solution sections",
+     "supports": "Classical method with n evaluations at x = 2^i; one quantum query; standard and phase oracle forms",
+     "status": "Consulted (secondary source)"
+    },
+    {
+     "id": "S4",
+     "reference": "B. M. Terhal and J. A. Smolin, Single quantum querying of a database, Phys. Rev. A 58:1822 (1998)",
+     "identifier": "arXiv:quant-ph/9705041",
+     "locator": "Abstract",
+     "supports": "Single-query algorithms based on the BV parity problem; classical algorithms limited by the information-theoretic bound",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S5",
+     "reference": "R. Cleve, A. Ekert, C. Macchiavello, M. Mosca, Quantum algorithms revisited, Proc. R. Soc. Lond. A 454:339 (1998)",
+     "identifier": "arXiv:quant-ph/9708016",
+     "locator": "Abstract",
+     "supports": "Review and improvement of early oracle algorithms (phase-kickback one-query form); attribution of the one-query BV form from a secondary search summary",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S6",
+     "reference": "S. Aaronson, Quantum lower bound for recursive Fourier sampling",
+     "identifier": "arXiv:quant-ph/0209060",
+     "locator": "Abstract",
+     "supports": "RFS as an early BV algorithm; near-optimality of the BV RFS algorithm (used for candidate variant only)",
+     "status": "Consulted (abstract only; PDF text not readable)"
+    },
+    {
+     "id": "S7",
+     "reference": "M. Adcock and R. Cleve, A quantum Goldreich-Levin theorem with cryptographic applications, STACS 2002, LNCS 2285, pp. 323–334",
+     "identifier": "arXiv:quant-ph/0108095",
+     "locator": "Abstract",
+     "supports": "Quantum O(1/ε) overhead vs classical O(n/ε²), with a black-box classical lower bound of order n/ε² (candidate variant only)",
+     "status": "Provided and consulted (abstract only)"
+    },
+    {
+     "id": "S8",
+     "reference": "H. Buhrman, L. Fortnow, I. Newman, H. Röhrig, Quantum property testing, SIAM J. Comput. 37(5):1387–1400 (2008)",
+     "identifier": "arXiv:quant-ph/0201117",
+     "locator": "Abstract",
+     "supports": "Existence of languages with quantum but no good classical property testers (candidate variant only)",
+     "status": "Provided and consulted (abstract only)"
+    },
+    {
+     "id": "S9",
+     "reference": "P. Høyer, Conjugated operators in quantum algorithms, Phys. Rev. A 59:3280–3289 (1999)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Z_q^n generalization (candidate variant only)",
+     "status": "Provided, not consulted"
+    },
+    {
+     "id": "S10",
+     "reference": "S. Hallgren and A. Harrow, ICALP 2008; F. Brandão and M. Horodecki, QIC 13 (2013); S. Aaronson and A. Ambainis, SIAM J. Comput. 47(3) (2018); S. Aaronson, S. Ben-David, R. Kothari, STOC 2016",
+     "identifier": "arXiv:0805.0007; arXiv:1010.3654; arXiv:1411.5729; arXiv:1511.01937",
+     "locator": null,
+     "supports": "Related work only; not used for any bound",
+     "status": "Provided, not consulted"
+    },
+    {
+     "id": "S14",
+     "reference": "Own derivation: classical information-theoretic counting with Yao's minimax principle",
+     "identifier": null,
+     "locator": "This record, comparisons[0].justification",
+     "supports": "L_C ≥ n − log2(1/(1−δ)) worst case; Ω(n) expected via Markov truncation",
+     "status": "Own derivation from standard results"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation (both sides)",
+     "reason": "The source defines the task in the black-box model and specifies no circuit or classical subroutine for f_h",
+     "evidence_needed": "A declared oracle implementation that is opaque to the classical side, with per-call costs c_C and c_Q, to decide the end-to-end type"
+    },
+    {
+     "field": "Exact query count of the original BV construction",
+     "reason": "The text of the BV PDF could not be extracted, so it is not verified whether the original used one or two oracle calls per Fourier sample",
+     "evidence_needed": "Locator in Bernstein & Vazirani (SIAM J. Comput. 1997) for the Fourier-sampling procedure; does not change the O(1) bound"
+    },
+    {
+     "field": "Exact locators in the defining paper",
+     "reason": "PDF not machine-readable through the available tools",
+     "evidence_needed": "Section or theorem numbers for Fourier sampling and recursive Fourier sampling in S2"
+    },
+    {
+     "field": "Published classical randomized lower bound locator",
+     "reason": "The classical bound used is an own derivation from a standard counting argument; no source locator was verified",
+     "evidence_needed": "A cited theorem stating the Ω(n) randomized query lower bound for parity learning (e.g., in S4 or a textbook)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z22-1",
+   "field": "Instances",
+   "change": "Recursive Fourier sampling of height l (Bernstein & Vazirani [11]; lower bound in Aaronson, quant-ph/0209060), e.g. l ≈ log n",
+   "expected_effect": "Quantum queries poly(n) (2^l-type growth) against classical n^{Ω(log n)} queries, reported in the sources. This would be a superpolynomial query separation ('Superpolynomial Recursively'); the end-to-end status still depends on the oracle implementation."
+  },
+  {
+   "based_on": "Z22-1",
+   "field": "Input",
+   "change": "Oracle supplied as an explicit (white-box) circuit or classical program for x·h mod 2",
+   "expected_effect": "A classical program can read h from the description in O(n) time, while every procedure must write n bits. The expected ratio is S = O(1) (bounded ceiling); the query-model advantage does not transfer."
+  },
+  {
+   "based_on": "Z22-1",
+   "field": "Resource",
+   "change": "End-to-end logical work with an opaque parity subroutine of cost Θ(n) per call on both sides",
+   "expected_effect": "C_C = Θ(n^2) and C_Q = Θ(n), so S_E2E = Θ(n) and g ≈ 1/2. This would be a quadratic end-to-end advantage, subject to an interface assumption."
+  },
+  {
+   "based_on": "Z22-1",
+   "field": "Input",
+   "change": "Quantum examples (copies of Σ_x |x⟩|x·h⟩) versus independent random classical examples (x, x·h), the noiseless parity-learning setting",
+   "expected_effect": "Quantum: O(1) copies (Fourier sampling after post-selection with success probability 1/2). Classical: Θ(n) examples plus Gaussian elimination in polynomial time. This would be a sample separation under a different access resource."
+  },
+  {
+   "based_on": "Z22-1",
+   "field": "Input",
+   "change": "Høyer's generalization to f(x) = x·h mod q on Z_q^n with a modular-addition oracle",
+   "expected_effect": "Quantum remains at one query. The classical count is expected to be n queries, since each answer carries log q bits and h needs n log q bits; the query-model type is likely unchanged (to verify from Høyer 1999)."
+  },
+  {
+   "based_on": "Z22-1",
+   "field": "Accuracy",
+   "change": "Noisy predictor correct with probability ≥ 1/2 + ε on random x (Adcock–Cleve quantum Goldreich–Levin), with coherent access to the predictor, its inverse and a verification oracle",
+   "expected_effect": "Quantum O(1/ε) calls against a classical black-box Θ(n/ε²) (reported in the abstract), a polynomial separation in n and ε. This requires coherent access that random classical examples (LPN) do not provide."
+  },
+  {
+   "based_on": "Z22-1",
+   "field": "Output",
+   "change": "Property testing of membership in a specified subset of Hadamard codewords (Buhrman–Fortnow–Newman–Röhrig)",
+   "expected_effect": "Quantum O(1/ε) queries against classical Ω(n) queries for suitable subsets at fixed ε, a query separation for a decision output."
+  }
+ ]
+}

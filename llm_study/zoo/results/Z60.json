@@ -1,0 +1,302 @@
+{
+ "written_assessment": "Z60-1 — Average fidelity decay (Loschmidt echo) estimation with one clean qubit (Poulin, Blume-Kohout, Laflamme and Ollivier, PRL 92, 177906, 2004; arXiv:quant-ph/0310038). LLM assessment pending human review.\n\nVerdict: Indeterminate. The task is to estimate the Haar-averaged fidelity F̄_n = (|Tr{(U^n)†U_p^n}|² + D)/(D² + D) to additive accuracy ε with failure probability δ. Here U_p = UP, D = 2^K, and the dynamics U and the perturbation P are given as classical gate decompositions of size L(K,ε) ∈ poly(K,1/ε). The classical comparator is the best documented generic method, and the resource is end-to-end logical work on the reference machine. The source algorithm is a Hadamard test. One clean probe qubit controls P inside the K-qubit evolution (UP)^n followed by U^{−n}, while the register is maximally mixed. Rotating the probe about x or y gives Re or Im of τ = Tr{(U^n)†U_p^n}/D, and F̄_n follows from |τ|² through the source's Eq. 5. The source states a total cost of L(K,ε)·n·log(1/p)/ε². On the reference machine this gives U_Q = O(n·L(K,ε)·log(1/δ)/ε²) operations. That count includes randomized preparation of the maximally mixed register, at O(K) per run, and averaging of the probe outcomes. Compiling the controlled gates is near-linear and is absorbed (case ii). No oracle appears in the contract, so there is no query-model statement to certify, and the query-model type remains Not determined. The input is a circuit description, so the classical side has the same access. Reading that description, Ω(nL) at most, is a shared cost that does not limit the comparison.\n\nThe classical side has only upper guarantees. The source claims \"an exponential speed-up over known classical procedures\" but gives no classical cost analysis. The most competitive generic procedure assembled for this audit is a Monte Carlo estimate over random computational-basis states with state-vector simulation, at U_C = O(n·L·2^K·log(1/δ)/ε²). This is an own derivation and an upper bound only. Tensor-network and Feynman-path methods are exponential in other parameters and have no published worst-case cost analysis at this accuracy. Special families such as Clifford or matchgate circuits, low-treewidth circuits, and the 1D Haar-random brickwork OTOC(1) setting of [611] are classically tractable. No unconditional classical lower bound exists, and no published tight cost or lower bound L_bk for a specified best-known algorithm exists, so neither a task-wide certificate nor a best-known-method certificate can be issued. The nominal \"Superpolynomial\" label rests on DQC1-hardness. Consulted sources establish DQC1-completeness for normalized-trace estimation (Knill–Laflamme; Shor–Jordan 2008, only cited here) and for infinite-temperature 2k-point OTOCs and N-time correlators (Roy Moulik and Strelchuk 2024, Theorem 1 and Corollaries 1–2). None of these sources treats the Haar-averaged fidelity, which depends on the squared modulus |τ|². A short reduction derived in this audit would make F̄ estimation DQC1-hard: take n = 1 and U = I, then compare two instances built from controlled-W and (Z⊗I)·controlled-W, whose |τ|² values differ by Re Tr W/2^K. Under the methodology, a reduction constructed by the analyst does not transfer the complexity premise. It is therefore reported only as a caution, and the record cannot be labelled \"Advantage under a named hypothesis\".\n\nWithin scope, the favorable direction is therefore not certified. The quantum route is polynomial in K, n, L and 1/ε, while every documented generic classical method is exponential in K, but this rests on upper bounds on both sides. No speedup ceiling applies beyond the trivial S ≤ U_C/Ω(nL) = O(2^K·log(1/δ)/ε²), which comes from reading the input; no task-wide quantum lower bound exists. The limiting mechanism is Not applicable because no comparison is decided. Two data would sharpen the verdict. A published reduction from a DQC1-complete problem to additive-error estimation of F̄ (or of |τ|²) would support \"Advantage under a named hypothesis (a): DQC1-complete trace estimation is not in BPP\", with a hypothesis-qualified Superpolynomial type. Alternatively, a published lower bound on a specified best-known classical method would support a best-known certificate. Discrepancy with the nominal claim: the Zoo's Superpolynomial label survives neither as a query-model type nor as an end-to-end type. It is at most an unproven hypothesis-qualified claim for this task, and the gap is due to the classical baseline: no classical lower bound, no published best-known cost analysis, and no published hardness transfer to the averaged fidelity. Two further cautions apply. Additive accuracy ε cannot resolve fidelities near the 1/D floor or decays below ε, and exponentially small ε (for example ε = 2^{−K}) would make the quantum cost grow as 4^K. Sources consulted: the source text via ar5iv (Eqs. 1, 2, 4, 5 and the cost statement) and arXiv:2411.05208 via its abstract and an alphaXiv rendering. Refs. [607], [609], [610] and [611], and the Zoo entry text itself (not found in the fetched portions of the Zoo page), were only seen cited.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z60-1",
+    "Algorithm": "One-clean-qubit (DQC1) Hadamard-test algorithm for Haar-averaged fidelity decay / Loschmidt echo (Poulin, Blume-Kohout, Laflamme, Ollivier, PRL 92, 177906 (2004), arXiv:quant-ph/0310038)",
+    "Family": "Quantum Chaos and Dynamical Correlations",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given gate decompositions of a K-qubit map U and perturbation P (U_p = UP) and an integer number of steps n, estimate the pure-state Haar-averaged fidelity F̄_n = (|Tr{(U^n)†U_p^n}|² + D)/(D² + D), D = 2^K, to additive error ε with failure probability δ.",
+    "Input access": "Explicit classical circuit descriptions of U, controlled-P (and U^{-1}) of size L(K,ε) ∈ poly(K,1/ε), plus n; the quantum route compiles them into gates on 1 clean probe + K maximally mixed qubits (plus polylog(K) work qubits); the classical comparator reads the same description.",
+    "Output and accuracy": "Classical real number F̄_n (obtained from Re and Im of τ = Tr{(U^n)†U_p^n}/D via source Eq. 5), additive error ε (fixed or 1/poly(K)), success probability ≥ 1−δ.",
+    "Quantum primitive / cost": "Hadamard test with one clean qubit: controlled-P interleaved in (UP)^n followed by U^{-n}; R = O(log(1/δ)/ε²) runs for each of Re τ and Im τ; U_Q = O(n·L(K,ε)·log(1/δ)/ε²) logical operations (source cost statement; reference-machine accounting own derivation).",
+    "Classical comparator / cost": "No published classical analysis for this contract. Audit-assembled generic upper bound: Monte Carlo over random computational-basis states x with state-vector simulation of ⟨x|U^{-n}(UP)^n|x⟩, U_C = O(n·L·2^K·log(1/δ)/ε²) word operations (upper bound, own derivation, selected implementation); exact trace O(n·L·4^K). No classical lower bound; no L_bk. Special families (Clifford/matchgate, low treewidth, 1D Haar brickwork OTOC(1) [611]) are classically tractable.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the reference machine for general poly-size circuits U, P, with n ≤ poly(K) and additive ε ≥ 1/poly(K). Only upper guarantees exist on both sides: U_Q is poly(K, n, 1/ε) and U_C is exponential in K. There is no classical lower bound, no best-known-cost certificate, and no published hardness transfer to F̄; the comparison is therefore undecided.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The Zoo label 'Superpolynomial' and the source's 'exponential speed-up over known classical procedures' are certified neither in the query model (no oracle contract) nor end to end. The published DQC1-completeness results cover normalized traces, OTOCs and N-time correlators, not the Haar-averaged fidelity |τ|². The discrepancy therefore comes from the classical baseline, i.e. missing classical lower bounds or best-known cost analysis, and from the missing published reduction.",
+    "Scientific cautions": "(1) Own reduction, not transferred: take n = 1 and U = I, so F̄ = (|Tr Q|² + D)/(D² + D). Using Q = |0⟩⟨0|⊗I + |1⟩⟨1|⊗W and Q' = (Z⊗I)Q, the values of |Tr Q/2D|² differ by Re Tr W/D. This suggests F̄ estimation is DQC1-hard, but under the methodology an analyst-constructed reduction does not license a named-hypothesis verdict. (2) Even with hardness, the advantage would rest on the unproven premise DQC1 ⊄ BPP; no unconditional separation is known. (3) Additive ε cannot resolve F̄ near its 1/D floor or decays below ε; ε = 2^{-K} would make the quantum cost ~4^K. (4) Structured instance families (Clifford, matchgate, 1D random brickwork OTOC(1) on average [611], mean OTOCs of random circuits) admit polynomial classical algorithms. (5) The source's NMR pseudo-pure probe with polarization γ is replaced by an ideal clean qubit on the reference machine; the maximally mixed register is emulated by uniformly random basis inputs at O(K) per run.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Only the trivial bound S_E2E ≤ U_C/L_Q = O(2^K·log(1/δ)/ε²), using L_Q = Ω(nL) for reading and executing the description; no task-wide quantum lower bound gives a nontrivial ceiling.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (gates, measurements and word-RAM instructions) on the reference machine; no designated oracle.",
+    "Type evidence": "Upper bounds only: U_Q = O(nL log(1/δ)/ε²) [S1] and U_C = O(nL 2^K log(1/δ)/ε²) (own derivation). A type would require a classical lower bound, a published L_bk, or a published hardness reduction for a hypothesis-qualified type.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None. Audit promises: classical gate descriptions of U and P as input, classical scalar F̄_n as output, additive ε ≥ 1/poly(K), failure probability δ."
+   },
+   "taxonomy": {
+    "task_family": "Estimation of dynamical quantities of simulated quantum dynamics (scalar output)",
+    "subfamily": "Normalized-trace (one-clean-qubit) estimation: Haar-averaged fidelity decay / Loschmidt echo"
+   },
+   "nominal_claim": {
+    "statement": "Given classical circuit descriptions of dynamics, perturbations, and local unitary observables, quantum computers can estimate average fidelity decay (Loschmidt echoes) [606] and OTOCs [607] in time polynomial in circuit size and inverse additive accuracy; four-point infinite-temperature OTOC estimation is DQC1-complete [608]; no polynomial-time classical algorithm is known for general circuits. Source [606]: 'exponential speed-up over known classical procedures'.",
+    "source": "Quantum Algorithm Zoo, entry 'Quantum Chaos and Dynamical Correlations' (as supplied in the input); Poulin et al. 2004 abstract",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Running time (end-to-end) versus known classical procedures"
+   },
+   "contract": {
+    "task": "Estimate F̄_n = (|Tr{(U^n)†(UP)^n}|² + D)/(D² + D), the Haar average of F_n(ψ) = |⟨ψ|(U^n)†U_p^n|ψ⟩|² (source Eqs. 1, 5).",
+    "claim_under_test": "Polynomial-time quantum estimation of F̄_n against exponential known classical procedures (superpolynomial speedup in end-to-end work).",
+    "input": {
+     "classical": "Explicit gate list of U and P (size L(K,ε)) and n, stored in classical memory.",
+     "quantum": "Same description, compiled by the controller into controlled-P, U and U^{-1} gate sequences on 1 + K (+polylog K) qubits; no coherent data oracle."
+    },
+    "output": "Classical scalar estimate of F̄_n (via Re τ and Im τ).",
+    "accuracy": "Additive error ε on F̄_n, with ε fixed or ε ≥ 1/poly(K).",
+    "reliability": "Success probability ≥ 1−δ (δ fixed, e.g. 1/3, or tunable at log(1/δ) cost).",
+    "instances": {
+     "N": "Declared size: K, the number of system qubits (Hilbert dimension D = 2^K, written N in the source). Input description length Θ(nL log K).",
+     "family": "Arbitrary maps U, U_p = UP with efficient gate decompositions (source assumption: L(K,ε) ∈ poly(K,1/ε)).",
+     "parameters_and_scaling": "L = poly(K); n ≤ poly(K) (the source suggests the studied range of n is independent of system size); ε fixed or 1/poly(K); δ fixed; q = K + 1 + polylog(K) qubits; output length O(log(1/ε)) bits; M = 1."
+    },
+    "workload": "One estimate of F̄_n for one (U, P, n), M = 1; R = O(log(1/δ)/ε²) repetitions included.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (the source states cost in gates × repetitions)",
+     "statistic": "Worst case over admissible instances, fixed success probability"
+    },
+    "comparator": "Best documented classical method: no published cost analysis for this contract. Audit-assembled admissible upper bound: random-basis-state Monte Carlo with state-vector simulation; tensor-network/Feynman-path methods considered.",
+    "route": "Poulin et al. DQC1 Hadamard-test circuit with ideal clean probe qubit, maximally mixed register emulated by random basis inputs, O(1/ε²·log(1/δ)) repetitions."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii)/(ii): parse the gate list, O(nL) operations; no preprocessing beyond reading. Own derivation.",
+     "number_of_runs": "R_C = O(log(1/δ)/ε²) random basis states x (Hoeffding; |⟨x|A|x⟩| ≤ 1). Own derivation.",
+     "cost_per_run": "State-vector simulation of A = U^{-n}(UP)^n on |x⟩: O(n·L·2^K) word operations with 2^K complex amplitudes at O(log) precision; memory O(2^K). Own derivation; upper bound for a selected implementation.",
+     "postprocessing": "Average R_C amplitudes, then compute F̄ from |τ|² via Eq. 5: O(R_C).",
+     "total": "U_C = O(n·L·2^K·log(1/δ)/ε²) (upper bound, own derivation); alternative exact trace O(n·L·4^K). No lower bound L_C and no published L_bk."
+    },
+    "quantum": {
+     "construction": "Case (ii): compile controlled-P and U, U^{-1} from the supplied decompositions, O(nL polylog(nL)), absorbed by execution; instance-independent gate-set compilation is case (i) and lies outside the account.",
+     "number_of_runs": "R_Q = O(log(1/δ)/ε²) for each of Re τ and Im τ [S1: 'repeating the computation O(log(1/p)/ϵ²) times'].",
+     "cost_per_run": "Preparation: clean probe in |0⟩ plus Hadamard and random computational-basis input on K qubits (emulating I/D), O(K). Primitive: (U·controlled-P)^n then U^{-n}, O(n·L(K,ε)) gates [S1 total-cost statement]. Measurement: π/2 rotation about x or y, then a single-qubit measurement, O(1). No oracle; all gates charged at implementation cost.",
+     "postprocessing": "Average ±1 outcomes to get Re τ and Im τ, then F̄ = (D²|τ|² + D)/(D² + D): O(R_Q).",
+     "total": "U_Q = O(n·L(K,ε)·log(1/δ)/ε²) logical operations (upper bound; source result restated on the reference machine). An additive error ε' on τ gives error O(ε') on F̄."
+    },
+    "shared_dependencies": "Reading the circuit description (O(nL)) is common to both and charged once per side; the log(1/δ)/ε² sampling factor appears in both upper bounds because both estimate τ by averaging bounded random variables."
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup for estimating F̄_n to additive ε",
+     "comparator": "Best documented generic classical method (audit-assembled state-vector Monte Carlo; no published analysis)",
+     "L_C": null,
+     "U_C": "O(n·L·2^K·log(1/δ)/ε²) (own derivation, upper bound, selected implementation)",
+     "L_Q": "Ω(nL) at most, from reading/executing the description (trivial, route-agnostic only for reading)",
+     "U_Q": "O(n·L(K,ε)·log(1/δ)/ε²) [S1]",
+     "inequality_for_S": "Only S_E2E ≤ U_C/L_Q = O(2^K·log(1/δ)/ε²); no lower ratio is available.",
+     "propositions_used": "Proposition 1 (trivial input bound only); evidence-to-claim matrix: upper guarantees alone give Indeterminate.",
+     "scope": "General poly-size circuits; additive ε ≥ 1/poly(K); worst case.",
+     "assumptions": "U and U_p admit poly(K,1/ε) gate decompositions [S1]; ideal clean qubit.",
+     "verdict": "Indeterminate",
+     "ceiling": "Trivial exponential bound only",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both sides have only upper bounds. There is no classical lower bound for all procedures and no published tight cost of a specified best-known classical algorithm, so neither S ≥ L_C/U_Q nor a best-known certificate exists. DQC1-hardness is published for normalized traces and OTOCs [S2] but not for the Haar-averaged fidelity. The hardness transfer would need an analyst-constructed reduction, which cannot license a named-hypothesis verdict."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "None (no designated oracle in the contract)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "O(n·log(1/δ)/ε²) uses of controlled-(UP) if U were treated as a black box (not part of the source contract)",
+     "inequality_for_S": "Not defined",
+     "propositions_used": "None",
+     "scope": "The source works in the circuit model with explicit descriptions.",
+     "assumptions": "None",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The contract supplies explicit circuit descriptions rather than an oracle, so no query-model comparison is defined. Black-box variants (cf. Cotler–Schuster–Mohseni, cited in [S2]) are candidate variants."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction/compilation",
+      "cost": "O(nL polylog(nL))",
+      "S_j": "U_C/(nL polylog) — not a lower ratio"
+     },
+     {
+      "name": "Loading (register preparation)",
+      "cost": "O(K·log(1/δ)/ε²)",
+      "S_j": "not limiting"
+     },
+     {
+      "name": "Quantum processing",
+      "cost": "O(nL·log(1/δ)/ε²)",
+      "S_j": "Upper ratio only, since C_C has no lower bound"
+     },
+     {
+      "name": "Extraction (probe measurements)",
+      "cost": "O(log(1/δ)/ε²)",
+      "S_j": "not limiting"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(log(1/δ)/ε²)",
+      "S_j": "not limiting"
+     }
+    ],
+    "dominant_component": "Quantum processing: the n·L-gate Hadamard-test circuit repeated O(log(1/δ)/ε²) times, compared with the classical upper bound O(nL·2^K·log(1/δ)/ε²). No lower bound on C_C exists, so no S_j is certified.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism is decided. The open item is the classical baseline: no classical lower bound, no published best-known cost, and no published reduction from a DQC1-complete problem to F̄ estimation.",
+     "Unfavorable scaling would apply if ε shrank exponentially, giving quantum cost ∝ 1/ε²."
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. Poulin, R. Blume-Kohout, R. Laflamme, H. Ollivier, Exponential speed-up with a single bit of quantum information: Testing the quantum butterfly effect, Phys. Rev. Lett. 92, 177906 (2004)",
+     "identifier": "arXiv:quant-ph/0310038; doi:10.1103/PhysRevLett.92.177906",
+     "locator": "Eq. 1 (fidelity), Eq. 2 (DQC1 initial state), Eqs. 4–5 (Haar average), text after Eq. 2 (R_k rotations giving Re/Im of Tr/N; O(log(1/p)/ϵ²) repetitions; total cost L(K,ϵ)·n·log(1/p)/ϵ²; assumption L(K,ϵ) ∈ poly(K,1/ϵ)); abstract (exponential speed-up over known classical procedures)",
+     "supports": "Quantum route, cost U_Q, nominal claim",
+     "status": "Provided and consulted (abstract on arXiv; full text via ar5iv HTML rendering; PDF text not extractable)"
+    },
+    {
+     "id": "S2",
+     "reference": "S. Roy Moulik, S. Strelchuk, DQC1-hardness of estimating correlation functions (2024)",
+     "identifier": "arXiv:2411.05208",
+     "locator": "Definitions 1–2; Lemmas 1–2; Theorem 1; Corollaries 1–2; discussion of query/circuit dichotomy",
+     "supports": "DQC1-completeness of 2k-point infinite-temperature OTOCs and N-time correlators at inverse-polynomial additive precision; the paper notes hardness is conditional on DQC1 being weaker than BQP and not in classical polynomial time; it does not address Loschmidt echo or fidelity decay",
+     "status": "Provided and consulted (arXiv abstract and alphaXiv text rendering)"
+    },
+    {
+     "id": "S3",
+     "reference": "B. Swingle, G. Bentsen, M. Schleier-Smith, P. Hayden, Measuring the scrambling of quantum information, Phys. Rev. A 94, 040302 (2016)",
+     "identifier": "arXiv:1602.06271; doi:10.1103/PhysRevA.94.040302",
+     "locator": null,
+     "supports": "OTOC measurement protocols (Zoo context)",
+     "status": "Provided, cited only (not consulted)"
+    },
+    {
+     "id": "S4",
+     "reference": "J. S. Pedernales et al., Efficient Quantum Algorithm for Computing n-time Correlation Functions, Phys. Rev. Lett. 113, 020505 (2014)",
+     "identifier": "arXiv:1401.2430; doi:10.1103/PhysRevLett.113.020505",
+     "locator": null,
+     "supports": "Related ancilla-based correlation-function algorithms",
+     "status": "Provided, cited only (not consulted)"
+    },
+    {
+     "id": "S5",
+     "reference": "J. Emerson, S. Lloyd, D. Poulin, D. Cory, Estimation of the Local Density of States on a Quantum Computer, Phys. Rev. A 69, 050305 (2004)",
+     "identifier": "arXiv:quant-ph/0308164; doi:10.1103/PhysRevA.69.050305",
+     "locator": null,
+     "supports": "Related phase-estimation LDOS algorithm",
+     "status": "Provided, cited only (not consulted)"
+    },
+    {
+     "id": "S6",
+     "reference": "L. Lewis, A. A. Mele, R. de Wolf, J. R. McClean, A. Abbas, A provably efficient classical algorithm for simulating OTOC(1) in 1D (2026)",
+     "identifier": "arXiv:2611.24640",
+     "locator": null,
+     "supports": "Classical tractability of first-order OTOCs for 1D Haar-random brickwork circuits (average-case MSE), per Zoo description",
+     "status": "Provided, cited only (not consulted)"
+    },
+    {
+     "id": "S7",
+     "reference": "P. W. Shor, S. P. Jordan, Estimating Jones polynomials is a complete problem for one clean qubit, Quantum Inf. Comput. 8, 681 (2008)",
+     "identifier": "arXiv:0707.2831",
+     "locator": null,
+     "supports": "DQC1-completeness of normalized-trace estimation to ±1/poly (as reported in search snippets)",
+     "status": "Not provided; seen in search results only (not consulted in full)"
+    },
+    {
+     "id": "S8",
+     "reference": "S. P. Jordan, Quantum Computation Beyond the Circuit Model (PhD thesis, 2008)",
+     "identifier": "arXiv:0809.2307",
+     "locator": null,
+     "supports": "Statement that approximating Tr U/2^n to ±1/poly(n) is DQC1-complete (search snippet)",
+     "status": "Not provided; seen in search snippet only"
+    },
+    {
+     "id": "S9",
+     "reference": "Quantum Algorithm Zoo, entry 'Quantum Chaos and Dynamical Correlations'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text as supplied in the input",
+     "supports": "Nominal claim (Superpolynomial)",
+     "status": "Provided in input; Zoo page fetched but the entry was not located in the fetched portions"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound / best-known certificate",
+     "reason": "No unconditional classical lower bound and no published tight cost of a specified best-known classical algorithm for general-circuit F̄ estimation",
+     "evidence_needed": "A published lower bound on a specified best-known classical method, or a published reduction from a DQC1-complete problem (e.g. normalized trace estimation) to additive-error estimation of F̄_n or |τ|², enabling 'Advantage under a named hypothesis (a): DQC1-complete problems not in BPP'"
+    },
+    {
+     "field": "Published hardness for the averaged fidelity",
+     "reason": "S2 covers OTOCs and N-time correlators, not the Haar-averaged fidelity |Tr|²; the analyst's reduction does not transfer the premise",
+     "evidence_needed": "A published reduction, or a published statement that Loschmidt-echo/average-fidelity estimation is DQC1-hard"
+    },
+    {
+     "field": "Classical comparator cost analysis",
+     "reason": "Tensor-network, Feynman-path and Pauli-path methods have no published worst-case cost analysis at this accuracy",
+     "evidence_needed": "Published cost bounds of the strongest generic classical methods for trace/fidelity estimation at additive ε"
+    },
+    {
+     "field": "Zoo entry text",
+     "reason": "The entry was not located in the fetched portion of the Zoo page",
+     "evidence_needed": "Direct verification of the entry text and label"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z60-1",
+   "field": "Output",
+   "change": "Return the complex normalized Loschmidt amplitude τ = Tr{(U^n)†U_p^n}/2^K (which the circuit actually measures) instead of F̄_n",
+   "expected_effect": "With n = 1 and U = I this is exactly normalized-trace estimation, published as DQC1-complete (Knill–Laflamme; Shor–Jordan 2008). The premise would then transfer, plausibly giving 'Advantage under a named hypothesis' (DQC1 ⊄ BPP) with the same quantum cost O(nL log(1/δ)/ε²)."
+  },
+  {
+   "based_on": "Z60-1",
+   "field": "Route",
+   "change": "Use the Zoo's OTOC route [607]/[608]: estimate 4-point infinite-temperature OTOCs Tr(W(t)†V†W(t)V)/2^K to 1/poly additive accuracy",
+   "expected_effect": "Published DQC1-completeness (S2, Theorem 1/Corollary 1) would supply a named complexity premise for that task. The quantum cost stays polynomial in circuit size and 1/ε."
+  },
+  {
+   "based_on": "Z60-1",
+   "field": "Instances",
+   "change": "Restrict to 1D Haar-random brickwork circuits with average-case mean-squared-error guarantee (OTOC(1) setting of [611]), or to Clifford/matchgate/low-treewidth circuits",
+   "expected_effect": "Polynomial classical algorithms exist, so the classical cost drops to poly(K). This likely excludes any superpolynomial separation; the bounded or polynomial outcome depends on exponents."
+  },
+  {
+   "based_on": "Z60-1",
+   "field": "Accuracy",
+   "change": "Require ε = 2^{-Θ(K)} or relative error on F̄_n near its 1/D floor",
+   "expected_effect": "The quantum repetition cost grows as 1/ε² ~ 4^K (for independent shots), eroding the separation (unfavorable scaling); amplitude estimation would reduce this to 1/ε."
+  },
+  {
+   "based_on": "Z60-1",
+   "field": "Input",
+   "change": "Give black-box query access to U (without its inverse or controlled version) instead of circuit descriptions",
+   "expected_effect": "The task becomes a query-model contract in which known exponential query separations (Cotler–Schuster–Mohseni, cited in S2) could give a certified query-model type, with no end-to-end implication."
+  },
+  {
+   "based_on": "Z60-1",
+   "field": "Comparator",
+   "change": "Use noisy-circuit classical simulation (Pauli-path / noisy-OTOC algorithms) against a noisy, non-fault-tolerant implementation",
+   "expected_effect": "Classical cost may become polynomial at constant noise, which could remove the separation for that route."
+  }
+ ]
+}

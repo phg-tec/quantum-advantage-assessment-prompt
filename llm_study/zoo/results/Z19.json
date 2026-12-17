@@ -1,0 +1,292 @@
+{
+ "written_assessment": "Z19-1: Aaronson–Ambainis recursive amplitude amplification for spatial search on d-dimensional grids with d ≥ 3 (Quantum Search of Spatial Regions, Theory of Computing 1:47–79, 2005, arXiv:quant-ph/0303041). Source contract, LLM assessment pending human review.\n\nVerdict: Established advantage, quadratic (Polynomial, g = 1/2, k = 2), in the source's graph query model. The task is to decide whether a marked vertex exists and to return it, on a d-dimensional hypercube grid with n vertices, fixed d ≥ 3, at most one marked vertex and success probability at least 2/3. The cost is the number of robot steps: oracle steps plus local algorithm steps that move amplitude only between adjacent vertices. The comparator is every classical procedure with query access to the marking bits. The quantum bounds are tight. Theorem 10 of [S1] gives Q(OR, L_d) = Θ(√n) for d ≥ 3, and Theorem 11 covers the unique-marked-vertex version, where the marked vertex is then located in O(1) further steps. On the classical side, Section 1 of [S1] notes that order n queries are needed. A checkable lower bound applies to every classical procedure. Take the all-zero input and the n inputs that each mark one vertex. These inputs satisfy the at-most-one-mark promise and have common-witness sensitivity, so any procedure with failure probability δ < 1/2 must query each vertex with probability at least 1 − 2δ on the all-zero input. That gives L_C = (1 − 2δ)n expected queries, which is n/3 at δ = 1/3. The locality constraint only adds cost, and an explicit classical upper bound is U_C ≤ 2n − 1 steps: walk a boustrophedon Hamiltonian path of the grid and query each vertex once (own derivation, consistent with Proposition 4(i) of [S1]). So C_C = Θ(n), and L_C/U_Q = Ω(√n) ≤ S ≤ U_C/L_Q = O(√n). This gives S = Θ(√n) and C_Q = Θ(C_C^{1/2}), i.e. g = 1/2 and k = 2. This matches the Zoo label \"Polynomial\" and the stated O(√N) local steps [S2]. No discrepancy arises within the nominal resource.\n\nThe certificate holds only in the query model. In [S1] an algorithm step is any local unitary acting on the robot's position and an arbitrarily large internal register. An oracle step XORs the bit stored at the robot's current vertex. The paper says its algorithms are efficient in gates and auxiliary qubits (Section 3), but the consulted text gives no gate counts, and it never specifies how the marking bits are supplied on a RAM-plus-coprocessor machine. The paper's physical motivation is passive storage distributed in space, with the robot as the only active element (Section 2). The reference machine has no such element, so the oracle call must be charged at its implementation cost, and that cost is not given. End to end, the outcome depends on how the marking bits are supplied:\n- **Explicit classical data in the controller's memory:** Proposition 2 forces (1 − 2δ)n reads on every hybrid procedure. Classical scanning matches this, so the speedup would have a bounded, shared-interface ceiling.\n- **Coherent oracle via active lookup:** each of the Θ(√n) oracle steps costs O(n) word-controlled operations, so this route is slower than classical scanning.\n- **Marking predicate computed by a polylogarithmic-size circuit on vertex labels:** the move and oracle steps cost polylog(n) gates each, giving U_Q = O(√n polylog n). However, the black-box classical lower bound then no longer covers explicit classical algorithms.\nThe end-to-end type is therefore Not determined. Resolving it needs a declared oracle implementation, a gate count for the algorithm steps, and, for a physical-time claim, the operation durations and the parallelism of the distributed memory.\n\nThe controlling cost in the query model is the main loop of the recursive amplitude amplification: Θ(√n) oracle steps interleaved with Θ(√n) local move steps. Each part has S_j = Θ(√n). The initial state and the final localization and verification cost O(1). No limiting mechanism is assigned, because the advantage is supported. The restriction on the end-to-end extension comes from the interface. The oracle-access cost is unspecified and specific to the quantum route under a coherent-memory interface. It becomes shared, and caps the speedup at O(1), under explicit classical data. Other parts of the Zoo entry describe different contracts or routes and are listed as candidate variants without verdicts:\n- the two-dimensional grid: O(√n log^{3/2} n) for a unique marked vertex in [S1], and O(√(N log N)) in Tulsi [614];\n- the coined walk of Ambainis–Kempe–Rivosh [S3];\n- multiple marked vertices: Θ(√n/k^{1/2−1/d}) against classical Θ(n/k);\n- continuous-time walks;\n- the hitting-time frameworks, Õ(S + √H(U + C)) [615–617];\n- Markov-chain sampling [711].",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z19-1",
+    "Algorithm": "Aaronson–Ambainis recursive amplitude amplification for spatial search on d-dimensional grids (d ≥ 3), 'Quantum Search of Spatial Regions' (Theory of Computing 1(4):47–79, 2005; arXiv:quant-ph/0303041), Theorems 10–11",
+    "Family": "Spatial Search and Quantum Walks (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Decide whether a vertex of a d-dimensional hypercube grid with n vertices (d ≥ 3 fixed) is marked, and return the marked vertex (promise: at most one marked vertex), using only an oracle step at the current location and local moves along grid edges.",
+    "Input access": "n marking bits x_i, with bit x_i stored at vertex v_i. The quantum robot is in a superposition of positions; an oracle step XORs x_i at the current location into its register, and an algorithm step is an X-independent local (C-/Z-local) unitary on the graph [S1, Sec. 3]. Classical side: query access to the same bits (locality only adds cost). The oracle implementation on the reference machine is not specified.",
+    "Output and accuracy": "Decision bit plus the marked vertex label (exact, classical); bounded error, success probability ≥ 2/3 on every input.",
+    "Quantum primitive / cost": "Recursive amplitude amplification over sub-cubes (AA Sec. 5.2): Θ(√n) oracle steps and Θ(√n) local algorithm steps (Theorem 10: Q(OR, L_d) = Θ(√n), d ≥ 3; Theorem 11: unique marked vertex), plus O(1) steps to localize the marked vertex. Oracle calls are charged as queries; gate-level and oracle implementation costs are not specified.",
+    "Classical comparator / cost": "All classical procedures with query access: lower bound L_C = (1−2δ)n expected queries (common-witness argument on the all-zero input vs. single-mark inputs; own derivation, consistent with AA Sec. 1 'order n queries are needed'). Upper bound: a boustrophedon walk of the grid uses ≤ 2n−1 steps (own derivation; cf. AA Prop. 4(i), 2n−3 on any graph). C_C = Θ(n).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Graph query (robot-step) model of [S1]: number of oracle steps plus local algorithm steps on the d-dimensional grid, fixed d ≥ 3, at most one marked vertex, worst-case input, bounded error 1/3. The comparator class is all classical query procedures (task-wide). S = Θ(√n), g = 1/2, k = 2. The certificate does not extend to gates or end-to-end work on the reference machine.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "None within the nominal resource: the Zoo states O(√N) local steps for d ≥ 3 with a Polynomial (quadratic) label, and this is certified as a query-model type. The end-to-end extension is not supported by the sources because the oracle and algorithm-step implementations are unspecified.",
+    "Scientific cautions": "(1) An AA algorithm step is any local unitary on a register of arbitrary size, counted as one step. AA say their algorithms are gate-efficient but give no gate counts in the consulted text. (2) If the marking bits are explicit classical data, Proposition 2 forces Ω(n) reads on every procedure, giving a bounded end-to-end ceiling. An active-lookup coherent oracle costs O(n) per step, making the route worse than classical. A polylog-size predicate gives O(√n polylog n) gates, but then black-box classical lower bounds no longer apply. (3) The physical motivation (passive distributed memory, speed-of-light limits) concerns physical time, which needs operation durations and parallelism assumptions that are not provided. (4) For d = 2 the AA bounds carry log factors: O(√n log^{3/2} n) for a unique mark, O(√n log^{5/2} n) for general OR. The arXiv and ToC abstracts quote different exponents for these two statements. (5) The same Θ(√n) query cost is achieved by unconstrained Grover search. The contribution of [S1] is that grid locality causes no asymptotic loss for d ≥ 3.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:quant-ph/0303041; doi:10.4086/toc.2005.v001a004",
+    "Speedup ceiling": "Query model: S = O(√n) (U_C = O(n), L_Q = Ω(√n)), tight. End to end: no ceiling derived for the source contract. Under explicit-data input (candidate variant), Proposition 2 would give S = O(1).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Graph query model of AA (oracle steps + local algorithm steps), worst-case input, bounded error.",
+    "Type evidence": "L_C = (1−2δ)n, U_C ≤ 2n−1; L_Q = Ω(√n), U_Q = O(√n) (AA Theorem 10 Θ(√n), Theorem 11). S = Θ(√n), C_C = Θ(n), so g = 1/2 and k = 2 (quadratic).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None (the source's own setting of AA Theorems 10–11: fixed d ≥ 3, at most one marked vertex, success ≥ 2/3, graph query model)."
+   },
+   "taxonomy": {
+    "task_family": "Search",
+    "subfamily": "Spatial search on graphs: find a marked vertex under locality constraints"
+   },
+   "nominal_claim": {
+    "statement": "Spatial search asks for a marked vertex of a graph on N vertices, given a marking oracle and operations that move along edges. For a unique marked vertex, recursive amplitude amplification and coined quantum walks search grids of fixed dimension at least three in O(√N) local steps [612, 613].",
+    "source": "Quantum Algorithm Zoo, entry 'Spatial Search and Quantum Walks' (consulted, quantumalgorithmzoo.org)",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Local steps (oracle/marking checks plus moves along edges)"
+   },
+   "contract": {
+    "task": "Decide existence of, and return, a marked vertex on the d-dimensional hypercube grid L_d with n vertices.",
+    "claim_under_test": "O(√n) quantum robot steps against Θ(n) classical steps: a quadratic speedup in the graph query model.",
+    "input": {
+     "classical": "Query access to the bits x_i stored at vertices (a classical robot can only query its current vertex and move to neighbours; the lower bound holds even without locality).",
+     "quantum": "AA quantum robot: state Σ α_{i,z}|v_i,z⟩; an oracle step XORs x_i into the first bit of z; algorithm steps are X-independent local unitaries [S1, Sec. 3]. Interface implementation cost on the reference machine: not specified."
+    },
+    "output": "Decision bit and the label of the marked vertex (classical).",
+    "accuracy": "Exact answer.",
+    "reliability": "Success probability ≥ 2/3 on every input (δ = 1/3); O(log 1/δ) repetitions for smaller δ.",
+    "instances": {
+     "N": "n = number of grid vertices = number of stored marking bits",
+     "family": "d-dimensional hypercube grid of side n^{1/d}, d ≥ 3 fixed, at most one marked vertex",
+     "parameters_and_scaling": "d fixed (≥ 3); number of marked vertices k ∈ {0,1}; b = 1 bit per vertex; ε = 0; δ = 1/3 fixed; the position register has ⌈log2 n⌉ qubits; output length O(log n) bits."
+    },
+    "workload": "M = 1: one search on one input.",
+    "resource": {
+     "measure": "Queries in the graph query model (oracle steps + local algorithm steps)",
+     "statistic": "Worst-case input; quantum: worst-case step count with bounded error; classical lower bound: expected queries on the worst-case input."
+    },
+    "comparator": "All classical query algorithms (randomized, bounded error); explicit upper bound by grid traversal.",
+    "route": "AA recursive amplitude amplification over hierarchical sub-cubes (Sec. 5.2), with final localization in O(1) steps."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None; case (i): the traversal order is instance-independent.",
+     "number_of_runs": "R_C = 1 (deterministic traversal).",
+     "cost_per_run": "≤ n queries + ≤ n−1 moves = O(n) steps (upper; own derivation). Every classical procedure needs ≥ (1−2δ)n expected queries (lower; own derivation via common-witness sensitivity; AA Sec. 1 states order n queries are needed).",
+     "postprocessing": "0",
+     "total": "Θ(n) steps in the query model. Gate/word-RAM cost per query not specified (same oracle model as the quantum side)."
+    },
+    "quantum": {
+     "construction": "None in the query model; case (i): the algorithm is instance-independent. Oracle construction (case iii) is not specified.",
+     "number_of_runs": "R_Q = O(1) for success probability 2/3 (amplification is internal to the AA algorithm); O(log 1/δ) for smaller δ.",
+     "cost_per_run": {
+      "preparation": "Start at |v_1,0⟩: O(1) steps (AA Sec. 3; Prop. 5(i) gives robustness to the initial state up to constant factors).",
+      "primitive": "Θ(√n) oracle steps + Θ(√n) local algorithm steps (AA Theorems 10–11, Lemmas 14–15 plus amplitude amplification, Lemmas 8–9). Oracle charged as queries; implementation unspecified. An algorithm step is one unit in AA; its gate cost is not given (moving the ⌈log2 n⌉-qubit position register by ±1 per coordinate would plausibly cost polylog(n) gates — assumption, not a source result).",
+      "measurement": "Measure position and flag; locate the marked vertex in O(1) further steps (AA Sec. 5.2) and verify with one query: O(1)."
+     },
+     "postprocessing": "O(1) classical work.",
+     "total": "U_Q = O(√n) steps, L_Q = Ω(√n) (AA Theorem 10, Θ(√n)). Gate-level and end-to-end totals not determined. Shared dependencies: each oracle step is counted once in the primitive; the final verification query is counted in measurement only."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic reduction of steps for spatial search on d ≥ 3 grids",
+     "comparator": "All classical query procedures",
+     "L_C": "(1−2δ)n expected queries (own derivation; task-wide in the query model)",
+     "U_C": "2n−1 steps (own derivation; grid traversal)",
+     "L_Q": "Ω(√n) (AA Theorem 10; also BBBV via AA Prop. 4(iii) Q(f,G) ≥ Q(f))",
+     "U_Q": "O(√n) (AA Theorems 10–11)",
+     "inequality_for_S": "L_C/U_Q = Ω(√n) ≤ S ≤ U_C/L_Q = O(√n)",
+     "propositions_used": "Evidence-to-claim matrix (L_C with U_Q; U_C with L_Q); common-witness sensitivity argument (query-model analogue of Proposition 2)",
+     "scope": "Graph query model, fixed d ≥ 3, at most one marked vertex, bounded error, worst case; task-wide over classical query procedures",
+     "assumptions": "Oracle step at unit cost; an algorithm step is any local unitary at unit cost (AA model).",
+     "verdict": "Established advantage",
+     "ceiling": "S = O(√n) (tight)",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "Both classical bounds are Θ(n) and both quantum bounds are Θ(√n) in the same model and statistic, so S = Θ(√n) = Θ(C_C^{1/2}). The classical lower bound covers every randomized classical query procedure, so the certificate is task-wide within the query model."
+    },
+    {
+     "claim": "End-to-end logical work on the reference machine",
+     "comparator": "Classical word-RAM with the same input interface",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not determinable: the oracle implementation and the gate cost of the algorithm steps are not specified.",
+     "propositions_used": "Proposition 2 would apply under explicit classical data (candidate variant), giving an O(1) ceiling.",
+     "scope": "Not determined",
+     "assumptions": "None adopted",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source counts robot steps only. Without an implementation of the marking oracle and of the local algorithm steps on the reference machine, neither side's end-to-end cost is fixed, so the end-to-end type stays Not determined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Initial state preparation",
+      "cost": "O(1) steps",
+      "S_j": "Θ(n)"
+     },
+     {
+      "name": "Oracle steps (marking queries)",
+      "cost": "Θ(√n) queries",
+      "S_j": "Θ(√n)"
+     },
+     {
+      "name": "Local algorithm (move) steps",
+      "cost": "Θ(√n) steps",
+      "S_j": "Θ(√n)"
+     },
+     {
+      "name": "Final localization and verification",
+      "cost": "O(1) steps",
+      "S_j": "Θ(n)"
+     }
+    ],
+    "dominant_component": "The main loop of recursive amplitude amplification: Θ(√n) oracle steps interleaved with Θ(√n) local moves, against classical Θ(n).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism in the query model (supported advantage).",
+     "End-to-end extension: the oracle interface cost is unspecified. It is route-specific under a coherent-memory oracle (an active lookup costs O(n) per step), and shared under explicit classical data, where Proposition 2 caps the speedup at O(1)."
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. Aaronson and A. Ambainis, Quantum Search of Spatial Regions, Theory of Computing 1(4):47–79, 2005",
+     "identifier": "doi:10.4086/toc.2005.v001a004; arXiv:quant-ph/0303041 (v3)",
+     "locator": "Sec. 1 ('Classically, of course, order n queries are needed'); Sec. 2 (passive vs. active elements); Sec. 3 (model, locality criteria, gate efficiency remark); Prop. 4 (Q(f,G) ≤ 2n−3, Q(f,G) ≥ Q(f)); Prop. 5; Sec. 5.2 Theorems 10–11, Lemmas 14–15; Sec. 5.3 Theorems 16–17; Sec. 5.4 Theorems 20–21; Tables 1–2",
+     "result": "Q(OR, L_d) = Θ(√n) for d ≥ 3; unique-mark version; d = 2 and multiple-mark bounds; model definition",
+     "status": "Provided and consulted (arXiv abstract page, ToC abstract page, ar5iv full-text HTML; the PDF could not be parsed)"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Spatial Search and Quantum Walks'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Spatial Search and Quantum Walks', speedup label and first sentences",
+     "result": "Nominal claim: Polynomial; O(√N) local steps for d ≥ 3",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "A. Ambainis, J. Kempe, A. Rivosh, Coins Make Quantum Walks Faster, SODA 2005, pp. 1099–1108",
+     "identifier": "arXiv:quant-ph/0402107",
+     "locator": "Abstract",
+     "result": "Coined walk: O(√N) for d ≥ 3, O(√N log N) for d = 2 (alternative route)",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "H. Buhrman and R. de Wolf, Complexity measures and decision tree complexity: a survey, Theoretical Computer Science 288:21–43, 2002",
+     "identifier": null,
+     "locator": null,
+     "result": "General relations between randomized decision-tree complexity and block sensitivity (would support R_2(OR) = Θ(n)); the specific statement could not be verified",
+     "status": "Located by search; PDF not readable; not relied on (an own derivation is used instead)"
+    },
+    {
+     "id": "S5",
+     "reference": "Remaining Zoo references [614], [274], [275], [303]–[306], [330], [85], [141], [615]–[618], [711]",
+     "identifier": "As listed in the input",
+     "locator": null,
+     "result": "Other routes and contracts of the entry (used only for candidate variants)",
+     "status": "Provided; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation",
+     "reason": "The source defines the marking bits as stored at vertices in a physically distributed memory; no implementation on a RAM-plus-coprocessor machine is given.",
+     "evidence_needed": "A declared interface (explicit classical data, QRAM/coherent memory with a per-call cost, or a predicate circuit) and its gate cost per oracle step."
+    },
+    {
+     "field": "Gate cost of algorithm steps",
+     "reason": "AA count each local unitary as one step and state gate efficiency without explicit counts in the consulted text.",
+     "evidence_needed": "A gate-level circuit for the recursive amplitude amplification steps on the position register and ancillas."
+    },
+    {
+     "field": "End-to-end classical comparator",
+     "reason": "Depends on the interface: under a black-box oracle the query bound transfers; under an explicit predicate circuit, no classical lower bound applies.",
+     "evidence_needed": "Interface declaration and the corresponding classical lower or best-known bound."
+    },
+    {
+     "field": "Physical-time model",
+     "reason": "The spatial-search motivation concerns elapsed time under speed-of-light limits.",
+     "evidence_needed": "Operation durations, the parallelism of passive memory elements, and communication assumptions."
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z19-1",
+   "field": "Input",
+   "change": "Marking bits supplied as explicit classical data in the controller's memory (n bits), loaded through controller-issued operations.",
+   "expected_effect": "Proposition 2 (common-witness sensitivity) forces L_in = (1−2δ)n reads on every hybrid procedure; classical scanning costs O(n), so the end-to-end ceiling is S = O(1). This is a shared-interface bottleneck with an expected universal bounded ceiling."
+  },
+  {
+   "based_on": "Z19-1",
+   "field": "Route",
+   "change": "Implement each oracle step as an active-circuit lookup over the n-entry table (coherent memory without passive QRAM).",
+   "expected_effect": "Each of the Θ(√n) oracle steps costs O(n) operations, so the route costs O(n^{3/2}), slower than classical O(n): a route-specific interface bottleneck."
+  },
+  {
+   "based_on": "Z19-1",
+   "field": "Input",
+   "change": "Marking defined by a predicate on vertex labels computed by a polylog(n)-size circuit; resource = end-to-end gate count.",
+   "expected_effect": "U_Q = O(√n polylog n) gates (move steps and oracle each polylog). Black-box classical lower bounds no longer apply to explicit circuits, so a comparison would require a best-known classical method or a named hypothesis."
+  },
+  {
+   "based_on": "Z19-1",
+   "field": "Instances",
+   "change": "d = 2 grid (unique marked vertex), with the AA route O(√n log^{3/2} n) or Tulsi's ancilla-controlled walk O(√(n log n)) [614].",
+   "expected_effect": "The query-model ratio becomes Θ(√n / polylog n): still g = 1/2 (Polynomial), with only a logarithmic loss."
+  },
+  {
+   "based_on": "Z19-1",
+   "field": "Instances",
+   "change": "k ≥ 1 marked vertices (known or unknown k), d ≥ 3: quantum Θ(√n/k^{1/2−1/d}) (AA Theorems 20, 21, 23) against classical Θ(n/k).",
+   "expected_effect": "The ratio becomes Θ(√(n/k)·k^{−1/d}); the speedup degree depends on how k scales with n."
+  },
+  {
+   "based_on": "Z19-1",
+   "field": "Route",
+   "change": "Coined discrete-time quantum walk of Ambainis–Kempe–Rivosh [613].",
+   "expected_effect": "Same O(√n) query bound for d ≥ 3 (O(√n log N) steps for d = 2 per the abstract), so the query-model verdict is likely unchanged. The gate cost of coin and shift operations would need its own account."
+  },
+  {
+   "based_on": "Z19-1",
+   "field": "Route",
+   "change": "Continuous-time quantum walk (Childs–Goldstone [274]; Chakraborty et al. [275]).",
+   "expected_effect": "Per AA Table 2: O(√n) for d ≥ 5, O(√n log n) for d = 4 and O(n^{5/6}) for d = 3 on grids, a weaker ratio for d = 3. A conversion from Hamiltonian evolution time to queries or gates is required."
+  },
+  {
+   "based_on": "Z19-1",
+   "field": "Instances",
+   "change": "Arbitrary finite ergodic reversible Markov chains with an arbitrary nonempty marked set: Krovi–Magniez–Ozols–Roland [615] and Ambainis–Gilyén–Jeffery–Kokainis [616]/Apers–Gilyén–Jeffery [617], with cost Õ(S + √H(U + C)).",
+   "expected_effect": "The comparison becomes quadratic in the hitting time H against the classical random walk, but the classical comparator is a specific procedure, not necessarily the best classical algorithm. The costs S and U of coherent stationary-state preparation and walk updates may dominate."
+  },
+  {
+   "based_on": "Z19-1",
+   "field": "Output",
+   "change": "Return a sample from a prescribed distribution on the vertices of a reversible Markov chain (Bencivenga–Chen–Høyer [711]): O(√A) walk steps against A classical steps.",
+   "expected_effect": "A different output (sampling) contract at fixed accuracy. It requires a sampling-accuracy notion matched on both sides and the cost of coherent stationary-state preparation."
+  },
+  {
+   "based_on": "Z19-1",
+   "field": "Resource",
+   "change": "Physical elapsed time with passive distributed memory and speed-of-light-limited movement (AA Sec. 2 motivation).",
+   "expected_effect": "May preserve the Θ(√n) ratio if the oracle steps act in parallel on passive memory at unit time, but this requires operation durations, parallelism and communication assumptions that the sources do not provide."
+  }
+ ]
+}

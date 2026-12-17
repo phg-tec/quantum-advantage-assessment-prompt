@@ -1,0 +1,519 @@
+{
+ "written_assessment": "V38-1: Berry–Ahokas–Cleve–Sanders sparse Hamiltonian simulation (source contract). Verdict: Outside comparison scope. The task is to approximate exp(-iHt)|ψ⟩ to within trace distance ε for a d-sparse Hermitian H on n qubits (dimension N = 2^n). H is accessed only through a black box U_f, with its inverse also available. A call on (x, i) returns the column index y_i and the matrix entry H_{x,y_i} (Problem 2 of [S1]). The source proves a query bound of N_bb ∈ O((log* n) d² 5^{2k} (d²τ)^{1+1/2k} ε^{-1/2k}), where τ = ‖H‖t (Theorem 2, using Lemma 2 with m = 6d²). It also proves a quantum lower bound: τ/2π queries are needed at τ = πN'/2 and precision 1/4, by a parity construction (Theorem 3). I read the arXiv abstract and the full text (ar5iv rendering) of [S1]. It compares its result only with earlier quantum methods: time scaling t^{3/2} and t² improved to t^{1+1/2k}, and n-dependence n⁹ and n² improved to log* n. The word \"classical\" appears only in a reference title, and Feynman [S7] is cited only to motivate \"simulation of quantum systems\" as an application. The output is a quantum state, and the source compares it with no classical computation for this task. So under rule 1(d) no matched task contract exists, and record 1 stays outside comparison scope. The task needs no readout interface, accuracy-matched classical output or classical comparator, and the source supplies none.\n\nThe quantum account is well defined in the query model, but only there. Queries are counted as calls to U_f, and the cost of implementing the oracle is left open. The source mentions additional auxiliary operations of order n(log* n)² for the Hamiltonian decomposition; I did not confirm exactly how this factor multiplies the query count. So even the quantum gate count needs an oracle-circuit cost G_f, which the source does not give. On the query side the result is close to tight in τ: Theorem 3 rules out sublinear scaling in τ. Neither query-model nor end-to-end speedup types can be assigned, and no ceiling follows.\n\nRestating the task with a classical readout is a different contract, and I list it among the candidate variants rather than give it a verdict. For example, the output could be a computational-basis sample within total-variation distance ε = 1/poly(n), at t = poly(n). For that contract, the exponential classical query lower bound for the glued-trees quantum-walk problem in [S2] (abstract consulted) is the expected comparator in the oracle model. For efficiently computable oracles, the universality of sparse quantum walks [S3] (abstract consulted) would support only a result conditioned on a complexity hypothesis.\n\nV38-2: controlled variant, explicit classical sparse matrix loaded into a quantum access structure, with a bounded scalar observable as output. Verdict: No claimed advantage within scope, negative tier (i) route-specific. This holds in end-to-end logical work on the reference machine for the stated quantum route. The claim under test is the superpolynomial advantage usually attributed to sparse Hamiltonian simulation: polylog-N query cost against poly(N) classical cost. The comparator is a classical sparse truncated-Taylor (Krylov-type) evaluation of exp(-iHt)|x0⟩ followed by computing ⟨O⟩. I call this an own derivation from a standard method (Al-Mohy–Higham [S4], seen only through a search snippet). It costs U_C = O(dN·τ·log(τ/ε) + N) word operations, with polylog precision overhead assumed, where τ = ‖H‖t. A dense eigendecomposition gives a second upper bound, U_C = O(N³·poly(log(Nτ/ε))). This is also an own derivation and cites no source.\n\nThe changed Input fields make the quantum route build its access structure. It must read all ≤ dN stored entries and write them into the structure: a case (iii) data-dependent construction costing Θ(dN). After that, each run makes the [S1] number of structure calls. Each call costs O(polylog N) only under a passive-QRAM architecture assumption; a concrete active-lookup circuit costs O(dN) per call. The scalar output with additive error ε needs O(ε^{-2} log(1/δ)) runs, or O(1/ε) with coherent amplitude estimation, which is possible because U_f and U_f† are available. Hence C_Q ≥ Θ(dN). The route-specific ratio is then S_E2E ≤ U_C/(dN) = O(τ log(τ/ε) + 1), and also S_E2E ≤ O(N² poly(log(Nτ/ε))/d). From S ≤ C_C/(dN) and C_C ≤ U_C, g ≤ 1 − log(dN)/log U_C. This stays bounded away from 1 whenever log(τ/ε) ≤ poly(log N), so the superpolynomial type is excluded for this route. When τ and 1/ε are at most polylogarithmic in N, as in the source's regime of constant d and constant ‖H‖ at polynomial-in-n times, the ceiling is O(polylog N) and g = 0.\n\nProposition 3 adds a result for every procedure in a second resource. The controller builds the access structure from memory reads, so every hybrid procedure needs at least R_δ(f) reads, the classical randomized query complexity of the task. Classical procedures attain this read count, so no procedure with this interface gains a read-count advantage. The coherent-oracle query separations that motivate record 1, such as glued trees [S2], therefore cannot survive as read savings once the data are explicit. The controlling cost is loading the explicit matrix into the quantum access structure. It is specific to the quantum route: in this regime no common-witness-sensitivity bound gives Ω(dN) for every procedure, and for small τ a classical light-cone method can avoid reading the whole matrix. The Theorem 3 parity construction of [S1] gives a bound of Ω(min(τ, N)) for every procedure by Proposition 2 (own derivation), but only when τ grows linearly in N. Upgrading to tier (ii) or (iii) would need a matching lower bound for every procedure in the polylog-τ regime. The polynomial type outside that regime remains open; deciding it would need a classical lower bound and a specified per-access cost for the access structure. Both records are LLM assessments pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V38-1",
+    "Algorithm": "Sparse Hamiltonian simulation with higher-order Suzuki integrators and log* n edge-colouring decomposition (Berry, Ahokas, Cleve, Sanders 2007)",
+    "Family": "Quantum simulation (historical catalogue family label not supplied; left as descriptive label)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Approximate the evolution exp(-iHt)|psi> for a d-sparse Hermitian H on n qubits accessed through a black box listing the nonzero entries of each column",
+    "Input access": "Coherent black box U_f|x,i>|0> = |phi_{x,i}>|y_i, H_{x,y_i}> with U_f and its inverse available (Problem 2 of S1); arbitrary input state |psi>; no classical access model stated",
+    "Output and accuracy": "Quantum state within trace distance epsilon of exp(-iHt)|psi> (bounded via the norm of the unitary difference); no classical readout",
+    "Quantum primitive / cost": "Suzuki order-2k product formula over m = 6d^2 one-sparse terms; N_bb in O((log* n) d^2 5^{2k} (d^2 tau)^{1+1/2k} epsilon^{-1/2k}) black-box queries, tau = ||H|| t (Theorem 2, S1); auxiliary decomposition operations of order n (log* n)^2 (Lemma 2 discussion, S1); oracle implementation cost unspecified; quantum query lower bound tau/(2 pi) at tau = pi N'/2, precision 1/4 (Theorem 3, S1)",
+    "Classical comparator / cost": "None stated by the source; no classical comparison for this quantum-state-output task",
+    "Verdict": "Outside comparison scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Black-box (oracle/query) model of S1; quantum-state output with trace-distance accuracy; the source compares only with earlier quantum simulation methods (t^{3/2}, t^2, n^9, n^2 scalings) and proves a quantum Omega(tau) query lower bound; no classical comparison establishes a matched task contract",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "No nominal classical-speedup claim is specified in the input or the source. The source's own claims (near-linear tau scaling, log* n dependence, no sublinear-in-tau simulation) are quantum-vs-quantum statements, which I verified in S1 (Theorems 1-3, Lemma 2, Conclusions); they carry no classical speedup type.",
+    "Scientific cautions": "The citation of Feynman [S7] in the S1 introduction motivates simulation as an application but is not a comparison with classical computation. The query bound is not a gate bound: the oracle circuit cost G_f is unspecified. The log* n factor is an upper bound; S1 does not claim it is necessary. A classical-readout restatement (sample or observable at inverse-polynomial accuracy, t = poly(n)) is a different contract and is listed as a candidate variant; for it, the glued-trees lower bound [S2] is the expected oracle-model comparator, and with efficiently computable oracles only a complexity-hypothesis-conditioned result (via [S3]) is expected.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "None established (no matched task contract)",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Black-box query count to U_f (source model); end-to-end logical work not available because the oracle implementation is unspecified",
+    "Type evidence": "No classical bound for a matched contract; the quantum upper bound (Theorem 2) and quantum lower bound (Theorem 3) of S1 concern the quantum route only",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Hamiltonian simulation (time evolution)",
+    "subfamily": "Quantum-state output under black-box (row-computable) sparse Hamiltonian access"
+   },
+   "nominal_claim": {
+    "statement": "Not specified in the input. The source claims an efficient quantum algorithm using O((log* n) t^{1+1/2k}) matrix-entry accesses for constant sparsity and bounded norm, improved over earlier quantum methods, with sublinear time scaling impossible; it makes no classical comparison.",
+    "source": "S1 (abstract, Introduction, Theorems 1-3, Conclusions)",
+    "claimed_type": null,
+    "claimed_resource": "Black-box queries (accesses to matrix entries)"
+   },
+   "contract": {
+    "task": "Given black-box access to a d-sparse Hermitian H on n qubits, a time t and an input state |psi>, produce a state within trace distance epsilon of exp(-iHt)|psi>",
+    "claim_under_test": "Efficient (near-linear in tau, log* n in n) quantum simulation; no classical-advantage claim stated",
+    "input": {
+     "classical": "Not specified by the source (no classical comparator)",
+     "quantum": "Coherent oracle U_f and U_f^dagger returning (y_i, H_{x,y_i}); input state |psi> supplied"
+    },
+    "output": "Quantum state approximating exp(-iHt)|psi>",
+    "accuracy": "Trace distance <= epsilon (via ||U1 - U2||)",
+    "reliability": "Deterministic approximation within epsilon (no failure probability in the source); any derived classical readout uses bounded failure probability delta <= 1/3 as an audit convention",
+    "instances": {
+     "N": "Hilbert-space dimension N = 2^n; n qubits",
+     "family": "d-sparse Hermitian H with black-box entry access; abstract regime: d constant, ||H|| bounded by a constant",
+     "parameters_and_scaling": "tau = ||H|| t free; epsilon free with epsilon <= 1 <= 2m 5^{k-1} tau; k positive integer chosen by the user; d and ||H|| constant in the abstract regime, explicit in Theorem 2"
+    },
+    "workload": "M = 1: one evolution of one input state",
+    "resource": {
+     "measure": "Black-box query count (source model); logical gates where stated",
+     "statistic": "Worst case over admissible instances (deterministic circuit)"
+    },
+    "comparator": "None stated; not determinable without a matched classical-output contract",
+    "route": "S1 algorithm: Lemma 2 decomposition into 6d^2 one-sparse terms with O(log* n) queries per term query, Suzuki order-2k integrator"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Rule 1(d): quantum-state output without a source comparison with classical computation"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Not applicable (no classical comparator for this contract)",
+     "number_of_runs": null,
+     "cost_per_run": null,
+     "postprocessing": null,
+     "total": "Not applicable; no matched classical task",
+     "evidence": "S1 contains no classical cost"
+    },
+    "quantum": {
+     "construction": "Oracle synthesis not specified (case (iii) if the entry function must be compiled for the instance); circuit generation absorbed under case (ii) if near-linear",
+     "number_of_runs": "1 (state output; no readout repetitions required by this contract)",
+     "cost_per_run": {
+      "preparation": "Input state |psi> supplied (cost not specified)",
+      "primitive": "N_bb in O((log* n) d^2 5^{2k} (d^2 tau)^{1+1/2k} epsilon^{-1/2k}) queries (Theorem 2, S1, source result); with k optimised, Theorem 1 gives N_exp <= 4 m^2 tau exp(2 sqrt(ln5 ln(m tau/epsilon))) exponentials, m = 6d^2 (source result); auxiliary operations of order n (log* n)^2 per decomposition step (Lemma 2 discussion, S1, exact multiplicative placement not confirmed)",
+      "measurement": "None (quantum-state output)",
+      "oracle_charging": "Charged as queries in the source's black-box model; implementation cost G_f unspecified"
+     },
+     "postprocessing": "None",
+     "total": "Query model: O((log* n) d^2 5^{2k} (d^2 tau)^{1+1/2k} epsilon^{-1/2k}); gates: N_bb * G_f + auxiliary operations, with G_f unknown (never zero)",
+     "lower_bound": "tau/(2 pi) queries for tau = pi N'/2 at precision 1/4 (Theorem 3, S1; parity of N' bits via 2-sparse H with ||H|| = N'/2, t = pi)",
+     "shared_dependencies": "Not applicable (no classical account)"
+    }
+   },
+   "comparisons": [
+    {
+     "resource": "Black-box queries",
+     "claim": "Efficient quantum simulation of sparse Hamiltonians",
+     "comparator": "None stated",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": "Omega(tau) queries on the Theorem 3 family (S1)",
+     "U_Q": "O((log* n) d^2 5^{2k} (d^2 tau)^{1+1/2k} epsilon^{-1/2k}) (S1, Theorem 2)",
+     "inequality_for_S": "Not applicable",
+     "propositions_used": [],
+     "scope": "Quantum route in the oracle model",
+     "assumptions": "Coherent oracle with inverse; quantum-state output",
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The output is a quantum state, and the source compares only with earlier quantum methods and proves a quantum lower bound. It makes no comparison with classical computation for this task, so rule 1(d) places the record outside comparison scope."
+    },
+    {
+     "resource": "End-to-end logical work",
+     "claim": "Not stated",
+     "comparator": "None",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "Not available (oracle implementation unspecified)",
+     "inequality_for_S": "Not applicable",
+     "propositions_used": [],
+     "scope": "Not applicable",
+     "assumptions": "None",
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "End-to-end comparison status: missing both a matched classical task and the oracle implementation cost."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (quantum processing)",
+      "cost": "O((log* n) d^2 5^{2k} (d^2 tau)^{1+1/2k} epsilon^{-1/2k}) queries",
+      "S_j": null
+     },
+     {
+      "name": "Auxiliary decomposition operations",
+      "cost": "order n (log* n)^2 per decomposition step (S1)",
+      "S_j": null
+     },
+     {
+      "name": "Oracle implementation",
+      "cost": "unknown G_f per call",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "Not applicable (no classical comparison)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None assigned: no comparison decided"
+    ],
+    "nominal_discrepancy_source": "Not applicable"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. W. Berry, G. Ahokas, R. Cleve, B. C. Sanders, Efficient quantum algorithms for simulating sparse Hamiltonians, Commun. Math. Phys. 270(2), 359-371 (2007)",
+     "identifier": "doi:10.1007/s00220-006-0150-x; arXiv:quant-ph/0508139",
+     "locator": "Abstract; Introduction paras 1-2; Problem 2; Theorem 1; Theorem 2; Lemma 2; Theorem 3; Corollary 1; Conclusions",
+     "supports": "Oracle model, query upper bound, quantum Omega(tau) lower bound, absence of classical comparison",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML full text; the PDF itself could not be parsed)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. M. Childs, R. Cleve, E. Deotto, E. Farhi, S. Gutmann, D. A. Spielman, Exponential algorithmic speedup by quantum walk, Proc. 35th STOC, 59-68 (2003)",
+     "identifier": "arXiv:quant-ph/0209131; doi:10.1145/780542.780552",
+     "locator": "Abstract only",
+     "supports": "Exponential classical query lower bound for the glued-trees oracle problem solved by sparse-Hamiltonian (quantum walk) simulation; used only for a candidate variant",
+     "status": "Cited in S1 (ref. [17]); abstract consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "A. M. Childs, Universal computation by quantum walk, Phys. Rev. Lett. 102, 180501 (2009)",
+     "identifier": "arXiv:0806.1972; doi:10.1103/PhysRevLett.102.180501",
+     "locator": "Abstract only",
+     "supports": "Universality of continuous-time quantum walk on sparse low-degree graphs (basis for BQP-hardness of sparse Hamiltonian simulation readout); candidate variant only",
+     "status": "Not cited in S1; abstract consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "R. P. Feynman, Simulating physics with computers",
+     "identifier": null,
+     "locator": "S1 reference [3]",
+     "supports": "Motivation only",
+     "status": "Seen cited in S1; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "D. Aharonov, A. Ta-Shma, Adiabatic quantum state generation and statistical zero knowledge (2003)",
+     "identifier": null,
+     "locator": "S1 reference [5]",
+     "supports": "Earlier quantum sparse simulation with n^9 and t^{3/2} scaling (as stated in S1)",
+     "status": "Seen cited in S1; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "Methodology paper (Sections II-III, Propositions 1-4, appendix proposition on gate sets)",
+     "identifier": null,
+     "locator": "As restated in the prompt",
+     "supports": "Assessment rules",
+     "status": "Provided via prompt restatement; document not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical comparison claim",
+     "reason": "S1 makes no comparison with classical computation for the quantum-state-output task",
+     "evidence_needed": "A source-stated classical readout contract (observable or sample with accuracy) and an associated advantage claim"
+    },
+    {
+     "field": "Oracle implementation cost G_f",
+     "reason": "Black-box model only",
+     "evidence_needed": "Circuit cost of computing (y_i, H_{x,y_i}) for the instance family"
+    },
+    {
+     "field": "Exact gate count",
+     "reason": "Placement of the n (log* n)^2 auxiliary-operation factor not confirmed from the rendered text",
+     "evidence_needed": "Lemma 2 proof and Section V of S1 (journal version)"
+    },
+    {
+     "field": "Nominal claim",
+     "reason": "Field 7 of the input is not specified",
+     "evidence_needed": "Catalogue or source statement of a speedup over classical computation"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V38-2",
+    "Algorithm": "Sparse Hamiltonian simulation (Berry, Ahokas, Cleve, Sanders 2007) run on an explicit classical sparse matrix loaded into a quantum access structure, with observable estimation",
+    "Family": "Quantum simulation (historical catalogue family label not supplied; left as descriptive label)",
+    "Record class": "Controlled variant",
+    "In 100-case sample": null,
+    "Task": "Simulate an explicit sparse Hamiltonian: given the nonzero entries of a d-sparse Hermitian N x N matrix H (N = 2^n) stored in classical memory, a time t, a classically specified initial basis state |x0> and a bounded observable O (||O|| <= 1), estimate <x0| e^{iHt} O e^{-iHt} |x0>",
+    "Input access": "Explicit classical sparse matrix (<= dN entries, O(log N)-bit words) in the reference machine's memory; the quantum route reads it and loads it into a quantum access structure that implements the S1 oracle U_f; the classical comparator uses direct random access",
+    "Output and accuracy": "Bounded scalar observable <O> with additive error epsilon, failure probability delta <= 1/3",
+    "Quantum primitive / cost": "Construction Theta(dN) reads and writes (case iii); R = O(epsilon^-2 log(1/delta)) runs (or O(1/epsilon) by amplitude estimation), each with N_bb in O((log* n) d^2 5^{2k} (d^2 tau)^{1+1/2k} epsilon^{-1/2k}) access-structure calls at c_acc each (O(polylog N) under a passive-QRAM assumption; O(dN) for an active-lookup circuit), plus auxiliary operations; total C_Q >= Theta(dN)",
+    "Classical comparator / cost": "Sparse truncated-Taylor (scaling-and-squaring-free, Al-Mohy-Higham-type) evaluation of exp(-iHt)|x0> and of <O>: U_C = O(dN tau log(tau/epsilon) + N) word operations, tau = ||H|| t (own derivation, upper bound for a selected implementation); dense eigendecomposition gives the alternative U_C = O(N^3 poly(log(N tau/epsilon))) (own derivation)",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "Evaluated quantum route (full load of the explicit matrix into a quantum access structure, then S1 simulation and observable estimation), end-to-end logical work on the reference machine; excludes a superpolynomial speedup whenever log(tau/epsilon) <= poly(log N); for tau, 1/epsilon <= polylog N (constant d and ||H||, t = poly(n)), the ceiling is O(polylog N) and g = 0. In memory reads, Proposition 3 excludes any read-count advantage for every hybrid procedure that loads its access structure from memory.",
+    "Limiting mechanism": "Route-specific interface bottleneck",
+    "Nominal-claim discrepancy": "No nominal claim is specified. Against the superpolynomial type usually attributed to sparse Hamiltonian simulation (polylog-N quantum queries vs poly(N) classical cost), the speedup does not survive end to end for this route: the Theta(dN) loading construction alone gives S <= O(tau log(tau/epsilon) + 1). In memory reads it does not survive for any procedure with this interface (Proposition 3). The difference comes from the interface cost of the explicit-input contract.",
+    "Scientific cautions": "The classical upper bounds are own derivations from standard numerical methods (Al-Mohy-Higham [S4] was seen only through a search snippet); they are admissible U_C but not L_bk. The negative result is route-specific: a quantum procedure that loads only the light-cone-relevant entries is not excluded by this account. A universal bound of Omega(min(tau, N)) reads follows from the Theorem 3 parity construction of S1 via Proposition 2 (own derivation) only when tau grows linearly in N. Proposition 3 does not apply to a preloaded QRAM or coherent oracle (record 1's model). Per-access QRAM cost O(polylog N) is an unproven architecture assumption; with an active lookup circuit, the access term dominates and S tends to zero. The polynomial type is not excluded when tau or 1/epsilon grows polynomially in N.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Route-specific: S_E2E <= U_C/(dN) = O(tau log(tau/epsilon) + 1) and S_E2E <= O(N^2 poly(log(N tau/epsilon))/d); O(polylog N) when tau, 1/epsilon <= polylog N. Memory reads: no procedure with this interface uses fewer reads than the classical randomized query complexity R_delta(f) (Proposition 3).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (word-RAM plus coprocessor); memory reads for the Proposition 3 statement",
+    "Type evidence": "Only upper ratios are available: g <= 1 - log(dN)/log U_C for the route (g = 0 in the polylog-tau regime); no classical lower bound certifies any growing speedup",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Input changed to an explicit classical sparse matrix loaded into a quantum access structure (with a classically specified basis initial state); Output and Accuracy changed to a bounded scalar observable with additive error epsilon."
+   },
+   "taxonomy": {
+    "task_family": "Hamiltonian simulation (time evolution)",
+    "subfamily": "Scalar observable of the evolved state from explicit classical sparse-matrix input"
+   },
+   "nominal_claim": {
+    "statement": null,
+    "source": null,
+    "claimed_type": null,
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Estimate <O>(t) = <x0| e^{iHt} O e^{-iHt} |x0> for an explicit d-sparse Hermitian H stored in classical memory",
+    "claim_under_test": "Superpolynomial end-to-end advantage (polylog-N quantum cost vs poly(N) classical cost) for explicit sparse input",
+    "input": {
+     "classical": "Explicit sparse matrix (<= dN entries) in word-RAM memory with random access; t, x0 and O given classically",
+     "quantum": "Access structure built by the controller from memory reads, implementing U_f and U_f^dagger of S1; basis initial state prepared from x0"
+    },
+    "output": "Classical scalar estimate of <O>, ||O|| <= 1 (O efficiently specified, e.g. diagonal or Pauli string)",
+    "accuracy": "Additive error epsilon",
+    "reliability": "Failure probability delta <= 1/3 (inherited audit convention of record 1)",
+    "instances": {
+     "N": "Matrix dimension N = 2^n; stored entries <= dN",
+     "family": "d-sparse Hermitian H (inherited from record 1: d constant, ||H|| bounded by a constant in the source regime)",
+     "parameters_and_scaling": "tau = ||H|| t and epsilon kept explicit; regime A: tau, 1/epsilon <= polylog N; regime B: log(tau/epsilon) <= poly(log N); b = O(log N) bits per entry"
+    },
+    "workload": "M = 1: one observable estimate for one matrix",
+    "resource": {
+     "measure": "End-to-end logical work (oracle calls charged at implementation); memory reads for Proposition 3",
+     "statistic": "Worst case over admissible instances; expected cost for randomized procedures"
+    },
+    "comparator": "Sparse truncated-Taylor evaluation (own derivation from standard methods, S4) and dense eigendecomposition (own derivation); the classical randomized query complexity R_delta(f) for the read-count statement",
+    "route": "Full load of dN entries into a quantum access structure, S1 simulation per run, observable measurement with O(epsilon^-2 log(1/delta)) runs or amplitude estimation"
+   },
+   "variant": {
+    "variant_of": "V38-1",
+    "changed_fields": [
+     "Input",
+     "Output",
+     "Accuracy"
+    ],
+    "change": "Black-box coherent oracle replaced by an explicit classical sparse matrix loaded into a quantum access structure; quantum-state output with trace-distance accuracy replaced by a bounded scalar observable with additive error epsilon",
+    "cost_effect": "Adds a Theta(dN) data-dependent construction and a per-call access cost to the quantum account, adds O(epsilon^-2) readout repetitions, and creates a matched classical-output task with a classical comparator of cost O(dN tau log(tau/epsilon))",
+    "proposition_or_mechanism": "Proposition 3 (classical-access transfer) for memory reads; route-specific interface bottleneck (construction/loading) for end-to-end work; Proposition 2 applicable only to the tau ~ N parity subfamily"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None beyond input in memory (case (iii) not triggered; data already explicit)",
+     "number_of_runs": "1 (deterministic)",
+     "cost_per_run": "O(dN tau log(tau/epsilon)) word operations for the truncated-Taylor sparse matvecs (r = ceil(tau) segments, K = O(log(r/epsilon)) terms each, O(dN) per matvec), plus O(N) to evaluate <O>; alternative O(N^3 poly(log(N tau/epsilon))) by dense eigendecomposition",
+     "postprocessing": "0",
+     "total": "U_C = O(min{dN tau log(tau/epsilon) + N, N^3 poly(log(N tau/epsilon))}) word operations",
+     "evidence": "Own derivation from standard methods (S4 snippet only); finite-precision overhead assumed polylogarithmic; upper bound for a selected implementation"
+    },
+    "quantum": {
+     "construction": "Case (iii): read all <= dN entries and write them into the access structure: Theta(dN) operations (route-specific; charged once and reused across runs)",
+     "number_of_runs": "R = O(epsilon^-2 log(1/delta)) shots at simulation error epsilon/4, or O(1/epsilon) coherent iterations via amplitude estimation (U_f^dagger available)",
+     "cost_per_run": {
+      "preparation": "O(n) gates to prepare |x0>",
+      "primitive": "N_bb in O((log* n) d^2 5^{2k} (d^2 tau)^{1+1/2k} epsilon^{-1/2k}) access-structure calls at c_acc each (O(polylog N) under a passive-QRAM assumption (b); O(dN) for an active-lookup circuit), plus auxiliary decomposition operations of order n (log* n)^2 per step (S1)",
+      "measurement": "O(n) gates for the basis change and measurement of O",
+      "oracle_charging": "Charged at implementation (access-structure call cost c_acc)"
+     },
+     "postprocessing": "O(R) classical operations to average outcomes",
+     "total": "C_Q = Theta(dN) + R * [O(n) + N_bb (c_acc + aux) + O(n)] + O(R); lower bound C_Q >= Theta(dN) for this route",
+     "shared_dependencies": "Both accounts depend on the same stored entries; the classical comparator's O(dN) per matvec and the quantum Theta(dN) load are separate charges on separate procedures; the quantum load is charged once and not per run"
+    }
+   },
+   "comparisons": [
+    {
+     "resource": "End-to-end logical work",
+     "claim": "Superpolynomial advantage for explicit sparse input",
+     "comparator": "Sparse truncated-Taylor evaluation / dense eigendecomposition (own derivations)",
+     "L_C": null,
+     "U_C": "O(min{dN tau log(tau/epsilon) + N, N^3 poly(log(N tau/epsilon))}) (own derivation)",
+     "L_Q": "Theta(dN) for the evaluated route (construction)",
+     "U_Q": "Theta(dN) + O(epsilon^-2 log(1/delta)) N_bb (c_acc + aux), c_acc assumed",
+     "inequality_for_S": "S_E2E <= U_C/L_Q = O(tau log(tau/epsilon) + 1), and <= O(N^2 poly(log(N tau/epsilon))/d)",
+     "propositions_used": [
+      "Proposition 1 (ceiling form, route-specific lower bound)",
+      "Proposition 4"
+     ],
+     "scope": "Evaluated quantum route only",
+     "assumptions": "Polylog finite-precision overhead for the classical method; O efficiently specified; basis initial state",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(polylog N) for tau, 1/epsilon <= polylog N; g bounded away from 1 for log(tau/epsilon) <= poly(log N)",
+     "type": "Not determined",
+     "g": "g <= 1 - log(dN)/log U_C (route); g = 0 in regime A",
+     "k": null,
+     "justification": "Because the route loads the whole matrix, C_Q >= dN. Since S <= C_C/(dN) and C_C <= U_C, g <= 1 - log(dN)/log U_C. This is O(loglog N/log N) in regime A and at most about 2/3 + o(1) in regime B, using the eigendecomposition bound. So the superpolynomial type is excluded for this route. The lower bound covers only this route, hence tier (i)."
+    },
+    {
+     "resource": "Memory reads",
+     "claim": "Read-count advantage from quantum query separations",
+     "comparator": "Best classical randomized query algorithm for the task relation f",
+     "L_C": "R_delta(f) (attained by definition)",
+     "U_C": "R_delta(f) reads (computational cost not bounded)",
+     "L_Q": "R_delta(f) reads for every hybrid procedure whose coprocessor receives data only through controller-issued operations after memory reads (Proposition 3)",
+     "U_Q": null,
+     "inequality_for_S": "Minimal hybrid read count = R_delta(f) = minimal classical read count",
+     "propositions_used": [
+      "Proposition 3"
+     ],
+     "scope": "Every procedure with this loading interface (excludes preloaded QRAM)",
+     "assumptions": "Access structure built by the controller from memory reads",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "No read-count saving for any procedure",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Proposition 3 makes the hybrid read count at least the classical randomized query complexity, which a classical procedure attains in reads. Coherent-oracle separations such as glued trees [S2] therefore cannot reduce reads under this interface."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (load explicit matrix into access structure)",
+      "cost": "Theta(dN)",
+      "S_j": "<= O(tau log(tau/epsilon) + 1)"
+     },
+     {
+      "name": "Quantum processing including access-structure calls (all runs)",
+      "cost": "O(epsilon^-2 log(1/delta)) N_bb (c_acc + aux)",
+      "S_j": "Large under polylog c_acc; tends to 0 under active lookup c_acc = O(dN) once R N_bb exceeds tau log(tau/epsilon)"
+     },
+     {
+      "name": "Preparation and measurement (all runs)",
+      "cost": "O(epsilon^-2 log(1/delta) n)",
+      "S_j": "Large"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(epsilon^-2 log(1/delta))",
+      "S_j": "Large"
+     }
+    ],
+    "dominant_component": "Construction (Theta(dN)) under the passive-QRAM assumption with tau, 1/epsilon <= polylog N, compared with classical U_C = O(dN tau log(tau/epsilon)); under active lookup the access-call component dominates",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Route-specific interface bottleneck (input loading/construction)",
+     "Interface bottleneck: per-query access cost of the access structure under active lookup",
+     "Readout repetitions O(epsilon^-2) (interface, secondary)"
+    ],
+    "nominal_discrepancy_source": "Not applicable"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "D. W. Berry, G. Ahokas, R. Cleve, B. C. Sanders, Commun. Math. Phys. 270(2), 359-371 (2007)",
+     "identifier": "doi:10.1007/s00220-006-0150-x; arXiv:quant-ph/0508139",
+     "locator": "Problem 2; Theorem 2; Lemma 2; Theorem 3",
+     "supports": "Quantum route query count, oracle form with inverse, parity lower-bound construction",
+     "status": "Provided and consulted (ar5iv HTML full text, arXiv abstract)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. M. Childs et al., Exponential algorithmic speedup by quantum walk, STOC 2003",
+     "identifier": "arXiv:quant-ph/0209131",
+     "locator": "Abstract",
+     "supports": "Example of a coherent-oracle separation that Proposition 3 neutralises in reads",
+     "status": "Abstract consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "A. H. Al-Mohy, N. J. Higham, Computing the action of the matrix exponential, with an application to exponential integrators, SIAM J. Sci. Comput. 33(2), 488-511 (2011)",
+     "identifier": null,
+     "locator": "Search-result snippet only (truncated Taylor series action of exp(A) on vectors)",
+     "supports": "Standard classical method behind the own-derived U_C",
+     "status": "Not consulted directly; bibliographic data from a search result"
+    },
+    {
+     "id": "S5",
+     "reference": "Methodology paper (Propositions 1-4)",
+     "identifier": null,
+     "locator": "As restated in the prompt",
+     "supports": "Propositions 1, 3 and 4 used in the account",
+     "status": "Provided via prompt restatement; not consulted as a document"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Universal lower bound",
+     "reason": "No lower bound on dN-type cost for every procedure in the polylog-tau regime; common-witness sensitivity fails there",
+     "evidence_needed": "A lower bound for every procedure (e.g. randomized query complexity R_delta(f) = Omega(dN / polylog)) on the declared instance family"
+    },
+    {
+     "field": "Access-structure per-call cost",
+     "reason": "QRAM per-access cost is an architecture assumption",
+     "evidence_needed": "Declared QRAM implementation and its gate/time cost on the reference machine"
+    },
+    {
+     "field": "Classical lower bound",
+     "reason": "Only classical upper bounds are available",
+     "evidence_needed": "Classical lower bound or tight cost of the best-known classical method, to decide the polynomial type in regime B"
+    },
+    {
+     "field": "Observable specification",
+     "reason": "The variant states only a bounded scalar observable",
+     "evidence_needed": "Form of O (Pauli, diagonal, sparse) and its classical evaluation cost"
+    },
+    {
+     "field": "Finite-precision analysis",
+     "reason": "The classical cost assumes polylog precision overhead",
+     "evidence_needed": "Error analysis of the truncated-Taylor method at tolerance epsilon"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V38-1",
+   "field": "Output",
+   "change": "Classical readout: a computational-basis sample of exp(-iHt)|x0> within total-variation distance epsilon = 1/poly(n), with t = poly(n), keeping the coherent oracle (a classical oracle for the classical side)",
+   "expected_effect": "Creates a matched contract. The glued-trees exponential classical query lower bound [S2] applies to a subfamily, so a superpolynomial query-model separation is expected; end-to-end cost stays in the query model unless the oracle is implemented"
+  },
+  {
+   "based_on": "V38-1",
+   "field": "Input",
+   "change": "Oracle implemented by a poly(n)-size classical circuit for the matrix entries",
+   "expected_effect": "The quantum side has polynomial gate count. Classical hardness would rest only on a complexity hypothesis (BQP not contained in BPP) via the universality of sparse quantum walks [S3]; this points to the named-hypothesis category"
+  },
+  {
+   "based_on": "V38-2",
+   "field": "Input",
+   "change": "Preloaded passive QRAM supplied as part of the input (no construction charge)",
+   "expected_effect": "Removes the Theta(dN) construction term and Proposition 3 no longer applies; the comparison then depends on the per-access cost assumption and the QRAM's architecture premise"
+  },
+  {
+   "based_on": "V38-2",
+   "field": "Instances",
+   "change": "tau = O(1) with constant d (light-cone regime)",
+   "expected_effect": "A classical light-cone method needs only d^{O(tau + log(1/epsilon))} entries, independent of N, so any full-load quantum route has S tending to zero"
+  },
+  {
+   "based_on": "V38-2",
+   "field": "Instances",
+   "change": "tau proportional to N (Theorem 3 parity family of S1)",
+   "expected_effect": "Common-witness sensitivity holds, so Proposition 2 gives Omega(N) reads for every procedure; a ceiling for every procedure becomes available, though the ratio to U_C may be polynomial"
+  },
+  {
+   "based_on": "V38-2",
+   "field": "Output",
+   "change": "Full classical vector exp(-iHt)|x0>",
+   "expected_effect": "Requires Omega(N) output writes and tomography-scale readout on the quantum side, giving at most a bounded or polylogarithmic ceiling relative to classical sparse evaluation"
+  },
+  {
+   "based_on": "V38-1",
+   "field": "Route",
+   "change": "Later quantum algorithms (e.g. truncated-Taylor or quantum signal processing methods with additive d tau + log(1/epsilon) scaling)",
+   "expected_effect": "Improves the quantum query bound in tau and epsilon; does not by itself create a classical comparison for the quantum-state output"
+  }
+ ]
+}

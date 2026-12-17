@@ -1,0 +1,346 @@
+{
+ "written_assessment": "Record Z14-1. Ambainis–Buhrman–Høyer–Karpinski–Kurur quantum matrix-product verification, O(n^{7/4}). This is an LLM assessment pending human review. The verdict is No claimed advantage within scope, negative tier (ii) universal, in end-to-end logical work on the reference machine. The task is to decide whether AB = C for three n×n matrices over a fixed integral domain, with entries of O(1) machine words, bounded error δ < 1/2 and worst-case expected cost. The comparator is Freivalds' randomized verification (three matrix–vector products with a random 0/1 vector, Θ(n²) word operations). The headline algorithm is the first one the Quantum Algorithm Zoo entry describes. It was never published; the only available description is the sketch in Buhrman and Špalek, arXiv:quant-ph/0409035, Sec. 2.3. The sketch partitions B and C into √n column blocks. Each block is checked with a random vector, computing y = B_i x and z = C_i x and then running a Grover search over the n rows for a violation of Ay = z, at O(n^{3/2}) per block. Amplitude amplification over the √n blocks adds a factor n^{1/4}, giving O(n^{7/4}) queries and time. The source sets the problem in the black-box model: \"the input can be accessed only via such queries\" (Sec. 2.1), using a coherent oracle |i,b,z⟩ → |i,b⊕x_i,z⟩ to the matrix entries. The source and the Zoo compare this with Freivalds' classical O(n²) time, so they claim an advantage over classical computation while taking quantum access to classical data. Following step 1(d), record 1 therefore fixes the minimal classical interface for the comparison: the three matrices stored explicitly in classical memory, with the decision bit as output. This interface is an audit promise of the task.\n\nThe query-model claim is proven. Classical queries are reads of matrix entries. Any bounded-error classical procedure needs Ω(n²) of them. This is an own derivation: the witness A = B = C = I has common-witness sensitivity, because changing any single entry of A, B or C makes AB ≠ C, so Proposition 2 (equivalently, the OR lower bound after setting A = I) gives at least (1−2δ)·3n² reads. Freivalds' method matches this, so the classical query cost is Θ(n²). The quantum route uses O(n^{7/4}) queries ([19] Sec. 2.3). Buhrman and Špalek's Theorem 11 (Sec. 5, adversary method over GF(2)) bounds every quantum algorithm below by Ω(n^{3/2}) queries. The query-model speedup is therefore between Ω(n^{1/4}) and O(n^{1/2}). This is an established Polynomial query-model separation, valid for all classical procedures, with g ∈ [1/8, 1/4] and degree k ∈ [8/7, 4/3]. For the route itself, g = 1/8 and k = 8/7 if its O(n^{7/4}) cost is tight. The nominal 'Polynomial' label survives only in this coherent-oracle query model.\n\nThe runtime claim is not supported end to end. Under the explicit-data interface, the quantum coprocessor receives input information only through operations issued by the controller after memory reads. Proposition 2 therefore applies to every hybrid procedure: L_in = (1−2δ)·3n² reads. Freivalds gives U_C = O(n²), so by Proposition 1, S_E2E ≤ U_C/L_in = O(1) along the whole family. The controlling cost is reading the 3n² explicit entries, either to build the oracle (writing a quantum-accessible memory, construction case (iii)) or at each query (active lookup). This cost is shared by both procedures, because Freivalds' algorithm pays it too. The mechanism is a shared-interface bottleneck. The route's own account is worse than this ceiling under the concrete implementations. With an active-lookup oracle, each of the O(n^{7/4}) queries costs O(n²) word-controlled operations, so the total is Õ(n^{15/4}) and S_E2E → 0. With a preloaded QRAM, which is an unproven hardware assumption, the account is Θ(n²) for construction plus Õ(n^{7/4}) for processing, which is still Θ(n²). The end-to-end speedup type is therefore Not determined, with an O(1) ceiling. Further cautions: the route keeps O(n) entries of y in superposition, so its width grows polynomially, which lies outside the regime of the appendix gate-set/topology proposition. Gate-level constants and topology costs are not given in any consulted source. The 2002 manuscript itself could not be consulted. Changes that could alter the verdict are listed as candidate variants, without verdicts. They are: keeping the source's coherent-oracle contract, using the Buhrman–Špalek O(n^{5/3}) route, a promise of w wrong entries (for which the common-witness argument fails), Boolean-semiring verification, and growing entry bit-length.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z14-1",
+    "Algorithm": "Ambainis–Buhrman–Høyer–Karpinski–Kurur quantum matrix-product verification (recursive Grover/amplitude amplification with Freivalds random vectors), O(n^{7/4}); unpublished 2002 manuscript, sketched in Buhrman & Špalek, arXiv:quant-ph/0409035, Sec. 2.3",
+    "Family": "Verifying Matrix Products (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Decide whether AB = C for three n×n matrices over a fixed integral domain (entries of O(1) words); output a decision bit with bounded error.",
+    "Input access": "Audit promise (step 1(d)): A, B and C are stored explicitly in classical memory (3n² words). The classical side reads entries at O(1) cost each. The quantum route must realise the source's coherent entry oracle |i,b,z⟩→|i,b⊕x_i,z⟩ from this memory, either by active lookup or by building a quantum-accessible memory. The source itself assumes black-box query access only ([19] Sec. 2.1).",
+    "Output and accuracy": "Classical decision bit (AB = C or not); exact decision with success probability ≥ 1−δ, δ < 1/2 fixed (e.g. 1/3); worst-case expected cost.",
+    "Quantum primitive / cost": "Partition B and C into √n column blocks. Per block: random vector x, y = B_i x, z = C_i x (O(n^{3/2})), then Grover search over the n rows to check Ay = z (O(√n)·n = O(n^{3/2})). Amplitude amplification over the √n blocks takes O(n^{1/4}) rounds. Total O(n^{7/4}) oracle queries and arithmetic ([19] Sec. 2.3). End to end with explicit data: active lookup gives Õ(n^{15/4}); a preloaded QRAM (hardware assumption) gives Θ(n²) construction + Õ(n^{7/4}).",
+    "Classical comparator / cost": "Freivalds' randomized verification (as cited in [19] Sec. 1): O(log 1/δ) trials of 3 matrix–vector products with a random 0/1 vector, one-sided error ≤ 1/2 per trial, Θ(n²) word operations. This is tight: every procedure needs ≥ (1−2δ)·3n² reads (Proposition 2, witness A = B = C = I; own derivation).",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(ii) universal",
+    "Logical scope": "Task-wide for every hybrid procedure whose coprocessor obtains input information only through controller-issued operations after reading the explicit matrices (Proposition 2 lower bound plus the Freivalds upper bound). Applies along the whole family of n×n matrices with O(1)-word entries, fixed δ < 1/2 and worst-case expected cost. Separately, in the source's coherent-oracle query model, a Polynomial query separation is established against all classical procedures: speedup between Ω(n^{1/4}) and O(n^{1/2}).",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "The Zoo states a 'Polynomial' speedup with runtime O(n^{7/4}) against classical O(n²). The speedup survives as a query-model type in the source's coherent-oracle model: Polynomial, g ∈ [1/8, 1/4], route g = 1/8 and k = 8/7 if tight. It does not survive as an end-to-end runtime advantage over explicit classical data, where reading the 3n² entries, which both sides must pay, caps the speedup at O(1). The Zoo's comparison with O(n^{2.373}) matrix multiplication is irrelevant, because Freivalds' O(n²) method is the applicable and optimal classical comparator.",
+    "Scientific cautions": "(1) The O(n^{7/4}) algorithm was never published; the only description consulted is the sketch in [19] Sec. 2.3. (2) Its stated 'time' counts unit-cost oracle queries; the source gives no gate-level oracle implementation. (3) The route keeps O(n) entries (y, z) coherently in superposition over blocks, so its width grows polynomially and lies outside the appendix proposition's polylog-width regime; topology and routing costs are undeclared. (4) A QRAM implementation of the oracle is an unproven hardware assumption, and even then the Θ(n²) construction dominates. (5) The classical Ω(n²) lower bound is an own derivation (Proposition 2 or OR reduction), not a statement of [19]. (6) The quantum Ω(n^{3/2}) lower bound (Theorem 11 of [19]) is proven over GF(2). (7) No finite-size crossover can be stated, because no constants are available.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "End-to-end with explicit classical data: S_E2E ≤ U_C/L_in = O(n²)/((1−2δ)·3n²) = O(1) for every hybrid procedure (Propositions 1 and 2). In the coherent-oracle query model: S_query ≤ O(n²)/Ω(n^{3/2}) = O(n^{1/2}) (Theorem 11 of [19]).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query-model type: queries to the source's coherent entry oracle against classical entry reads (worst-case, bounded error). End-to-end type: total word-RAM plus logical-gate operations with explicit classical input.",
+    "Type evidence": "Queries: L_C = Ω(n²) (own derivation, Proposition 2/OR), U_Q = O(n^{7/4}) ([19] Sec. 2.3), so S ≥ Ω(n^{1/4}) and g ≥ 1/8. L_Q = Ω(n^{3/2}) ([19] Thm 11) and U_C = O(n²), so S ≤ O(n^{1/2}) and g ≤ 1/4. Hence g ∈ [1/8, 1/4] and k ∈ [8/7, 4/3]; the route has g = 1/8 and k = 8/7 if its O(n^{7/4}) bound is tight. End to end: only the O(1) ceiling is certified; S_E2E → 0 for active lookup, and S_E2E = Θ(1) only under a QRAM hardware premise. No Θ(1) certificate exists, so the type is not determined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Algebraic decision / verification problems",
+    "subfamily": "Matrix-product verification (decision output)"
+   },
+   "nominal_claim": {
+    "statement": "Given n×n matrices A, B, C, decide whether AB = C. The best classical randomized algorithm takes O(n²) time; Ambainis et al. give a quantum algorithm with runtime O(n^{7/4}) [6], later improved to O(n^{5/3}) by Buhrman and Špalek [19] using Szegedy's quantum walks [85].",
+    "source": "Quantum Algorithm Zoo, entry 'Verifying Matrix Products' (refs [6], [19], [85])",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "runtime (time); in [19] this is time in the black-box query model with unit-cost queries"
+   },
+   "contract": {
+    "task": "Decide whether AB = C for n×n matrices over a fixed integral domain",
+    "claim_under_test": "The quantum route (O(n^{7/4})) solves the decision with fewer operations than the best classical method (Freivalds, Θ(n²)), with a polynomial speedup in runtime",
+    "input": {
+     "classical": "A, B, C stored explicitly in classical memory, 3n² words, O(1) cost per read",
+     "quantum": "Same explicit memory (audit promise per step 1(d)). The coherent entry oracle of [19] Sec. 2.1 must be implemented from it by active lookup, or by building a quantum-accessible memory (QRAM, a hardware assumption)."
+    },
+    "output": "Classical decision bit",
+    "accuracy": "Exact decision (no approximation)",
+    "reliability": "Success probability ≥ 1−δ, δ < 1/2 fixed",
+    "instances": {
+     "N": "n (matrix dimension); input size 3n² entries",
+     "family": "All n×n matrix triples over a fixed integral domain with entries of O(1) words (e.g. GF(2), GF(p) with p = poly(n), or integers of O(log n) bits)",
+     "parameters_and_scaling": "n grows; entry bit-length b = O(log n), fixed in words; δ fixed; no promise on the number w of wrong entries (worst case w = 1); output length 1 bit; M = 1"
+    },
+    "workload": "One verification on one input (M = 1); O(1) repetitions for fixed δ",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (word-RAM instructions plus logical gates/measurements); query count reported separately in the source's oracle model",
+     "statistic": "Worst-case expected cost"
+    },
+    "comparator": "Freivalds' randomized verification (1979), Θ(n²); tight for all classical procedures by Proposition 2",
+    "route": "Ambainis et al. algorithm as sketched in [19] Sec. 2.3, with the oracle implemented either by active lookup over explicit memory or by a preloaded QRAM"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, source contract with the step 1(d) classical-interface audit promise)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Proposition 2 (explicit data, common-witness sensitivity) with Proposition 1 (interface ceiling)"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable (input already in memory; no instance-dependent compilation)",
+      "evidence": "Contract"
+     },
+     "number_of_runs": {
+      "expression": "R_C = O(log(1/δ)) Freivalds trials; O(1) for fixed δ",
+      "evidence": "Freivalds one-sided error ≤ 1/2 per trial with a random 0/1 vector (standard; cited in [19] Sec. 1, S4 not consulted)"
+     },
+     "cost_per_run": {
+      "expression": "Compute Bx, A(Bx) and Cx: ≤ 3n² multiply-adds plus 3n² reads plus n random bits = Θ(n²) word operations",
+      "unit": "word-RAM operations",
+      "conditions": "Entries and intermediate values fit in O(1) words (b = O(log n))",
+      "evidence": "S2 Sec. 1 (Freivalds, time ∝ n²); expression is own derivation"
+     },
+     "postprocessing": {
+      "expression": "O(n) comparison of two vectors per trial (included in the run)",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "Θ(n²) for fixed δ; lower bound (1−2δ)·3n² reads for every classical procedure",
+      "unit": "word-RAM operations",
+      "evidence": "Upper: Freivalds (S4 via S2). Lower: Proposition 2 applied with witness A = B = C = I (own derivation)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "QRAM route: Θ(n²) writes to build the quantum-accessible memory from the explicit data (case (iii)). Active-lookup route: 0 construction. Circuit generation is O(G polylog G) for G gates (case (ii)), absorbed.",
+      "case": "(iii) data-dependent construction; (ii) compilation absorbed",
+      "evidence": "Methodology step 4; reading all 3n² items is required by Proposition 2"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = O(1) for fixed δ (amplitude amplification with an unknown number of marked blocks, expected O(1) restarts)",
+      "evidence": "S2 Sec. 2.3 (bounded error); constants not stated"
+     },
+     "cost_per_run": {
+      "preparation": {
+       "expression": "Initialise registers of width O(n·log n) qubits (y, z vectors in superposition over blocks) plus oracle access per query",
+       "notes": "Per-query data access is charged to preparation/oracle: active lookup O(n²) word-controlled ops per query; QRAM O(polylog n) per query under the hardware assumption"
+      },
+      "primitive": {
+       "expression": "O(n^{1/4}) amplitude-amplification rounds × [O(n^{3/2}) for y = B_i x and z = C_i x, plus O(√n) Grover iterations × O(n) for the row check A_r·y = z_r] = O(n^{7/4}) queries plus O(n^{7/4}) arithmetic operations on O(log n)-bit numbers (polylog gates each)",
+       "oracle_charging": "Query model: O(n^{7/4}) queries (S2 Sec. 2.3). Implementation: active lookup gives O(n^{7/4})·O(n²) = Õ(n^{15/4}); QRAM gives Õ(n^{7/4}) under the hardware assumption"
+      },
+      "measurement": {
+       "expression": "O(1) measurements yielding the decision bit (and possibly a candidate witness block/row)",
+       "evidence": "Own derivation"
+      }
+     },
+     "postprocessing": {
+      "expression": "O(1) to O(n) classical work (optional classical check of a reported row)",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "Active lookup: Õ(n^{15/4}). QRAM premise: Θ(n²) + Õ(n^{7/4}) = Θ(n²). Every hybrid procedure: ≥ (1−2δ)·3n² reads",
+      "unit": "reference-machine operations",
+      "conditions": "Width O(n log n) qubits; topology unspecified; gate-level constants unknown",
+      "evidence": "S2 Sec. 2.3 (query/time sketch); Proposition 2 (lower bound); implementation costs are own derivation from methodology step 4"
+     },
+     "shared_dependencies": "Reading the 3n² explicit entries is counted once: in construction for the QRAM route, or inside the per-query lookup for the active route, never both. The classical Freivalds account reads the same entries once per trial."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial query-complexity speedup for deciding AB = C",
+     "comparator": "All classical randomized procedures with entry-read access (Freivalds attains the bound)",
+     "L_C": "Ω(n²) reads: (1−2δ)·3n², Proposition 2 with witness A = B = C = I (own derivation; equivalently OR on n² bits via A = I); valid for every classical procedure; lower bound",
+     "U_C": "O(n²) (Freivalds; selected implementation; upper bound)",
+     "L_Q": "Ω(n^{3/2}) queries for every bounded-error quantum algorithm ([19] Thm 11, adversary method, GF(2) instances; lower bound, all procedures)",
+     "U_Q": "O(n^{7/4}) queries ([19] Sec. 2.3; route upper bound)",
+     "inequality_for_S": "Ω(n^{1/4}) = L_C/U_Q ≤ S_query ≤ U_C/L_Q = O(n^{1/2})",
+     "propositions_used": [
+      "Proposition 2 (as classical query lower bound)",
+      "Evidence-to-claim matrix: L_C with U_Q; U_C with L_Q"
+     ],
+     "scope": "Source coherent-oracle query model; worst-case bounded error; task-wide on the classical side",
+     "assumptions": "Unit-cost coherent oracle to entries; entries over an integral domain (the quantum lower bound shown for GF(2))",
+     "verdict": "Established advantage",
+     "ceiling": "O(n^{1/2})",
+     "type": "Polynomial",
+     "g": "[1/8, 1/4]; route g = 1/8 if its O(n^{7/4}) bound is tight",
+     "k": "[8/7, 4/3]; route k = 8/7",
+     "justification": "The classical lower bound covers all classical procedures and the quantum upper bound is a source result, so the ratio diverges as n^{1/4}. Theorem 11 caps any quantum query speedup at n^{1/2}. Both exponents lie strictly between 0 and 1 relative to C_C = Θ(n²), which makes the type Polynomial in the query model."
+    },
+    {
+     "claim": "Polynomial runtime (end-to-end) speedup over classical computation",
+     "comparator": "Freivalds' verification, Θ(n²) (tight by Proposition 2)",
+     "L_C": "(1−2δ)·3n² reads (Proposition 2; all classical procedures)",
+     "U_C": "O(n²) (Freivalds)",
+     "L_Q": "(1−2δ)·3n² reads for every hybrid procedure with explicit-data input (Proposition 2: the coprocessor's initial state and advice are independent of unread items; common-witness sensitivity at A = B = C = I)",
+     "U_Q": "Active lookup: Õ(n^{15/4}). QRAM (hardware assumption): Θ(n²) + Õ(n^{7/4})",
+     "inequality_for_S": "S_E2E ≤ U_C/max{L_in, L_out} = O(n²)/Ω(n²) = O(1), with L_out = O(1) for a 1-bit output",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling)",
+      "Proposition 2 (explicit data)"
+     ],
+     "scope": "Every hybrid procedure on the reference machine with explicit classical input; whole declared family",
+     "assumptions": "Entries fit in O(1) words; δ < 1/2 fixed; worst-case expected work",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both procedures must read Θ(n²) explicit entries, and Freivalds' method needs nothing more than O(n²), so no hybrid procedure can gain more than a constant factor. The evaluated route is worse than this ceiling under active lookup (ratio → 0). Even under a QRAM premise its Θ(n²) construction dominates, so a growing end-to-end speedup is excluded for every algorithm with this interface (tier (ii) universal)."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction/loading of input access (QRAM build, or per-query lookup in the active route)",
+      "cost": "QRAM: Θ(n²); active lookup: O(n²) per query × O(n^{7/4}) queries = Õ(n^{15/4})",
+      "S_j": "QRAM: Θ(1); active lookup: Õ(n^{-7/4}) → 0"
+     },
+     {
+      "name": "Quantum processing (amplitude amplification, Grover, coherent arithmetic), excluding data access",
+      "cost": "Õ(n^{7/4})",
+      "S_j": "Ω̃(n^{1/4})"
+     },
+     {
+      "name": "Measurement/readout",
+      "cost": "O(1)",
+      "S_j": "Θ(n²)"
+     },
+     {
+      "name": "Classical post-processing",
+      "cost": "O(n)",
+      "S_j": "Ω(n)"
+     }
+    ],
+    "dominant_component": "Input loading/construction (reading 3n² explicit entries), compared with the classical Θ(n²) Freivalds cost",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (input reading, Proposition 2)",
+     "Route-specific per-query access cost under active lookup",
+     "Polynomial width (O(n log n) qubits): topology/routing undeclared"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Verifying Matrix Products'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Verifying Matrix Products' (Polynomial)",
+     "supports": "Nominal claim and reference list",
+     "status": "Consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "H. Buhrman and R. Špalek, Quantum verification of matrix products, Proc. 17th ACM-SIAM SODA, pp. 880–889, 2006",
+     "identifier": "arXiv:quant-ph/0409035 (v2, 6 Jul 2005)",
+     "locator": "Sec. 1 (Freivalds O(n²)); Sec. 2.1 (black-box query model); Sec. 2.3 (sketch of the O(n^{7/4}) Ambainis et al. algorithm: O(n^{3/2}) per block, n^{1/4} amplification rounds); Thm 6 (O(n^{5/3})); Thm 11 (Ω(n^{3/2}) quantum query lower bound); Thm 13 (Boolean case)",
+     "supports": "Route description and query cost, input model, quantum lower bound, classical comparator citation",
+     "status": "Consulted via arXiv abstract and the alphaXiv markdown rendering (the PDF binary was not machine-readable)"
+    },
+    {
+     "id": "S3",
+     "reference": "A. Ambainis, H. Buhrman, P. Høyer, M. Karpinski, P. Kurur, Quantum matrix verification, unpublished manuscript, 2002",
+     "identifier": null,
+     "locator": null,
+     "supports": "Defining source of the headline algorithm",
+     "status": "Cited only; never published (per S2 Sec. 2.3); not available"
+    },
+    {
+     "id": "S4",
+     "reference": "R. Freivalds, Fast probabilistic algorithms, MFCS 1979 (as cited in S2 as [Fre79])",
+     "identifier": null,
+     "locator": null,
+     "supports": "Classical O(n²) randomized verification",
+     "status": "Cited in S2; not consulted directly"
+    },
+    {
+     "id": "S5",
+     "reference": "M. Szegedy, Quantum speed-up of Markov chain based algorithms, Proc. 45th IEEE FOCS, p. 32, 2004",
+     "identifier": null,
+     "locator": "Used by S2 Thm 1",
+     "supports": "Quantum-walk framework for the O(n^{5/3}) route (candidate variant only)",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "E. Pinto, An Implementation of the Quantum Verification of Matrix Products Algorithm, 2022",
+     "identifier": "arXiv:2208.09914",
+     "locator": "Abstract",
+     "supports": "Simulator implementation; reports no observable advantage on current hardware",
+     "status": "Abstract consulted; PDF not machine-readable"
+    },
+    {
+     "id": "S7",
+     "reference": "Methodology paper (Sections II–III, Propositions 1–4, appendix proposition)",
+     "identifier": null,
+     "locator": "As restated in the prompt",
+     "supports": "Propositions 1 and 2, verdict rules",
+     "status": "Provided via prompt restatement"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Defining paper of the route",
+     "reason": "The Ambainis et al. 2002 manuscript was never published",
+     "evidence_needed": "The full manuscript, for error type, constants and width"
+    },
+    {
+     "field": "Gate-level oracle implementation and constants",
+     "reason": "S2 counts time with unit-cost queries",
+     "evidence_needed": "Circuit-level cost of the entry oracle from explicit memory, and arithmetic gate counts"
+    },
+    {
+     "field": "Topology/routing for O(n log n)-qubit width",
+     "reason": "Polynomial width falls outside the appendix proposition's regime",
+     "evidence_needed": "Declared architecture and routing overhead"
+    },
+    {
+     "field": "Tightness of the route's O(n^{7/4}) query cost",
+     "reason": "Only an upper bound is sketched",
+     "evidence_needed": "A matching lower bound for the route, to fix g = 1/8 exactly"
+    },
+    {
+     "field": "End-to-end type certificate",
+     "reason": "Only an O(1) ceiling is certified; Θ(1) would need a QRAM-type implementation premise",
+     "evidence_needed": "A justified per-query access cost model with its construction cost"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z14-1",
+   "field": "Input",
+   "change": "Keep the source's coherent black-box entry oracle as the task-defining input (unit-cost queries, or entries computed by polylog-size circuits) instead of explicit classical memory",
+   "expected_effect": "Proposition 2 no longer applies. The query-model separation, between Ω(n^{1/4}) and O(n^{1/2}), would decide the comparison (Established in queries, Polynomial, g ∈ [1/8, 1/4]). End-to-end cost would depend on the oracle's circuit cost, and for structured entries a classical method could exploit the structure."
+  },
+  {
+   "based_on": "Z14-1",
+   "field": "Route",
+   "change": "Buhrman–Špalek quantum-walk algorithm, O(n^{5/3}) worst case (S2 Thm 6)",
+   "expected_effect": "The query separation improves to Ω(n^{1/3}) (g ≥ 1/6). The end-to-end ceiling under explicit data stays O(1) by Proposition 2; initialisation O(kn) and walk steps O(n) are charged in S2."
+  },
+  {
+   "based_on": "Z14-1",
+   "field": "Instances",
+   "change": "Promise that either AB = C or at least w entries are wrong (S2: expected time n^{5/3}/min(w,√n)^{1/3})",
+   "expected_effect": "Common-witness sensitivity under single-entry changes fails, so the Proposition 2 linear input bound may not apply. Both the classical lower bound and the ceiling need re-derivation."
+  },
+  {
+   "based_on": "Z14-1",
+   "field": "Instances",
+   "change": "Entry bit-length b growing with n (e.g. b = poly(n))",
+   "expected_effect": "Input size becomes n²b/w words and arithmetic costs grow on both sides. The Proposition 2 ceiling is likely preserved, but both cost accounts must be recomputed."
+  },
+  {
+   "based_on": "Z14-1",
+   "field": "Output",
+   "change": "Boolean (semiring) matrix-product verification, S2 Thm 13: O(n√m) time",
+   "expected_effect": "Freivalds' random-vector trick does not apply over the Boolean semiring, so the classical comparator changes and the explicit-data ceiling must be re-evaluated."
+  },
+  {
+   "based_on": "Z14-1",
+   "field": "Output",
+   "change": "Compute the matrix product AB when it has few nonzero entries (S2 Sec. 6, Appendix C)",
+   "expected_effect": "Different task with an explicit output of the nonzero entries. The output-writing bound and sparse classical multiplication algorithms become the relevant comparators."
+  },
+  {
+   "based_on": "Z14-1",
+   "field": "Resource",
+   "change": "Assess the source's query complexity as the declared resource",
+   "expected_effect": "Query-model verdict: Established advantage, Polynomial, g ∈ [1/8, 1/4], without implementation costs."
+  }
+ ]
+}

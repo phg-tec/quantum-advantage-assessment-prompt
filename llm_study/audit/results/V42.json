@@ -1,0 +1,314 @@
+{
+ "written_assessment": "V42-1 — Quantum imaginary-time evolution (QITE), source contract. LLM assessment, pending human review.\n\nVerdict: Indeterminate. The task is estimating a local observable, and specifically the energy, of the normalized imaginary-time-evolved state e^{-βH}|Ψ0⟩/‖e^{-βH}|Ψ0⟩‖. H is a k-local Hamiltonian on N qubits of a d-dimensional lattice, given as an explicit classical list of m = O(N) terms with ‖h_i‖ ≤ 1. |Ψ0⟩ is a product state. The answer must be within additive error ε, under the promise of Theorem 1 of Motta et al. (S1, Supplementary Information): every intermediate state of the Trotterized imaginary-time path has exponentially decaying correlations with fixed length C. The resource is end-to-end logical work on the reference machine. The comparator is the best documented classical method under that promise. The source's nominal claim is narrower (S1, Introduction): \"under the assumption of finite correlation length, these methods rigorously use exponentially reduced space and time per propagation step or iteration, compared to their direct classical counterparts.\" That comparator is exact state-vector imaginary-time evolution, with exp(O(N)) space and time. QITE outputs a quantum state, and the source compares it with classical computation. Under step 1(d), the matched contract therefore fixes two audit promises: classical input data, namely the explicit Hamiltonian description, and a classical readout, namely an estimate of energy or a local observable. Measuring local observables is already how QITE gets its updates, so this readout is native to the route.\n\nOn the quantum side, the source proves an existence result. Each Trotter factor e^{-Δτ h_m} can be replaced, within total state error ε, by a unitary on N_q = k(2C)^d ln^d(2√2 nm/ε) qubits. Here n = O(β) is the number of Trotter steps (n ≥ 2β in the theorem). The source's runtime is T = mn·e^{O(N_q)} (S1, SI, Eq. 36). That is exponential in C^d, quasi-polynomial in n and m for d ≥ 2, and polynomial for d = 1 at fixed C. Theorem 2 reduces the m-dependence for local observables. However, the bound charges only the local tomography and the linear solves S a = b, assuming exact expectation values. Three costs are missing:\n- the number of measurement shots per Pauli string;\n- how shot noise propagates through the linear system, whose matrix S + S^T can be singular and is regularized by an ad hoc δ in the numerics (S1, SI Eq. 13 and the tables; S6 gives indirect evidence that ill-conditioning raises shot counts);\n- re-preparing the state at every step through a circuit whose depth grows with the number of steps already applied, together with the synthesis of each arbitrary N_q-qubit unitary. This synthesis is an exception under case (ii), but at e^{O(N_q)} it is absorbed into the same exponent.\n\nThe quantum account is therefore an incomplete upper guarantee, not a certified U_Q. No oracle model is involved. A query-model type is undefined because no oracle is designated, and every cost is logical work.\n\nOn the classical side, the source's \"direct classical counterpart\" costs Θ(2^N·poly N) and is tight for that specific method. It is not the best documented comparator for this contract. The source itself mentions methods that outperform it: matrix-product-state (MPS) and projected-entangled-pair-state (PEPS) imaginary-time evolution, exact diagonalization truncated at the correlation length, and Heisenberg-picture emulation (S1, SI). None of these has a cost analysis at the contract's accuracy under the Theorem 1 promise. For d = 1, exponential decay of correlations implies an area law and an MPS of polynomial bond dimension (S3). Rigorous polynomial-time classical algorithms also exist for gapped one-dimensional ground states (S2, S5). These are strong but not identical comparators, because they concern a different instance promise. For high-temperature Gibbs averages, which matter for the QMETTS use, quasi-polynomial classical algorithms exist (S4). For d ≥ 2 under the path-correlation promise, no rigorous efficient classical method and no classical hardness result was found. The source notes that PEPS contraction is #P-hard in the worst case and that a finite ground-state correlation length \"does not generally imply an efficient classical strategy.\" Under the methodology, the exp(N) exact method cannot stand in for the stronger, unanalysed tensor-network methods, and no lower bound L_C exists for the whole classical class. With incomplete upper guarantees on both sides, the comparison is Indeterminate. No named complexity hypothesis is available, because the task without the promise is QMA-hard and QITE does not solve it.\n\nThe controlling quantum cost appears to be the repeated local Pauli tomography: 4^{N_q} strings per term per step, each requiring shots on a freshly prepared state of growing depth. This readout-repetition cost is specific to the quantum route, but its size, and therefore its ratio to any classical cost, is not determined. Three pieces of evidence would sharpen the result:\n1. a sampling-error analysis of the QITE linear-system update, giving the shot count per step as a function of ε, n, m and the conditioning of S;\n2. a classical algorithm with a cost analysis under the same promise, or a classical hardness result for it (for example, whether the path-correlation promise admits a provable tensor-network or cluster-expansion algorithm when d ≥ 2);\n3. a declared parameter regime for d, β, the spectral gap and C.\n\nThe nominal \"exponential per-step\" reduction holds only against the exact state-vector baseline and only per step. Its gap from the end-to-end claim comes from the choice of classical baseline and from the per-step resource model.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V42-1",
+    "Algorithm": "Quantum imaginary-time evolution (QITE), Motta et al., Nature Physics 16, 205-210 (2020), arXiv:1901.07653; local-domain unitary approximation of Trotterized imaginary-time propagation",
+    "Family": "Quantum simulation / ground-state and thermal-state preparation (historical label; not from the original sample)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Estimate the energy or a local observable of the normalized state e^{-βH}|Ψ0⟩/‖e^{-βH}|Ψ0⟩‖ (ground-state energy as β grows) for a k-local lattice Hamiltonian, under a finite-correlation-length promise along the imaginary-time path",
+    "Input access": "Explicit classical list of m = O(N) k-local Pauli terms (‖h_i‖ ≤ 1) on a d-dimensional lattice, together with a product initial state, β and ε. The quantum route uses this list to generate circuits and measurements. The classical comparator reads the same list.",
+    "Output and accuracy": "Classical estimate of the energy or a local observable within additive ε of its value on the target normalized state, with success probability at least 2/3 (audit promise; the source gives no reliability). The source's ε bounds the 2-norm error of the prepared state.",
+    "Quantum primitive / cost": "Per Trotter factor: measure about 4^{N_q} local Pauli expectations (about 4^{N_q}/2 for real H), solve S a = b, synthesize the unitary e^{-iΔτ A} on N_q = k(2C)^d ln^d(2√2 nm/ε) qubits. Source runtime T = mn·e^{O(N_q)} (S1 SI Eq. 36), which excludes shot counts, the error propagation of shot noise through S a = b, and re-preparation of the growing-depth circuit. Upper guarantee incomplete.",
+    "Classical comparator / cost": "The source's direct counterpart is exact state-vector imaginary-time evolution, exp(O(N)) space and time (tight for that method; S1 Intro). Stronger documented methods have no cost analysis under the same promise: MPS/PEPS imaginary-time evolution, exact diagonalization truncated at C, Heisenberg emulation (S1 SI). For d = 1: area law and polynomial-bond-dimension MPS (S3), and polynomial-time algorithms for gapped ground states (S2, S5), which concern a different promise. For d ≥ 2 no rigorous efficient classical method or hardness result was found under the promise.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the word-RAM plus coprocessor reference machine. No oracle model. Instance family: k-local d-dimensional lattice Hamiltonians whose intermediate imaginary-time states have correlation length at most C (fixed), with n = O(β) Trotter steps and m = O(N) terms. The comparator scope is the best documented classical methods, none of which has a cost analysis under this promise.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The source claims exponentially reduced space and time per propagation step compared with direct classical imaginary-time evolution (exp(O(N))). This holds only against that specific exact baseline and only per step, with sampling costs omitted. Against the best documented classical methods (tensor networks; rigorous 1D algorithms) and end to end, the claim is not established. The discrepancy comes from the classical baseline and from the per-step resource model.",
+    "Scientific cautions": "The per-step claim excludes shot counts. Ill-conditioned or singular S + S^T, regularized ad hoc, can raise the required precision. Synthesizing an arbitrary N_q-qubit unitary is exponential in N_q, an exception under case (ii) that is absorbed in e^{O(N_q)}. The finite-correlation promise along the whole path is an unverifiable instance condition and can fail for frustrated or glassy models (S1 SI). For ground states, β (and hence n) may need to grow with N because the product-state overlap is exponentially small, which raises the ln^d(nm/ε) term. For d = 1 the quantum cost is polynomial and classical MPS and rigorous 1D methods are strong competitors. Hardware runs covered only 1 to 2 qubits.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1038/s41567-019-0704-4; arXiv:1901.07653",
+    "Speedup ceiling": "None established. No quantum lower bound valid for every procedure with this interface, and no classical upper bound with a cost analysis under the promise, is available. A possible L_in = Ω(N) from reading the explicit Hamiltonian (own derivation, conditional on common-witness sensitivity) combines only with exponential or unanalysed classical upper bounds.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (classical word operations plus logical gates and measurements). There is no designated oracle, so the query model is undefined.",
+    "Type evidence": "Incomplete quantum upper bound mn·e^{O(N_q)} without sampling costs (S1 SI Eq. 36). Classical: tight exp(O(N)) only for exact state-vector evolution, which is not the best documented comparator. No L_C or L_bk applies to the stronger methods. g undefined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None. Audit promises fix a classical readout (energy or local observable within additive ε, success probability at least 2/3) and explicit classical Hamiltonian input."
+   },
+   "taxonomy": {
+    "task_family": "Quantum simulation: ground-state and thermal properties of local Hamiltonians",
+    "subfamily": "Imaginary-time-evolution state preparation with observable readout"
+   },
+   "nominal_claim": {
+    "statement": "Under the assumption of finite correlation length, QITE and QLanczos rigorously use exponentially reduced space and time per propagation step or iteration, compared with their direct classical counterparts, whose cost scales as exp(O(N)). Measurement and classical storage per step are bounded by exp(O(C^d)), and the total runtime is mn·e^{O(N_q)}.",
+    "source": "Motta et al., Nature Physics 16, 205 (2020), arXiv:1901.07653, Introduction and SI Theorem 1, Eq. 36",
+    "claimed_type": "Exponential reduction per step relative to direct classical imaginary-time evolution (superpolynomial in N against an exp(O(N)) baseline)",
+    "claimed_resource": "Space and time per propagation step; total runtime excluding sampling cost"
+   },
+   "contract": {
+    "task": "Given a k-local Hamiltonian H = Σ_{i=1}^m h_i on N qubits of a d-dimensional lattice, a product state |Ψ0⟩, β and ε, output an estimate of ⟨O⟩ (O = H, or a local observable) on the normalized state e^{-βH}|Ψ0⟩/‖·‖",
+    "claim_under_test": "QITE solves the task with end-to-end logical work growing asymptotically slower than the best documented classical method, as implied by the source's exponential per-step reduction claim",
+    "input": {
+     "classical": "Explicit list of m = O(N) Pauli terms with coefficients in classical memory, plus β, ε and the initial product state",
+     "quantum": "The same explicit classical list. The controller generates the local measurement circuits and synthesized unitaries. No QRAM or coherent oracle."
+    },
+    "output": "Classical estimate of the energy or a local observable (audit promise: the classical readout fixed under step 1(d)). The source's native output is a quantum state within ε in 2-norm, with energies estimated from local measurements.",
+    "accuracy": "Additive error ε on the observable (the source's ε is a state 2-norm error, which implies observable error at most O(ε‖O‖))",
+    "reliability": "Success probability at least 2/3 (audit promise; not specified in the source)",
+    "instances": {
+     "N": "Number of qubits (lattice sites)",
+     "family": "k-local Hamiltonians on a d-dimensional lattice with ‖h_i‖ ≤ 1, whose Trotterized imaginary-time path states all have exponentially decaying correlations with length C (S1 SI Theorem 1)",
+     "parameters_and_scaling": "k, d and C fixed. m = O(N). n = O(β) Trotter steps (n ≥ 2β). β is left free by the source: fixed for finite-β states, and possibly growing with N for ground states (dependence unspecified, kept explicit). ε fixed or decreasing (unspecified). N_q = k(2C)^d ln^d(2√2 nm/ε). Output is a fixed-precision scalar. M = 1."
+    },
+    "workload": "One instance, one observable estimate (M = 1)",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine",
+     "statistic": "Worst case over the promised family, for a fixed success probability"
+    },
+    "comparator": "Best documented classical method for the contract. Considered: exact state-vector imaginary-time evolution (source baseline); MPS/PEPS imaginary-time evolution; exact diagonalization truncated at C; Heisenberg-picture emulation; rigorous 1D gapped ground-state algorithms (LVV/ALVV); high-temperature Gibbs algorithms (HMS).",
+    "route": "QITE as in S1: Trotterized imaginary-time steps, each replaced by a unitary on N_q qubits whose Hermitian generator A is obtained from local Pauli tomography and the least-squares solve S a = b, followed by local measurement of the target observable"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(m) = O(N) word operations to read the Hamiltonian",
+      "case": "(iii) data-dependent reading of the explicit input",
+      "unit": "word operations",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": "1 for deterministic exact or tensor-network evolution",
+     "cost_per_run": {
+      "expression": "Exact state vector: Θ(2^N·poly(N))·n (tight for this specific method). MPS/PEPS: poly(bond dimension, N)·n per sweep, with no bound on the bond dimension or contraction cost at accuracy ε under the promise for d ≥ 2 (PEPS contraction is #P-hard in the worst case). 1D: polynomial-bond-dimension MPS exists (S3), and rigorous poly(N) algorithms exist for gapped ground states (S2, S5) under a different promise.",
+      "unit": "word operations",
+      "conditions": "Contract promise; for d = 1 the gapped ground-state results need a spectral gap",
+      "evidence": "S1 Introduction and SI; S2; S3; S5 (abstracts only)"
+     },
+     "postprocessing": "Computing the observable from the classical representation; included in the run cost",
+     "total": "Upper bound exp(O(N)) for the exact method. No analysed upper bound under the promise for d ≥ 2. No classical lower bound for the whole class."
+    },
+    "quantum": {
+     "construction": {
+      "expression": "O(m) to read the Hamiltonian. Per step, synthesizing each N_q-qubit unitary from the solved coefficients costs e^{O(N_q)} gates (arbitrary-unitary synthesis: an exception under case (ii), regenerated at every step).",
+      "case": "(iii) for data reading; regenerated circuit synthesis (exception to case (ii))",
+      "evidence": "S1 SI; own derivation for the synthesis charge"
+     },
+     "number_of_runs": "For each of nm Trotter factors: about 4^{N_q} Pauli strings times R_shot shots each, with R_shot not specified (100,000 samples per Pauli term in the numerics, S1 Tables I, II and IV), plus final observable shots",
+     "cost_per_run": {
+      "preparation": "Initialize the product state and apply all previously determined unitaries: at the s-th factor, about s·e^{O(N_q)} gates (own derivation)",
+      "primitive": "Included in preparation. No oracle calls; all costs are gate-level logical work.",
+      "measurement": "One Pauli-string measurement on N_q qubits, O(N_q) operations",
+      "evidence": "S1 main text and SI; own derivation"
+     },
+     "postprocessing": "Per factor, estimate S and b and solve the least-squares system of dimension about 4^{N_q} classically, e^{O(N_q)}, with regularization. Average the final observable shots.",
+     "total": "Source: T = mn·e^{O(N_q)} = mn·exp(O(k(2C)^d ln^d(2√2 nm/ε))), excluding sample counts (S1 SI Eq. 36). Including sampling: about (nm)^2·e^{O(N_q)}·R_shot (own derivation), with R_shot undetermined. Polynomial in N for d = 1 and quasi-polynomial for d ≥ 2 if R_shot = poly(nm/ε).",
+     "shared_dependencies": "Both sides read the same O(m) explicit input once. Unitary synthesis, tomography and linear solves are charged once per Trotter factor. Circuit re-preparation is charged per shot."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Asymptotic reduction in end-to-end logical work for the observable-estimation task under the correlation-length promise",
+     "comparator": "Best documented classical method under the same promise (unanalysed for d ≥ 2); exact state-vector evolution as the source's specific baseline",
+     "L_C": null,
+     "U_C": "exp(O(N)) (exact method, upper, specific implementation); no analysed bound for the tensor-network methods under the promise",
+     "L_Q": "Ω(N) from reading the explicit input, conditional on common-witness sensitivity (own derivation, not verified)",
+     "U_Q": "Incomplete: mn·e^{O(N_q)} plus unbounded shot term (S1 SI Eq. 36)",
+     "inequality_for_S": "None certifiable. S ≥ L_C/U_Q needs L_C (absent) and a complete U_Q. L_bk is available only for the exact method, which is not the best documented comparator.",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone give Indeterminate"
+     ],
+     "scope": "Specific QITE route; classical comparison against the best documented methods",
+     "assumptions": [
+      "Path-wide correlation length C fixed",
+      "Classical readout and explicit input fixed as audit promises",
+      "Success probability at least 2/3 assumed"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The quantum cost omits shot counts and error propagation through the linear solve, so U_Q is incomplete. Tensor-network methods and truncated exact diagonalization outperform the exp(N) exact baseline, but none has a cost analysis under the promise. Under the methodology the baseline cannot stand in for them, and no L_C or hypothesis is available."
+    },
+    {
+     "claim": "Nominal per-step space and time reduction against direct classical imaginary-time evolution",
+     "comparator": "Exact state-vector imaginary-time evolution (S1 Introduction)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "e^{O(N_q)} per Trotter factor without sampling",
+     "inequality_for_S": "L_bk = Ω(2^N) per step for the exact method, but U_Q is incomplete",
+     "propositions_used": [
+      "Best-known certificate requires the best documented comparator"
+     ],
+     "scope": "Specific classical implementation only; per-step resource",
+     "assumptions": [
+      "Sampling cost ignored, as in the source"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "A per-step comparison against an exact method that is not the best documented comparator does not provide a best-known certificate. Moreover, the per-step quantum cost omits shot counts."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Input reading and per-step unitary synthesis",
+      "cost": "O(m) plus nm·e^{O(N_q)}",
+      "S_j": null
+     },
+     {
+      "name": "State re-preparation per shot (growing depth)",
+      "cost": "Σ_s s·e^{O(N_q)} per shot, multiplied by the shot count",
+      "S_j": null
+     },
+     {
+      "name": "Local Pauli tomography (readout repetitions)",
+      "cost": "nm·4^{N_q}·R_shot measurements, R_shot undetermined",
+      "S_j": null
+     },
+     {
+      "name": "Classical linear solves S a = b",
+      "cost": "nm·e^{O(N_q)}",
+      "S_j": null
+     },
+     {
+      "name": "Final observable readout",
+      "cost": "O(m^2/ε^2)-type shot count (own derivation for total energy)",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "Not determined. The likely candidate is local Pauli tomography with repeated growing-depth state preparation, whose size depends on the unanalysed shot count. The classical reference cost is undetermined.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Route-specific interface bottleneck (tomography and readout repetitions; candidate, not controlling, since undecided)",
+     "Unfavorable scaling (exp(O(C^d)) and ln^d(nm/ε) growth; β may grow with N for ground states)",
+     "Classical competition (MPS and rigorous 1D algorithms for d = 1; high-temperature classical Gibbs algorithms)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "M. Motta, C. Sun, A. T. K. Tan, M. J. O'Rourke, E. Ye, A. J. Minnich, F. G. S. L. Brandão, G. K.-L. Chan, Determining eigenstates and thermal states on a quantum computer using quantum imaginary time evolution, Nature Physics 16, 205-210 (2020)",
+     "identifier": "doi:10.1038/s41567-019-0704-4; arXiv:1901.07653v3",
+     "locator": "Introduction (exp(O(N)) classical counterpart; exponential per-step reduction claim); main text Eq. 5 (S a = b); SI Theorem 1 (N_q formula), Eq. 36 (T = mn·e^{O(N_q)}), Eqs. 13 and 20-21, discussion of classical strategies, Tables I-X",
+     "result": "Quantum route, cost bound, nominal claim, discussion of classical alternatives and limitations",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "Z. Landau, U. Vazirani, T. Vidick, A polynomial time algorithm for the ground state of one-dimensional gapped local Hamiltonians, Nature Physics 11, 566 (2015)",
+     "identifier": "doi:10.1038/nphys3345; arXiv:1307.5143",
+     "locator": "Abstract",
+     "result": "Rigorous polynomial-time classical algorithm (MPS output) for gapped 1D ground states",
+     "status": "Seen through search results and abstract only"
+    },
+    {
+     "id": "S3",
+     "reference": "F. G. S. L. Brandão, M. Horodecki, An area law for entanglement from exponential decay of correlations, Nature Physics 9, 721-726 (2013)",
+     "identifier": "doi:10.1038/nphys2747; arXiv:1309.3789; arXiv:1206.2947",
+     "locator": "Abstract",
+     "result": "In 1D, exponential decay of correlations implies an area law and a polynomial-bond-dimension MPS approximation",
+     "status": "Seen through search results and abstract only"
+    },
+    {
+     "id": "S4",
+     "reference": "A. W. Harrow, S. Mehraban, M. Soleimanifar, Classical algorithms, correlation decay, and complex zeros of partition functions of quantum many-body systems, STOC 2020",
+     "identifier": "arXiv:1910.09071",
+     "locator": "Abstract",
+     "result": "Quasi-polynomial classical algorithm for partition functions above the thermal phase-transition temperature",
+     "status": "Seen through search results only"
+    },
+    {
+     "id": "S5",
+     "reference": "I. Arad, Z. Landau, U. Vazirani, T. Vidick, Rigorous RG algorithms and area laws for low energy eigenstates in 1D",
+     "identifier": "arXiv:1602.08828",
+     "locator": "Abstract (not verified in detail)",
+     "result": "Improved polynomial-time 1D algorithms, including degenerate ground spaces",
+     "status": "Seen in search results only"
+    },
+    {
+     "id": "S6",
+     "reference": "Sampling noise and optimized measurement distribution in imaginary-time quantum dynamics simulations",
+     "identifier": "arXiv:2605.20378",
+     "locator": "Abstract (search snippet)",
+     "result": "Indirect evidence that sampling noise combined with ill-conditioned linear systems in variational imaginary-time methods causes unfavorable shot scaling with the condition number",
+     "status": "Seen through search snippet only; concerns variational methods, not the S1 route"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum U_Q (shot count)",
+     "reason": "Theorem 1 and Eq. 36 of S1 assume exact local expectation values. The precision required per Pauli string and the propagation of shot noise through the possibly singular S + S^T are not analysed.",
+     "evidence_needed": "A sampling-error analysis of the QITE update giving R_shot as a function of ε, n, m, C and the conditioning of S"
+    },
+    {
+     "field": "Admissible classical comparator",
+     "reason": "The documented methods that beat exact evolution (MPS/PEPS imaginary-time evolution, truncated exact diagonalization) have no cost analysis under the path-correlation promise for d ≥ 2.",
+     "evidence_needed": "A provable classical algorithm, or a classical hardness result, for local observables of states satisfying the Theorem 1 promise"
+    },
+    {
+     "field": "Parameter regime",
+     "reason": "The source leaves free d, β (and hence n), the spectral gap and the scaling of ε with N, and these decide the comparison.",
+     "evidence_needed": "Declared dependence of β and ε on N, the dimension d, and gap assumptions"
+    },
+    {
+     "field": "Classical necessary-cost bound",
+     "reason": "No lower bound valid for every classical algorithm is known for this promise problem.",
+     "evidence_needed": "An unconditional or complexity-theoretic lower bound (for example, BQP-hardness of the promise task)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V42-1",
+   "field": "Instances",
+   "change": "Restrict to d = 1 with a spectral gap and the ground-state target",
+   "expected_effect": "Classical cost becomes poly(N) through rigorous 1D algorithms (S2, S5) and polynomial-bond-dimension MPS (S3). The quantum cost is polynomial, (nm/ε)^{O(C)} times shots. Likely a bounded or at most polynomial ratio driven by classical competition, possibly unfavorable to the quantum route."
+  },
+  {
+   "based_on": "V42-1",
+   "field": "Instances",
+   "change": "Thermal (Gibbs) averages through QMETTS at fixed β below the thermal-transition threshold",
+   "expected_effect": "Classical quasi-polynomial or polynomial algorithms apply (S4 and related high-temperature results), removing any superpolynomial separation through classical competition."
+  },
+  {
+   "based_on": "V42-1",
+   "field": "Instances",
+   "change": "Ground-state target in d ≥ 2 with β = Θ(N/Δ) needed to overcome an exponentially small product-state overlap",
+   "expected_effect": "n and m grow with N, so N_q grows as ln^d(N), and the classical Heisenberg-picture emulation becomes exponential. Whether the correlation promise can hold along the whole path is unclear."
+  },
+  {
+   "based_on": "V42-1",
+   "field": "Comparator",
+   "change": "Exact state-vector imaginary-time evolution (the source's direct counterpart) as a specified comparator",
+   "expected_effect": "A tight Ω(2^N) cost for that method could support a procedure-relative comparison once U_Q includes the sampling cost. It would not be a best-known certificate, because tensor-network methods outperform it."
+  },
+  {
+   "based_on": "V42-1",
+   "field": "Resource",
+   "change": "Per-step space (qubits and classical storage) instead of end-to-end work",
+   "expected_effect": "The per-step space is e^{O(N_q)} against exp(O(N)) for exact evolution. The nominal claim could be assessed in this resource, but against MPS/PEPS storage it is undetermined."
+  },
+  {
+   "based_on": "V42-1",
+   "field": "Output",
+   "change": "The native quantum-state output (a state within ε in 2-norm) with no classical readout",
+   "expected_effect": "Outside comparison scope unless a classical comparison is stated for that output."
+  },
+  {
+   "based_on": "V42-1",
+   "field": "Route",
+   "change": "QLanczos, using QITE energy and overlap estimates in a Krylov subspace",
+   "expected_effect": "Fewer imaginary-time steps (tens of iterations) but additional ill-conditioning and stabilization costs. Same undetermined sampling account."
+  }
+ ]
+}

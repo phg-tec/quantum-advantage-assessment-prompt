@@ -1,0 +1,343 @@
+{
+ "written_assessment": "Z68-1 — Quantum simulated annealing (QSA) of Somma, Boixo, Barnum and Knill (Phys. Rev. Lett. 101, 130504 (2008), arXiv:0804.1571; preprint arXiv:0712.1008), the headline algorithm of the Quantum Algorithm Zoo entry \"Simulated Annealing\". LLM assessment pending human review.\n\nVerdict: Indeterminate. The task is the source's combinatorial-optimization contract. An energy function E is given on d configurations, together with a family of reversible stochastic matrices M(β) whose transition rules are efficiently computable and have polynomially many nonzero entries. The output must be a classical configuration that is a global minimum of E, with failure probability at most ε. The comparator is the best documented classical method; the source itself compares against classical simulated annealing (SA) run with the same Markov chains. This verdict applies both to the count of Markov or walk steps and to end-to-end logical work. According to the consulted text of the PRL (rendered by ar5iv), classical SA with schedule Δβ = O(δ/E_M) needs N_SA = O((E_M/γ) log(d/ε²)/δ) Markov steps. Here δ is the minimum spectral gap along the schedule, E_M = max|E| and γ is the energy gap above the ground level. QSA uses Szegedy walk operators W = R2R1, phase estimation with 2^p = O(1/√δ) and a randomized quantum-Zeno schedule. It needs N_QSA = O((E_M/γ)² log²(d/ε) log d/(ε√δ)) walk steps (Eq. 6). Running it O(log 1/ε) times at constant error and keeping the lowest-energy output brings the ε-dependence down to polylog(1/ε). The two procedures use the same input interface: the quantum side needs a coherent version of the classical transition sampler, |σ⟩|0⟩ ↦ |σ⟩Σ_σ' √m_σσ' |σ'⟩ (Eq. 3 and the surrounding text). Both deliver the same classical output at the same failure level, so the contract is matched. The source does not specify oracle access to classical data, so no data-loading bottleneck in the sense of Propositions 2 and 3 arises.\n\nBoth bounds are upper guarantees. N_SA is a sufficient number of steps for one particular cooling schedule, not a lower bound on the cost of classical SA, and certainly not a lower bound valid for every classical algorithm. The ratio N_SA/N_QSA = Θ̃((γ/E_M)·δ^{-1/2}) (in the polylog(1/ε) version) is therefore a comparison of upper bounds and certifies nothing. The paper also states that QSA's dependence on E_M/γ is quadratically worse than SA's. Two pieces of evidence are needed for an \"Advantage over best-known classical methods\" certificate. The first is a published lower bound Ω(1/δ) on the cost of annealed SA itself. A relaxation-time bound for one chain started from a worst-case state does not cover the warm-started annealing schedule. The second is evidence that SA with these chains is the most competitive classical method for this optimization task. In general it is not. Exhaustive enumeration solves the task deterministically in O(d·poly(log d)) operations and beats SA whenever 1/δ exceeds d. Instance-specific solvers may do better still. A procedure-relative quadratic improvement in the gap parameter can therefore be stated only as an improvement over the upper bound proven for the SA procedure. No query-model type and no end-to-end type is certified. Neither a speedup ceiling nor a negative tier can be established, because no quantum lower bound valid for all procedures over the δ-parameterized family is available.\n\nEnd to end, a single walk step involves four applications of the coherent transition map plus reflections. The source asserts that such a step is \"comparable\" to a classical step. Lemieux et al. (Quantum 4, 287 (2020)) report that a direct implementation of the standard Szegedy oracle for Metropolis–Hastings requires costly arithmetic, and they propose a reformulated walk. The per-step gate cost G_W is plausibly poly(log d), which would leave the gap-dependence comparison unchanged up to polylogarithmic factors, but no matched gate count is given. The schedule also requires a known lower bound on δ to set the phase-estimation precision; classical SA's schedule requires the same knowledge. The quantum account would be dominated by the primitive: N_QSA walk steps, each costing G_W. The comparison would be sharpened by three things: a published lower bound on annealed classical SA (or on all classical methods) for a concrete instance family where 1/δ grows superpolylogarithmically while E_M/γ stays polynomial; an explicit gate count for W(β); and the most competitive classical solver for that family. The nominal \"Polynomial\" label of the Zoo rests on a comparison of the δ-dependence of two upper bounds against a fixed classical baseline. It survives here only as an uncertified upper-bound comparison, not as a certified query-model or end-to-end type. The discrepancy comes from the classical baseline.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z68-1",
+    "Algorithm": "Quantum simulated annealing (QSA) via Szegedy quantum walks, phase estimation and randomized quantum Zeno effect — Somma, Boixo, Barnum, Knill, Phys. Rev. Lett. 101, 130504 (2008), arXiv:0804.1571 (preprint arXiv:0712.1008)",
+    "Family": "Quantum Algorithm Zoo entry 'Simulated Annealing' (Zoo section not verified by direct fetch)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Combinatorial optimization by annealed Markov-chain sampling: given an energy function E on d configurations and efficiently computable reversible transition rules M(β), output a global minimizer of E (a sample from the low-temperature Gibbs distribution concentrated on ground states).",
+    "Input access": "Classical: efficient classical program for E and sampler for transition rules m_σσ' (polynomially many nonzero entries per row). Quantum: coherent implementation |σ⟩|0⟩ ↦ |σ⟩Σ_σ' √m_σσ' |σ'⟩ derived from the same classical rules (Eq. 3 of the source); no classical-data loading required.",
+    "Output and accuracy": "Classical configuration σ; probability of outputting a non-optimal configuration ≤ ε (ε/2 from Gibbs-state overlap, ε/2 from Gibbs distribution at β_f = O(log(d/ε)/γ)).",
+    "Quantum primitive / cost": "Szegedy walk W = R2R1 with phase estimation (2^p = O(1/√δ)) and randomized Zeno schedule over Q temperatures: N_QSA = O((E_M/γ)² log²(d/ε) log d /(ε√δ)) walk steps (Eq. 6); polylog(1/ε) via O(log 1/ε) constant-error repetitions. Each walk step = 4 coherent transition-map applications; gate cost per step G_W not quantified.",
+    "Classical comparator / cost": "Classical simulated annealing with the same chains (source comparator): N_SA = O((E_M/γ) log(d/ε²)/δ) Markov steps, an upper bound for one schedule. Alternative admissible upper bound: exhaustive enumeration O(d·poly(log d)). No lower bound on either; best documented classical method for the instance family not identified.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Procedure-relative comparison against classical SA with identical Markov chains, in Markov/walk-step counts; both bounds are upper guarantees, so no certificate. Parameters d, δ, E_M/γ, ε kept explicit; ratio of upper bounds Θ̃((γ/E_M)·δ^{-1/2}) (polylog(1/ε) version). End-to-end gate-level comparison missing G_W.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "Zoo label 'Polynomial' (1/√δ vs 1/δ) rests on comparing the δ-dependence of an upper bound on classical SA with an upper bound on QSA; no lower bound on SA's cost and no evidence that SA is the best classical method for the task are given; QSA is quadratically worse in E_M/γ and has extra log d, log(d/ε) and (removable) 1/ε factors. The quadratic claim survives only as an uncertified upper-bound comparison, neither as a certified query-model nor end-to-end type.",
+    "Scientific cautions": "Gap δ is the minimum over the whole schedule and need not control the actual SA cost from warm starts; a relaxation-time lower bound for a single chain from a worst-case start does not transfer to annealing. Both schedules require prior knowledge of a lower bound on δ. When 1/δ > d, exhaustive search (and quantum minimum finding with O(√d) queries) dominates both annealing procedures. Walk-operator implementation requires coherent arithmetic for √m_σσ' (Lemieux et al. 2020), so 'one walk step ≈ one classical step' is an assumption. Later quantum routes (Wocjan–Abeyesinghe 2008) alter log/ε factors but not the lack of a classical lower bound.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Not established: no quantum lower bound valid for all procedures over the δ-parameterized family; route-relative ratio of upper bounds only.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Markov-chain steps (classical) vs quantum-walk steps (quantum), each step a call to the transition rule or its coherent version; end-to-end logical work not costed.",
+    "Type evidence": "Only upper bounds U_C = O((E_M/γ) log(d/ε²)/δ) and U_Q = O((E_M/γ)² log²(d/ε) log d/(ε√δ)) (S1). If L_bk = Ω(1/δ) for annealed SA held in a regime with E_M/γ = poly(log d), fixed ε and 1/δ = (log d)^ω(1), the step-count ratio would give g = 1/2, k = 2 relative to SA only; this is not established.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Optimization and sampling",
+    "subfamily": "Markov-chain Monte Carlo acceleration: ground-state finding by annealed Gibbs sampling via quantum walks"
+   },
+   "nominal_claim": {
+    "statement": "A quantum walk can prepare the q-sample Σ_x √π_n(x)|x⟩ with runtime scaling as 1/√δ in the minimum gap, versus 1/δ for classical simulated annealing; measuring samples π_n.",
+    "source": "Quantum Algorithm Zoo, entry 'Simulated Annealing', citing Szegedy [135,85], Somma et al. [84,177], Montanaro [265]",
+    "claimed_type": "Polynomial (quadratic in 1/δ)",
+    "claimed_resource": "Runtime / number of Markov-chain (walk) steps"
+   },
+   "contract": {
+    "task": "Find a global minimizer of E over d configurations by simulating annealing to β_f = O(log(d/ε)/γ).",
+    "claim_under_test": "QSA needs O~(1/√δ) walk steps versus O~(1/δ) Markov steps for classical SA, i.e. a quadratic speedup in the gap.",
+    "input": {
+     "classical": "Efficient classical routines for E(σ) and for sampling transitions m_σσ'(β) (polynomially many nonzero entries, energies shifted to E ≥ 0); lower bound on δ, E_M and γ known for the schedule.",
+     "quantum": "Coherent unitary |σ⟩|0⟩ ↦ |σ⟩Σ_σ' √m_σσ' |σ'⟩ and its inverse, built from the same classical routines (S1 Eq. 3); W(β) = R2R1."
+    },
+    "output": "Classical configuration (bit string of length log2 d).",
+    "accuracy": "Exact optimality of the returned configuration (probabilistic guarantee below).",
+    "reliability": "Failure (non-optimal output) probability ≤ ε.",
+    "instances": {
+     "N": "d = number of configurations (n = log2 d bits per configuration)",
+     "family": "Energy functions with efficiently computable reversible Markov chains M(β) along a schedule from β = 0 to β_f, with minimum spectral gap δ.",
+     "parameters_and_scaling": "δ varies independently of d (may be exponentially small in log d); E_M/γ explicit (often poly(log d)); ε fixed or explicit; Q = Θ(β_f² E_M²/ε) temperatures for QSA; P = O((E_M/γ) log(d/ε²)/δ) for SA. M = 1."
+    },
+    "workload": "One instance, one optimization task (M = 1); repetitions O(1) or O(log 1/ε) included.",
+    "resource": {
+     "measure": "Primary: Markov/walk-step count (source query-like model); secondary: end-to-end logical work on reference machine",
+     "statistic": "Worst case over the admissible family for given (d, δ, E_M/γ, ε)"
+    },
+    "comparator": "Best documented classical method; source comparator is classical SA with the same chains (upper bound only); exhaustive enumeration considered as admissible upper bound.",
+    "route": "Somma–Boixo–Barnum–Knill QSA with Szegedy walks, phase estimation and randomized Zeno measurements."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(poly(log d)) to set up the energy/transition routines and schedule",
+      "case": "(iii) data-dependent construction, here only the instance description (no explicit N-item data)",
+      "evidence": "own derivation from S1 assumptions"
+     },
+     "number_of_runs": {
+      "expression": "1 (single annealing run with failure ≤ ε)",
+      "evidence": "S1"
+     },
+     "cost_per_run": {
+      "expression": "N_SA·c_step = O((E_M/γ) log(d/ε²)/δ)·c_step, c_step = poly(log d) word operations per transition sample (assumption: efficiently computable rules)",
+      "unit": "Markov steps; word-RAM operations after multiplying by c_step",
+      "direction": "upper bound for this schedule",
+      "evidence": "S1 (classical SA analysis in text, unnumbered)"
+     },
+     "postprocessing": {
+      "expression": "O(poly(log d)) to output/evaluate the final configuration",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "O((E_M/γ) log(d/ε²) poly(log d)/δ) (upper); alternative exhaustive enumeration O(d poly(log d)) (upper)",
+      "lower_bound": null,
+      "evidence": "S1; own derivation for enumeration"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Reversible circuit for the coherent transition map and reflections R1,R2, size G_W = poly(log d) (unquantified); reused across steps with β as classical parameter; O(Q) classical schedule control",
+      "case": "(ii) instance-dependent compilation of a polylog-width circuit, absorbed by execution; temperature updates are parameter changes, not regeneration",
+      "evidence": "S1 (asserts efficiency); S6 (direct oracle needs costly arithmetic)"
+     },
+     "number_of_runs": {
+      "expression": "1 for the 1/ε version (Eq. 6), or O(log 1/ε) constant-error runs keeping the lowest energy",
+      "evidence": "S1"
+     },
+     "cost_per_run": {
+      "preparation": "Uniform superposition (Gibbs state at β = 0): O(log d) gates",
+      "primitive": "Q·2^p·s walk steps = O(Q log Q/√δ), with Q = Θ(β_f² E_M²/ε), β_f = O(log(d/ε)/γ) → N_QSA = O((E_M/γ)² log²(d/ε) log d/(ε√δ)) walk steps × G_W gates; phase-estimation register p = O(log 1/δ) qubits",
+      "measurement": "Phase-estimation/Zeno measurements O(Q·s·p) mid-circuit measurements (controller decisions charged to primitive) plus a final log d-qubit computational-basis measurement",
+      "oracle_charging": "Walk steps counted as queries to the coherent transition map in the source; implementation cost G_W per step not quantified, so the end-to-end account is incomplete",
+      "evidence": "S1 Eq. (3), Eq. (6) and surrounding text"
+     },
+     "postprocessing": {
+      "expression": "O(R·poly(log d)) to evaluate E on outputs and keep the minimum",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "O((E_M/γ)² log²(d/ε) log d/(ε√δ))·G_W, or Õ((E_M/γ)² polylog(d,1/ε)/√δ)·G_W with repetitions",
+      "lower_bound": null,
+      "evidence": "S1"
+     },
+     "shared_dependencies": "Both sides use the same transition rules and require prior knowledge of δ, E_M, γ; energy evaluation inside the transition map is charged once within G_W (quantum) or c_step (classical); final energy check is in postprocessing only."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic reduction in gap dependence (walk steps vs Markov steps)",
+     "comparator": "Classical SA with the same chains (S1)",
+     "L_C": null,
+     "U_C": "O((E_M/γ) log(d/ε²)/δ) Markov steps (S1; upper bound for one schedule)",
+     "L_Q": null,
+     "U_Q": "O((E_M/γ)² log²(d/ε) log d/(ε√δ)) walk steps (S1 Eq. 6); Õ((E_M/γ)²/√δ) with polylog(1/ε) repetitions",
+     "inequality_for_S": "None available: only U_C and U_Q",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone → Indeterminate"
+     ],
+     "scope": "Specific classical procedure (SA) vs specific quantum route, step-count model",
+     "assumptions": "Efficient transition rules; known lower bound on δ; energies shifted to E ≥ 0",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both bounds are sufficient-step upper bounds; no published lower bound on SA's cost along the schedule (L_bk) or for all classical algorithms (L_C) is provided, so the ratio of upper bounds does not certify a speedup. QSA is also quadratically worse in E_M/γ."
+    },
+    {
+     "claim": "End-to-end logical work",
+     "comparator": "Best documented classical method (SA or exhaustive enumeration, whichever is cheaper on the family)",
+     "L_C": null,
+     "U_C": "min{O((E_M/γ) log(d/ε²) poly(log d)/δ), O(d poly(log d))} (S1; own derivation)",
+     "L_Q": null,
+     "U_Q": "N_QSA·G_W with G_W unquantified (S1, S6)",
+     "inequality_for_S": "None available",
+     "propositions_used": [
+      "Evidence-to-claim matrix; appendix gate-set/topology proposition (polylog width) would preserve type if G_W = poly(log d)"
+     ],
+     "scope": "Specific route vs documented classical upper bounds",
+     "assumptions": "G_W = poly(log d) asserted but not counted",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Missing gate cost of the walk operator and missing classical lower bound; when 1/δ > d enumeration already beats SA, so the source baseline is not the best classical method on all instances."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (walk circuit compilation)",
+      "cost": "O(G_W polylog G_W), G_W = poly(log d) assumed",
+      "S_j": null
+     },
+     {
+      "name": "Preparation (β = 0 uniform state)",
+      "cost": "O(log d) per run",
+      "S_j": null
+     },
+     {
+      "name": "Primitive (walk steps with phase estimation)",
+      "cost": "N_QSA·G_W",
+      "S_j": null
+     },
+     {
+      "name": "Measurement (Zeno/phase-estimation and final readout)",
+      "cost": "O(Q·s·p + log d) per run",
+      "S_j": null
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(R poly(log d))",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "Primitive: N_QSA = O((E_M/γ)² log²(d/ε) log d/(ε√δ)) walk steps × G_W, compared with classical U_C = O((E_M/γ) log(d/ε²)/δ)·c_step (upper bound only)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No comparison decided; potential Classical competition (exhaustive enumeration when 1/δ > d, problem-specific solvers)",
+     "Potential Unfavorable scaling (E_M/γ quadratically worse for QSA; 1/ε factor in Eq. 6)",
+     "Potential Quantum overhead (coherent arithmetic in walk operator, S6)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "R. D. Somma, S. Boixo, H. Barnum, E. Knill, Quantum simulations of classical annealing processes, Phys. Rev. Lett. 101, 130504 (2008)",
+     "identifier": "arXiv:0804.1571",
+     "locator": "Eq. (3) (walk unitaries), coherent transition map (unnumbered), classical SA cost N_SA (unnumbered), Eq. (6) N_QSA, remark on polylog(1/ε) by repetition and on E_M/γ dependence",
+     "supports": "Task, access model, classical and quantum upper bounds",
+     "status": "Consulted (arXiv abstract and ar5iv HTML rendering of full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "R. D. Somma, S. Boixo, H. Barnum, Quantum simulated annealing (2007)",
+     "identifier": "arXiv:0712.1008",
+     "locator": "Abstract",
+     "supports": "1/√δ vs 1/δ claim",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S3",
+     "reference": "M. Szegedy, Quantum speed-up of Markov chain based algorithms, Proc. 45th IEEE FOCS, p. 32 (2004)",
+     "identifier": null,
+     "locator": null,
+     "supports": "Walk-operator construction underlying QSA",
+     "status": "Cited only (not consulted)"
+    },
+    {
+     "id": "S4",
+     "reference": "M. Szegedy, Spectra of quantized walks and a √(δε) rule (2004)",
+     "identifier": "arXiv:quant-ph/0401053",
+     "locator": null,
+     "supports": "Spectral relation between W and M (phase gap ~ √δ)",
+     "status": "Cited only (not consulted)"
+    },
+    {
+     "id": "S5",
+     "reference": "A. Montanaro, Quantum speedup of Monte Carlo methods, Proc. R. Soc. A 471, 20150301 (2015)",
+     "identifier": "arXiv:1504.06987",
+     "locator": "Abstract",
+     "supports": "Related partition-function speedups (different task)",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S6",
+     "reference": "J. Lemieux, B. Heim, D. Poulin, K. Svore, M. Troyer, Efficient quantum walk circuits for Metropolis-Hastings algorithm, Quantum 4, 287 (2020)",
+     "identifier": "arXiv:1910.01659",
+     "locator": "Abstract",
+     "supports": "Direct implementation of the Szegedy oracle requires costly arithmetic (gate-level overhead)",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S7",
+     "reference": "P. Wocjan, A. Abeyesinghe, Speedup via quantum sampling, Phys. Rev. A 78, 042336 (2008)",
+     "identifier": "arXiv:0804.4259",
+     "locator": "Abstract (via search summary)",
+     "supports": "Alternative quantum route via amplitude amplification of intermediate q-samples",
+     "status": "Seen via search result only"
+    },
+    {
+     "id": "S8",
+     "reference": "Quantum Algorithm Zoo, entry 'Simulated Annealing'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text as supplied in the input",
+     "supports": "Nominal claim",
+     "status": "Provided in input; direct fetch truncated before entry"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_bk / L_C",
+     "reason": "Only a sufficient number of SA steps is given; no lower bound on annealed SA cost or on all classical algorithms",
+     "evidence_needed": "Published lower bound Ω(1/δ)-type on SA along the schedule (warm starts) for a concrete instance family, or a classical lower bound for the optimization task on that family"
+    },
+    {
+     "field": "Best documented classical comparator",
+     "reason": "SA is a heuristic; exhaustive enumeration O(d) and problem-specific solvers may dominate on the δ-parameterized family",
+     "evidence_needed": "Identification of the most competitive classical method for a concrete instance family with 1/δ superpolylogarithmic and E_M/γ polynomial"
+    },
+    {
+     "field": "Gate cost G_W of the walk operator",
+     "reason": "Source asserts comparability to a classical step; S6 indicates costly arithmetic in direct implementations",
+     "evidence_needed": "Explicit logical gate count of W(β) including coherent √m_σσ' computation and reflections"
+    },
+    {
+     "field": "Parameter scaling",
+     "reason": "δ, E_M/γ and ε are free; type depends on their joint scaling with d",
+     "evidence_needed": "Declared instance family with explicit δ(d), E_M/γ(d), ε(d)"
+    },
+    {
+     "field": "Full-text verification of S3, S4, S7",
+     "reason": "Only cited or seen in search summaries",
+     "evidence_needed": "Consultation of the primary texts"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z68-1",
+   "field": "Comparator",
+   "change": "Replace same-chain classical SA by the best classical solver for the instance family, including exhaustive enumeration O(d·poly(log d)) and problem-specific algorithms",
+   "expected_effect": "When 1/δ > d, the classical cost becomes O(d) and QSA's Õ(1/√δ) can exceed quantum minimum finding's O(√d); the gap-based quadratic claim may disappear (Classical competition)"
+  },
+  {
+   "based_on": "Z68-1",
+   "field": "Instances",
+   "change": "Restrict to a family with E_M/γ = poly(log d), fixed ε and 1/δ = (log d)^ω(1), with a proven SA lower bound on that family",
+   "expected_effect": "Could certify an Advantage over best-known classical methods (relative to SA) with g = 1/2 in step counts, if L_bk is published"
+  },
+  {
+   "based_on": "Z68-1",
+   "field": "Route",
+   "change": "Use the Wocjan–Abeyesinghe amplitude-amplified q-sample route (arXiv:0804.4259) or the Lemieux et al. reformulated Metropolis walk (arXiv:1910.01659)",
+   "expected_effect": "Changes log/ε factors or per-step gate cost G_W; supplies a gate-level account for end-to-end costing"
+  },
+  {
+   "based_on": "Z68-1",
+   "field": "Output",
+   "change": "Output the q-sample Σ_x √π_n(x)|x⟩ (as in the Zoo description) instead of a classical optimal configuration",
+   "expected_effect": "Quantum-state output with no classical counterpart unless a readout is fixed; with a sample readout it reduces to approximate Gibbs sampling at total-variation accuracy"
+  },
+  {
+   "based_on": "Z68-1",
+   "field": "Output",
+   "change": "Estimate a partition function / Gibbs expectation to relative error ε (Montanaro 2015; Wocjan et al. 2009, arXiv:0811.0596)",
+   "expected_effect": "Different task with near-quadratic improvement in both 1/δ and 1/ε against classical multi-stage MCMC upper bounds; requires its own lower-bound evidence"
+  },
+  {
+   "based_on": "Z68-1",
+   "field": "Resource",
+   "change": "End-to-end logical gate count with explicit G_W and classical c_step",
+   "expected_effect": "Polylog per-step overhead would leave a gap-dependence comparison unchanged in type; superpolylog overhead would reduce or remove it (Quantum overhead)"
+  }
+ ]
+}

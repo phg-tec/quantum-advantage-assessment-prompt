@@ -1,0 +1,369 @@
+{
+ "written_assessment": "Z09-1. Orthogonal lattice decomposition by Anthropic's galactic quasi-polynomial quantum algorithm (Paper 1 [679], Theorem 31.1). Verdict: Indeterminate.\n\nThe task is to split a lattice, given by a positive-definite rational Gram matrix of rank n and bit length ℓ, into its unique decomposition into indecomposable orthogonal summands and to return the result classically. The comparator is the best documented classical method for this contract. The resource is end-to-end logical work on the reference machine, counted as steps of the quantum word RAM that the source's Lean statements define. The quantum side has a rigorous upper bound. Theorem 31.1 of [679] gives Returns P κ (G, ε) (sharperTime C m m κ) …, where sharperTime(C,k,m,κ) = (k·m)^(2 log₂ m)·(64κ)^C. This is U_Q = n^(4 log₂ n)·poly(ℓ) = 2^(4 log₂² n)·poly(ℓ) machine steps, with quasi-polynomially many qubits and an unnamed constant C. The output U ∈ GL_n(ℤ) always makes UᵀGU block diagonal, and the blocks are the indecomposable summands with probability at least 1−ε (OneSided/BlocksOf). Jiang, Wang and Wang [680] independently state exp(O(log²(n+2)))·poly(ℓ) elementary operations at success probability 2/3, so the bound has a second, independent source. The input is explicit classical data and the output is an explicit classical matrix, so the contract matches without any conversion. There is no oracle, so the result is not a query-model statement. Instance-dependent construction (the unimodular extension and reduction steps), class-state preparation (the sieve over quasi-polynomially many copies, following the Zoo and [S4]), hidden-subgroup processing, measurement and classical merging are all inside the single step bound. I could verify the theorem statements and the cost function only through the public Lean statement files. I could not parse the PDF text, and both sources are unrefereed preprints.\n\nThe verdict is Indeterminate because the classical side has only upper bounds, and none of them was found with a cost analysis for the general decomposition task. Kneser's constructive procedure, as implemented by Hemkemeier and Vallentin [S9], builds connected components of a nonorthogonality graph over enumerated short vectors, but no worst-case bound was located for it. Haviv–Regev [S8] give n^(O(n))·poly time for lattice isomorphism, an upper bound for a different task. For the subfamily of rotations of ℤ^n (ZLIP), Ducas [S6] proves that polynomially many SVP-oracle calls in dimension at most n/2+1 suffice. Combined with a 2^(d+o(d)) SVP algorithm [S10], this gives my own derived classical upper bound of 2^(n/2+o(n))·poly(ℓ). The best documented estimate is heuristic: BKZ with block size about n/2 and 2^(0.292β) sieving [S11] gives about 2^(0.146n) [S4]. Upper bounds on both sides do not certify a ratio. Neither a classical lower bound valid for all algorithms nor a published tight cost (L_bk) of the specified best-known classical algorithm is available, so neither an established advantage nor an advantage over best-known methods can be certified. No speedup ceiling follows either. The only valid quantum floor is the shared cost of reading the input, Ω(ℓ/w), which is negligible against any of these classical upper bounds. If a tight cost or lower bound for the best-known classical algorithm were documented, say 2^(Ω(n)) for the general task, the ratio 2^(Ω(n))/2^(O(log² n)) would give g = 1, a superpolynomial advantage over best-known methods. That type is therefore the potential type, not a certified one. No query-model type is defined, and both type fields remain Not determined.\n\nThe nominal Zoo label, \"exponential to quasipolynomial (best known runtimes)\", correctly compares published upper bounds in the asymptotic regime. It is not a certificate, because the exponential classical side rests on the catalogue's assertion and on heuristic or upper-bound analyses, not on a documented lower bound or tight cost. The discrepancy therefore lies in the classical baseline. Concrete costs restrict the asymptotic statement further, but they do not determine the verdict. According to [S4], one decoder run in the orthonormal-basis subroutine needs about 2^840.1 class-state copies at m = 1024 (the Zoo cites [679, Sec. 8]). That source puts the crossover with the heuristic 2^(0.146m) classical attack near m ≈ 6000, whereas a secondary news report gives about m ≈ 8800 [S12]; I could not reconcile the two in the primary text. The width is quasi-polynomial, not polylogarithmic, so the appendix proposition on gate sets and topology does not directly cover routing overheads. That would not change a superpolynomial type against an exponential baseline. The evidence that would settle the assessment is: (a) a cost-analysed classical algorithm for general orthogonal decomposition, with a tight worst-case cost or a lower bound on that algorithm; (b) refereed verification of [679] and [680], including the status of trusted lemmas in the Lean development; and (c) explicit values of the constants C.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z09-1",
+    "Algorithm": "Anthropic galactic quasi-polynomial quantum algorithm for orthogonal lattice decomposition (Paper 1 'Galactic quasi-polynomial quantum algorithms for integral and module lattices', Theorem 31.1, Part Five; built on the dual-lattice discrete-Gaussian sampler/decoder of Theorem 1.4 obtained from class states via hidden-subgroup sieving; orthonormal-basis special case Theorem 1.1)",
+    "Family": "Orthogonal Lattice Decomposition (Quantum Algorithm Zoo entry)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given a positive-definite rational Gram matrix G of a rank-n lattice, output U ∈ GL_n(Z) with UᵀGU block diagonal, together with block labels, such that the blocks are the indecomposable orthogonal summands, which are unique by Eichler's theorem.",
+    "Input access": "Explicit classical input: the Gram matrix with rational entries, ℓ bits in total, stored in classical memory and read by both procedures. The quantum route receives no oracle or QRAM; all quantum operations are issued by the controller.",
+    "Output and accuracy": "Explicit classical output: integral basis change U and block indices. Exact. The output is always a valid orthogonal block decomposition, and it is the full indecomposable decomposition with probability at least 1−ε ([679], one-sided, 0<ε≤1/2) or at least 2/3 ([680]).",
+    "Quantum primitive / cost": "Quantum word-RAM program. Steps ≤ sharperTime(C,n,n,κ) = (n²)^(2 log₂ n)·(64κ)^C = 2^(4 log₂² n)·poly(ℓ); qubits ≤ n^(2 log₂ n)·poly(ℓ) ([679] Thm 31.1, Lean PaperDefs/P01/PartFive). Independent bound exp(O(log²(n+2)))·poly(ℓ) at success 2/3 ([680]). The primitive is class-state preparation with a Kuperberg-like hidden-subgroup sieve over about 2^(O(log² n)) copies, followed by classical merging of projections.",
+    "Classical comparator / cost": "General task: no documented worst-case cost analysis was found (Kneser/Hemkemeier–Vallentin enumeration procedure, no bound located). Lattice isomorphism (related task): n^(O(n))·poly, Haviv–Regev, upper bound. Rotations of Z^n: own derivation from Ducas 2023 (poly(ℓ) SVP calls in dimension ≤ n/2+1) and a 2^(d+o(d)) SVP algorithm gives an upper bound of 2^(n/2+o(n))·poly(ℓ). Heuristic estimate about 2^(0.146n) (BKZ-n/2 with sieving). No classical lower bound and no published tight cost.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work (quantum word-RAM steps) for exact orthogonal decomposition of explicit rational Gram matrices of rank n, with ℓ = poly(n) implicit in the poly(ℓ) factor and worst-case instances. Only upper bounds are available on both sides. A certified comparison needs a tight cost or lower bound for the best-known classical decomposition algorithm. Query model not applicable (no oracle).",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The Zoo's 'exponential to quasipolynomial (best known runtimes)' survives as a comparison of upper bounds: quantum 2^(O(log² n))·poly(ℓ), proven in two unrefereed preprints, versus classical exponential, which is asserted by the catalogue and documented only as upper bounds or heuristics (2^(n/2+o(n)) proven for the Z^n subcase, about 2^(0.146n) heuristic). It is not certified either as an established advantage or as an advantage over best-known methods, because no L_bk is documented for the general task. The quantum side also has a concrete crossover far beyond physical feasibility (about 2^840 copies at m=1024; crossover m≈6000 per [S4], m≈8800 per [S12]).",
+    "Scientific cautions": "Both quantum sources are unrefereed preprints from November–December 2026. I verified [679] only through its Lean statement files: the PDF could not be text-extracted and the [680] PDF returned HTTP 403. The Lean development contains 'Trusted' lemma modules whose status I did not check. A Komissarov audit ([S5]) reports structural issues in Part 3 (module lattices), not in Part 5. The constants C are unnamed, and the algorithm is self-described as galactic. Quantum width is quasi-polynomial, outside the polylog-width regime of the gate-set/topology proposition. The classical 2^(n/2+o(n)) bound is my own derivation and applies only to the Z^n subfamily. The heuristic 2^(0.146n) is not a certificate. The Zoo's attribution of the 2^840 figure to [679, Sec. 8] differs from [S4]'s attribution (Part 1 cost construction, Thm 5.2), and the crossover figures conflict.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": [
+     "Anthropic26lattices",
+     "JWW26decomposition"
+    ],
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "No ceiling established. The only valid quantum floor is input reading, Ω(ℓ/w), shared by both procedures, and no classical upper bound is documented for the general task. For the Z^n subfamily, S ≤ 2^(n/2+o(n))·poly(ℓ)/Ω(ℓ), which is uninformative.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (quantum word-RAM steps / reference-machine operations), worst case over admissible instances, success probability ≥ 2/3",
+    "Type evidence": "Only upper bounds on both sides. If the best-known classical cost were tight at 2^(Θ(n)), then g = lim log S/log C_C = 1 (superpolynomial), since log C_Q = O(log² n + log ℓ) = o(n). This potential type is not certified.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Algebraic and number-theoretic problems / lattice problems",
+    "subfamily": "Lattice structure: orthogonal decomposition and isometry (includes search ZLIP as the rank-1-summand case)"
+   },
+   "nominal_claim": {
+    "statement": "Exponential to quasipolynomial (best known runtimes): quantum algorithms find the full orthogonal decomposition in time 2^(O(log² n))·poly(ℓ), whereas the best known classical algorithms take exponential time in n in the worst case (shown for recovering an orthonormal basis). The resource bounds are galactic: about 2^840 copies of a quantum state for a single subroutine at rank 1024.",
+    "source": "Quantum Algorithm Zoo, entry 'Orthogonal Lattice Decomposition', citing [679] Anthropic (Nov 2026) and [680] Jiang–Wang–Wang, ePrint 2026/3129",
+    "claimed_type": "Superpolynomial (exponential to quasipolynomial), relative to best-known classical runtimes",
+    "claimed_resource": "Running time (elementary operations), asymptotic worst case"
+   },
+   "contract": {
+    "task": "Orthogonal decomposition of a lattice into indecomposable summands, with integral bases of each summand",
+    "claim_under_test": "Quantum end-to-end work 2^(O(log² n))·poly(ℓ) versus exponential-in-n best-known classical work for the same exact decomposition",
+    "input": {
+     "classical": "Explicit rational Gram matrix G (n×n, positive definite, ℓ bits) in classical memory",
+     "quantum": "The same explicit Gram matrix in classical memory of the controller. Quantum states (class states) are prepared by controller-issued operations; no QRAM or oracle"
+    },
+    "output": "Classical U ∈ GL_n(Z) and the block index of each column, with UᵀGU block diagonal",
+    "accuracy": "Exact. Blocks must be the indecomposable summands",
+    "reliability": "Success probability ≥ 2/3 (≥ 1−ε for any 0<ε≤1/2 in [679]), with one-sided validity of the decomposition",
+    "instances": {
+     "N": "n = rank of the lattice",
+     "family": "All positive-definite rational Gram matrices (worst case), including rotations of Z^n",
+     "parameters_and_scaling": "ℓ (input bit length) varies independently with ℓ ≥ Ω(n²) for an explicit matrix, and the bounds are stated as poly(ℓ). ε or δ is fixed (1/3). No oracle, sparsity or conditioning parameters. Output length is n² integers of poly(ℓ, n) bits"
+    },
+    "workload": "M = 1, one lattice",
+    "resource": {
+     "measure": "End-to-end logical work (reference-machine operations = quantum word-RAM steps, including classical steps, qubit allocations and measurements)",
+     "statistic": "Worst case over instances. Steps bound every execution ('Returns'), at the stated success probability"
+    },
+    "comparator": "Best documented classical method for exact orthogonal decomposition. None was found with a worst-case cost analysis. Related upper bounds: Haviv–Regev n^(O(n)) for LIP; Ducas 2023 combined with a 2^(d+o(d)) SVP algorithm, 2^(n/2+o(n)) for the Z^n subfamily (own derivation); heuristic 2^(0.146n)",
+    "route": "[679] Theorem 31.1 program P on the Lean quantum word RAM"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 beyond reading the input (case (iii) not triggered; explicit data)",
+      "unit": "word operations",
+      "evidence": "Contract"
+     },
+     "number_of_runs": "1 (deterministic or Las Vegas methods)",
+     "cost_per_run": {
+      "expression": "Unknown for the general task. Upper bounds for related tasks: n^(O(n))·poly(ℓ) (LIP, [S8]); 2^(n/2+o(n))·poly(ℓ) for rotations of Z^n (own derivation from [S6]+[S10]); heuristic about 2^(0.146n) ([S4] using [S6],[S11])",
+      "unit": "word operations",
+      "conditions": "Worst case; the subfamily bounds do not cover general lattices",
+      "evidence": "S6, S8, S10, S11, S4 (upper or heuristic only; no lower bound)"
+     },
+     "postprocessing": "Included in the per-run cost",
+     "total": {
+      "expression": "U_C(general) = unknown (missing); U_C(Z^n subfamily) = 2^(n/2+o(n))·poly(ℓ); L_C = Ω(ℓ/w) (input reading)",
+      "direction": "Upper bounds only (selected implementations), plus a trivial lower bound",
+      "evidence": "Own derivation from identified results; S9 gives the procedure without a bound"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Instance-dependent classical construction (rank-8n unimodular extension, Gaussian width reduction [680]; Part One/Five reductions [679]) and on-the-fly circuit generation: case (iii)/(ii), included in the step bound",
+      "unit": "word-RAM steps",
+      "evidence": "S2 (Lean step bound covers all steps), S3 abstract"
+     },
+     "number_of_runs": "1 run of program P at success ≥ 1−ε. Internal repetitions (about 2^(O(log² n)) class-state copies for the sieve) are inside the bound",
+     "cost_per_run": {
+      "preparation": "Class-state preparation from the classical Gram data via controller-issued gates, about 2^(O(log² n)) copies (2^840.1 at m=1024 for one decoder run per [S4]); included in the step bound",
+      "primitive": "Hidden-subgroup / Kuperberg-like sieve producing dual discrete-Gaussian samples and a decoder (Thm 1.4); solution of the hidden subgroup problem for the 2-group O(L;𝔮) (Thm 31.4 / [680]); included in the step bound",
+      "measurement": "Computational-basis measurements of sieve registers (one step each in the Lean model); included",
+      "oracle_charging": "No oracle. All data access is explicit classical memory reads charged as steps"
+     },
+     "postprocessing": "Classical merging of projections onto common eigenspaces and assembly of U and block labels; included in the step bound",
+     "total": {
+      "expression": "U_Q = sharperTime(C,n,n,κ) = (n²)^(2 log₂ n)·(64κ)^C = 2^(4 log₂² n)·poly(ℓ) steps; qubits ≤ n^(2 log₂ n)·poly(ℓ). Independent bound exp(O(log²(n+2)))·poly(ℓ) [680]. L_Q = Ω(ℓ/w) (input reading, shared)",
+      "unit": "quantum word-RAM steps (≈ reference-machine operations)",
+      "conditions": "Unnamed constant C; worst case; success ≥ 1−ε",
+      "evidence": "S2 Theorem 31.1 (Lean PaperDefs/P01/PartFive.lean, Notions/PartFive definitions), S3"
+     },
+     "shared_dependencies": "Reading the ℓ-bit Gram matrix is shared by both procedures and charged once inside each total. Construction, sieve copies and postprocessing are all inside the single theorem bound and are not added separately."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end superpolynomial speedup (exponential to quasipolynomial) for exact orthogonal decomposition",
+     "comparator": "Best documented classical method (none with a worst-case analysis for the general task)",
+     "L_C": "Ω(ℓ/w) (input reading only)",
+     "U_C": "Not documented for the general task. 2^(n/2+o(n))·poly(ℓ) for the Z^n subfamily (own derivation, upper, selected implementation)",
+     "L_Q": "Ω(ℓ/w)",
+     "U_Q": "2^(4 log₂² n)·poly(ℓ) steps (source result, S2 Thm 31.1; S3)",
+     "inequality_for_S": "Only upper bounds are available: L_C/U_Q → 0, and U_C/L_Q is undefined for the general task",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone give Indeterminate",
+      "Proposition 1 (interface ceiling) is uninformative because L_in = Ω(ℓ/w)"
+     ],
+     "scope": "Specific quantum route [679] versus the documented classical methods; worst-case explicit rational Gram matrices",
+     "assumptions": "Correctness of the unrefereed [679]/[680]; ℓ = poly(n)",
+     "verdict": "Indeterminate",
+     "ceiling": "None established",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The quantum upper bound is quasi-polynomial and verified at the statement level from the Lean formalization. The classical side offers only upper bounds (n^(O(n)) for LIP, 2^(n/2+o(n)) for the Z^n subcase) and a heuristic 2^(0.146n), with no tight cost or lower bound for any best-known decomposition algorithm. Upper guarantees alone cannot certify S_E2E → ∞, and no necessary-cost bound gives a ceiling."
+    },
+    {
+     "claim": "Advantage over best-known classical methods (procedure-relative certificate)",
+     "comparator": "Specified best-known classical algorithm, which would need a published tight cost or lower bound L_bk",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "2^(4 log₂² n)·poly(ℓ)",
+     "inequality_for_S": "S ≥ L_bk/U_Q would require L_bk; none is documented",
+     "propositions_used": [
+      "Best-known certificate rule (step 5)"
+     ],
+     "scope": "Procedure-relative",
+     "assumptions": "None",
+     "verdict": "Indeterminate",
+     "ceiling": "None",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The rules exclude a published upper bound, a heuristic running-time estimate (2^(0.146n)) or an own derivation (2^(n/2+o(n))) as L_bk. The most competitive general-task method (Kneser/Hemkemeier–Vallentin enumeration) has no located cost analysis, so the missing evidence is the admissible comparator."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction and classical preprocessing (unimodular extension, reduction)",
+      "cost": "poly(n, ℓ) (inside U_Q)",
+      "S_j": "Not determined (C_C unknown)"
+     },
+     {
+      "name": "Class-state preparation (sieve copies)",
+      "cost": "≤ 2^(O(log² n))·poly(ℓ); about 2^840 copies at m=1024 for one decoder run [S4]",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Quantum processing (HSP sieve, decoder)",
+      "cost": "≤ 2^(4 log₂² n)·poly(ℓ)",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Measurement",
+      "cost": "≤ number of sieve registers, inside the bound",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Classical postprocessing (eigenspace merging)",
+      "cost": "poly(n, ℓ)·2^(O(log² n))",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "Class-state preparation and HSP sieve, quasi-polynomial in n (cost 2^(O(log² n))·poly(ℓ)). No matched classical cost C_C^E2E is available for comparison",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No comparison decided. The missing evidence is the classical baseline (no tight cost or lower bound for the best-known decomposition algorithm)",
+     "Quantum overhead (galactic constants, about 2^840 copies at m=1024) restricts practical relevance but not the asymptotic type"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Orthogonal Lattice Decomposition'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry text; bibliography items [679] Anthropic26lattices, [680] JWW26decomposition",
+     "supports": "Nominal claim, speedup label, references",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "Anthropic, 'Galactic quasi-polynomial quantum algorithms for integral and module lattices', preprint, Nov 2026, with Lean 4 formalization (anthropics/formal-math/lattices)",
+     "identifier": "https://github.com/anthropics/formal-math/blob/487d55985d80f85f6b749248c513ec43eae38336/lattices/papers/01-quasi-polynomial-quantum-algorithms.pdf",
+     "locator": "Theorem 31.1 (PaperDefs/P01/PartFive.lean, Theorem_31_1; PaperDetails/P01/Applications.lean, Decomposes); sharperTime (31.1) definition; Theorem 1.1 and 1.4 (PaperDefs/P01/PartOne.lean); runningTime (1.1), Returns, OneSided, BlocksOf (PaperDefs/P01/Notions.lean); README (quantum word RAM, steps)",
+     "supports": "U_Q = (n²)^(2 log n)·β^C steps; quasi-polynomial qubits; one-sided success 1−ε; explicit Gram-matrix input",
+     "status": "Provided. Consulted through the Lean statement files and README; the PDF was downloaded but its text could not be extracted, so Section 8 and the proofs were not read"
+    },
+    {
+     "id": "S3",
+     "reference": "K. Jiang, A. Wang, X. Wang, 'Quantum Algorithms for Orthogonal Lattice Decomposition', IACR ePrint 2026/3129",
+     "identifier": "https://eprint.iacr.org/2026/3129",
+     "locator": "Abstract page",
+     "supports": "Independent bound exp(O(log²(n+2)))·poly(ℓ) elementary operations, success ≥ 2/3; method (rank-8n unimodular extension, 2-group HSP, eigenspace merging); also solves search ZLIP",
+     "status": "Provided; abstract consulted, PDF inaccessible (HTTP 403)"
+    },
+    {
+     "id": "S4",
+     "reference": "R. Riedinger, 'Thermodynamic limits of a quasi-polynomial quantum algorithm for module lattices', arXiv:2612.02416v1",
+     "identifier": "arXiv:2612.02416",
+     "locator": "Copy-count formulas (Part 1 Thm 5.2: 2^840.1 at m=1024; Part 5 Thm 32.16: 2^601.1); classical heuristic 2^(0.146m); crossover m≈6000",
+     "supports": "Concrete quantum resource estimates; heuristic classical comparator",
+     "status": "Not provided; consulted (HTML)"
+    },
+    {
+     "id": "S5",
+     "reference": "A. Komissarov, 'An Intuitive Guide, Formal Complexity Audit, and rank^4 Upper-Bound Compression for Galactic Quantum Module-Lattice Algorithms', IACR ePrint 2026/3153",
+     "identifier": "https://eprint.iacr.org/2026/3153",
+     "locator": "Abstract",
+     "supports": "Independent audit of the Lean development; issues reported in Part 3 (module lattices)",
+     "status": "Not provided; abstract consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "L. Ducas, 'Provable lattice reduction of Z^n with blocksize n/2', IACR ePrint 2023/447",
+     "identifier": "https://eprint.iacr.org/2023/447",
+     "locator": "Abstract",
+     "supports": "ZLIP solved with polynomially many SVP-oracle calls in dimension ≤ n/2+1",
+     "status": "Not provided; abstract consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "H. Bennett, A. Ganju, P. Peetathawatchai, N. Stephens-Davidowitz, 'Just how hard are rotations of Z^n? Algorithms and cryptography with the simplest lattice', EUROCRYPT 2023; ePrint 2021/1548",
+     "identifier": "https://eprint.iacr.org/2021/1548",
+     "locator": "Abstract (search snippet)",
+     "supports": "2^(n/2+o(n)) algorithm for ZSVP",
+     "status": "Not provided; seen through search results only"
+    },
+    {
+     "id": "S8",
+     "reference": "I. Haviv, O. Regev, 'On the Lattice Isomorphism Problem', SODA 2014",
+     "identifier": "arXiv:1311.0366",
+     "locator": "Abstract (search snippet)",
+     "supports": "n^(O(n))·poly time for LIP (upper bound; related task)",
+     "status": "Not provided; seen through search results only"
+    },
+    {
+     "id": "S9",
+     "reference": "B. Hemkemeier, F. Vallentin, 'On the decomposition of lattices', ECCC TR98-052; 'Incremental algorithms for lattice problems', arXiv:math/0604320",
+     "identifier": "ECCC TR98-052",
+     "locator": "Search snippet",
+     "supports": "Classical decomposition procedure (Kneser/Eichler graph on short indecomposable vectors); no worst-case bound located",
+     "status": "Not provided; seen through search results only"
+    },
+    {
+     "id": "S10",
+     "reference": "D. Aggarwal, D. Dadush, O. Regev, N. Stephens-Davidowitz, 'Solving the Shortest Vector Problem in 2^n time via discrete Gaussian sampling', STOC 2015",
+     "identifier": null,
+     "locator": "Main theorem",
+     "supports": "Provable 2^(d+o(d)) SVP, used in the own derivation of the Z^n classical upper bound",
+     "status": "Not provided; not consulted in this run (cited from background knowledge)"
+    },
+    {
+     "id": "S11",
+     "reference": "A. Becker, L. Ducas, N. Gama, T. Laarhoven, 'New directions in nearest neighbor searching with applications to lattice sieving', SODA 2016",
+     "identifier": null,
+     "locator": "As cited in S4",
+     "supports": "Heuristic 2^(0.292β) sieving",
+     "status": "Not provided; seen only as cited in S4"
+    },
+    {
+     "id": "S12",
+     "reference": "Quantum Research Center news article 'A galactic quantum attack on the lattices behind ML-KEM, found by Claude' (2 Dec 2026)",
+     "identifier": "https://quantumresearch.center/news/articles/anthropic-lattice-quantum-algorithms/",
+     "locator": "Sections on the 2^840 estimate and Section 8",
+     "supports": "Secondary report: 2^840 states at m=1024, classical heuristic about 2^150, crossover m≈8800",
+     "status": "Not provided; consulted (secondary source)"
+    },
+    {
+     "id": "S13",
+     "reference": "D. Aggarwal, et al., IACR ePrint 2026/1406 (LIP in n^(n+o(n)))",
+     "identifier": "https://eprint.iacr.org/2026/1406",
+     "locator": "Abstract (search snippet)",
+     "supports": "Improved LIP upper bound (related task)",
+     "status": "Not provided; seen through search results only, unverified"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical comparator for general orthogonal decomposition",
+     "reason": "No documented worst-case cost analysis found for the best classical decomposition algorithm",
+     "evidence_needed": "A published classical algorithm for indecomposable orthogonal decomposition of rational Gram matrices with a worst-case running-time bound, and a tight cost or lower bound (L_bk) for it"
+    },
+    {
+     "field": "Classical lower bound",
+     "reason": "Only the trivial input-reading bound Ω(ℓ/w) is available",
+     "evidence_needed": "An unconditional or hypothesis-based classical lower bound (e.g., a published reduction from a problem under a standard hardness assumption)"
+    },
+    {
+     "field": "Verification of the quantum upper bound",
+     "reason": "Both quantum sources are unrefereed; the [679] PDF text and the [680] PDF were not readable here; the status of trusted lemmas in the Lean development is unchecked",
+     "evidence_needed": "Refereed versions or independent verification of Theorem 31.1 [679] and the main theorem of [680], including their proofs"
+    },
+    {
+     "field": "Constants C and concrete crossover",
+     "reason": "Unnamed constants; conflicting crossover figures (m≈6000 per S4 versus m≈8800 per S12); Zoo locator Sec. 8 not verified",
+     "evidence_needed": "The primary text of [679] (the section containing the 2^840 estimate) and explicit constants"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z09-1",
+   "field": "Route",
+   "change": "Replace the [679] Theorem 31.1 program with the Jiang–Wang–Wang algorithm (ePrint 2026/3129): unimodular rank-8n extension, Gaussian width reduction, hidden subgroup problem in a finite 2-group, eigenspace merging",
+   "expected_effect": "Same asymptotic quantum bound exp(O(log² n))·poly(ℓ) at success 2/3, possibly with different constants. The classical side is unchanged, so the comparison status is not expected to change unless constants are made explicit"
+  },
+  {
+   "based_on": "Z09-1",
+   "field": "Instances",
+   "change": "Restrict to lattices isometric to Z^n (search ZLIP / orthonormal basis, [679] Theorem 1.1, time n^(4 log n + 4 log log 4n)·poly(ℓ))",
+   "expected_effect": "A documented classical comparator becomes available: Ducas 2023 combined with 2^(d+o(d)) SVP, or BGPS 2^(n/2+o(n)), both upper bounds; heuristic 2^(0.146n). Without a tight cost or lower bound the comparison stays one of upper bounds, but L_bk may be obtainable from published analyses of these specific algorithms"
+  },
+  {
+   "based_on": "Z09-1",
+   "field": "Comparator",
+   "change": "Use the heuristic BKZ (block size n/2) with sieving estimate 2^(0.146n) as the classical comparator",
+   "expected_effect": "Under heuristic premises, a superpolynomial ratio would be recorded relative to that heuristic only. It does not provide a best-known certificate"
+  },
+  {
+   "based_on": "Z09-1",
+   "field": "Resource",
+   "change": "Physical resources at a fixed finite size (e.g., m=1024) instead of asymptotic logical work",
+   "expected_effect": "Finite-size comparison: about 2^840 class-state copies versus a heuristic classical cost of about 2^150 means the classical procedure is far cheaper. The reported crossover is m≈6000 (S4) or m≈8800 (S12), beyond thermodynamic feasibility according to S4"
+  },
+  {
+   "based_on": "Z09-1",
+   "field": "Instances",
+   "change": "Integer Gram matrices (Corollary 42.4 of [679]: polynomial quantum space, time ((m²+1)^(log g + C))·poly(ℓ))",
+   "expected_effect": "Quantum space becomes polynomial; the time bound changes with the parameter g, which must be fixed relative to n. The classical side is unchanged"
+  },
+  {
+   "based_on": "Z09-1",
+   "field": "Comparator",
+   "change": "Newer classical LIP algorithm running in n^(n+o(n)) (ePrint 2026/1406), adapted to decomposition",
+   "expected_effect": "Possibly supplies a documented classical upper bound for a related task, but still no lower bound; the comparison is expected to remain one of upper bounds only"
+  }
+ ]
+}

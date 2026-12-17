@@ -1,0 +1,347 @@
+{
+ "written_assessment": "V56-1: Quantum Monte Carlo pricing of financial derivatives (Rebentrost, Gupt and Bromley, Phys. Rev. A 98, 022321 (2018), arXiv:1805.00109). This is the source contract. It is an LLM assessment pending human review.\n\nVerdict: Indeterminate. The task is to estimate the risk-neutral price E[v(X)] of a derivative under the Black–Scholes model to additive error ε, with success probability at least 1−δ. The instance family is the source's: European calls and arithmetic-average Asian calls with L monitoring dates, a payoff variance bounded by λ², and model parameters fixed. The problem size is the precision index N = ⌈1/ε⌉. Both procedures receive the same explicit model description: S0, K, r, σ, T, L and the payoff rule. The output is a classical scalar, so no state-to-classical conversion is needed.\n\nIn the source's own resource model the claim holds. The paper counts applications of a coherent unitary U, which prepares the discretised log-normal distribution with the Grover–Rudolph method and computes the payoff reversibly. It compares them with independent classical Monte Carlo samples. Theorem 3 (taken from Montanaro), with median boosting, needs O((λ/ε) log^{3/2}(λ/ε) loglog(λ/ε) · log(1/δ)) applications of U (Eq. 44: Õ(λ/ε)). Classical Monte Carlo needs O(λ²/ε²) samples by Chebyshev's inequality (Eqs. 14–15). Both bounds are tight in their access models:\n- Ω(ε^-2) samples are necessary for additive-error mean estimation from independent samples.\n- Ω(1/ε) calls to the unitary and its inverse are necessary for amplitude and mean estimation (the Nayak–Wu bound; cited, not consulted).\nThe query-model separation is therefore quadratic (g = 1/2, k = 2), and the paper's numerics show error exponents of −0.982 for the quantum route against −0.5 for the classical one. However, this compares two different interfaces: sample access on the classical side and a coherent sampler with its inverse on the quantum side. It holds only against classical procedures that use the model as a sampler.\n\nThe end-to-end comparison stays undecided for two reasons.\n1. **The quantum logical-work cost is incomplete.** The source counts only applications of U. It states that Grover–Rudolph preparation takes O(n) 'steps' with n = Θ(log N) qubits, and that the payoff circuit has size O(n). It gives no gate count for the controlled rotations whose angles depend on Gaussian interval probabilities. If those angles are computed coherently by reversible arithmetic (erf, exp, log), each U plausibly costs polylog(N) gates, giving U_Q = Õ(N) for the European case. This is my own derivation under an assumption the source does not state. If the angles are tabulated classically instead, the uniformly controlled rotations cost Θ(2^n) = Θ(N) gates per U, the total becomes Θ̃(N²), and the speedup over Monte Carlo disappears. Herbert (Phys. Rev. E 103, 063302 (2021)) shows a related result: there is no quantum speedup when the Grover–Rudolph integrals are estimated by classical Monte Carlo. He also notes the quadratic advantage survives when those integrals are analytic, as Gaussian ones are.\n2. **Classical Monte Carlo is not the most competitive comparator once the classical side holds the explicit model.**\n   - For the European call, the Black–Scholes closed form costs polylog(N) word operations (my own derivation from standard multiprecision evaluation of elementary functions). The amplitude-estimation route needs Ω(N) applications of U. On that subfamily the route's speedup ceiling is S ≤ polylog(N)/Ω(N) → 0, so classical methods win.\n   - For the arithmetic Asian call with L fixed, the problem is a fixed-dimensional integral. Quasi-Monte Carlo with Brownian-bridge constructions, PDE reductions and recursive-convolution methods are the plausible best-known comparators, but none was verified to have a cost analysis at this accuracy in the consulted sources. The source also does not compute λ for the Asian payoff.\n\nBecause the worst-case classical cost over the family is set by the Asian instances, a best-known classical lower bound (L_bk) or a tight cost for one of these methods is needed. So is a gate-level account of U. Without them, neither a certificate nor a ceiling for the whole family follows.\n\nDiagnosis. The interface lower bounds (O(L) input words, an O(1)-word output) give no useful ceiling. The quantum account is controlled by about (λ/ε) polylog factors times the cost of U. Within that, the state-preparation part of U is the uncertain component, a quantum-overhead and implementation risk specific to the quantum route. On the European subfamily the controlling mechanism is classical competition. The nominal quadratic claim survives as a query-model (sampler) type. It is neither confirmed nor refuted end to end: the gap comes from the classical baseline (Monte Carlo instead of closed form, quasi-Monte Carlo or PDE methods) and from the unpriced oracle U. Fault-tolerant resource estimates for related derivatives (Chakrabarti et al., Quantum 5, 463 (2021): about 8k logical qubits and a T-depth of about 54 million at the advantage threshold) concern physical time and a different route. They are noted but not used for the verdict.\n\nEvidence needed to settle the comparison:\n- a gate-level cost for U, including how the Grover–Rudolph angles are computed;\n- an explicit variance bound λ for the Asian payoff;\n- a published cost analysis (ideally a lower bound) for the best classical Asian-option method at additive accuracy ε.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V56-1",
+    "Algorithm": "Quantum Monte Carlo pricing of financial derivatives via amplitude estimation (Rebentrost, Gupt, Bromley 2018; Grover–Rudolph state preparation + reversible payoff + Montanaro mean estimation)",
+    "Family": "Quantum Monte Carlo / amplitude estimation (quantum computational finance)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Estimate the risk-neutral price E[v(X)] of a derivative (European call; arithmetic-average Asian call with L monitoring dates) under the Black–Scholes model.",
+    "Input access": "Explicit model description (S0, K, r, σ, T, L, payoff rule) in classical memory for both sides. The quantum side compiles it into a coherent unitary U (Grover–Rudolph preparation of the 2^n-point discretised Gaussian, reversible payoff, ancilla rotation) and uses U and its inverse. Classical Monte Carlo draws independent samples.",
+    "Output and accuracy": "Classical scalar price estimate with additive error ε (plus discretisation/truncation error ν = O(2^-n) ≤ ε), success probability ≥ 1−δ, δ fixed.",
+    "Quantum primitive / cost": "Montanaro mean estimation (Theorem 3) with median boosting: O((λ/ε) log^{3/2}(λ/ε) loglog(λ/ε) log(1/δ)) applications of U (Eq. 44: Õ(λ/ε)). The gate cost per U is not given at gate level: the source says O(n) Grover–Rudolph steps plus an O(n) payoff circuit for European options and O(Lm) for Asian options. The end-to-end cost is Õ(N)·polylog(N) only under an assumed coherent erf-based angle computation (own derivation).",
+    "Classical comparator / cost": "Classical Monte Carlo: O(λ²/ε²) samples (Eqs. 14–15), O(L λ² ε^-2 polylog) work. European call: Black–Scholes closed form, O(polylog(1/ε)) word operations (own derivation). Arithmetic Asian with L fixed: best-known candidates (quasi-Monte Carlo with Brownian bridge, PDE, recursive convolution) have no cost analysis at accuracy ε in the consulted sources.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Source family (Black–Scholes; European and arithmetic Asian calls; λ, L and model parameters fixed; N = ⌈1/ε⌉), worst-case cost over the family, explicit-model access on both sides. The query-model quadratic separation holds only against sample-access classical procedures. End to end it is undecided: the gate cost of U is unspecified and no best-known classical bound for the Asian subfamily was verified. On the European subfamily the amplitude-estimation route is beaten by the closed form (route-specific).",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The nominal quadratic speedup in 'steps' survives as a query-model type (coherent sampler with inverse vs independent samples; g = 1/2, k = 2). It is not established end to end. The source's baseline is classical Monte Carlo, whereas explicit-model access admits the closed form (European, exponentially faster than the route) and quasi-Monte Carlo/PDE methods (Asian, cost not verified). The oracle U is not priced at gate level.",
+    "Scientific cautions": "(1) Grover–Rudolph angles computed from classically estimated integrals remove the speedup (Herbert 2021). Tabulated angles with uniformly controlled rotations cost Θ(N) gates per U, giving Θ̃(N²) in total. Polylog per-U cost requires coherent analytic erf arithmetic, which the source does not cost. (2) The European call has a closed form. The paper uses it only as a benchmark, and no advantage exists there. (3) λ for the Asian payoff is not computed in the source. (4) If L grows (for example, path discretisation of SDEs), multilevel Monte Carlo and other classical methods change the baseline. (5) Physical-time estimates (Chakrabarti et al. 2021: ~8k logical qubits, T-depth ~54M) concern a different route and fault-tolerant overhead. (6) Numerical tests simulate only the phase-estimation scaling with a single-qubit rotation, not the full circuit.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "Source: arXiv:1805.00109; doi:10.1103/PhysRevA.98.022321 (record identifiers unassigned)",
+    "Speedup ceiling": "No informative task-wide ceiling: the interface bounds are O(L) input words and an O(1)-word output. On the European subfamily, for the amplitude-estimation route: S_E2E ≤ polylog(N)/Ω(N) → 0 (route-specific).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query model: applications of the coherent sampler U (with inverse) vs independent classical samples of v(X), additive error ε, fixed δ. End-to-end logical work on the reference machine is undetermined.",
+    "Type evidence": "Query model: classical Θ(λ²/ε²) samples (Chebyshev upper bound [S1 Eq. 15]; Ω(ε^-2) sample lower bound for additive mean estimation, a standard result [S9]). Quantum: Õ(λ/ε) upper bound [S1 Thm 3, Eq. 44; S4] and Ω(1/ε) lower bound [S7, cited, not consulted]. Hence g = 1/2 and k = 2 (quadratic, up to polylog factors).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Estimation of expectation values / numerical integration with classical scalar output",
+    "subfamily": "Monte Carlo mean estimation for derivative pricing under a known stochastic model"
+   },
+   "nominal_claim": {
+    "statement": "Quadratic speedup in the number of steps required to estimate the derivative price with high confidence: Õ(λ/ε) applications of U vs O(λ²/ε²) classical Monte Carlo samples.",
+    "source": "Rebentrost, Gupt, Bromley, PRA 98, 022321 (2018), abstract and Sec. IV–V (Eq. 15 vs Eq. 44)",
+    "claimed_type": "Polynomial (quadratic)",
+    "claimed_resource": "Number of steps: applications of the state-preparation/payoff unitary vs classical samples (query/sample model)"
+   },
+   "contract": {
+    "task": "Price a derivative (European call; arithmetic Asian call with L dates) under Black–Scholes, i.e. estimate E[v(X)] with Var[v] ≤ λ².",
+    "claim_under_test": "Quadratic speedup in the cost of estimating the price to additive error ε with high confidence relative to the best documented classical method.",
+    "input": {
+     "classical": "Explicit model parameters (S0, K, r, σ, T, L) and payoff rule in memory; the classical side may sample, integrate or evaluate closed forms.",
+     "quantum": "The same explicit parameters, compiled by the controller into U = Grover–Rudolph preparation of the discretised Gaussian (n qubits per variable, 2^n grid points) + reversible payoff + ancilla rotation; U and its inverse are applied coherently. Audit promise: the classical input is the same explicit description."
+    },
+    "output": "Classical scalar estimate of the price (the quantum route reads out amplitude-estimation registers; no state output).",
+    "accuracy": "Additive error ε in the price, including discretisation/truncation error ν = O(2^-n).",
+    "reliability": "Success probability ≥ 1−δ with δ fixed (source: 8/π² or 2/3 per run, boosted by medians [S1 App. F, Lemma 6]).",
+    "instances": {
+     "N": "Precision index N = ⌈1/ε⌉; the grid size 2^n = Θ(N) is needed to make ν ≤ ε.",
+     "family": "Black–Scholes geometric Brownian motion; European call payoff (λ² = O(poly(S0, e^{rT}, e^{σ²T}, K)), Lemma 4) and arithmetic Asian call (λ not computed in the source).",
+     "parameters_and_scaling": "ε = 1/N decreasing; δ fixed; λ fixed (bounded for the European case, assumed for the Asian case); L fixed; model parameters fixed; n = Θ(log N); word size O(log N); output length O(1) words."
+    },
+    "workload": "M = 1: one price estimate for one instance.",
+    "resource": {
+     "measure": "Primary: end-to-end logical work on the reference machine. Also reported: query/sample model (applications of U vs classical samples).",
+     "statistic": "Worst case over the instance family at size N, with fixed failure probability δ."
+    },
+    "comparator": "Best documented classical method for the explicit-model contract: Black–Scholes closed form (European), and Monte Carlo, quasi-Monte Carlo or PDE/convolution methods (Asian; best-known cost not verified).",
+    "route": "Grover–Rudolph state preparation + reversible payoff + Montanaro mean estimation (amplitude estimation with median boosting), as in Rebentrost et al. 2018."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(1) (European) or O(L) (Asian) to read the parameters",
+      "case": "(iii) data-dependent, trivial (explicit O(L)-word input)",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": {
+      "expression": "Monte Carlo: R_C = O(λ²/ε² · log(1/δ)) samples (median of means); closed form: R_C = 1",
+      "evidence": "S1 Eqs. 14–15; standard"
+     },
+     "cost_per_run": {
+      "expression": "Monte Carlo: O(L) Gaussian draws + payoff at polylog(N) word operations; closed form: O(polylog N) word operations to evaluate Φ, exp, log and sqrt to precision ε",
+      "unit": "word-RAM operations",
+      "evidence": "own derivation (closed form from S8 formula with multiprecision elementary-function evaluation)"
+     },
+     "postprocessing": {
+      "expression": "Monte Carlo: O(R_C) additions + median; closed form: 0",
+      "evidence": "standard"
+     },
+     "total": {
+      "expression": "European: U_C = O(polylog N) (closed form). Asian: U_C = O(L λ² N² polylog N) via Monte Carlo; best-known (quasi-Monte Carlo/PDE) cost unknown at accuracy ε.",
+      "unit": "logical work",
+      "conditions": "λ, L fixed; δ fixed",
+      "evidence": "S1, S8; own derivation; best-known Asian cost missing"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Generation of the circuit for U from the parameters: (ii) instance-dependent compilation, O(G polylog G), absorbed by execution. If the Grover–Rudolph angles are tabulated classically: (iii) Θ(2^n) = Θ(N) angle computations and Θ(N) controlled rotations per U.",
+      "case": "(ii), or (iii) if angles are tabulated",
+      "evidence": "own derivation; S2 for the angle-computation issue"
+     },
+     "number_of_runs": {
+      "expression": "O(log(1/δ)) medians × O(log(λ/ε) loglog(λ/ε)) sub-estimates (Theorem 3 structure)",
+      "evidence": "S1 Thm 3, App. F; S4"
+     },
+     "cost_per_run": {
+      "preparation": "Grover–Rudolph preparation inside each application of U: O(n) levels, each a controlled rotation whose angle depends on Gaussian interval probabilities. Assumed polylog(N) gates per level with coherent erf arithmetic (not given by the source; own assumption A1); Θ(N) gates per U if angles are tabulated. For Asian options: L independent m-qubit preparations, O(Lm) 'steps' [S1 Sec. VI].",
+      "primitive": "Amplitude/mean estimation: O((λ/ε) log^{3/2}(λ/ε) loglog(λ/ε)) applications of U in total (Eq. 44: Õ(λ/ε)). Each U also contains the payoff circuit (O(n) per the source; Asian path updates computed reversibly in the log domain) and the ancilla rotation. Oracle calls are charged as queries in the source; the implementation cost is known only under A1.",
+      "measurement": "Phase-estimation register readout, O(log(λ/ε)) qubits per run; classical median/combination."
+     },
+     "postprocessing": {
+      "expression": "O(polylog(λ/ε) log(1/δ)) classical combination of dyadic sub-estimates and medians",
+      "evidence": "S1 Sec. IV, App. F"
+     },
+     "total": {
+      "expression": "Query model: U_Q = Õ(λ/ε) = Õ(N) applications of U; L_Q = Ω(1/ε) for any black-box use of U [S7]. Logical work: U_Q = Õ(N)·polylog(N) for European options under A1, Õ(N)·L·polylog(N) for Asian options under A1, Θ̃(N²) with tabulated angles. Route lower bound L_Q(route) = Ω(N) gates.",
+      "unit": "applications of U; logical gates",
+      "conditions": "A1 (coherent analytic angle computation) unverified",
+      "evidence": "S1, S4, S7; own derivation"
+     },
+     "shared_dependencies": "The payoff evaluation and the Gaussian discretisation (grid 2^n = Θ(N)) are counted once inside each U. The discretisation error ν is part of the accuracy budget on both sides. The classical closed form needs no grid."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic reduction in the number of oracle uses (coherent sampler U with inverse vs independent classical samples)",
+     "comparator": "All classical procedures with sample-only access to v(X)",
+     "L_C": "Ω(λ²/ε²) samples (additive mean estimation from independent samples; tight via Chebyshev/median of means) [S9; S1 Eq. 15 upper bound]",
+     "U_C": "O(λ²/ε² · log(1/δ)) samples [S1 Eqs. 14–15]",
+     "L_Q": "Ω(1/ε) applications of U [S7, cited, not consulted]",
+     "U_Q": "O((λ/ε) log^{3/2}(λ/ε) loglog(λ/ε) log(1/δ)) [S1 Thm 3, Eq. 44; S4]",
+     "inequality_for_S": "L_C/U_Q = Ω̃(λ/ε) ≤ S_query ≤ U_C/L_Q = O(λ²/ε)",
+     "propositions_used": "Estimation-and-sampling access bounds (step 5)",
+     "scope": "Query/sample model; the classical side restricted to samples, a different interface from the quantum coherent sampler",
+     "assumptions": "λ fixed; δ fixed; the oracle is not priced",
+     "verdict": "Polynomial query-model separation (sample-access classical class)",
+     "ceiling": "O(λ²/ε)",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "With λ fixed, the classical sample cost is Θ(N²) and the quantum query cost is Θ̃(N), so C_Q = C_C^{1/2+o(1)}. This certifies the quadratic type only in the sampler/query model and only against sample-based classical procedures; the source contract gives the classical side the explicit model."
+    },
+    {
+     "claim": "Quadratic end-to-end speedup for the source derivative-pricing task",
+     "comparator": "Best documented classical method with explicit model access",
+     "L_C": null,
+     "U_C": "European: O(polylog N) (Black–Scholes closed form, own derivation). Asian: O(L N² polylog N) via Monte Carlo; best-known cost unknown.",
+     "L_Q": "Route: Ω(N) gates (Ω(1/ε) applications of U, each ≥ 1 gate). Task-wide: only trivial interface bounds (O(L) words).",
+     "U_Q": "Õ(N)·polylog(N) (European) or Õ(N)·L·polylog(N) (Asian), only under assumption A1; Θ̃(N²) with tabulated Grover–Rudolph angles",
+     "inequality_for_S": "European subfamily, route: S ≤ U_C/L_Q = polylog(N)/Ω(N) → 0. Family worst case: no L_C or L_bk for the Asian subfamily, so no lower ratio.",
+     "propositions_used": "Proposition 1 (gives a trivial interface ceiling only); route-specific lower bound",
+     "scope": "Worst case over the source family; amplitude-estimation route",
+     "assumptions": "A1 (coherent analytic computation of the Grover–Rudolph angles at polylog cost) is not established by the source",
+     "verdict": "Indeterminate",
+     "ceiling": "Route on the European subfamily: S → 0; no family-wide ceiling",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "An end-to-end certificate needs a classical lower bound (task-wide or best-known) on the hardest instances, the Asian ones, and a priced U. Neither is available: classical Monte Carlo is not the best documented method under explicit access, the quasi-Monte Carlo/PDE costs at accuracy ε are unverified, and the gate cost of U is unspecified. On the European subfamily the closed form makes the route asymptotically slower."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation for U; angle tables if used)",
+      "cost": "Absorbed under (ii); Θ(N) if angles are tabulated",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Preparation (Grover–Rudolph inside Õ(N) applications of U)",
+      "cost": "Õ(N)·polylog(N) under A1; Θ̃(N²) if tabulated",
+      "S_j": "European: polylog(N)/Ω(N) → 0; Asian: not determined"
+     },
+     {
+      "name": "Primitive (payoff circuits, controlled rotations, amplitude-estimation reflections)",
+      "cost": "Õ(N)·poly(n)·L",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Measurement (phase-register readout, repetitions)",
+      "cost": "O(polylog(N) log(1/δ))",
+      "S_j": "Large (not limiting)"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(polylog(N) log(1/δ))",
+      "S_j": "Large (not limiting)"
+     }
+    ],
+    "dominant_component": "Preparation + primitive inside the Õ(λ/ε) applications of U (state preparation of the discretised distribution is the unpriced, potentially dominant part)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Classical competition (closed form for the European call; quasi-Monte Carlo/PDE candidates for the Asian call)",
+     "Quantum overhead (Grover–Rudolph angle computation and gate synthesis; fault-tolerant execution for physical time)",
+     "Unfavorable scaling (λ dependence and growth of L in path-dependent payoffs)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "P. Rebentrost, B. Gupt, T. R. Bromley, Quantum computational finance: Monte Carlo pricing of financial derivatives, Phys. Rev. A 98, 022321 (2018)",
+     "identifier": "doi:10.1103/PhysRevA.98.022321; arXiv:1805.00109",
+     "locator": "Abstract; Sec. III Eqs. 14–15; Sec. IV Theorems 1–3; Sec. V Eqs. 34–44; Lemma 4 (App. A, Eq. A30); App. E; App. F Lemma 6; Sec. VI Eqs. 45–52; Sec. VII",
+     "supports": "Task, route, Õ(λ/ε) application count, classical Monte Carlo O(λ²/ε²), Grover–Rudolph O(n) steps, discretisation ν = O(2^-n), European λ bound, Asian sketch, numerical exponents",
+     "status": "Provided; consulted (arXiv abstract page and ar5iv full-text rendering)"
+    },
+    {
+     "id": "S2",
+     "reference": "S. Herbert, The problem with Grover–Rudolph state preparation for quantum Monte Carlo, Phys. Rev. E 103, 063302 (2021)",
+     "identifier": "arXiv:2101.02240; doi:10.1103/PhysRevE.103.063302",
+     "locator": "Theorem 1 (Sec. III); discussion",
+     "supports": "No speedup if the Grover–Rudolph integrals are estimated by classical Monte Carlo (Ω̃(1/ε²)); the quadratic advantage is upheld if the integrals are analytic",
+     "status": "Not provided; consulted (ar5iv rendering)"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Chakrabarti, R. Krishnakumar, G. Mazzola, N. Stamatopoulos, S. Woerner, W. J. Zeng, A threshold for quantum advantage in derivative pricing, Quantum 5, 463 (2021)",
+     "identifier": "doi:10.22331/q-2021-06-01-463; arXiv:2012.03819",
+     "locator": "Abstract",
+     "supports": "Fault-tolerant estimates (~8k logical qubits, T-depth ~54M); Grover–Rudolph judged insufficient; re-parameterisation route",
+     "status": "Not provided; only the abstract/search summary was seen"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Montanaro, Quantum speedup of Monte Carlo methods, Proc. R. Soc. A 471, 20150301 (2015)",
+     "identifier": "arXiv:1504.06987",
+     "locator": "As cited in S1 (ref. [22]) for Theorems 2–3",
+     "supports": "Quantum mean estimation with bounded variance",
+     "status": "Cited in S1; not consulted directly"
+    },
+    {
+     "id": "S5",
+     "reference": "G. Brassard, P. Høyer, M. Mosca, A. Tapp, Quantum amplitude amplification and estimation (2002)",
+     "identifier": "arXiv:quant-ph/0005055",
+     "locator": "As cited in S1 (ref. [10]) for Theorem 1",
+     "supports": "Amplitude estimation error bound",
+     "status": "Cited in S1; not consulted directly"
+    },
+    {
+     "id": "S6",
+     "reference": "L. Grover, T. Rudolph, Creating superpositions that correspond to efficiently integrable probability distributions (2002)",
+     "identifier": "arXiv:quant-ph/0208112",
+     "locator": "As cited in S1 (ref. [33])",
+     "supports": "State preparation for efficiently integrable densities",
+     "status": "Cited in S1; not consulted directly"
+    },
+    {
+     "id": "S7",
+     "reference": "A. Nayak, F. Wu, The quantum query complexity of approximating the median and related statistics, STOC 1999",
+     "identifier": "arXiv:quant-ph/9804066",
+     "locator": "Main lower bound",
+     "supports": "Ω(1/ε) quantum query lower bound for mean estimation",
+     "status": "Not provided; not consulted (known reference)"
+    },
+    {
+     "id": "S8",
+     "reference": "F. Black, M. Scholes, The pricing of options and corporate liabilities, J. Political Economy 81(3), 637–654 (1973)",
+     "identifier": null,
+     "locator": "Closed-form call price (reproduced in S1 Result 1, Eqs. 10–13)",
+     "supports": "Classical closed form for the European call",
+     "status": "Formula consulted via S1; original not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "Methodology step 5 (sampling bounds for additive mean estimation: Θ(ε^-2) samples, Θ(ε^-1) coherent calls)",
+     "identifier": null,
+     "locator": "Step 5, Estimation and sampling",
+     "supports": "Sample/query lower bounds used for the query-model type",
+     "status": "Provided (methodology)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum gate cost of U",
+     "reason": "The source counts applications of U and 'steps' only; the computation of the Grover–Rudolph rotation angles (coherent erf arithmetic vs tabulation) is not costed",
+     "evidence_needed": "A gate-level construction of the discretised log-normal preparation and the payoff circuit at n = Θ(log 1/ε), with error analysis"
+    },
+    {
+     "field": "Best-known classical cost for arithmetic Asian options at additive accuracy ε",
+     "reason": "Quasi-Monte Carlo (Brownian bridge/PCA), PDE reductions and recursive-convolution methods plausibly beat Monte Carlo, but no verified cost analysis or lower bound (L_bk) at this accuracy was consulted",
+     "evidence_needed": "A published cost analysis or tight cost of the most competitive classical method for discretely monitored arithmetic Asian options"
+    },
+    {
+     "field": "Variance bound λ for the Asian payoff",
+     "reason": "The source states a 'similar speedup' without computing λ",
+     "evidence_needed": "An explicit λ(S0, K, r, σ, T, L) bound"
+    },
+    {
+     "field": "Task-wide classical lower bound with explicit-model access",
+     "reason": "Sample-complexity lower bounds do not apply when the classical side holds the model description",
+     "evidence_needed": "A lower bound for every classical procedure with explicit access, or a best-known certificate"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V56-1",
+   "field": "Instances",
+   "change": "Restrict to the European call under Black–Scholes (the source's fully analysed example)",
+   "expected_effect": "The classical closed form costs polylog(1/ε) while the amplitude-estimation route needs Ω(1/ε) applications of U. Expected S → 0 for the route (classical competition; route-specific negative)."
+  },
+  {
+   "based_on": "V56-1",
+   "field": "Instances",
+   "change": "Restrict to arithmetic Asian options with L fixed, with an explicit λ bound",
+   "expected_effect": "The verdict hinges on the best-known classical cost (quasi-Monte Carlo/PDE/convolution) at accuracy ε; it could become a best-known advantage, conditional, or negative."
+  },
+  {
+   "based_on": "V56-1",
+   "field": "Input",
+   "change": "Give the classical side only independent samples of v(X) (black-box sampler) instead of the explicit model",
+   "expected_effect": "Tight Θ(λ²/ε²) vs Θ̃(λ/ε): a quadratic query-model separation against all sample-access classical procedures, end to end if U is priced at polylog."
+  },
+  {
+   "based_on": "V56-1",
+   "field": "Instances",
+   "change": "Let the number of monitoring dates L (or SDE time steps) grow with 1/ε",
+   "expected_effect": "Adds L-dependent preparation cost on both sides; multilevel Monte Carlo (Giles) becomes the classical baseline for discretised SDEs, changing the classical exponent."
+  },
+  {
+   "based_on": "V56-1",
+   "field": "Route",
+   "change": "Implement Grover–Rudolph with classically estimated or tabulated interval probabilities",
+   "expected_effect": "Per-U cost Θ(N) or Monte Carlo-dominated preparation; Herbert 2021 shows Ω̃(1/ε²), so the speedup over Monte Carlo is lost (quantum overhead, route-specific)."
+  },
+  {
+   "based_on": "V56-1",
+   "field": "Route",
+   "change": "Use the re-parameterisation method of Chakrabarti et al. 2021 or the near-optimal quantum mean estimator of Kothari–O'Donnell (arXiv:2208.07544)",
+   "expected_effect": "Removes the Grover–Rudolph bottleneck or the polylog factors; may establish U_Q = O(λ/ε · log(1/δ)) applications with priced preparation."
+  },
+  {
+   "based_on": "V56-1",
+   "field": "Resource",
+   "change": "Physical time under fault-tolerant execution",
+   "expected_effect": "Constant-factor overheads (T-depth ~10^7–10^8 and logical clock-rate requirements per Chakrabarti et al.) decide finite-size crossover; asymptotic type unchanged, but practical advantage may be absent."
+  }
+ ]
+}

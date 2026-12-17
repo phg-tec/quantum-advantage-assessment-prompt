@@ -1,0 +1,322 @@
+{
+ "written_assessment": "Z16-1 — Quantum Viterbi algorithm (QVA) of Grice and Meyer for decoding classical convolutional codes (Quantum Algorithm Zoo entry \"Decoding\", headline reference [238]). LLM assessment pending human review.\n\nVerdict: No claimed advantage within scope, at tier (i), route-specific. The resource is end-to-end logical work on the reference machine (word-RAM controller plus quantum coprocessor), with worst-case cost and fixed success probability. The task is maximum-likelihood (most-probable-path) decoding of a frame of N received code blocks on a trellis with |Q| states and fanout F. The comparator is the classical Viterbi algorithm (Viterbi 1967; Forney 1973), which is the best documented exact method for this output. The Zoo entry is labelled \"Varies\". Its first-described algorithm, and the only one stated for convolutional codes, is the QVA of arXiv:1405.7479 (Quantum Information Processing 14(7), 2015); I consulted the full text through its ar5iv rendering. The input is classical and explicit: the received symbols y_1..y_N and the code (generators, or equivalently the trellis). The output is a classical path or codeword obtained by measurement, so no conversion between output types is needed. Because the source states no accuracy or reliability guarantee, I fix the audit promise as the exact most-probable path with success probability at least 2/3. The source sets the regime: fanout F = 2^k fixed (F = 2 for its rate-1/2 example), |Q| grown through the constraint length, and short frames N.\n\nThe cost accounts on each side are as follows. The classical Viterbi algorithm is deterministic and exact. It performs O(F) add-compare-select operations per state per step, plus an O(N) traceback, so U_C = O(N|Q|F) word operations. When the start state is known, restricting to reachable states lowers this to O(F·Σ_i min(F^i,|Q|)). Both bounds are my own derivations from the standard dynamic-programming structure, and the lazy Viterbi decoder of Feldman, Abou-Faycal and Frigo has the same worst case. The QVA first prepares, with an operator H_φ, a superposition over all F^N legal paths. A data-dependent phase operator G_φ then gives each path a phase that encodes its probability; according to Eq. (6), G_φ consists of N blocks V_{y_i}, each made of |Q| controlled operations. A restricted Grover inversion follows, and the whole sequence is repeated. The source gives O(N|Q|F(log F)^2) gates per iteration and up to (π/4)√(F^N) amplification iterations (Section 1). The required iteration count in Table 1 grows from 2 to 25 for N = 3..10, roughly like F^{N/2} with F = 2, at success probabilities between 0.67 and 0.82. The source proves no success guarantee for general N or for received words containing errors. The phase angle for each (state, symbol) pair must also be computed classically and issued as an instance-dependent instruction list, which is a construction cost of type (iii) of at least Ω(N|Q|).\n\nEvery run of this route therefore needs at least Ω(N|Q|) operations, so S_E2E ≤ U_C/L_Q = O(F), which is O(1) for the source's fixed fanout. If about F^{N/2} iterations are needed, as the source's own analysis and numerics indicate, the ratio tends to zero as N grows. No query-model statement is available because the source designates no oracle, and an end-to-end upper bound U_Q cannot be certified without a success-probability analysis.\n\nThe controlling cost is specific to the quantum route and falls under quantum overhead. One coherent evaluation of the path phases over the whole trellis already costs as much as the full classical dynamic program, and success amplification over the F^N-path superposition then multiplies that cost by a factor that grows exponentially in N. The bottleneck is not shared: no lower bound shows that every quantum procedure must touch all N|Q| trellis transitions. The only universal floors I can derive are Ω(N) for reading the input and for writing the output, and they do not exclude a speedup for other quantum routes. The nominal claim does not survive in work. The source's statement that the QVA \"may outperform\" the classical Viterbi algorithm rests on a parallel time of O(√(F^N)·N·log F), which assumes |Q| quantum systems are manipulated simultaneously. The source sets this against an implicitly serial classical Viterbi algorithm, so the discrepancy comes from the contract or model. I recorded a separate time comparison as Indeterminate, because converting to elapsed time needs operation durations and a parallelism model. Even so, under matched parallelism a classical Viterbi decoder with |Q| parallel add-compare-select units has depth O(N log F) (my own derivation). That is shallower by a factor of about √(F^N) than the depth the source gives for the QVA.\n\nSeveral data would sharpen the result: a proof of the QVA's success probability and iteration count; gate costs for H_φ and for the inversion; and the precision needed for the phase rotations. A different route that computes path metrics coherently from the code generators and then applies Dürr–Høyer minimum finding, in the short-frame regime F^N ≤ |Q|, is listed as a candidate variant and was not assessed. That route is bounded by the classical reachable-state cost O(F^{N+1}) and could give at most a quadratic improvement. The Barg–Zhou simplex-code decoder [239] is the Zoo entry's second algorithm. Its text could not be extracted from the author's PDF, so it is not assessed here.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z16-1",
+    "Algorithm": "Quantum Viterbi algorithm (QVA) for decoding classical convolutional codes — Grice & Meyer, arXiv:1405.7479v2, Quantum Inf. Process. 14(7):2307–2321 (2015)",
+    "Family": "Decoding",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Maximum-likelihood (most-probable-path) decoding of a frame of N received blocks of a classical convolutional code / HMM trellis with |Q| states and fanout F",
+    "Input access": "Explicit classical data: received symbols y_1..y_N and code trellis (generators) in classical memory; the quantum route receives them only through controller-issued, data-dependent controlled-phase operations V_{y_i} (N blocks of |Q| controlled ops, Eq. 6)",
+    "Output and accuracy": "Classical path π* ∈ F^N (equivalently the decoded message/codeword), exact most-probable path; audit promise: success probability ≥ 2/3 (the source gives no guarantee, only numerics of 0.67–0.82 for N ≤ 10)",
+    "Quantum primitive / cost": "H_φ lattice-state preparation + r rounds of phase marking G_φ and restricted Grover inversion G_{F^N}; per iteration O(N|Q|F(log F)^2) gates (source, Sec. 1/2.2) and at least Ω(N|Q|) by the Eq. (6) structure; r up to (π/4)√(F^N) (source), numerically 2..25 for N=3..10; route total U_Q = O(F^{N/2}·N|Q|F(log F)^2) (own derivation, conditional on an unproven success probability); parallel time O(√(F^N)·N·log F) with |Q|-fold parallelism (source)",
+    "Classical comparator / cost": "Viterbi algorithm (Viterbi 1967; Forney 1973): deterministic exact ML, U_C = O(N|Q|F) word operations (upper bound for this implementation; own derivation from the standard ACS recursion); with a known start state O(F·Σ_{i≤N} min(F^i,|Q|)); lazy Viterbi (Feldman et al. 2002) has the same worst case",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "Evaluated QVA route only (specific implementation); end-to-end logical work on the reference machine, worst-case cost, fixed success probability; fixed fanout F (source regime, F = 2 for rate 1/2), |Q| and N growing; explicit classical input; classical path output",
+    "Limiting mechanism": "Quantum overhead",
+    "Nominal-claim discrepancy": "The Zoo label 'Varies' and the source's 'may outperform the classical VA ... for F ≪ |Q| and short frames' do not survive in logical work: one QVA run costs Ω(N|Q|), comparable to the whole classical Viterbi algorithm O(N|Q|F), and amplification multiplies this by ~F^{N/2}. The source's advantage statement rests on parallel quantum time with |Q|-fold parallelism compared with an implicitly serial classical VA (contract/model discrepancy); a classical VA given matched parallelism has depth O(N log F).",
+    "Scientific cautions": "The QVA has no proven success probability or iteration count for general N or for received words containing errors; the optimal phase ω* is tuned numerically per N (Table, N ≤ 10). The source's L is defined inconsistently (L = NF log F vs L = F^N). Phase angles must be computed classically (Ω(N|Q|)) and synthesized to a finite gate set (polylogarithmic overhead). The tier-(i) ceiling does not exclude other quantum routes; universal floors are only Ω(N) for input and output. Barg–Zhou [239] (simplex code) is a separate Zoo algorithm and is not assessed. The DOI was seen in an aggregator listing and was not verified on Springer.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Route-specific: S_E2E ≤ U_C/L_Q = O(N|Q|F)/Ω(N|Q|) = O(F) = O(1) for fixed fanout, in logical work; if Θ(F^{N/2}) amplification iterations are required (source analysis and numerics), S_E2E = O(F^{1−N/2}) → 0",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (word-RAM operations + logical gates/measurements), worst-case cost; no designated oracle, so no query model",
+    "Type evidence": "No growing speedup: route-specific ceiling O(F) = O(1) from U_C (Viterbi) and the per-run route lower bound Ω(N|Q|); O(1) does not certify Θ(1) and U_Q is unproven, so no type is attained; g undefined",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None beyond the source's own regime (fixed fanout F, growing |Q|, short frames N); the accuracy/reliability target (exact most-probable path, success ≥ 2/3) is an audit promise."
+   },
+   "taxonomy": {
+    "task_family": "Optimization and search over structured combinatorial spaces",
+    "subfamily": "Maximum-likelihood sequence decoding on a trellis (Viterbi / HMM most-probable path)"
+   },
+   "nominal_claim": {
+    "statement": "Quantum Algorithm Zoo 'Decoding', speedup 'Varies': quantum algorithms have been formulated to speed up the decoding of convolutional codes [238] and simplex codes [239]. Source [238]: the QVA has 'better than classical performance under certain conditions' and 'may outperform the (classical) VA', most apparent for F ≪ |Q| and short decode frames N.",
+    "source": "Quantum Algorithm Zoo entry 'Decoding' (as provided); Grice & Meyer arXiv:1405.7479 abstract and Sec. 1, 3, 4",
+    "claimed_type": "Varies (unspecified)",
+    "claimed_resource": "Source: gate complexity O(N|Q|F(log F)^2) per iteration and parallel time O(√(F^N)·N·log F); comparison resource not stated explicitly"
+   },
+   "contract": {
+    "task": "Given a convolutional code (trellis with |Q| states, fanout F = 2^k) and N received blocks y_1..y_N over a memoryless channel, output the most probable state path / message sequence",
+    "claim_under_test": "The QVA decodes with lower cost than the classical Viterbi algorithm in the regime F ≪ |Q|, short N",
+    "input": {
+     "classical": "Explicit y_1..y_N and code generators/trellis in RAM; Viterbi reads them directly",
+     "quantum": "Same explicit data; the controller computes phase angles f(p) and issues the data-dependent controlled operations V_{y_i} (|Q| per block) on the coprocessor"
+    },
+    "output": "Classical path π ∈ F^N (decoded message), returned by the controller",
+    "accuracy": "Exact most-probable path (audit promise; the source targets 'high probability' of measuring the mode)",
+    "reliability": "Success probability ≥ 2/3 (audit promise; the source gives numerics of 0.67–0.82 for N ≤ 10)",
+    "instances": {
+     "N": "Frame length (number of trellis steps / received blocks)",
+     "family": "Rate-k/n binary convolutional codes (source example: rate 1/2, F = 2), memoryless channel, arbitrary received words",
+     "parameters_and_scaling": "F fixed (source regime); |Q| = 2^{k·m} grows with constraint length, independently of N; N short in the source's favoured regime but treated as growing for asymptotics; branch-metric precision fixed"
+    },
+    "workload": "M = 1: one frame decoded once",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations + logical gates/measurements); parallel time assessed separately",
+     "statistic": "Worst case over received words, fixed success probability"
+    },
+    "comparator": "Classical Viterbi algorithm (Viterbi 1967; Forney 1973), O(N|Q|F); lazy Viterbi considered (same worst case)",
+    "route": "QVA of Grice & Meyer: H_φ, then r × (G_φ, G_{F^N}), then measurement of the path register"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "Read y_1..y_N and the code: Θ(N + code description)",
+      "case": "(iii) data-dependent; reading only, no reusable structure",
+      "unit": "word operations",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": 1,
+     "cost_per_run": {
+      "expression": "O(N|Q|F) add-compare-select + branch metrics; O(N) traceback (O(N|Q|) survivor memory); with a known start state O(F·Σ_i min(F^i,|Q|))",
+      "unit": "word operations",
+      "conditions": "deterministic, exact ML",
+      "evidence": "own derivation from the standard VA recursion [S4,S5]; lazy Viterbi worst case no worse [S6]"
+     },
+     "postprocessing": "0",
+     "total": "U_C = O(N|Q|F) word operations (upper bound for this implementation, deterministic)"
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Classical computation of N|Q| (up to N|Q|F) phase angles f(p(y_i|·)) and generation of the instance-dependent instruction list for the V_{y_i}: Ω(N|Q|); rotation synthesis to a finite gate set adds a polylog(1/ε_rot) factor",
+      "case": "(iii) data-dependent construction; synthesis falls under (ii) with polylogarithmic overhead",
+      "unit": "word operations + gates",
+      "evidence": "own derivation from Eq. (6) [S1]"
+     },
+     "number_of_runs": "R_Q = O(1) only if per-run success is bounded below by a constant: numerically 0.67–0.82 for N ≤ 10 [S1 Table]; unproven in general",
+     "cost_per_run": {
+      "preparation": "H_φ path-lattice superposition over F^N paths: O(N|Q|F(log F)^2) gates (taken from the per-iteration figure of S1 Sec. 1; upper bound)",
+      "primitive": "r iterations × [G_φ: O(N|Q|F(log F)^2) and Ω(N|Q|) controlled ops (Eq. 6) + G_{F^N} reflection via H_φ^†, H_φ]; r ≤ (π/4)√(F^N) (S1 Sec. 1), numerically r = 2,3,5,7,9,13,19,25 for N = 3..10",
+      "measurement": "O(N log|Q|) single-qubit measurements of the path register",
+      "oracle_charging": "No abstract oracle: the data-dependent phase operator G_φ is charged at its gate implementation"
+     },
+     "postprocessing": "O(N) to output the path; no efficient certificate of ML optimality",
+     "total": "U_Q = O(F^{N/2}·N|Q|F(log F)^2·polylog) logical operations (own derivation; conditional on an unproven success probability); route lower bound L_Q = Ω(N|Q|) per run",
+     "shared_dependencies": "Reading y (Θ(N)) appears on both sides and is charged once per side; the phase-angle computation is charged to construction, and gate application to primitive"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "QVA beats classical Viterbi in end-to-end logical work",
+     "comparator": "Classical Viterbi algorithm",
+     "L_C": "Ω(N) (input reading/output writing; own derivation, common-witness sensitivity not formally verified)",
+     "U_C": "O(N|Q|F) word operations [S4,S5; own derivation]",
+     "L_Q": "Ω(N|Q|) per run for the evaluated route (≥ one G_φ with N·|Q| controlled operations, Eq. 6) [S1; own derivation]; route-specific only",
+     "U_Q": "Not established (no success-probability proof); conditional O(F^{N/2}·N|Q|F(log F)^2)",
+     "inequality_for_S": "S_E2E ≤ U_C/L_Q = O(F)",
+     "propositions_used": [
+      "Evidence-to-claim matrix: U_C with route L_Q gives a route-specific ceiling",
+      "Proposition 4 (component diagnosis)"
+     ],
+     "scope": "Evaluated QVA route; fixed F; worst case",
+     "assumptions": "Each controlled operation costs at least one logical gate; the controller issues every operation",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(F) = O(1) for fixed fanout; → 0 if Θ(F^{N/2}) iterations are needed",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Each QVA run applies G_φ at least once, and Eq. (6) builds it from N blocks of |Q| controlled operations, so the route costs Ω(N|Q|) per run, while the Viterbi algorithm solves the task exactly in O(N|Q|F). The ratio is therefore O(F), bounded for the source's fixed fanout, so no growing speedup is possible for this route. The amplification count ~F^{N/2} drives the ratio to zero. End-to-end status: no favourable comparison; the quantum upper bound remains uncertified."
+    },
+    {
+     "claim": "QVA beats classical Viterbi in parallel time (source's O(√(F^N)·N·log F) with |Q|-fold parallelism)",
+     "comparator": "Classical Viterbi with |Q| parallel ACS units (depth O(N log F), own derivation)",
+     "L_C": null,
+     "U_C": "Depth O(N log F) with |Q| processors (own derivation)",
+     "L_Q": null,
+     "U_Q": "O(√(F^N)·N·log F) parallel time [S1 Sec. 3.1], conditional on success",
+     "inequality_for_S": "Under matched parallelism, depth ratio ≤ O(N log F)/Ω(N log F) → no advantage; not convertible to physical time",
+     "propositions_used": [
+      "Step 0: no conversion of gates into physical time without durations and parallelism assumptions"
+     ],
+     "scope": "Parallel-time model, not a resource of the reference machine",
+     "assumptions": "Operation durations, communication and scheduling unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Physical time needs operation durations and a parallelism model that are not supplied. Even so, under matched parallelism the classical depth is smaller by a factor of about √(F^N), so the source's time claim depends on comparing against a serial classical decoder."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "construction (phase angles, instruction list)",
+      "cost": "Ω(N|Q|)",
+      "S_j": "O(F)"
+     },
+     {
+      "name": "loading/preparation H_φ",
+      "cost": "O(N|Q|F(log F)^2) per iteration",
+      "S_j": "Ω(1/(log F)^2) per iteration"
+     },
+     {
+      "name": "quantum processing (r × G_φ, G_{F^N})",
+      "cost": "r·Θ̃(N|Q|F) with r ~ F^{N/2}",
+      "S_j": "O(F^{-N/2}) → 0"
+     },
+     {
+      "name": "extraction",
+      "cost": "O(N log|Q|)",
+      "S_j": "Ω(|Q|F/log|Q|)"
+     },
+     {
+      "name": "classical postprocessing",
+      "cost": "O(N)",
+      "S_j": "Ω(|Q|F)"
+     }
+    ],
+    "dominant_component": "Quantum processing: r ≈ F^{N/2} amplification rounds, each re-evaluating phases over the full trellis (Ω(N|Q|)), compared with the classical cost O(N|Q|F)",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Quantum overhead (success amplification over F^N paths; full-trellis coherent phase evaluation per round)",
+     "Classical competition (the Viterbi dynamic program avoids path enumeration)",
+     "Contract or model mismatch in the nominal claim (parallel time vs serial classical)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "J. R. Grice, D. A. Meyer, 'A quantum algorithm for Viterbi decoding of classical convolutional codes', Quantum Inf. Process. 14(7):2307–2321 (2015)",
+     "identifier": "arXiv:1405.7479 (v2); DOI 10.1007/s11128-015-1003-3 (from an aggregator listing, not verified on Springer)",
+     "locator": "Abstract; Sec. 1 (gate complexity O(N|Q|F(log F)^2), (π/4)√L steps, 'may outperform'); Sec. 2.2–2.3, Eq. (6)–(7); Sec. 3.1 (Table N=3..10, time O(√(F^N)·N·log F)); Sec. 4 Discussion",
+     "supports": "Quantum route costs, regime, nominal claim",
+     "status": "Provided and consulted (ar5iv HTML; arXiv PDF not text-extractable)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Barg, S. Zhou, 'A quantum decoding algorithm of the simplex code', Proc. 36th Allerton Conf. (1998)",
+     "identifier": "https://terpconnect.umd.edu/~abarg/reprints/rm1dq.pdf",
+     "locator": null,
+     "supports": "Second Zoo algorithm (not the headline record); trades time for circuit complexity, according to the search snippet",
+     "status": "Provided; PDF located but text not extractable; seen only through a search snippet"
+    },
+    {
+     "id": "S3",
+     "reference": "Quantum Algorithm Zoo, entry 'Decoding'",
+     "identifier": "https://quantumalgorithmzoo.org",
+     "locator": "Entry 'Decoding', refs [238], [239]",
+     "supports": "Nominal claim 'Varies'",
+     "status": "Provided in the input; not fetched"
+    },
+    {
+     "id": "S4",
+     "reference": "G. D. Forney Jr., 'The Viterbi algorithm', Proc. IEEE 61(3):268–278 (1973)",
+     "identifier": "DOI 10.1109/PROC.1973.9030",
+     "locator": "State count q^ν (search excerpt)",
+     "supports": "Classical comparator structure; state count exponential in memory",
+     "status": "Cited by S1; bibliographic data and an excerpt seen through search; full text not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "A. J. Viterbi, 'Error bounds for convolutional codes and an asymptotically optimum decoding algorithm', IEEE Trans. Inf. Theory 13(2):260–269 (1967)",
+     "identifier": "DOI 10.1109/TIT.1967.1054010 (not verified in this run)",
+     "locator": null,
+     "supports": "Classical Viterbi algorithm",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "J. Feldman, I. Abou-Faycal, M. Frigo, 'A fast maximum-likelihood decoder for convolutional codes' (2002)",
+     "identifier": "https://escholarship.org/content/qt3vn8k987/qt3vn8k987.pdf",
+     "locator": "Complexity table (search snippet): Viterbi Θ(2^k) per step; lazy decoder worst case no worse than Viterbi",
+     "supports": "Alternative exact ML comparator with the same worst case",
+     "status": "Seen through a search snippet; full text not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "'Quantum Viterbi Algorithm' (HQMM decoding), arXiv:2605.18912",
+     "identifier": "arXiv:2605.18912",
+     "locator": "Sec. 1, 1.2",
+     "supports": "Describes [61] (QVA for convolutional codes) as giving speedups only 'under suitable structural assumptions'; classical VA O(d^2 n)",
+     "status": "Consulted (HTML)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Quantum U_Q / reliability",
+     "reason": "No proof of the per-run success probability or the iteration count r(N) for general N and for received words with errors; only numerics for N ≤ 10 with no errors",
+     "evidence_needed": "Analytic bound on the mode probability after r rounds as a function of N, F, the channel and ω"
+    },
+    {
+     "field": "Preparation and inversion gate cost",
+     "reason": "The H_φ and G_{F^N} implementations are costed only through the per-iteration O(·) figure",
+     "evidence_needed": "Explicit gate counts for H_φ, H_φ^† and the reflection"
+    },
+    {
+     "field": "Phase precision",
+     "reason": "Required precision of the f(p) phases and the rotation-synthesis overhead are unspecified",
+     "evidence_needed": "Error analysis linking phase precision to success probability"
+    },
+    {
+     "field": "Universal quantum lower bound",
+     "reason": "Only Ω(N) input/output floors are available; no bound covers every quantum procedure, so only tier (i) can be stated",
+     "evidence_needed": "Lower bound for quantum ML trellis decoding with explicit input"
+    },
+    {
+     "field": "Physical-time comparison",
+     "reason": "Operation durations, communication and parallelism assumptions are not supplied",
+     "evidence_needed": "Hardware model with matched parallel resources on both sides"
+    },
+    {
+     "field": "Barg–Zhou [239] text",
+     "reason": "PDF not text-extractable in this run",
+     "evidence_needed": "Readable copy of the Allerton 1998 paper"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z16-1",
+   "field": "Route",
+   "change": "Replace the |Q|-wide G_φ with coherent computation of path metrics from the code generators (poly(N, k, m) gates per path evaluation) combined with Dürr–Høyer quantum minimum finding over F^N paths",
+   "expected_effect": "Per-iteration cost loses its |Q| dependence; quantum cost Õ(F^{N/2}·poly(N,m)) against the classical reachable-state Viterbi O(F^{N+1}) when F^N ≤ |Q|: at most a quadratic (g ≤ 1/2) improvement in the short-frame regime, with no advantage when F^N ≫ |Q|"
+  },
+  {
+   "based_on": "Z16-1",
+   "field": "Comparator",
+   "change": "Reachable-state Viterbi with known start state (O(F·Σ_i min(F^i,|Q|))) or lazy Viterbi (Feldman et al. 2002) under expected-cost statistics",
+   "expected_effect": "Lowers the classical cost in the source's favoured regime (short N, large |Q|), further reducing any QVA ratio"
+  },
+  {
+   "based_on": "Z16-1",
+   "field": "Route",
+   "change": "The source's proposed improvement (Sec. 4): preload amplitudes with a modified H_φ and iterate G_φ·G_{F^N}",
+   "expected_effect": "Could reduce the amplification count r; the per-run Ω(N|Q|) cost keeps the route ceiling at O(F)"
+  },
+  {
+   "based_on": "Z16-1",
+   "field": "Resource",
+   "change": "Parallel time / depth with matched parallel resources (|Q| classical ACS units vs |Q| quantum systems)",
+   "expected_effect": "Classical depth O(N log F) vs quantum O(√(F^N)·N·log F): no advantage, pending a physical-time model"
+  },
+  {
+   "based_on": "Z16-1",
+   "field": "Instances",
+   "change": "Fanout F growing with N (high-rate codes, k increasing)",
+   "expected_effect": "The route ceiling O(F) is no longer constant, but the amplification count ≥ ~F^{N/2} still drives the ratio down for N ≥ 2"
+  },
+  {
+   "based_on": "Z16-1",
+   "field": "Accuracy",
+   "change": "Approximate decoding (bounded bit-error rate instead of exact ML), admitting sequential (Fano/stack) decoders as classical comparators",
+   "expected_effect": "Classical cost per bit can become nearly independent of constraint length below the cutoff rate, strengthening the classical side"
+  }
+ ]
+}

@@ -1,0 +1,345 @@
+{
+ "written_assessment": "Z21-1 — Ettinger–Høyer–Knill polynomial-query algorithm for the hidden subgroup problem over arbitrary finite groups (Inf. Process. Lett. 91(1):43–48, 2004, arXiv:quant-ph/0401083). LLM assessment pending human review.\n\nVerdict: Established advantage, superpolynomial in the oracle-query model only. The task is the source's: identify a hidden subgroup H of a finite group G, meaning output a generating set for H. The input is a description of G and a black-box function f on G. f is promised to be strictly H-periodic: it is constant on the left cosets of H and takes distinct values on distinct cosets. The comparison is against every bounded-error randomized classical algorithm making classical queries to f, and the cost is the worst-case number of oracle calls, with N = |G|. On the quantum side, Theorem 1 of the 2004 paper [S2] gives O(log^4 N) oracle calls. It returns a generating set with failure probability exponentially small in log N, and the algorithm can be made exact (Section 2.2). The authors' earlier preprint [S3, Theorem 1] uses 4 log N + 2 calls with success probability at least 1 − 1/N. On the classical side, the admissible family includes the groups G = Z_2^k, where the problem is Simon's problem. There, any bounded-error randomized algorithm needs Ω(2^{k/2}) = Ω(√N) queries (Simon 1997 [S4]). This bound was verified through the statement and citation in Nayak's introduction [S5], not from Simon's text: the PDF could not be read. Querying all N group elements gives a trivial classical upper bound of N queries ([S7], Section 3.1). Nayak [S5] reports randomized and deterministic collision-finding algorithms that use about √N queries up to small factors. The classical query cost therefore lies between Ω(√N) and O(N), so log C_C = Θ(log N). The quantum count is polylogarithmic in N, so S_query ≥ Ω(√N / log^4 N) and C_Q = C_C^{o(1)}. This gives g = 1: a superpolynomial query-model speedup. The bound holds for every classical procedure, because it is a lower bound for the whole randomized query class on a subfamily of the admissible instances. The Zoo's two-sided phrasing \"O(log|G|) queries\" matches the 4 log N + 2 bounded-error preprint and the one-sided-error decision bound Q_1(HSP) = O(log N) in [S2, Section 3], rather than the main theorem of the cited 2004 paper.\n\nThe access and output conditions matter in the following ways. The contract is defined by a coherent quantum oracle and a classical black box for the same f. The oracle model is part of the task, so neither the classical-access transfer of Proposition 3 nor the explicit-data floor of Proposition 2 applies. If f were supplied as an explicit table of N values, both sides would have to read Θ(N) entries for common-witness-sensitive instances, and the speedup would collapse to a bounded ceiling (listed as a candidate variant). The output is a classical generating set of O(log N) elements of G, so the output-writing cost is polylogarithmic and does not limit the comparison. Reliability is compatible: the quantum route meets any constant success target, and Simon's lower bound covers bounded-error classical algorithms.\n\nThe end-to-end comparison is not determined. The sources do not specify how the oracle or the group operations are implemented. The authors also state that their \"quantum algorithm requires exponential time, as in the classical case\", and that \"the preprocessing algorithms and the quantum networks they compute are inefficient\" [S2, S3]. No gate count or time bound is given. The EHK construction works over the lattice of subgroups of G, and the number of subgroups can be superpolynomial in N (for example, for Z_2^k). The quantum route's end-to-end cost could therefore even exceed a classical poly(N)-time collision-and-closure procedure. This is a caution, not a sourced bound. In the end-to-end account, the controlling cost is the route-specific quantum construction and processing (circuit generation and measurement synthesis), a quantum overhead that is specific to the quantum route. The query separation itself has no limiting mechanism.\n\nThe nominal claim's \"Superpolynomial\" survives only as a query-model type. It has three concrete discrepancies with the sources:\n- The Zoo's classical bound Ω(|G|) is not supported. The documented randomized lower bound is Ω(√|G|) and is essentially matched by birthday-paradox algorithms [S4, S5]. This is a classical-baseline discrepancy that does not change the type.\n- The Zoo's \"finitely generated group\" with finite-index H goes beyond the EHK task, which is restricted to finite G.\n- The Zoo's mention of efficient algorithms for specific non-Abelian groups, and of Kuperberg's 2^{O(√log N)} dihedral algorithm, concerns different routes and instance families (candidate variants).\n\nThree items would sharpen the end-to-end account: a gate and time analysis of the EHK networks for a stated group-description model, an implementation cost for f, and a non-Abelian-specific classical lower bound. Kuperberg's \"at least 2N^{1/2} queries on average\" for D_N is stated without proof [S6].",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z21-1",
+    "Algorithm": "Ettinger–Høyer–Knill polynomial-query quantum algorithm for the hidden subgroup problem over arbitrary finite groups (Ettinger, Høyer, Knill, Inf. Process. Lett. 91(1):43–48, 2004, arXiv:quant-ph/0401083; bounded-error precursor arXiv:quant-ph/9901034)",
+    "Family": "Non-Abelian Hidden Subgroup (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given a description of a finite group G and an oracle for a function f on G promised to be strictly H-periodic (constant on left cosets of H, distinct on distinct cosets), output a generating set for H.",
+    "Input access": "Quantum: coherent oracle U_f|g>|y> = |g>|y⊕f(g)> to f; classical: black-box classical queries g -> f(g). Description of G supplied (its encoding is not specified). N = |G|.",
+    "Output and accuracy": "Classical generating set for H (O(log N) group elements); exact identification. Quantum: EHK 2004 Theorem 1 fails with probability exponentially small in log N and can be made exact; the classical comparator is bounded-error (success ≥ 2/3).",
+    "Quantum primitive / cost": "EHK 2004 Theorem 1: O(log^4 N) oracle calls (exact variant via amplitude amplification); EHK 1999 Theorem 1: 4 log N + 2 calls, success ≥ 1 − 1/N. Gate and time cost not given; the authors state exponential time and inefficient preprocessing and quantum networks.",
+    "Classical comparator / cost": "All bounded-error randomized classical query algorithms: worst-case Ω(√N) queries on G = Z_2^k (Simon 1997, as cited in Nayak 2022 Section 1); upper bounds of N queries (exhaustive, Lomont Section 3.1) and about √N up to small factors (birthday/collision algorithms, Nayak 2022).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle (query) model; task-wide against every bounded-error randomized classical query algorithm; worst case over finite groups of order N (the separation is witnessed on the subfamily G = Z_2^k); quantum route = EHK algorithm. End-to-end comparison not determined.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The superpolynomial label survives as a query-model type only. (1) The Zoo's classical Ω(|G|) is not supported: the documented randomized lower bound is Ω(√|G|) and is essentially matched (classical baseline). (2) The Zoo's O(log|G|) corresponds to the 1999 bounded-error preprint (4 log|G| + 2) and to the one-sided decision bound in EHK 2004 Section 3; the 2004 main theorem states O(log^4|G|). (3) The Zoo's finitely generated G is broader than the EHK finite-group task. (4) The Zoo itself notes that no efficient end-to-end algorithm is implied.",
+    "Scientific cautions": "The classical lower bound is witnessed on abelian instances (Z_2^k), which are included in the EHK task. A non-abelian-only family needs its own bound: Kuperberg's 2N^{1/2} statement for D_N is unproven in the source. A simple embedding of Simon's problem into G = Z_2^k × S_3 is an own derivation not used for the verdict. EHK's processing enumerates or searches over subgroups, and the number of subgroups can be N^{Θ(log N)}; the end-to-end quantum time may exceed classical poly(N) collision-based procedures (unquantified). Simon's paper was not readable; its bound was verified through Nayak's statement and citation. Oracle and group-operation implementation costs are unspecified, so no gate-level or time conclusion follows.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "No sourced ceiling in the query model beyond the trivial S_query ≤ N (classical upper bound N queries, quantum ≥ 1 query). End-to-end: none established.",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Worst-case oracle-query complexity: bounded-error randomized classical queries to f versus quantum queries to U_f, N = |G|.",
+    "Type evidence": "L_C = Ω(√N) (Simon 1997 via Nayak 2022 Section 1, on Z_2^k); U_C ≤ N (exhaustive), so log C_C = Θ(log N). U_Q = O(log^4 N) (EHK 2004 Theorem 1), or 4 log N + 2 (EHK 1999 Theorem 1). Then S_query ≥ Ω(√N / log^4 N) and C_Q = polylog(C_C) = C_C^{o(1)}, so g = 1 (superpolynomial, no finite degree k).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Algebraic / hidden-structure problems",
+    "subfamily": "Hidden subgroup problem over general finite groups (identification, query complexity)"
+   },
+   "nominal_claim": {
+    "statement": "Find H (a set of generators) by querying f; solvable on a quantum computer using O(log|G|) queries, whereas classically Ω(|G|) are required; not an efficient quantum algorithm in general because processing the quantum states may take exponential time.",
+    "source": "Quantum Algorithm Zoo, entry 'Non-Abelian Hidden Subgroup', citing [37] Ettinger–Høyer–Knill 2004 and [51] Hallgren–Russell–Ta-Shma 2003",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Oracle queries"
+   },
+   "contract": {
+    "task": "Hidden subgroup identification over a finite group G: output generators of H given a strictly H-periodic f.",
+    "claim_under_test": "Quantum query complexity polynomial in log|G| versus a classical query requirement that grows polynomially in |G| (superpolynomial query separation).",
+    "input": {
+     "classical": "Description of G (encoding not specified) plus classical oracle access g -> f(g), arbitrary range.",
+     "quantum": "The same description of G plus a coherent oracle U_f; no implementation of f specified (pure query model)."
+    },
+    "output": "Classical generating set for H.",
+    "accuracy": "Exact identification of H.",
+    "reliability": "Success probability ≥ 2/3 (bounded error); the EHK route achieves 1 − exp(−Ω(log N)), or certainty in the exact variant.",
+    "instances": {
+     "N": "N = |G| (input length n = log N)",
+     "family": "All finite groups G with strictly H-periodic f for some subgroup H (includes abelian and non-abelian groups; the classical lower bound is witnessed on G = Z_2^k).",
+     "parameters_and_scaling": "Accuracy is exact and the failure probability is a fixed constant. The hidden-subgroup order m varies independently (1 ≤ m ≤ N). The number of subgroups r ≤ N^{log N} enters the EHK analysis (Theorem 2: success ≥ 1 − 4r/2^{s/2}). Output length is O(log N) group elements."
+    },
+    "workload": "M = 1: one instance (G, f).",
+    "resource": {
+     "measure": "Oracle queries (primary); end-to-end logical work recorded as not determined",
+     "statistic": "Worst case over admissible instances; for classical randomized algorithms, worst-case queries at bounded error"
+    },
+    "comparator": "Every bounded-error randomized classical query algorithm (lower bound Ω(√N), Simon 1997); best documented classical algorithms are birthday/collision-based with about √N queries up to small factors (Nayak 2022).",
+    "route": "EHK algorithm: O(log^4 N) queries (exact-capable), or 4 log N + 2 queries at bounded error (1999 preprint)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 queries; reading the description of G is not specified",
+      "case": "(i) none charged in the query model",
+      "evidence": "S2 problem statement"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 randomized procedure at bounded error (constant repetitions absorbed)",
+      "evidence": "standard"
+     },
+     "cost_per_run": {
+      "expression": "Ω(√N) queries in the worst case (on Z_2^k); O(N) queries by exhaustive evaluation; about √N up to small factors for collision-based algorithms",
+      "unit": "oracle queries",
+      "conditions": "bounded error, worst case",
+      "evidence": "S4 via S5 Section 1 (lower bound); S7 Section 3.1 (exhaustive upper bound); S5 abstract (collision-based upper bounds)"
+     },
+     "postprocessing": {
+      "expression": "0 queries; classical time to form generators from collisions poly(N) assuming poly(log N)-cost group operations (own derivation, not sourced)",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "C_C^query ∈ [Ω(√N), O(N)]; end-to-end time not specified by the sources",
+      "unit": "queries"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "EHK preprocessing and synthesis of the quantum networks for the given G: unquantified, stated to be inefficient (exponential time)",
+      "case": "Depends on G only, not on f: (i) if G is fixed per size; otherwise a per-instance construction that falls under the declared exceptions of (ii) (exponential synthesis)",
+      "evidence": "S2 Section 1; S3 Section 1"
+     },
+     "number_of_runs": {
+      "expression": "One coherent run including amplitude amplification (exact variant) or a bounded-error run; no extra repetitions needed for constant success",
+      "evidence": "S2 Theorem 1, Section 2.2"
+     },
+     "cost_per_run": {
+      "preparation": "Uniform superpositions over G for each query register: gate cost depends on the description of G (not specified)",
+      "primitive": "O(log^4 N) oracle calls, charged as queries (implementation of f unspecified), plus inefficient test/measurement networks (unquantified)",
+      "measurement": "Measurements yielding the subgroup identity; implementation stated inefficient; unquantified",
+      "oracle_charging": "Queries only (oracle implementation unspecified)"
+     },
+     "postprocessing": {
+      "expression": "Output of a generating set: O(log N) group elements; classical control unquantified",
+      "evidence": "S2"
+     },
+     "total": {
+      "expression": "C_Q^query = O(log^4 N) (or 4 log N + 2 at bounded error); end-to-end exponential in log N per the authors, unquantified",
+      "unit": "queries"
+     },
+     "shared_dependencies": "The group-description model and the cost of f are common to both sides and are uncharged in the query model; each oracle call is counted once on each side."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial quantum query advantage for finite-group HSP identification",
+     "comparator": "All bounded-error randomized classical query algorithms",
+     "L_C": "Ω(√N) queries (worst case, witnessed on G = Z_2^k; Simon 1997 [S4] via [S5])",
+     "U_C": "N queries (exhaustive [S7]); about √N up to small factors (collision algorithms [S5])",
+     "L_Q": null,
+     "U_Q": "O(log^4 N) queries (EHK 2004 Theorem 1 [S2]); 4 log N + 2 at bounded error ([S3] Theorem 1)",
+     "inequality_for_S": "S_query ≥ L_C/U_Q = Ω(√N / log^4 N)",
+     "propositions_used": "Evidence-to-claim matrix (L_C with U_Q); Propositions 2–3 not applicable (coherent-oracle contract)",
+     "scope": "Task-wide in the query model: the lower bound applies to every randomized classical query procedure on an admissible subfamily, under worst-case statistics",
+     "assumptions": "Oracle model as task definition; bounded error; worst case over finite groups",
+     "verdict": "Established advantage",
+     "ceiling": "Trivial S ≤ N",
+     "type": "Superpolynomial",
+     "g": 1,
+     "k": null,
+     "justification": "Since √N ≤ C_C ≤ N, log C_C = Θ(log N). The quantum cost is O(log^4 N) = polylog(C_C), so C_Q = C_C^{o(1)} and g = 1. The lower bound covers all randomized classical algorithms on the subfamily Z_2^k, which is admissible, so the worst-case separation holds task-wide in queries."
+    },
+    {
+     "claim": "End-to-end logical-work advantage",
+     "comparator": "Classical collision-based algorithm with group-closure postprocessing",
+     "L_C": null,
+     "U_C": "poly(N) time plausible under poly(log N) group operations (own derivation, not sourced)",
+     "L_Q": null,
+     "U_Q": "Not given; the authors state exponential time",
+     "inequality_for_S": "None available",
+     "propositions_used": "None",
+     "scope": "EHK route",
+     "assumptions": "Oracle and group-operation implementations unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Neither side has a quantified end-to-end cost in the sources. The quantum preprocessing and networks are stated to be inefficient, and the oracle has no implementation. No end-to-end type can be assigned."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (quantum processing, query model)",
+      "cost": "O(log^4 N) queries",
+      "S_j": "Ω(√N / log^4 N) relative to the classical query cost"
+     },
+     {
+      "name": "Construction of EHK networks and measurements (end-to-end)",
+      "cost": "Unquantified; stated exponential in log N",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "State preparation over G and oracle implementation (end-to-end)",
+      "cost": "Unspecified",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "In the query model: oracle queries, O(log^4 N) against a classical Ω(√N). End to end: the inefficient EHK construction and measurement networks dominate (unquantified), which blocks any end-to-end type.",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "No limiting mechanism for the query-model separation",
+     "Quantum overhead (circuit generation and measurement synthesis) restricts the end-to-end extension and is specific to the EHK route",
+     "Interface (oracle implementation) unspecified"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Non-Abelian Hidden Subgroup'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Non-Abelian Hidden Subgroup'",
+     "supports": "Nominal claim (Superpolynomial; O(log|G|) vs Ω(|G|) queries)",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "M. Ettinger, P. Høyer, E. Knill, The quantum query complexity of the hidden subgroup problem is polynomial, Inf. Process. Lett. 91(1):43–48, 2004",
+     "identifier": "arXiv:quant-ph/0401083; doi:10.1016/j.ipl.2004.01.024",
+     "locator": "Section 1 (problem definition, exponential-time remark); Theorem 1 (O(log^4|G|) queries); Theorem 2; Section 2.2 (exact algorithm); Section 3 (Q_E(HSP) = O(log^2|G|), Q_1(HSP) = O(log|G|))",
+     "supports": "Quantum query upper bound, task definition, inefficiency of the processing",
+     "status": "Provided ([37]) and consulted (arXiv abstract and ar5iv HTML)"
+    },
+    {
+     "id": "S3",
+     "reference": "M. Ettinger, P. Høyer, E. Knill, Hidden subgroup states are almost orthogonal, 1999",
+     "identifier": "arXiv:quant-ph/9901034",
+     "locator": "Theorem 1 (4 log|G| + 2 calls, success ≥ 1 − 1/|G|); Section 1 (exponential time)",
+     "supports": "Bounded-error O(log|G|) query count behind the Zoo's figure",
+     "status": "Not in the Zoo list; consulted (ar5iv)"
+    },
+    {
+     "id": "S4",
+     "reference": "D. R. Simon, On the power of quantum computation, SIAM J. Comput. 26(5):1474–1483, 1997",
+     "identifier": "doi:10.1137/S0097539796298637",
+     "locator": "Classical lower bound for Simon's problem (theorem not verified directly; PDF text unreadable)",
+     "supports": "Randomized classical Ω(2^{k/2}) query lower bound on Z_2^k",
+     "status": "Cited in S5; retrieval attempted but text not readable; verified secondhand"
+    },
+    {
+     "id": "S5",
+     "reference": "A. Nayak, Deterministic algorithms for the hidden subgroup problem, Quantum Inf. Comput. 22(9&10):755–769, 2022",
+     "identifier": "arXiv:2104.14436",
+     "locator": "Abstract; Section 1 (Simon lower bound Ω(2^{k/2}) for bounded-error randomized algorithms, tight by the birthday paradox; randomized O(√(n/m)) expected algorithm)",
+     "supports": "Classical lower bound (as cited) and near-matching classical upper bounds",
+     "status": "Consulted (arXiv abstract and ar5iv HTML)"
+    },
+    {
+     "id": "S6",
+     "reference": "G. Kuperberg, A subexponential-time quantum algorithm for the dihedral hidden subgroup problem, SIAM J. Comput. 35(1):170–188, 2005",
+     "identifier": "arXiv:quant-ph/0302112",
+     "locator": "Section 1 (Theorem 1.1: 2^{O(√log N)} time and queries; remark 'any classical algorithm requires at least 2N^{1/2} queries on average', without proof)",
+     "supports": "Dihedral candidate variant; non-abelian classical query statement",
+     "status": "Provided ([66]) and consulted (ar5iv)"
+    },
+    {
+     "id": "S7",
+     "reference": "C. Lomont, The hidden subgroup problem — review and open problems, 2004",
+     "identifier": "arXiv:quant-ph/0411037",
+     "locator": "Section 3.1 (naive classical determination of H with |G| function calls)",
+     "supports": "Trivial classical upper bound of N queries",
+     "status": "Provided ([69]); partially consulted (first part of ar5iv HTML)"
+    },
+    {
+     "id": "S8",
+     "reference": "S. Hallgren, A. Russell, A. Ta-Shma, Normal subgroup reconstruction and quantum computation using group representations, SIAM J. Comput. 32(4):916–934, 2003",
+     "identifier": "doi:10.1145/335305.335392 (as given)",
+     "locator": null,
+     "supports": "Cited by the Zoo for the query statement",
+     "status": "Provided ([51]); not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "O. Regev 2004 (arXiv:quant-ph/0406151); G. Kuperberg 2013 (arXiv:1112.3333); O. Regev 2002 (arXiv:cs/0304005); other Zoo references [81,55,72,53,9,22,56,71,57,43,44,28,126,207,273,312,311]",
+     "identifier": "as listed in the input",
+     "locator": null,
+     "supports": "Context for the candidate variants only",
+     "status": "Provided; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end quantum cost",
+     "reason": "EHK give no gate or time bound; they state exponential time and inefficient preprocessing and networks",
+     "evidence_needed": "Gate-level analysis of the EHK networks and measurements for a declared group-description model"
+    },
+    {
+     "field": "Oracle implementation",
+     "reason": "f is a black box; no circuit cost is given",
+     "evidence_needed": "A declared implementation of f (e.g., a poly(log N) circuit) with its cost on both sides"
+    },
+    {
+     "field": "Group description model",
+     "reason": "'A description of G' is not specified",
+     "evidence_needed": "Encoding of G and the cost of group operations and uniform superpositions"
+    },
+    {
+     "field": "Classical end-to-end cost",
+     "reason": "No sourced time bound for classical identification including the closure of generators",
+     "evidence_needed": "Published classical time analysis for HSP identification under the same group model"
+    },
+    {
+     "field": "Direct verification of Simon's lower bound",
+     "reason": "Primary PDF text unreadable; bound verified via Nayak's citation",
+     "evidence_needed": "Theorem locator in Simon 1997"
+    },
+    {
+     "field": "Quantum query lower bound",
+     "reason": "Needed only for a nontrivial ceiling",
+     "evidence_needed": "Ω(log N)-type quantum query lower bound for HSP identification"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z21-1",
+   "field": "Instances",
+   "change": "Restrict to non-abelian groups only (e.g., dihedral D_N or symmetric S_n), matching the Zoo entry's title",
+   "expected_effect": "The quantum query count stays O(log^4 N). The classical Ω(√N) bound must then come from a non-abelian family: Kuperberg's 2N^{1/2} statement for D_N is unproven in the source, and an embedding of Simon's problem into Z_2^k × S_3 would be an own derivation. The query separation is likely unchanged, pending such a bound."
+  },
+  {
+   "based_on": "Z21-1",
+   "field": "Instances, Route",
+   "change": "Dihedral HSP D_N with Kuperberg's 2^{O(√log N)} algorithm (or Regev's polynomial-space or Kuperberg's 2011 variant) as the route, oracle given by an efficient circuit",
+   "expected_effect": "Quantum time and queries of 2^{O(√log N)} against classical queries of about √N would make the speedup superpolynomial in queries, with possibly an end-to-end extension when the oracle costs polylog(N)."
+  },
+  {
+   "based_on": "Z21-1",
+   "field": "Resource",
+   "change": "End-to-end logical work with f given by a poly(log N)-size classical circuit and efficient group operations",
+   "expected_effect": "Classical cost of about √N·poly(log N); the EHK route is exponential and possibly N^{Θ(log N)} through subgroup enumeration, so the end-to-end comparison may be unfavorable or indeterminate for this route."
+  },
+  {
+   "based_on": "Z21-1",
+   "field": "Input",
+   "change": "f supplied as an explicit table of N values in classical memory",
+   "expected_effect": "Common-witness sensitivity (Proposition 2) or classical-access transfer (Proposition 3) forces Ω(N) or Ω(√N)-type reads for every procedure. Loading becomes a shared bottleneck, leading to a bounded or polylogarithmic ceiling."
+  },
+  {
+   "based_on": "Z21-1",
+   "field": "Output, Reliability",
+   "change": "Decision version (trivial vs nontrivial H) with exact or one-sided error",
+   "expected_effect": "Quantum queries Q_E = O(log^2 N) and Q_1 = O(log N) (EHK 2004 Section 3) against classical Θ(√N) (Simon/Nayak): the superpolynomial query separation is likely preserved."
+  },
+  {
+   "based_on": "Z21-1",
+   "field": "Instances",
+   "change": "Finitely generated (possibly infinite) G with finite-index H, as worded in the Zoo",
+   "expected_effect": "|G| is undefined; the size parameter and both bounds must be redefined (e.g., in terms of the index or encoding length). The EHK bounds do not apply directly."
+  },
+  {
+   "based_on": "Z21-1",
+   "field": "Route",
+   "change": "Efficient polynomial-time quantum algorithms for specific non-abelian families (semidirect products, nil-2, extraspecial, etc., Zoo refs [81,55,72,53,9,...])",
+   "expected_effect": "May give end-to-end polynomial quantum time against classical queries polynomial in N, i.e., a superpolynomial end-to-end speedup under efficient oracle and group implementations; each needs its own family-specific classical lower bound."
+  }
+ ]
+}

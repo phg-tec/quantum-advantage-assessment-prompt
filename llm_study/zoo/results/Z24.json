@@ -1,0 +1,280 @@
+{
+ "written_assessment": "Z24-1 — Deutsch–Jozsa algorithm (Deutsch and Jozsa 1992, Proc. R. Soc. Lond. A 439:553–558, doi:10.1098/rspa.1992.0167; one-query refinement by Cleve, Ekert, Macchiavello and Mosca 1998). LLM assessment pending human review.\n\nVerdict: Established advantage in the oracle query model. The task is exact (zero-error) discrimination between constant and balanced Boolean functions f: {0,1}^n → {0,1}, given as a black box, with N = 2^n points in the domain. The quantum algorithm gets a coherent oracle U_f|x⟩|y⟩ = |x⟩|y ⊕ f(x)⟩. The classical comparator gets classical evaluations of f. Every classical procedure that answers with certainty must make at least 2^(n−1)+1 = N/2+1 queries in the worst case, whether it is deterministic or a zero-error (Las Vegas) randomized algorithm. The reason is a certificate argument. On a constant input, if the procedure stops after seeing at most N/2 agreeing values, some balanced function agrees with everything it has seen. So it cannot be certain, and every run on that input must query N/2+1 distinct points. The deterministic algorithm that queries N/2+1 points meets this bound exactly. The bound is therefore tight, and it holds for every admissible classical procedure under this contract. The quantum route answers with certainty using a constant number of oracle calls: two in the 1992 formulation, as secondary sources report (Wikipedia; de Wolf's lecture notes), and one in the Cleve et al. refinement. No procedure can answer without at least one query. The query ratio is therefore exactly S = (N/2+1)/1 for the one-query route, which is Θ(2^n). The classical cost is Θ(N) and the quantum cost is Θ(1), so g = 1 and the query-model type is Superpolynomial: exponential in n, linear in N. This matches the Zoo's \"Exponential over P\" when that phrase is read as a statement about exact or deterministic query complexity.\n\nThe accuracy and reliability conditions decide the result. The separation exists only because the contract demands certainty. If a bounded error δ is allowed, k random classical queries fail with probability at most 2^(−k) (Wikipedia, citing the standard analysis), so O(log 1/δ) queries suffice. Against any quantum procedure, which needs at least one query, that gives a bounded ceiling. This is the Zoo's \"none over BPP\". It is listed as a candidate variant and not assessed here. Input access is a black box on both sides. The output is one classical bit, so readout costs n single-qubit measurements and an O(n) classical OR, with no repetitions. The preparation and the non-oracle part of the circuit add O(n) = O(log N) Hadamard gates. Any declared gate set that contains H does this exactly, so the exact contract survives compilation to Clifford+T. The non-oracle work is O(log N) against the classical Θ(N) non-query work, so it does not change g in a mixed account that counts oracle calls as unit-cost. The end-to-end statement is still undecided. The sources do not specify how the oracle is implemented. If f is given as an explicit circuit, the classical comparator gets white-box access. The problem is then a promise problem in promise-BPP (by random sampling), and no unconditional lower bound on deterministic classical work is known; derandomization hypotheses would even predict a polynomial-time deterministic algorithm. If f is given as an explicit truth table of N bits in classical memory, Proposition 3 transfers the zero-error query lower bound N/2+1 to every hybrid procedure. That would make the input reading a shared bottleneck and give a bounded ceiling. The end-to-end type is therefore recorded as Not determined, and these access models are listed as candidate variants.\n\nThe controlling cost in the quantum query account is the single coherent oracle call. It is constant, so the limiting-mechanism label is None. Comparison with the nominal claim shows a few discrepancies, all at the level of contract and documentation. (a) The \"Exponential over P\" speedup survives as a certified query-model type (Superpolynomial, g = 1) against all zero-error classical query procedures. It is not a statement about unrelativized P, and no end-to-end type is established. (b) The Zoo says the single-query algorithm for arbitrary n came from [33]. Secondary sources say the 1992 version used two evaluations and that the one-query exact form is due to Cleve et al. (1998). This does not change the verdict, because 1 and 2 are both O(1). (c) The Zoo's bibliographic entry for [33] gives volume 493. The bibcode 1992RSPSA.439..553D gives volume 439. (d) Deutsch's n = 1 result (1 query against 2) and the single-qudit permutation-parity example of Gedik et al. are bounded, constant-factor separations. They do not carry the exponential label.\n\nVerification limits. The full text of the 1992 paper could not be retrieved: the publisher page and a PDF mirror both returned HTTP 403. Only its bibliographic record and the first sentence of its abstract, seen in a search result, were checked. The two-query versus one-query attribution therefore rests on secondary sources (Wikipedia, and a search-result excerpt of de Wolf's lecture notes). The Cleve et al. abstract page was consulted, but its PDF could not be decoded. Deutsch (1985) was not consulted.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z24-1",
+    "Algorithm": "Deutsch–Jozsa algorithm (Deutsch & Jozsa 1992, Proc. R. Soc. Lond. A 439:553–558, doi:10.1098/rspa.1992.0167); exact constant-vs-balanced discrimination with O(1) coherent oracle calls (2 calls in the 1992 version per secondary sources; 1 call in the Cleve–Ekert–Macchiavello–Mosca 1998 refinement)",
+    "Family": "Deutsch-Jozsa (Quantum Algorithm Zoo, Algebraic and Number Theoretic / oracular entries)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given black-box f:{0,1}^n→{0,1} promised to be constant or balanced, decide which, with certainty",
+    "Input access": "Quantum: coherent bit-flip oracle U_f|x>|y>=|x>|y⊕f(x)> (equivalently phase oracle with one ancilla); Classical: classical evaluation queries x→f(x). Oracle implementation unspecified; N=2^n domain points",
+    "Output and accuracy": "One classical bit (constant/balanced); exact (zero error), success probability 1",
+    "Quantum primitive / cost": "H^{⊗(n+1)} preparation, 1 query (CEMM 1998) or 2 queries (DJ 1992), H^{⊗n}, measure n qubits; U_Q=L_Q=Θ(1) queries; O(n)=O(log N) non-oracle gates and measurements; O(n) classical postprocessing",
+    "Classical comparator / cost": "Best documented exact method: deterministic query of N/2+1=2^{n-1}+1 points; tight lower bound N/2+1 for every deterministic or zero-error randomized classical query procedure (certificate argument on a constant input)",
+    "Verdict": "Established advantage",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle/query model; exact (zero-error) contract; comparator class = all deterministic and Las Vegas classical query algorithms; promise instances (constant or balanced), n→∞; worst-case statistic (worst-case expected for randomized). S_queries=(2^{n-1}+1)/1 for the one-query route, Θ(2^n)=Θ(N), g=1. Does not extend to bounded-error classical algorithms or to end-to-end work.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "'Exponential over P' survives as a certified query-model type (Superpolynomial, g=1; exponential in n, linear in N) against all zero-error classical query procedures, not as an unrelativized P-vs-quantum statement; end-to-end type not determined because the oracle implementation is unspecified. 'None over BPP' is consistent (bounded-error variant has bounded ceiling; not assessed). Zoo attributes the single-query algorithm to [33]; secondary sources state DJ 1992 used two evaluations and the one-query form is due to Cleve et al. 1998 (verdict unaffected). Zoo reference [33] lists volume 493; bibcode 1992RSPSA.439..553D indicates volume 439.",
+    "Scientific cautions": "Separation depends entirely on the zero-error requirement; with any constant error δ classical O(log 1/δ) queries suffice. With white-box (explicit circuit) access the problem is in promise-BPP and no unconditional deterministic classical lower bound is known; derandomization hypotheses would predict deterministic polynomial-time solvability. With an explicit N-bit truth table, Proposition 3 gives L_in=N/2+1 for every hybrid exact procedure (bounded ceiling). Exactness on hardware requires exact H and exact oracle implementation (H is in Clifford+T; oracle unspecified). Full text of DJ 1992 not retrieved (HTTP 403); two-query attribution rests on secondary sources. Deutsch's 1985 n=1 result and Gedik et al. single-qudit example are bounded (1 vs 2 queries).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1098/rspa.1992.0167; doi:10.1098/rspa.1985.0070; arXiv:quant-ph/9708016; arXiv:1403.5861",
+    "Speedup ceiling": "Query model: S ≤ U_C/L_Q = (2^{n-1}+1)/1, attained by the one-query route (tight). End-to-end: no ceiling or certificate established (oracle implementation unspecified).",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle query complexity (one unit per oracle call), worst case; exact/zero-error success",
+    "Type evidence": "L_C=2^{n-1}+1 queries for every deterministic or zero-error randomized classical procedure (own certificate derivation, corroborated by S6, S7 and the Zoo statement S1); U_C=2^{n-1}+1 (deterministic algorithm); U_Q=1 query (S5 via S6, S7) or 2 (S2 via S6, S7); L_Q=1. C_C=Θ(N), C_Q=Θ(1) ⇒ g=lim log S/log C_C=1.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Oracle property testing / decision problems in the query model",
+    "subfamily": "Promise decision on a Boolean function (constant vs balanced), exact"
+   },
+   "nominal_claim": {
+    "statement": "Exponential over P, none over BPP. Deutsch-Jozsa problem has exponential worst-case deterministic query complexity classically, solved by a single-query quantum algorithm (attributed to [33]); probabilistically easy with O(1) queries.",
+    "source": "Quantum Algorithm Zoo, entry 'Deutsch-Jozsa' (refs [32], [33], [259])",
+    "claimed_type": "Exponential (vs deterministic); none (vs bounded-error randomized)",
+    "claimed_resource": "Query complexity"
+   },
+   "contract": {
+    "task": "Decide whether a black-box Boolean function f on n bits is constant or balanced, under the promise that it is one of the two",
+    "claim_under_test": "Exact quantum algorithm with O(1) queries vs exponential (2^{n-1}+1) classical deterministic/zero-error queries",
+    "input": {
+     "classical": "Classical evaluation oracle x→f(x), unit cost per query; implementation unspecified",
+     "quantum": "Coherent oracle U_f (bit-flip with ancilla |−⟩, or phase oracle), unit cost per query; implementation unspecified"
+    },
+    "output": "Single classical bit: constant or balanced",
+    "accuracy": "Exact (no error allowed)",
+    "reliability": "Success probability 1 (zero error), on every promised instance",
+    "instances": {
+     "N": "N=2^n, the number of domain points of f",
+     "family": "All f:{0,1}^n→{0,1} that are constant (2 functions) or balanced (C(N,N/2) functions)",
+     "parameters_and_scaling": "n grows; ε=0 and δ=0 fixed; output length 1 bit fixed; q=n+1 qubits (n data + 1 ancilla) grows as log2 N; M=1"
+    },
+    "workload": "M=1, a single decision; no repetitions needed on the quantum side (exact)",
+    "resource": {
+     "measure": "Oracle queries (primary); end-to-end logical work assessed but undecided",
+     "statistic": "Worst case over promised inputs (worst-case expected for randomized classical procedures)"
+    },
+    "comparator": "All deterministic and zero-error randomized classical query algorithms; best documented: query 2^{n-1}+1 distinct points and report constant iff all values agree",
+    "route": "Deutsch–Jozsa circuit: H^{⊗n}⊗(H X) on |0^n>|0>, U_f, H^{⊗n}, measure; output constant iff outcome 0^n (one-query form of S5; S2 uses two evaluations per S6/S7)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None for the per-instance account (case (i)/(iii) not triggered: the oracle is supplied as a black box)",
+     "number_of_runs": "R_C=1 (deterministic)",
+     "cost_per_run": "2^{n-1}+1 oracle queries (charged as queries; implementation unspecified) plus O(2^n) word operations for comparisons and loop control; evidence: certificate argument (own derivation), S6, S7",
+     "postprocessing": "0 (decision made within the run)",
+     "total": "Θ(2^n)=Θ(N) queries, tight for all zero-error classical procedures; end-to-end = (2^{n-1}+1)·G_f^cl + O(N), with G_f^cl unspecified"
+    },
+    "quantum": {
+     "construction": "Instance-independent circuit skeleton (H layers) is case (i); oracle synthesis is part of the oracle implementation, unspecified (case (iii) would apply if f were given as data)",
+     "number_of_runs": "R_Q=1 (exact algorithm, success probability 1)",
+     "cost_per_run": {
+      "preparation": "Initialize n+1 qubits, apply X and n+1 Hadamards: O(n)=O(log N) gates",
+      "primitive": "1 oracle call (S5) or 2 (S2), charged as queries; implementation cost G_f unspecified; plus n Hadamards",
+      "measurement": "n single-qubit computational-basis measurements: O(n)"
+     },
+     "postprocessing": "Classical OR of n outcome bits: O(n) bit operations, O(1) word operations for n=O(word size)",
+     "total": "Θ(1) queries; O(log N) non-oracle gates/measurements; end-to-end = O(log N) + (1 or 2)·G_f with G_f unspecified",
+     "shared_dependencies": "Both accounts call the same oracle f; per-call implementation costs (G_f^cl classically, G_f quantumly, the latter at least comparable to a reversible implementation) are unspecified and not counted twice; the query counts are the only certified quantities."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Exact discrimination with O(1) quantum queries vs exponential classical queries",
+     "comparator": "All deterministic and zero-error randomized classical query algorithms",
+     "L_C": "2^{n-1}+1 queries (worst case; every zero-error classical procedure; own derivation corroborated by S6, S7)",
+     "U_C": "2^{n-1}+1 queries (deterministic algorithm; tight)",
+     "L_Q": "1 query (any procedure with output depending on f)",
+     "U_Q": "1 query (S5) / 2 queries (S2)",
+     "inequality_for_S": "L_C/U_Q ≤ S ≤ U_C/L_Q ⇒ S = 2^{n-1}+1 exactly for the one-query route; (2^{n-1}+1)/2 ≤ S for the two-query 1992 route",
+     "propositions_used": "Evidence-to-claim matrix (L_C with U_Q); query lower bound by certificate/adversary argument",
+     "scope": "Oracle/query model, zero-error contract, task-wide over classical procedures",
+     "assumptions": "Unit cost per oracle call on both sides; exact gates H and exact oracle implementation",
+     "verdict": "Established advantage",
+     "ceiling": "S ≤ 2^{n-1}+1 (tight)",
+     "type": "Superpolynomial",
+     "g": "1",
+     "k": null,
+     "justification": "Every zero-error classical procedure on a constant input must see N/2+1 agreeing values before excluding all consistent balanced functions, so L_C=N/2+1 for all admissible classical procedures. The quantum route needs one query exactly. C_C=Θ(N), C_Q=Θ(1), so log S/log C_C→1."
+    },
+    {
+     "claim": "End-to-end logical work advantage on the reference machine",
+     "comparator": "Not fixed: depends on whether the classical side receives black-box evaluation, an explicit circuit, or an explicit truth table",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "O(log N) + O(1)·G_f, G_f unspecified",
+     "inequality_for_S": "Not available",
+     "propositions_used": "Step 0 rule: unspecified oracle implementation keeps the comparison in the query model; Proposition 3 relevant only for explicit-data variant",
+     "scope": "Undecided",
+     "assumptions": "None adopted",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "No source specifies the oracle implementation or the classical access to it. Under white-box circuit access no unconditional deterministic classical lower bound is known; under explicit truth-table access the interface bound N/2+1 would be shared. The end-to-end type remains Not determined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle calls (query model)",
+      "cost": "1 query (2 in DJ 1992)",
+      "S_j": "Θ(2^n)"
+     },
+     {
+      "name": "Preparation (H layers, ancilla)",
+      "cost": "O(n) gates",
+      "S_j": "Θ(2^n/n) in a mixed account with unit-cost queries"
+     },
+     {
+      "name": "Measurement",
+      "cost": "n single-qubit measurements",
+      "S_j": "Θ(2^n/n) in a mixed account"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(n) bit operations",
+      "S_j": "Θ(2^n/n) in a mixed account"
+     },
+     {
+      "name": "Oracle implementation",
+      "cost": "G_f per call, unspecified",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "In the query model: the single oracle call (S_j=Θ(2^n) against classical Θ(N) queries). In a mixed account with unit-cost queries, the O(n) preparation/measurement gates dominate but keep g=1. End-to-end: unknown, as the oracle implementation cost G_f is unspecified.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting the certified query-model advantage",
+     "Contract dependence: exactness (reliability field) is what creates the separation; bounded error removes it (candidate variant)",
+     "Interface (undecided): the oracle implementation and the classical access model determine any end-to-end statement"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Deutsch-Jozsa'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Entry 'Deutsch-Jozsa'",
+     "result": "Nominal claim 'Exponential over P, none over BPP'; problem description; attributions to [32], [33], [259]",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "D. Deutsch and R. Jozsa, Rapid solution of problems by quantum computation, Proc. R. Soc. Lond. A 439:553–558 (1992)",
+     "identifier": "doi:10.1098/rspa.1992.0167; bibcode 1992RSPSA.439..553D",
+     "locator": "Abstract (first sentence, seen in a search-result excerpt); full text not retrieved (HTTP 403 at the publisher and at a PDF mirror)",
+     "result": "Defining paper; claims a class of problems solvable more efficiently by quantum computation than by any classical or stochastic method. The two-evaluation route is attributed to it by S6 and S7.",
+     "status": "Provided; only partially consulted (bibliographic record and abstract excerpt)"
+    },
+    {
+     "id": "S3",
+     "reference": "D. Deutsch, Quantum theory, the Church-Turing principle and the universal quantum computer, Proc. R. Soc. Lond. A 400:97–117 (1985)",
+     "identifier": "doi:10.1098/rspa.1985.0070",
+     "locator": null,
+     "result": "n=1 case (1 vs 2 queries), per S1",
+     "status": "Provided; cited only, not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "Z. Gedik et al., Computational speed-up with a single qudit, Sci. Rep. 5:14671 (2015)",
+     "identifier": "arXiv:1403.5861",
+     "locator": "Abstract page",
+     "result": "Permutation parity with one qudit oracle evaluation vs at least two classically; bounded (constant-factor) separation",
+     "status": "Provided and consulted (abstract)"
+    },
+    {
+     "id": "S5",
+     "reference": "R. Cleve, A. Ekert, C. Macchiavello, M. Mosca, Quantum algorithms revisited, Proc. R. Soc. Lond. A 454:339–354 (1998)",
+     "identifier": "arXiv:quant-ph/9708016",
+     "locator": "Abstract page consulted; PDF not decodable",
+     "result": "Exact one-query Deutsch–Jozsa algorithm (attribution from S6, S7)",
+     "status": "Not provided; consulted (abstract only)"
+    },
+    {
+     "id": "S6",
+     "reference": "Wikipedia, Deutsch–Jozsa algorithm",
+     "identifier": "https://en.wikipedia.org/wiki/Deutsch%E2%80%93Jozsa_algorithm",
+     "locator": "Sections 'History' and 'Classical solution'",
+     "result": "DJ 1992 required two function evaluations; Cleve et al. 1998 made it deterministic with one query; 2^{n-1}+1 classical deterministic worst case; k random evaluations give error ≤ 2^{-k}",
+     "status": "Not provided; consulted (secondary)"
+    },
+    {
+     "id": "S7",
+     "reference": "R. de Wolf, Quantum Computing: Lecture Notes",
+     "identifier": "arXiv:1907.09415",
+     "locator": "Deutsch–Jozsa section (seen only as search-result excerpts; PDF not decodable)",
+     "result": "Any classical deterministic algorithm needs at least N/2+1 queries; small error probability makes the problem classically easy; the original DJ solution used 2 queries, and the 1-query solution is from a later reference",
+     "status": "Not provided; seen via search-result excerpts only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end oracle implementation",
+     "reason": "The sources define f only as a black box; G_f and the classical access to the implementation are unspecified",
+     "evidence_needed": "A declared oracle implementation (explicit circuit, truth table in memory, or QRAM) with its gate cost, plus the matching classical access and lower bound"
+    },
+    {
+     "field": "Primary-text verification of DJ 1992",
+     "reason": "Full text inaccessible (HTTP 403)",
+     "evidence_needed": "Section and equation locators in doi:10.1098/rspa.1992.0167 for the problem statement, the evaluation count and the classical comparison"
+    },
+    {
+     "field": "Primary-text locator for the one-query algorithm",
+     "reason": "The Cleve et al. 1998 PDF could not be decoded",
+     "evidence_needed": "Section locator in arXiv:quant-ph/9708016 for the one-query exact Deutsch–Jozsa algorithm"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z24-1",
+   "field": "Reliability",
+   "change": "Bounded error δ (e.g., 1/3) instead of zero error",
+   "expected_effect": "Classical U_C=O(log 1/δ) queries (k random queries err with probability ≤ 2^{-k}); quantum L_Q ≥ 1 for all procedures ⇒ O(1) ceiling in queries: expected no advantage, tier (ii) universal; matches Zoo 'none over BPP'"
+  },
+  {
+   "based_on": "Z24-1",
+   "field": "Input",
+   "change": "f supplied as an explicit N=2^n-bit truth table in classical memory; zero-error output",
+   "expected_effect": "Proposition 3 with zero-error randomized query complexity N/2+1 gives L_in=Ω(N) for every hybrid procedure; classical U_C=O(N) ⇒ bounded ceiling, shared-interface bottleneck"
+  },
+  {
+   "based_on": "Z24-1",
+   "field": "Input",
+   "change": "f supplied as an explicit poly(n)-size classical circuit (white-box) to both sides",
+   "expected_effect": "Quantum cost O(n+G_f); classical deterministic white-box lower bound unknown (promise-BPP problem; derandomization hypotheses would give a deterministic poly-time algorithm) ⇒ at best an advantage under a named hypothesis; likely Indeterminate"
+  },
+  {
+   "based_on": "Z24-1",
+   "field": "Instances",
+   "change": "Fix n=1 (Deutsch's problem, ref [32]) or use the single-qudit permutation-parity task (ref [259])",
+   "expected_effect": "1 vs 2 queries: bounded constant-factor separation; no growing speedup"
+  },
+  {
+   "based_on": "Z24-1",
+   "field": "Route",
+   "change": "Original DJ 1992 two-evaluation route instead of the Cleve et al. one-query route",
+   "expected_effect": "Quantum queries double (2 vs 1); S halves; type unchanged (Superpolynomial in queries)"
+  }
+ ]
+}

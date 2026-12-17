@@ -1,0 +1,340 @@
+{
+ "written_assessment": "Z78-1 — Decoded Quantum Interferometry with Berlekamp–Massey (Reed–Solomon) decoding for Optimal Polynomial Intersection (Jordan et al., arXiv:2408.08292; Nature 646, 831–836, 2025). Verdict: Indeterminate. The task is OPI over a prime field F_p: m = p − 1 constraints, degree bound n − 1 with n ≈ p/10, and each target set F_y of size ⌊p/2⌋. The required output is a classical polynomial Q whose expected fraction of satisfied constraints is at least 1/2 + √19/20 − o(1) ≈ 0.7179. The resource is end-to-end logical work on the reference machine, and the comparator is the best documented classical method for this target. On the quantum side, the source shows that DQI prepares the state in O(T + m²) gates, where T is the gate cost of the reversible decoder (Introduction). Because the dual code is Reed–Solomon with distance n + 1, the Berlekamp–Massey decoder corrects ℓ ≈ n/2 errors, and the semicircle law (Theorem 4.1) gives 1/2 + √(μ(1 − μ)) with μ = ℓ/m ≈ 1/20, which is 0.7179. I derived that, with the target sets given explicitly as bitmaps, the whole quantum account is Õ(m²) logical operations. This includes computing the Fourier amplitudes of the indicator functions, per-constraint state synthesis, the Dicke and weight registers, the syndrome computation, reversible Berlekamp–Massey with Chien/Forney search, the quantum Fourier transform, measurement of n⌈log₂p⌉ qubits, and classical evaluation of Q at the m points. That bound is polynomial. There is no designated oracle: the input is explicit classical data, so no query-model statement is defined and the query-model type stays Not determined.\n\nThe comparison fails on the classical side. The source reports that the best polynomial-time classical method it found is Prange's algorithm (and the related truncation heuristic), which reaches 1/2 + n/(2p) ≈ 0.55, not 0.7179. Local search reaches 1/2 + o(1). The two algebraic approaches the authors regard as the most plausible challengers, list recovery and the lattice heuristic, are described as \"not successful in our parameter regime\", without a cost analysis at the target fraction. To exceed 0.55, the source says only that one must fall back on \"brute force search or slight refinements thereof, which have exponential runtime\"; the main text gives no quantitative runtime or lower bound for those methods at 0.7179. The only admissible classical bounds are upper bounds: brute force over p^n polynomials gives U_C = exp(O(m log m)), and Prange restarts give exp(Θ(m)) by my own binomial-tail derivation, which cannot serve as L_bk. No classical lower bound L_C exists for this contract; the source itself states that no hardness result matches the DQI regime. No published lower bound L_bk on the cost of a specified best-known algorithm at the 0.7179 target over F_p was found. Moreover, the most competitive documented methods at that target are uncosted, so a method they outperform cannot stand in for them.\n\nWith only upper guarantees on both sides, the evidence-to-claim matrix gives Indeterminate. The authors' premise, that no classical polynomial-time algorithm matches 0.7179, is a problem-specific conjecture, not a standard complexity hypothesis or an interface assumption, so the named-hypothesis verdict does not apply. The limiting mechanism is Not applicable because no comparison is decided, and no useful ceiling exists, since U_C/L_Q is exponential. The nominal Zoo label \"Superpolynomial\" (\"apparent exponential speedup\") therefore survives neither as a certified query-model type nor as a certified end-to-end type. It remains a conjecture relative to the classical methods tried. The discrepancy comes from the classical baseline, which has no cost bound at the contract's accuracy. Three kinds of evidence would sharpen the verdict:\n- a published lower bound on the cost of the most competitive classical procedures (Prange/ISD-type, lattice, list recovery) at the 0.7179 target for this prime-field family;\n- a reduction from a standard hypothesis;\n- a high-probability (not only expected-value) accuracy statement.\n\nThe follow-up by Khattar et al. (arXiv:2510.10967) proves an Ω(exp(0.02m)) lower bound on the expected number of trials of the Extended Prange algorithm at the DQI fraction. That result is for a different family: OPI over GF(2^b) with twisted-bent target sets and rate about 1/10. It is listed as a candidate variant and not transferred here. This record is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z78-1",
+    "Algorithm": "Decoded Quantum Interferometry (DQI) with reversible Berlekamp–Massey Reed–Solomon syndrome decoding, applied to Optimal Polynomial Intersection (Jordan, Shutty, Wootters, Zalcman, Schmidhuber, King, Isakov, Babbush, arXiv:2408.08292; Nature 646:831–836, 2025)",
+    "Family": "Optimization by Decoded Quantum Interferometry (Quantum Algorithm Zoo, Optimization section)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Optimal Polynomial Intersection over prime field F_p. Given m = p−1 subsets F_1..F_{p−1} ⊆ F_p with |F_y| = ⌊p/2⌋ and n ≈ p/10, output a polynomial Q of degree ≤ n−1 whose expected number of y with Q(y) ∈ F_y is at least (1/2 + √19/20 − o(1))·m ≈ 0.7179·m.",
+    "Input access": "Explicit classical data: p, n, and each F_y as a p-bit membership bitmap, for Θ(m²) input bits. The quantum route receives it through controller-issued state-preparation operations. No coherent oracle or QRAM is assumed.",
+    "Output and accuracy": "Classical polynomial Q (n field elements), with expected satisfied fraction ≥ 1/2 + √19/20 − o(1) ≈ 0.7179 as m → ∞ (semicircle law, Theorem 4.1 of [S1]). The guarantee is an expectation over one sample. A high-probability version is not stated.",
+    "Quantum primitive / cost": "DQI state preparation in O(T + m²) gates [S1], where T is the cost of reversible Berlekamp–Massey decoding of ℓ ≈ n/2 errors in the Reed–Solomon dual code. Own derivation: total Õ(m²) logical operations, including explicit-data loading, the QFT over F_p^n, measurement of n⌈log2 p⌉ qubits, and O(mn) classical evaluation. Concrete estimate in [S1]: about 1e8 Toffoli gates and 9e3 logical qubits at p = 521 (n/p = 1/2 regime).",
+    "Classical comparator / cost": "Best documented polynomial-time methods: Prange/truncation, reaching 1/2 + n/(2p) ≈ 0.55 [S1], which is below the target. List recovery and the lattice heuristic are 'not successful in our parameter regime' [S1 §11], with no cost at the target. Brute force over p^n polynomials gives U_C = exp(O(m log m)), an upper bound. Prange restarts give exp(Θ(m)) (own derivation, upper estimate, not L_bk). No classical lower bound at the 0.7179 target.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the word-RAM plus quantum coprocessor, worst case over admissible OPI instances in the regime n ≈ m/10, r = ⌊p/2⌋, explicit input, expected-fraction accuracy. The quantum side has a polynomial upper bound Õ(m²) (own derivation from [S1]). The classical side has only upper bounds at the target accuracy. Undecided: no L_C, no L_bk for a specified best-known method at 0.7179 over F_p, and the most competitive documented methods (lattice, list recovery) are uncosted at the target.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The Zoo label 'Superpolynomial' ('apparent exponential speedup') and the source claim ('superpolynomial speed-up over known classical algorithms, assuming no polynomial-time algorithm is found that can match') are not certified in either resource model. No published lower bound exists on the cost of a best-known classical method at the target fraction, and the premise is a problem-specific conjecture, not a standard complexity hypothesis. Source of discrepancy: classical baseline.",
+    "Scientific cautions": "(1) The DQI guarantee is an expected satisfied fraction, and concentration for a single sample is not stated. (2) The Õ(m²) quantum total is my own derivation: the per-constraint state synthesis for arbitrary explicit F_y and the gate cost of reversible Berlekamp–Massey are not itemised asymptotically in the consulted text. (3) Khattar et al. [S2] prove an Ω(exp(0.02m)) lower bound on Extended-Prange trials, but for twisted-bent OPI over GF(2^b), a different instance family. (4) Mazumder–Niroula [S8] bound DQI's margin over Prange completion by (√2−1)/2, which OPI attains asymptotically. This is a margin, not a classical algorithm reaching the target. (5) A tailored classical solver beats DQI+BP on the paper's max-XORSAT example [S1], which concerns the LDPC route, not OPI. (6) Parekh [545] proves a limitation for DQI on MaxCut (cited only, not consulted). (7) The Zoo entry text was taken from the user input, since the fetched Zoo page was truncated before the entry.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:2408.08292; DOI 10.1038/s41586-025-09527-5",
+    "Speedup ceiling": "No useful ceiling. U_C/L_Q ≤ exp(O(m log m))/Ω(m) is vacuous. No interface lower bound on the quantum side approaches the classical upper bound.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (classical word operations plus logical gates/measurements). The query model is undefined because the input is explicit data with no designated oracle.",
+    "Type evidence": "Quantum U_Q = poly(m), specifically Õ(m²) (own derivation from [S1]'s O(T+m²)). Classical: only upper bounds at the target (exp(O(m log m)) brute force; exp(Θ(m)) Prange restarts, own derivation). No L_C or L_bk, so g and k are undetermined.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Fixes the source's headline regime (prime p, m = p−1, n ≈ p/10, |F_y| = ⌊p/2⌋, target 1/2+√19/20 in expectation) and supplies the arbitrary target sets explicitly as classical p-bit bitmaps, an access model the source leaves free."
+   },
+   "taxonomy": {
+    "task_family": "Optimization / approximate constraint satisfaction (max-LINSAT)",
+    "subfamily": "Polynomial regression over finite fields (OPI), reduced to Reed–Solomon syndrome decoding"
+   },
+   "nominal_claim": {
+    "statement": "DQI reduces OPI to Reed–Solomon decoding and achieves a very good approximation (0.7179 at n/p = 1/10, r/p = 1/2) not known to be achievable by any classical polynomial-time algorithm, 'thus achieving apparent exponential speedup' (Zoo). Source: 'When approximating optimal polynomial fits over finite fields, DQI achieves a superpolynomial speed-up over known classical algorithms.'",
+    "source": "Quantum Algorithm Zoo entry 'Optimization by Decoded Quantum Interferometry' (text as supplied in input), citing [453] = arXiv:2408.08292 / Nature 646:831–836 (2025)",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Polynomial-time quantum algorithm versus known classical algorithms (runtime; not specified as queries or gates)"
+   },
+   "contract": {
+    "task": "OPI over F_p: find Q with deg Q ≤ n−1 maximising |{y ∈ {1..p−1}: Q(y) ∈ F_y}|, approximately, to a target expected fraction",
+    "claim_under_test": "A superpolynomial end-to-end speedup of DQI+Berlekamp–Massey over the best documented classical method for achieving expected satisfied fraction ≥ 1/2+√19/20 − o(1)",
+    "input": {
+     "classical": "p, n, and F_1..F_{p−1} as explicit bitmaps in RAM (Θ(m²) bits, i.e. Θ(m²/log m) words)",
+     "quantum": "The same explicit data. The controller computes the Fourier amplitudes of each F_y's indicator and issues state-preparation gates. No QRAM or coherent oracle."
+    },
+    "output": "Classical description of Q (n coefficients in F_p)",
+    "accuracy": "Expected number of satisfied constraints ≥ (1/2+√19/20 − o(1))·m as m → ∞",
+    "reliability": "Guarantee in expectation per sample. Classical procedures must match the same expected value. A high-probability version is not specified.",
+    "instances": {
+     "N": "m = p−1 (number of constraints)",
+     "family": "Prime p; arbitrary target sets F_y with |F_y| = ⌊p/2⌋; n = ⌊p/10⌋ (rate 1/10)",
+     "parameters_and_scaling": "n ≈ m/10 grows linearly. r/p → 1/2 fixed. Field elements use b = ⌈log2 p⌉ = Θ(log m) bits. Decoding radius ℓ = ⌊n/2⌋ ≈ m/20. Target fraction fixed at 0.7179. The input has Θ(m²) bits. Output length is n field elements. M = 1."
+    },
+    "workload": "One instance (M = 1). The quantum side uses O(1) samples for an expectation guarantee.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (word-RAM operations plus logical gates and measurements)",
+     "statistic": "Worst case over admissible instances; expected-value accuracy"
+    },
+    "comparator": "Best documented classical method for the 0.7179 target. Considered: Prange/truncation (0.55, polynomial time), local search/simulated annealing (0.5+o(1)), list recovery and the lattice heuristic (not successful in the regime, uncosted), brute force (exponential upper bound).",
+    "route": "DQI: weight register and Dicke states, per-constraint Fourier-state preparation, syndrome B^T y, reversible Berlekamp–Massey with Chien/Forney uncomputation, QFT over F_p^n, measurement, classical evaluation"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None beyond reading the input. Case (iii): reading Θ(m²/log m) words for an explicit bitmap input is shared with the quantum route.",
+     "number_of_runs": "Brute force: 1 enumeration of p^n candidates. Prange restarts: exp(Θ(m)) trials to reach 0.7179 (own derivation, binomial tail; heuristic, upper estimate).",
+     "cost_per_run": "O(mn) word operations to evaluate a candidate at m points; Prange trial: O(n²) interpolation + O(mn) evaluation",
+     "postprocessing": "O(1) selection of the best candidate",
+     "total": "U_C = exp(O(m log m)) by brute force [S1 statement on brute force; cost expression own derivation]. Upper estimate exp(Θ(m)) by Prange restarts (own derivation). No lower bound L_C or L_bk at the target. Polynomial-time Prange reaches only 0.55 [S1]."
+    },
+    "quantum": {
+     "construction": "Case (iii): classical computation of the Fourier coefficients of each indicator 1_{F_y} (O(p log p) per constraint, O(m² log m) total) and of the state-preparation angles. Principal eigenvector w of an (ℓ+1)×(ℓ+1) tridiagonal matrix: poly(ℓ). Case (ii): instance-dependent compilation, near-linear in circuit size, absorbed. All own derivation.",
+     "number_of_runs": "R_Q = O(1) for the expectation guarantee (Theorem 4.1 [S1]). Decoding within half the distance is exact, so no postselection loss in the ideal regime.",
+     "cost_per_run": {
+      "preparation": "Weight register Õ(ℓ) and Dicke states O(ℓm) [S1]; per-constraint arbitrary state synthesis on ⌈log2 p⌉ qubits, O(p) gates each, O(m²) total (own derivation); consistent with the O(m²) term of [S1]",
+      "primitive": "Phase layer O(m); syndrome B^T y O(mn) field operations [S1]; reversible Berlekamp–Massey O(n²) field multiplications (own derivation; Khattar et al. [S2] report that the EEA decoder is dominated by O(n²) quantum-quantum multiplications) plus Chien/Forney O(mn) [S2]; QFT over F_p^n. Total Õ(m²) logical gates; no oracle calls (explicit data charged at implementation cost).",
+      "measurement": "n⌈log2 p⌉ = O(m log m) single-qubit measurements"
+     },
+     "postprocessing": "Evaluate Q at m points to report the satisfied count: O(mn) = O(m²) word operations",
+     "total": "U_Q = Õ(m²) logical operations (own derivation from the components in [S1], [S2]). [S1] states O(T + m²) gates for state preparation."
+    },
+    "shared_dependencies": "Reading the explicit F_y bitmaps (Θ(m²) bits) is common to both sides and charged once per side. The classical Fourier/angle computation is charged to quantum construction only. Postprocessing evaluation is charged once per sample."
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup for reaching expected fraction 0.7179 on OPI (n/p = 1/10, r/p = 1/2)",
+     "comparator": "Best documented classical method at the target fraction",
+     "L_C": null,
+     "U_C": "exp(O(m log m)) (brute force; upper bound for a selected procedure)",
+     "L_Q": "Not established beyond trivial output/input reading",
+     "U_Q": "Õ(m²) logical operations (own derivation from [S1])",
+     "inequality_for_S": "Only U_C/L_Q is available, and it is vacuous (exponential). No L_C/U_Q or L_bk/U_Q.",
+     "propositions_used": "Evidence-to-claim matrix (upper guarantees alone give Indeterminate); best-known certificate rule (uncosted competitive methods are not replaced by weaker ones)",
+     "scope": "Explicit-data contract, prime-field OPI, expected-value accuracy, end-to-end logical work",
+     "assumptions": "Explicit bitmap input; semicircle law in the limit m → ∞; exact Berlekamp–Massey decoding up to ℓ = ⌊n/2⌋",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "DQI has a polynomial upper bound. No classical lower bound, and no published lower bound on a specified best-known algorithm's cost at 0.7179 over F_p, is available. The source states that no hardness result matches the regime, and the strongest algebraic competitors (lattice, list recovery) are reported unsuccessful without a cost analysis at the target. With upper bounds only, the comparison is Indeterminate. The authors' premise is problem-specific, not a standard complexity hypothesis, so it cannot carry a named-hypothesis verdict."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "Not defined",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable: no designated oracle, explicit input",
+     "propositions_used": "None",
+     "scope": "Query model not defined for this contract",
+     "assumptions": "None",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source states its claim in polynomial running time on explicit instances. No oracle model is declared, so no query-model statement is assessable."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (Fourier amplitudes, angles, weight vector)",
+      "cost": "O(m² log m) classical operations (own derivation)",
+      "S_j": "Not determined (C_C^E2E lacks a lower bound)"
+     },
+     {
+      "name": "Loading (Dicke, weight register, per-constraint state synthesis)",
+      "cost": "O(m²) gates (own derivation; consistent with the O(m²) term of [S1])",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Quantum processing (syndrome, reversible Berlekamp–Massey, Chien/Forney, QFT)",
+      "cost": "Õ(m²) gates (own derivation; [S1] concrete estimate dominated by the reversible LFSR/Berlekamp–Massey subroutine)",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Extraction (measurement)",
+      "cost": "O(m log m)",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Classical postprocessing (evaluating Q at m points)",
+      "cost": "O(m²)",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "Quantum processing: reversible Berlekamp–Massey decoder, the dominant cost in the [S1] resource estimate. Asymptotically, loading and decoding are both Õ(m²).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism assigned: the comparison is undecided for lack of classical lower bounds at the target accuracy.",
+     "Potential classical competition (lattice or list-recovery attacks; cf. tailored solvers beating DQI+BP on max-XORSAT) is unresolved."
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. P. Jordan et al., Optimization by Decoded Quantum Interferometry, Nature 646:831–836 (2025)",
+     "identifier": "arXiv:2408.08292 (v2, v5 HTML); DOI 10.1038/s41586-025-09527-5; PMC12545177",
+     "locator": "Definition 2.2 (OPI); Theorem 4.1 (semicircle law); §2/§5 (0.7179 vs Prange 0.55; brute force exponential; challenge); Remark 5.2 and §11 intro (lattice and list recovery not successful in regime); Table 1 (truncation 0.55+o(1), local search 0.5+o(1), algebraic attacks 'none found'); Introduction (O(T+m²) gates); §16 (p = 521: ~1e8 Toffoli, 9e3 qubits)",
+     "result": "Task definition, quantum guarantee and cost, classical methods considered, conditional superpolynomial claim",
+     "status": "Provided and consulted (abstract, HTML v5 through §10, HTML v2 TOC/Table 1/§11.1–11.4, PMC full text). §11.5–11.6 not read in full."
+    },
+    {
+     "id": "S2",
+     "reference": "T. Khattar, N. Shutty, C. Gidney, A. Zalcman, N. Yosri, D. Maslov, R. Babbush, S. P. Jordan, Verifiable Quantum Advantage via Optimized DQI Circuits",
+     "identifier": "arXiv:2510.10967",
+     "locator": "Theorem II.7 (Ω(exp(0.02m)) expected XP trials, R≈1/10, GF(2^b) twisted-bent OPI); Table 1 (m=4095, n=70, 5.72e6 Toffoli/shot, 1885 qubits); §II.0.6 (EEA O(n²) multiplications, Chien/Forney O(mn))",
+     "result": "Decoder cost structure; classical lower bound for a specific algorithm on a different instance family",
+     "status": "Consulted (abstract, partial HTML), not cited in input"
+    },
+    {
+     "id": "S3",
+     "reference": "A. Chailloux, J.-P. Tillich, Quantum advantage from soft decoders, STOC 2025",
+     "identifier": "arXiv:2411.12553",
+     "locator": "Abstract",
+     "result": "Koetter–Vardy soft decoding in Regev's reduction improves OPI instantiations (quantum route variant)",
+     "status": "Provided and consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Gu, S. P. Jordan, Algebraic Geometry Codes and Decoded Quantum Interferometry",
+     "identifier": "arXiv:2510.06603",
+     "locator": "Abstract",
+     "result": "Hermitian OPI; DQI beats Prange, simulated annealing and list recovery in a parameter regime (apparent speedup)",
+     "status": "Provided and consulted (abstract only)"
+    },
+    {
+     "id": "S5",
+     "reference": "K. Marwaha, B. Fefferman, A. Gheorghiu, V. Havlicek, On the Complexity of Decoded Quantum Interferometry",
+     "identifier": "arXiv:2509.14443",
+     "locator": "Abstract",
+     "result": "DQI resists simulation by locating large-probability outputs; it is simulable at a low level of the polynomial hierarchy",
+     "status": "Consulted (abstract only), not cited in input"
+    },
+    {
+     "id": "S6",
+     "reference": "S. Horinaga, T. Yamakawa, Worst-Case Quantum Algorithm for Optimal Polynomial Intersection Beyond DQI",
+     "identifier": "arXiv:2607.14650",
+     "locator": "Abstract",
+     "result": "Worst-case quantum algorithm reaching s = 1 for R > 0.75 with half-size sets; improved existence bound",
+     "status": "Consulted (abstract only), not cited in input"
+    },
+    {
+     "id": "S7",
+     "reference": "Quantum Algorithm Zoo, entry 'Optimization by Decoded Quantum Interferometry'",
+     "identifier": "quantumalgorithmzoo.org",
+     "locator": "Optimization section",
+     "result": "Nominal claim (Superpolynomial)",
+     "status": "Text supplied in input. Fetch truncated before the entry, so not verified on the page."
+    },
+    {
+     "id": "S8",
+     "reference": "R. Mazumder, P. Niroula, Discovering New Problems for Decoded Quantum Interferometry",
+     "identifier": "arXiv:2610.06753",
+     "locator": "Abstract",
+     "result": "DQI margin over Prange completion ≤ (√2−1)/2 under worst-case Hamming decoding; OPI attains the cap asymptotically",
+     "status": "Consulted (abstract only), not cited in input"
+    },
+    {
+     "id": "S9",
+     "reference": "O. Parekh, No Quantum Advantage in DQI for MaxCut",
+     "identifier": "arXiv:2509.19966",
+     "locator": null,
+     "result": "Limitation for MaxCut",
+     "status": "Cited in input; not consulted"
+    },
+    {
+     "id": "S10",
+     "reference": "A. Schmidhuber et al., Hamiltonian DQI",
+     "identifier": "arXiv:2510.07913",
+     "locator": null,
+     "result": "Generalisation to Gibbs/low-energy states",
+     "status": "Cited in input; not consulted"
+    },
+    {
+     "id": "S11",
+     "reference": "Schmidhuber–O'Donnell–Kothari–Babbush (arXiv:2406.19378); Yamakawa–Zhandry (arXiv:2204.02063); Regev (cs/0304005); Aharonov–Ta-Shma (quant-ph/0301023); Chailloux–Tillich (2310.20651); Blanvillain–Chailloux–Tillich (2509.24796); Chailloux–Hermouet (2510.06097); Buzet–Chailloux (2510.07298)",
+     "identifier": "as listed",
+     "locator": null,
+     "result": "Related or background work",
+     "status": "Cited in input; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound / L_bk",
+     "reason": "No published lower bound on any classical method's cost at the 0.7179 target for prime-field OPI with arbitrary half-size target sets. [S1] gives only qualitative 'exponential' statements.",
+     "evidence_needed": "A published cost analysis (tight or lower bound) of the most competitive classical procedures (Prange/ISD refinements, lattice heuristics, list recovery) at the target fraction, or a reduction from a standard complexity hypothesis"
+    },
+    {
+     "field": "Cost of lattice and list-recovery attacks at the target",
+     "reason": "[S1] §11.5–11.6 reports them as 'not successful in our parameter regime' without a cost analysis at 0.7179. Sections not fully read.",
+     "evidence_needed": "Runtime/quality analysis of these attacks at n/p = 1/10, r/p = 1/2"
+    },
+    {
+     "field": "Asymptotic quantum gate count",
+     "reason": "[S1] gives O(T+m²) with T unspecified asymptotically. The Õ(m²) total and the explicit-data loading cost are own derivations.",
+     "evidence_needed": "Explicit asymptotic gate count of reversible Berlekamp–Massey and of the per-constraint state preparation for explicitly given F_y"
+    },
+    {
+     "field": "Reliability",
+     "reason": "The guarantee is an expected fraction; per-sample concentration is not stated",
+     "evidence_needed": "Variance or tail bound on the satisfied count of a DQI sample"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z78-1",
+   "field": "Instances, Comparator",
+   "change": "OPI over GF(2^b) with twisted-bent (Maiorana–McFarland) target sets, rate ≈ 1/10, against the Extended Prange (XP) algorithm of Khattar et al. (arXiv:2510.10967, Theorem II.7)",
+   "expected_effect": "Supplies a published lower bound, Ω(exp(0.02m)) expected XP trials, on a specified classical procedure, against polynomial DQI gate cost. This could support 'Advantage over best-known classical methods' if XP is shown to be the most competitive costed method for that family (lattice and list-recovery costs still needed)."
+  },
+  {
+   "based_on": "Z78-1",
+   "field": "Instances",
+   "change": "Regime n/p = 1/2, r/p = 1/2 (DQI fraction ≈ 0.933; source resource estimate at p = 521)",
+   "expected_effect": "Changes the target and the Prange baseline (0.75). Classical cost is claimed prohibitive but no cost bound is given, so the evidence gap is likely the same."
+  },
+  {
+   "based_on": "Z78-1",
+   "field": "Route",
+   "change": "Replace Berlekamp–Massey with Koetter–Vardy soft decoding (Chailloux–Tillich, arXiv:2411.12553) or the worst-case algorithm of Horinaga–Yamakawa (arXiv:2607.14650), reaching s = 1 for R > 0.75",
+   "expected_effect": "Raises the achievable quantum fraction (up to full satisfaction) at polynomial cost. This changes the target accuracy and may sharpen the classical-hardness question (e.g., ISIS∞ on Reed–Solomon codes)."
+  },
+  {
+   "based_on": "Z78-1",
+   "field": "Input",
+   "change": "Succinctly described target sets (e.g., intervals, i.e. polynomial approximation, or algebraically defined sets) instead of explicit bitmaps",
+   "expected_effect": "Removes the Θ(m²)-bit loading term but may admit more competitive structured classical algorithms (source Supplementary §8 on polynomial approximation)."
+  },
+  {
+   "based_on": "Z78-1",
+   "field": "Reliability",
+   "change": "Require satisfied fraction ≥ 0.7179 − ε with probability ≥ 1 − δ instead of in expectation",
+   "expected_effect": "Adds repetitions on the quantum side, depending on the unknown concentration of DQI samples; classical targets change accordingly."
+  },
+  {
+   "based_on": "Z78-1",
+   "field": "Instances",
+   "change": "Hermitian-curve OPI (algebraic-geometry codes; Gu–Jordan, arXiv:2510.06603)",
+   "expected_effect": "Different code family with fewer qubits per symbol. The source compares against Prange, simulated annealing and list recovery, but likely only with upper bounds, as in Z78-1."
+  },
+  {
+   "based_on": "Z78-1",
+   "field": "Instances, Comparator",
+   "change": "Sparse max-XORSAT with DQI + belief propagation against simulated annealing and the tailored classical heuristic of [S1] §12",
+   "expected_effect": "The tailored classical solver reaches 0.880 vs DQI+BP 0.835 on the source instance, so classical competition likely removes the advantage for that instance."
+  },
+  {
+   "based_on": "Z78-1",
+   "field": "Instances",
+   "change": "MaxCut via DQI (Parekh, arXiv:2509.19966)",
+   "expected_effect": "A proven limitation on DQI performance would likely yield a negative verdict for that task."
+  },
+  {
+   "based_on": "Z78-1",
+   "field": "Resource",
+   "change": "Physical elapsed time on fault-tolerant hardware using the Toffoli/qubit estimates (1e8 Toffoli at p = 521; 5.72e6 Toffoli/shot at m = 4095)",
+   "expected_effect": "Requires operation durations and error-correction overheads; enables finite-size crossover statements only if the classical cost at the same instances is quantified."
+  }
+ ]
+}

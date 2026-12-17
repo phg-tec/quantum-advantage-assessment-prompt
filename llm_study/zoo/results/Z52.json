@@ -1,0 +1,407 @@
+{
+ "written_assessment": "Z52-1. Straightforward quantum-search (\"Grover schoolbook\") semiring matrix product, Õ(n^{5/2}) time, as stated in Le Gall and Nishimura (arXiv:1310.3898; CJTCS 2017, Art. 1, Sec. 1). The record is restricted by the audit to the distance (min,+) product. Verdict: Advantage under a named hypothesis. The task is to compute the full n×n distance product C[i,j] = min_k (A[i,k] + B[k,j]) exactly. The entries are integers in {−n^c,…,n^c} ∪ {∞}, each fitting in one O(log n)-bit word, with c a fixed, sufficiently large constant. Success probability must be at least 2/3, the source's notion of \"high probability\" (Sec. 2). The comparator is the best documented classical word-RAM method, Williams' randomized min-plus algorithm. It runs in time n^3/2^{Ω(√log n)} + n^{2+o(1)} log M (arXiv:1312.6680, abstract; STOC 2014 / SICOMP 2018); a deterministic version runs in n^3/2^{log^δ n}. The resource is logical work on the reference machine. The favourable result needs two premises that are not established. (a) The APSP hypothesis, a standard fine-grained complexity hypothesis: no O(n^{3−ε}) algorithm exists for APSP with weights in {−n^c,…,n^c}. It transfers to the min-plus product through the published subcubic equivalence of Vassilevska Williams and Williams (FOCS 2010 / J. ACM 2018, doi:10.1145/3186893). (b) An unproven interface or hardware assumption, the one Le Gall and Nishimura adopt in Sec. 2: the quantum algorithm accesses any matrix entry \"in a random access way\" in superposition, at unit cost per call (QRAM-type access). Under both premises, the classical cost is n^{3−o(1)} and the quantum route costs n^{2.5+o(1)}. The resulting speedup is n^{1/2±o(1)} in the limsup sense: polynomial and hypothesis-qualified, with g = 1/6 and degree k = 6/5. A best-known certificate cannot replace premise (a): Williams' bound is a published upper bound, and no published analysis gives the tight cost of that algorithm or a lower bound on it.\n\nHow the costs are built. Both procedures receive the 2n^2 words explicitly in classical memory. The answer has common-witness sensitivity. One witness is A = B with 0 on the diagonal and a large weight W off it; changing any single entry changes some output. Proposition 2 therefore gives L_in = (1−2δ)·2n^2 reads for every procedure, and writing the n^2 output words gives L_out = n^2. This shared floor of order n^2 lies far below both upper bounds. The task-wide interface ceiling U_C/max{L_in, L_out} = n^{1−o(1)} (own derivation) therefore rules out nothing relevant. The route runs Dürr–Høyer quantum minimum finding (quant-ph/9607014) once for each of the n^2 entries. Each search takes O(√n) oracle calls, and success amplification adds an O(log n) factor so that all n^2 entries are correct together with probability ≥ 2/3. In total that is Õ(n^{2.5}) coherent oracle calls, each followed by an O(log n)-bit adder and comparator. Under premise (b), each call costs polylog(n) after a one-off O(n^2 log n) loading of the quantum-accessible memory (a type (iii) construction cost, shared in size with classical reading). The circuit structure depends only on n, so its compilation is up-front (type (i)). The total is U_Q = n^{2.5+o(1)}. The route's own query count gives a route-specific ceiling S_E2E ≤ U_C/Ω(n^{2.5}) = n^{1/2}/2^{Ω(√log n)}. Without premise (b), the reference machine must build each coherent lookup from active gates. Even the cheapest version, a multiplexer over row i of A and column j of B, costs Θ(n log n) gates per call. That makes the route Õ(n^{3.5}), which is slower than the trivial cubic classical algorithm, so its ratio tends to zero. The per-query data-access cost specific to the quantum route is therefore the cost that would control the comparison if premise (b) were dropped. It is reported in the diagnosis, and the limiting-mechanism label stays \"None\", as required for a supported, hypothesis-qualified advantage.\n\nQueries versus end-to-end work. In the source's own oracle model there is no query advantage. A classical procedure reads all 2n^2 entries once and then computes offline, so U_C^query = 2n^2. Every quantum procedure needs Ω(n^2) oracle calls. This is my own derivation: taking B as the (min,+) identity gives C = A, so recovering A would compute parity, which requires at least half as many queries as there are bits (Beals et al.; not consulted in this run). The query-model ratio is therefore O(1) for every procedure, and the evaluated route is worse than classical, with ratio Θ̃(n^{−1/2}). The polynomial label in the Quantum Algorithm Zoo is therefore a claim about time with unit-cost random access in superposition, not about queries. It survives only as a hypothesis-qualified, polynomial logical-work speedup of about n^{1/2}, under the APSP hypothesis and the QRAM premise. Both certified type fields stay \"Not determined\". An unconditional certificate would need one of two things: a published lower bound or tight cost for the best-known classical min-plus algorithm (for a procedure-relative certificate), or an unconditional n^{3−o(1)} classical lower bound, which nobody knows how to prove. An end-to-end certificate would also need an implemented, costed coherent-access architecture with polylog cost per query. The choice of semiring decides the comparison. For the Boolean semiring, classical O(n^ω) with ω < 2.371339 beats the route. For the (max,min) semiring, the best-known classical bound is Duan–Pettie's Õ(n^{(3+ω)/2}) ≤ n^{2.686}, and no standard hypothesis is available. For bounded weights M ≤ n^{2.5−ω−ε}, classical Õ(M n^ω) methods win. These cases, together with the no-QRAM route, the query resource and the ℓ-most-significant-bits output of Le Gall and Nishimura, are listed as candidate variants and receive no verdict. Sources consulted in this run: the Zoo entry; the arXiv and CJTCS abstract pages; the ar5iv full text of Le Gall and Nishimura, Secs. 1–2; the arXiv abstract of Williams. The following were verified only through search-result summaries: Dürr–Høyer, Vassilevska Williams–Williams, the statement of the APSP hypothesis, Duan–Pettie, the ω bound and Fredman. This record is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z52-1",
+    "Algorithm": "Straightforward quantum-search (Grover / Dürr–Høyer minimum-finding) schoolbook matrix product over semirings, Õ(n^{5/2}) time, as stated in Le Gall & Nishimura, Quantum Algorithms for Matrix Products over Semirings (arXiv:1310.3898; CJTCS 2017 Art. 1), Sec. 1; instantiated for the distance (min,+) product",
+    "Family": "Oracular (Quantum Algorithm Zoo section); historical entry label: Matrix Multiplication over Semirings",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Compute the full n×n distance (min,+) product C = A ⋆ B, C[i,j] = min_k (A[i,k] + B[k,j]), of two n×n matrices with integer entries in {−n^c,…,n^c} ∪ {∞}",
+    "Input access": "Classical: both matrices stored explicitly in word-RAM memory (2n^2 words of O(log n) bits). Quantum route: the source's oracles O_A, O_B, i.e. coherent random access to the entries at unit cost per call (LGN Sec. 2). On the reference machine this is an unproven QRAM-type interface premise, loaded from the explicit data.",
+    "Output and accuracy": "Explicit classical n×n matrix (n^2 words), exact for every entry; success probability ≥ 2/3 for the whole output (LGN Sec. 2)",
+    "Quantum primitive / cost": "n^2 independent Dürr–Høyer minimum findings over k ∈ [n], each with O(√n log n) oracle calls after amplification. Õ(n^{2.5}) queries in total; n^{2.5+o(1)} logical work under polylog-cost QRAM plus O(n^2 log n) loading. With active-circuit lookup instead of QRAM, Õ(n^{3.5}).",
+    "Classical comparator / cost": "Williams (arXiv:1312.6680; STOC 2014; SICOMP 2018), randomized, correct w.h.p.: n^3/2^{Ω(√log n)} + n^{2+o(1)} log M word-RAM time (upper bound); deterministic variant n^3/2^{log^δ n}. Unconditional lower bound only Ω(n^2) (shared input/output floor). Under the APSP hypothesis: n^{3−o(1)}.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Scope is the whole classical class (word-RAM, randomized) for exact distance products with polynomially bounded integer weights. Two premises are required: (a) the APSP hypothesis, a standard fine-grained complexity hypothesis, transferred to the min-plus product by the published subcubic equivalence [Vassilevska Williams & Williams]; (b) an unproven interface/hardware premise, namely coherent random access to the 2n^2 stored words at polylog(n) cost per call after O(n^2 log n) loading. Resource: logical work on the reference machine. Hypothesis-qualified speedup n^{1/2±o(1)} (limsup convention), g = 1/6, k = 6/5.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo states an unconditional 'Polynomial' speedup for Õ(n^{5/2}) time on some semirings. (1) For the distance product, the speedup holds only against an upper bound on the best-known classical algorithm (Williams); certifying it needs the APSP hypothesis. (2) It is a time speedup that rests on unit-cost superposition random access to the input (LGN Sec. 2). Without that premise, the route costs Õ(n^{3.5}) on the reference machine and loses to classical cubic time. (3) No query-model speedup exists: classical reads 2n^2 entries, the route uses Õ(n^{2.5}) queries, and every quantum procedure needs Ω(n^2). (4) Õ in the source hides n^{o(1)} factors.",
+    "Scientific cautions": "The semiring decides the comparison. For the Boolean semiring, classical O(n^ω) (ω < 2.371339) beats the route. For (max,min), Duan–Pettie Õ(n^{(3+ω)/2}) ≤ n^{2.686} leaves at most an n^{0.186} gap, with no standard hypothesis. For bounded weights M, classical Õ(M n^ω)-type methods win when M ≤ n^{2.5−ω−ε}. Fredman (1976) gives a non-uniform linear decision tree of depth O(n^{2.5}) for the min-plus product. So in comparison-count models the classical cost already matches n^{2.5}, and lower bounds above n^{2.5} cannot come from that model; the APSP hypothesis concerns uniform RAM time. The QRAM premise involves polynomial-width memory: its topology and routing are not covered by the gate-set/topology proposition and must be declared. The APSP hypothesis excludes only n^{3−ε} algorithms, so the speedup type follows the limsup/subsequence convention. The lower bounds L_in, L_out and the Ω(n^2) quantum query bound are own derivations.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1310.3898; doi:10.4086/cjtcs.2017.001; comparator arXiv:1312.6680; premise reduction doi:10.1145/3186893",
+    "Speedup ceiling": "Task-wide (shared interface): S_E2E ≤ U_C/max{L_in, L_out} = n^{1−o(1)}, not binding. Route-specific (under the QRAM premise): S_E2E ≤ n^{1/2}/2^{Ω(√log n)}. Route without QRAM (active lookup): ratio → 0. Query model: O(1) task-wide; route ratio Θ̃(n^{−1/2}).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Hypothesis-qualified type: logical work on the classical word-RAM + quantum coprocessor reference machine, with unit/polylog-cost coherent random access to the input (QRAM premise) and the APSP hypothesis. Query model: source oracles O_A, O_B, one unit per call.",
+    "Type evidence": "Under APSP: C_C ≥ n^{3−ε} for every ε>0 (limsup); U_C = n^3/2^{Ω(√log n)}; U_Q = n^{2.5+o(1)}. So S = n^{1/2±o(1)}, g = (1/2)/3 = 1/6, k = 1/(1−g) = 6/5 (hypothesis-qualified, placed in 'Advantage type'). The certified query-model and end-to-end types stay 'Not determined': in queries, the route's ratio vanishes and every procedure has an O(1) ceiling, so no favourable type exists; end to end, no unconditional classical lower bound and no costed coherent-access implementation are available.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The source leaves the semiring free; the record fixes the distance (min,+) semiring with integer entries in {−n^c,…,n^c}∪{∞} (one word each), and replaces the source's quantum oracle access by explicit classical input as the audit interface promise (step 1(d))."
+   },
+   "taxonomy": {
+    "task_family": "Matrix products over semirings / algebraic graph-path problems with full classical output",
+    "subfamily": "Exact distance (min,+) product of dense n×n integer matrices"
+   },
+   "nominal_claim": {
+    "statement": "Matrix multiplication over semirings can be sped up by straightforward Grover improvements upon schoolbook multiplication, yielding a quantum algorithm that multiplies a pair of n×n matrices in Õ(n^{5/2}) time; for some semirings this outperforms the fastest known classical algorithms and for some it does not [206].",
+    "source": "Quantum Algorithm Zoo, entry 'Matrix Multiplication over Semirings' (Oracular Algorithms), citing Le Gall & Nishimura [206]",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "time (computational steps, with unit-cost quantum random access to the input, per LGN Sec. 2)"
+   },
+   "contract": {
+    "task": "Exact distance (min,+) product C = A ⋆ B of two n×n integer matrices",
+    "claim_under_test": "The Õ(n^{5/2})-time quantum-search algorithm computes the distance product polynomially faster than the best classical algorithm (Zoo label 'Polynomial')",
+    "input": {
+     "classical": "A, B stored explicitly in word-RAM memory: 2n^2 words of O(log n) bits (entries in {−n^c..n^c}∪{∞})",
+     "quantum": "Same explicit classical data; the route accesses it through controller-loaded coherent random access (O_A, O_B: |i,j,0⟩ ↦ |i,j,A[i,j]⟩), at cost one per call per the source; on the reference machine this is the QRAM premise (b)"
+    },
+    "output": "Explicit classical n×n matrix of n^2 words",
+    "accuracy": "Exact (every entry correct)",
+    "reliability": "Success probability ≥ 2/3 for the whole output (δ ≤ 1/3)",
+    "instances": {
+     "N": "n = matrix dimension (input size 2n^2 words, n_bits = Θ(n^2 log n))",
+     "family": "All pairs of n×n matrices over (Z∪{∞}, min, +) with finite entries bounded by n^c in absolute value",
+     "parameters_and_scaling": "n grows; c fixed (large enough that bounded-weight Õ(M n^ω) methods are not competitive); word size w = Θ(log n); b = O(log n) bits/entry; ε = 0 (exact); δ = 1/3 fixed; no sparsity; output length n^2 words; M = 1 workload"
+    },
+    "workload": "One product (M = 1); n^2 minimum-finding subroutines executed sequentially inside one run",
+    "resource": {
+     "measure": "Logical work (classical word operations + quantum gates/measurements) on the reference machine; queries reported separately",
+     "statistic": "Worst-case input, expected/bounded-error cost (randomized both sides)"
+    },
+    "comparator": "Williams 2014/2018 randomized min-plus algorithm, n^3/2^{Ω(√log n)} + n^{2+o(1)} log M (best documented word-RAM method); also the trivial O(n^3) algorithm and the deterministic variant n^3/2^{log^δ n}",
+    "route": "Per entry (i,j): Dürr–Høyer quantum minimum finding over k of A[i,k]+B[k,j] with coherent lookups and a reversible adder/comparator, repeated O(log n) times to reach error ≤ 1/(3n^2) per entry"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, audit-restricted source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (input supplied explicitly in memory; no instance-dependent generation)",
+      "case": "none",
+      "evidence": "contract"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (randomized, correct w.h.p.)",
+      "evidence": "S4 abstract"
+     },
+     "cost_per_run": {
+      "expression": "n^3/2^{Ω(√log n)} + n^{2+o(1)} log M word-RAM operations; log M = O(log n)",
+      "unit": "word-RAM operations",
+      "conditions": "integer weights in {0..M}∪{∞} as stated in S4 (shifting handles signed bounded weights; own remark)",
+      "evidence": "S4 (source result, upper bound, selected implementation)"
+     },
+     "postprocessing": {
+      "expression": "0 (output written during the run; n^2 writes included)",
+      "evidence": "contract"
+     },
+     "total": {
+      "upper": "U_C = n^3/2^{Ω(√log n)} (source result)",
+      "lower_unconditional": "L_C = Ω(n^2): (1−2δ)·2n^2 reads (Prop. 2, own derivation of common-witness sensitivity) and n^2 output writes",
+      "lower_under_hypothesis": "n^{3−o(1)} under the APSP hypothesis (S6, transferred by S5)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "(i) instance-independent circuit for size n: up-front, outside the per-instance account. (iii) Loading the 2n^2 words into the quantum-accessible memory: O(n^2 log n) under the QRAM premise (reading all items is required; Prop. 2).",
+      "case": "(i) and (iii)",
+      "evidence": "own derivation; S2 Sec. 2 assumes access without stating a loading cost"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = 1 run containing n^2 sequential minimum findings, each repeated O(log n) times for per-entry error 1/(3n^2) (union bound → total success ≥ 2/3)",
+      "evidence": "own derivation from S3 (error 2^{−c} with O(c√N) time)"
+     },
+     "cost_per_run": {
+      "preparation": "Per Grover iteration: O(log n)-qubit index register initialization and uniform superposition, O(log n) gates; total Õ(n^{2.5}) polylog",
+      "primitive": "O(√n log n) oracle calls per entry × n^2 entries = Õ(n^{2.5}) calls. Oracle charged by implementation: 2 coherent lookups + O(log n)-bit adder/comparator per call = polylog(n) gates under the QRAM premise, giving n^{2.5+o(1)}. With an active multiplexer over row i of A and column j of B, Θ(n log n) gates per call, giving Õ(n^{3.5}). With a full n^2-word table lookup, Õ(n^{4.5}).",
+      "measurement": "O(log n) qubits measured per search round; classical threshold updates by the controller (charged to prim); n^2 output words written: O(n^2)",
+      "oracle_charging": "Queries: Õ(n^{2.5}) in the source's model; logical work: implementation cost per the QRAM premise (unproven) or active lookup",
+      "evidence": "S2 Sec. 1 (Õ(n^{5/2}) when the ⊕-sum of n terms costs Õ(√n) and ⊙ costs polylog), S2 Sec. 2 (unit-cost random access), S3 (minimum finding)"
+     },
+     "postprocessing": {
+      "expression": "O(n^2) classical writes / selection of repeated minima: O(n^2 log n)",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "upper": "U_Q = n^{2.5+o(1)} under the QRAM premise; Õ(n^{3.5}) on the reference machine with active lookup",
+      "lower_task_wide": "L_Q = Ω(n^2) (max{L_in = (1−2δ)2n^2, L_out = n^2}, Props. 1–2)",
+      "lower_route": "Ω(n^{2.5}) operations (the route makes Θ(√n) calls per entry, each ≥ 1 operation)"
+     },
+     "shared_dependencies": "Reading the 2n^2 explicit words and writing the n^2 output words are counted once on each side; QRAM loading reuses the same reads and is charged once for all n^2 searches (reused resource)."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial logical-work (time) speedup for the exact distance product",
+     "comparator": "All admissible classical word-RAM algorithms (via the APSP hypothesis); best documented: Williams 2014/2018",
+     "L_C": "Ω(n^2) unconditional; n^{3−o(1)} under the APSP hypothesis",
+     "U_C": "n^3/2^{Ω(√log n)} (S4)",
+     "L_Q": "Ω(n^2) task-wide; Ω(n^{2.5}) for the route",
+     "U_Q": "n^{2.5+o(1)} under the QRAM premise (S2, S3)",
+     "inequality_for_S": "Under (a)+(b): n^{1/2−o(1)} ≤ S_E2E ≤ n^{1/2}/2^{Ω(√log n)}. Unconditionally: S_E2E ≤ n^{1−o(1)} task-wide, with no diverging lower ratio.",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling)",
+      "Proposition 2 (explicit data, common-witness sensitivity)",
+      "evidence-to-claim matrix: L_C/U_Q and U_C/L_Q"
+     ],
+     "scope": "Whole classical class under hypothesis (a); quantum route under premise (b)",
+     "assumptions": [
+      "(a) APSP hypothesis: no O(n^{3−ε}) randomized algorithm for APSP with weights in {−n^c..n^c}; standard fine-grained complexity hypothesis; transferred to min-plus product by the published subcubic equivalence (S5)",
+      "(b) Coherent random access to the 2n^2 stored words at polylog(n) cost per call after O(n^2 log n) loading (unproven interface/hardware assumption; LGN Sec. 2 assumes unit cost)"
+     ],
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "Route-specific n^{1/2−o(1)}; task-wide n^{1−o(1)}",
+     "type": "Polynomial (hypothesis-qualified)",
+     "g": "1/6 (limsup, under (a)+(b))",
+     "k": "6/5",
+     "justification": "Williams' bound is a published upper bound with no published tight cost, so no best-known certificate exists. Unconditionally, only upper bounds on both sides plus an Ω(n^2) floor are available. Under APSP, every classical algorithm needs n^{3−o(1)} (infinitely often), while the route costs n^{2.5+o(1)} with polylog-cost coherent access. The ratio is therefore n^{1/2±o(1)}, and its log over log C_C gives g = 1/6."
+    },
+    {
+     "claim": "Unconditional end-to-end advantage on the reference machine",
+     "comparator": "Williams 2014/2018 (best documented)",
+     "L_C": "Ω(n^2)",
+     "U_C": "n^3/2^{Ω(√log n)}",
+     "L_Q": "Ω(n^2) task-wide",
+     "U_Q": "Õ(n^{3.5}) with active-circuit lookup (no QRAM premise); n^{2.5+o(1)} only under premise (b)",
+     "inequality_for_S": "No diverging lower bound on S_E2E; with active lookup, the route's U_Q exceeds U_C, so this implementation's ratio tends to 0",
+     "propositions_used": [
+      "Proposition 1",
+      "Proposition 2",
+      "step 4 active-lookup baseline"
+     ],
+     "scope": "Evaluated route on the declared reference machine",
+     "assumptions": [
+      "No QRAM: coherent access built from controller-issued gates"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "Task-wide n^{1−o(1)}; active-lookup route ratio → 0",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Without premise (b), the cheapest documented coherent lookup costs Θ(n log n) gates per call, giving Õ(n^{3.5}) > n^3. Without hypothesis (a), no classical lower bound above n^2 exists. An unconditional end-to-end certificate needs both a costed polylog-access architecture and a classical necessary-cost bound (or the tight cost of the best-known method)."
+    },
+    {
+     "claim": "Query-model speedup (source oracle O_A, O_B)",
+     "comparator": "All classical query algorithms (read every entry)",
+     "L_C": "Ω(n^2) (randomized query complexity, sensitivity)",
+     "U_C": "2n^2 queries",
+     "L_Q": "Ω(n^2) for every quantum procedure (own derivation: B = (min,+) identity gives C = A; learning n^2 bits implies parity, ≥ n^2/2 queries [S11])",
+     "U_Q": "Route: Θ̃(n^{2.5}) queries",
+     "inequality_for_S": "S_query ≤ U_C/L_Q = O(1) task-wide; route S_query = Θ̃(n^{−1/2})",
+     "propositions_used": [
+      "query lower bound for parity (S11)",
+      "evidence-to-claim matrix U_C/L_Q"
+     ],
+     "scope": "Every quantum algorithm with the oracle interface O_A, O_B",
+     "assumptions": [
+      "Oracle returns one entry per call"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1), universal along the family",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Classical algorithms read the whole 2n^2-word input with 2n^2 queries, and every quantum algorithm needs Ω(n^2), so no query-model speedup beyond a constant is possible (negative tier (ii) universal for the query resource). The assessed route's query count exceeds the classical count. The nominal claim is therefore not a query claim."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "construction/loading (QRAM load from explicit data)",
+      "cost": "O(n^2 log n) under premise (b)",
+      "S_j": "n^{1−o(1)} vs U_C"
+     },
+     {
+      "name": "quantum processing incl. per-query data access",
+      "cost": "n^{2.5+o(1)} under (b); Õ(n^{3.5}) with active lookup",
+      "S_j": "n^{1/2−o(1)} under (b); → 0 with active lookup"
+     },
+     {
+      "name": "extraction (measurement + n^2 output writes)",
+      "cost": "O(n^2 log n)",
+      "S_j": "n^{1−o(1)}"
+     },
+     {
+      "name": "classical control and postprocessing",
+      "cost": "Õ(n^{2.5}) control (threshold updates) + O(n^2 log n)",
+      "S_j": "≥ n^{1/2−o(1)}"
+     }
+    ],
+    "dominant_component": "Quantum processing with per-query coherent data access: Õ(n^{2.5}) calls. Each costs polylog under premise (b), compared with the classical n^{3−o(1)} (APSP) or the n^3/2^{Ω(√log n)} upper bound. Without (b), the Θ(n log n) per-call lookup dominates and makes the route super-cubic.",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "The supported advantage depends on unit/polylog-cost coherent random access; if it is unavailable, a route-specific interface bottleneck (per-query memory access) controls",
+     "Classical competition for other semirings (Boolean: n^ω; (max,min): n^{(3+ω)/2}; bounded weights: Õ(M n^ω)), outside this record's contract",
+     "Shared input/output floor Θ(n^2) is not limiting"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Matrix Multiplication over Semirings' (Oracular Algorithms)",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "entry text; reference labels [206],[19],[155],[157],[161]",
+     "supports": "nominal claim, speedup label 'Polynomial'",
+     "status": "consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "F. Le Gall, H. Nishimura, Quantum Algorithms for Matrix Products over Semirings, Chicago J. Theor. Comput. Sci. 2017, Art. 1",
+     "identifier": "arXiv:1310.3898; doi:10.4086/cjtcs.2017.001",
+     "locator": "Abstract; Sec. 1 (straightforward Õ(n^{5/2}) algorithm when the ⊕-sum of n terms costs Õ(√n) and ⊙ costs polylog; distance product has no known truly subcubic classical algorithm; footnote: Õ hides n^{o(1)}); Sec. 2 (oracles O_A, O_B, random access in superposition at unit cost; success ≥ 2/3)",
+     "supports": "quantum route, input model, reliability, classical status for the distance product",
+     "status": "consulted (arXiv abstract page, CJTCS abstract page, ar5iv HTML full text; the PDF could not be parsed)"
+    },
+    {
+     "id": "S3",
+     "reference": "C. Dürr, P. Høyer, A Quantum Algorithm for Finding the Minimum",
+     "identifier": "arXiv:quant-ph/9607014",
+     "locator": "abstract: O(c√N) time, success ≥ 1 − 2^{−c}",
+     "supports": "per-entry cost and amplification",
+     "status": "verified via search-result summary of the abstract only"
+    },
+    {
+     "id": "S4",
+     "reference": "R. Williams, Faster All-Pairs Shortest Paths via Circuit Complexity, STOC 2014; SIAM J. Comput. 2018",
+     "identifier": "arXiv:1312.6680",
+     "locator": "abstract: randomized, n^3/2^{Ω(√log n)} + n^{2+o(1)} log M word-RAM time for weights in {0..M}∪{∞}; deterministic n^3/2^{log^δ n}; prior O(M^α n^β) methods",
+     "supports": "classical upper bound U_C (best documented comparator)",
+     "status": "consulted (arXiv abstract)"
+    },
+    {
+     "id": "S5",
+     "reference": "V. Vassilevska Williams, R. Williams, Subcubic Equivalences Between Path, Matrix, and Triangle Problems, FOCS 2010; J. ACM 65(5), 2018",
+     "identifier": "doi:10.1145/3186893",
+     "locator": "main equivalence theorem (APSP ≡ min-plus product under subcubic reductions)",
+     "supports": "published reduction transferring the APSP hypothesis to the min-plus product",
+     "status": "verified via search-result summaries only; full text not read"
+    },
+    {
+     "id": "S6",
+     "reference": "Statement of the APSP hypothesis (Vassilevska Williams, fine-grained open-problems column; Bringmann, fine-grained complexity lecture notes; Abboud–Vassilevska Williams–Yu, arXiv:2203.08356)",
+     "identifier": "arXiv:2203.08356",
+     "locator": "hypothesis statement: no O(n^{3−ε}) (randomized) algorithm for APSP with weights in {−n^c..n^c}",
+     "supports": "premise (a)",
+     "status": "verified via search-result snippets only"
+    },
+    {
+     "id": "S7",
+     "reference": "R. Duan, S. Pettie, Fast Algorithms for (max,min)-Matrix Multiplication and Bottleneck Shortest Paths, SODA 2009",
+     "identifier": "doi:10.1137/1.9781611973068.43",
+     "locator": "main result O(n^{(3+ω)/2})",
+     "supports": "classical comparator for the (max,min) candidate variant",
+     "status": "verified via search-result summary; also cited in S2"
+    },
+    {
+     "id": "S8",
+     "reference": "J. Alman, R. Duan, V. Vassilevska Williams, Y. Xu, Z. Xu, R. Zhou, More Asymmetry Yields Faster Matrix Multiplication",
+     "identifier": "arXiv:2404.16349",
+     "locator": "abstract: ω < 2.371339",
+     "supports": "current ω for the Boolean/(max,min) variants; a 2026 preprint reporting ω < 2.371177 was seen in search results only",
+     "status": "verified via search-result snippet"
+    },
+    {
+     "id": "S9",
+     "reference": "M. L. Fredman, New Bounds on the Complexity of the Shortest Path Problem, SIAM J. Comput. 5(1):83–89, 1976",
+     "identifier": null,
+     "locator": "O(n^{2.5})-depth non-uniform linear decision tree for the min-plus product",
+     "supports": "caution on comparison-count models",
+     "status": "secondary sources via search only"
+    },
+    {
+     "id": "S10",
+     "reference": "Buhrman & Špalek [19] (quant-ph/0409035); Le Gall [155] (doi:10.1137/1.9781611973099.116); Jeffery, Kothari, Magniez [161] (arXiv:1112.5855)",
+     "identifier": "quant-ph/0409035; arXiv:1112.5855",
+     "locator": null,
+     "supports": "Boolean and output-sensitive variants (candidate variants only)",
+     "status": "provided/cited only, not consulted"
+    },
+    {
+     "id": "S11",
+     "reference": "R. Beals, H. Buhrman, R. Cleve, M. Mosca, R. de Wolf, Quantum lower bounds by polynomials, J. ACM 48(4), 2001",
+     "identifier": "doi:10.1145/502090.502097",
+     "locator": "parity lower bound N/2",
+     "supports": "own derivation of the Ω(n^2) quantum query lower bound",
+     "status": "not consulted in this run (background knowledge); the derived bound is marked as own derivation"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound / best-known certificate",
+     "reason": "Williams' cost is a published upper bound; no published tight cost or lower bound for that algorithm, and no unconditional super-quadratic lower bound for the min-plus product",
+     "evidence_needed": "A published lower bound on the running time of the best-known min-plus algorithm (procedure-relative certificate), or an unconditional n^{2.5+Ω(1)} classical lower bound"
+    },
+    {
+     "field": "Oracle implementation cost (coherent random access)",
+     "reason": "LGN Sec. 2 charges unit cost per access; no architecture, loading cost or per-query gate count is given",
+     "evidence_needed": "A costed QRAM/QROM implementation with polylog(n) logical work per query and O(n^2 polylog n) loading, including topology for polynomial-width memory"
+    },
+    {
+     "field": "Exact polylog/n^{o(1)} factors of U_Q",
+     "reason": "Source states Õ(n^{5/2}) hiding n^{o(1)} factors",
+     "evidence_needed": "Explicit gate count of the adder/comparator and amplification (affects constants only, not g)"
+    },
+    {
+     "field": "Finite-size crossover",
+     "reason": "No constants given for either side",
+     "evidence_needed": "Constant-explicit costs for Williams' algorithm and for the quantum route with a specified memory architecture"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z52-1",
+   "field": "Instances",
+   "change": "(max,min) semiring instead of the distance product",
+   "expected_effect": "The classical best-known cost becomes Duan–Pettie Õ(n^{(3+ω)/2}) ≤ n^{2.686} (an upper bound with no standard hypothesis), so the route's possible gain shrinks to ≤ n^{0.186} under QRAM. This would likely be Indeterminate, or a best-known certificate only if a tight cost of Duan–Pettie were published. LGN's own Õ(n^{2.473}) route exists for this semiring."
+  },
+  {
+   "based_on": "Z52-1",
+   "field": "Instances",
+   "change": "Boolean semiring (OR, AND), dense inputs",
+   "expected_effect": "Classical O(n^ω) with ω < 2.371339 beats the route's Õ(n^{2.5}), so the route's ratio tends to 0; the expected outcome is a negative verdict for the route (classical competition)."
+  },
+  {
+   "based_on": "Z52-1",
+   "field": "Instances",
+   "change": "Distance product with bounded weights M = n^γ, γ < 2.5 − ω",
+   "expected_effect": "Classical Õ(M n^ω) methods (cited as O(M^α n^β) in Williams' abstract) run below n^{2.5}, removing the advantage (classical competition)."
+  },
+  {
+   "based_on": "Z52-1",
+   "field": "Input",
+   "change": "Explicit classical data on the reference machine without a QRAM premise: coherent access built from active-circuit lookups",
+   "expected_effect": "Per-call cost Θ(n log n) (row/column multiplexer) or Θ(n^2) (full table). The route costs Õ(n^{3.5}) to Õ(n^{4.5}), above classical cubic time; route-specific interface bottleneck, ratio → 0."
+  },
+  {
+   "based_on": "Z52-1",
+   "field": "Resource",
+   "change": "Query complexity in the source oracle model instead of logical work",
+   "expected_effect": "Classical 2n^2 queries against a quantum lower bound of Ω(n^2) gives an O(1) universal ceiling; the route's ratio is Θ̃(n^{−1/2}) (negative, tier (ii) universal)."
+  },
+  {
+   "based_on": "Z52-1",
+   "field": "Output",
+   "change": "Only the ℓ most significant bits of each distance-product entry (LGN Theorem 4.2)",
+   "expected_effect": "The quantum route becomes LGN's Õ(2^{0.64ℓ} n^{(5+ω)/3}) ≤ Õ(2^{0.64ℓ} n^{2.458}) against classical Õ(2^{0.96ℓ} n^{2.69}) (LGN's improvement of Vassilevska–Williams/Yuster): a best-known-type comparison depending on ℓ."
+  },
+  {
+   "based_on": "Z52-1",
+   "field": "Route",
+   "change": "Replace the straightforward search route by LGN's improved algorithms (e.g., Õ(n^{2.473}) for (max,min))",
+   "expected_effect": "A larger exponent gap relative to best-known classical bounds, with the same QRAM premise."
+  },
+  {
+   "based_on": "Z52-1",
+   "field": "Comparator",
+   "change": "Comparison-count resource with Fredman's O(n^{2.5})-depth non-uniform linear decision tree",
+   "expected_effect": "In that model the classical depth matches the quantum n^{2.5}, so at most a bounded or polylog advantage remains; not a word-RAM comparator."
+  },
+  {
+   "based_on": "Z52-1",
+   "field": "Instances",
+   "change": "Sparse or output-sensitive Boolean products (LGN Theorem 1.2; JKM Õ(n√l) queries)",
+   "expected_effect": "Different task regime with documented quantum gains over Yuster–Zwick for some sparsity ranges in time, and output-sensitive query bounds; requires separate access-cost analysis."
+  }
+ ]
+}

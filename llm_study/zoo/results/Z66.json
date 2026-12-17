@@ -1,0 +1,315 @@
+{
+ "written_assessment": "Z66-1: Kedlaya's quantum algorithm for zeta functions of curves (Kedlaya 2006, arXiv:math/0411623), audit-restricted source contract. Verdict: Indeterminate. The task is to compute the numerator P(t) of the zeta function of a genus-g curve over F_q, q = p^a. The curve is given explicitly as a homogeneous ternary polynomial of degree d = poly(g) over F_q. The answer must be exact (the 2g integer coefficients) and correct with probability at least 3/4, which repetition and majority vote can amplify. The comparator is the best documented classical point-counting portfolio. The regime is restricted to the one where the Zoo's superpolynomial label could apply: g → ∞ and log p = ω(log g). In that regime both families of classical methods are superpolynomial in the input length N = Θ(d² log q) bits: the ℓ-adic Schoof–Pila–Adleman–Huang methods take time (log q)^{g^{O(1)}}, and the p-adic methods take time linear in p (Lauder–Wan; Tuitman, Theorem 4.6) or p^{1/2+o(1)} for hyperelliptic curves (Harvey). The quantum side is fully specified. Kedlaya (Theorem 1, Sections 6–8) computes P(t) in time polynomial in g and log q, using about 2g calls to Watrous's black-box group-order algorithm (Lemma 2) on class groups of the constant-field extensions C_e (Proposition 11). The class-group operations are carried out by classical polynomial-time Riemann–Roch arithmetic (Huang–Ierardi), run reversibly. No oracle therefore stays uncharged: U_Q = poly(g, log q) is a logical-work bound on the reference machine, although the source states no polynomial degree.\n\nUnder the matrix of evidence against claims, both sides provide only upper bounds. No classical lower bound is known for this task beyond reading the input and writing the output, and both are polynomial. The input interface costs Θ(d² log q) bits on both sides and is shared. The output is O(g² log q) bits. Neither gives a binding ceiling: U_C/max{L_in, L_out} remains superpolynomial. No published tight cost (L_bk) was found for any best-known classical method in the restricted regime. The statements 'exponential in g' (Kedlaya, Section 1) and 'quasilinear in p' (Tuitman) are upper-bound analyses or informal descriptions. Without L_bk, the ratio of these upper bounds to poly(g, log q) does not certify a procedure-relative advantage. Hardness of point counting is not a standard complexity hypothesis either. No published reduction from factoring or discrete logarithm to computing the zeta function was found, so the verdict 'Advantage under a named hypothesis' is not available. Kedlaya himself only says that a classical algorithm polynomial in both g and log q 'remains elusive'. The exponential query separation for group order in the black-box group model does not transfer: classical algorithms see the explicit curve and can use its algebraic structure, as the p-adic and ℓ-adic methods do.\n\nThe query-model and end-to-end speedup types are therefore Not determined, and no limiting mechanism is assigned. On the quantum side, the end-to-end account lacks the concrete polynomial degree and any fault-tolerant or physical-time cost. The comparison needs either a published lower bound on the running time of the best-known classical methods in the regime g → ∞, log p = ω(log g), or a classical hardness reduction from a standard hypothesis. The Zoo's 'Superpolynomial' label is a best-known-upper-bound statement, and it holds only in that joint regime. For fixed genus, the Schoof–Pila-type methods (including the Abelard–Gaudry–Spaenlehauer (log q)^{O(g)} Las Vegas bound for hyperelliptic curves) run in time polynomial in log q. For fixed characteristic, the p-adic methods run in time polynomial in g and a. In either case at most a polynomial gap can remain, and its size is unquantified because the quantum polynomial degree is unknown. The discrepancy with the nominal claim thus comes from the classical baseline (upper bounds only) and from the parameter regime. Van Dam's eigenvalue-estimation proposal (quant-ph/0405081), also cited by the entry, is conjectural outside special Fermat/diagonal hypersurfaces. It defines a separate, approximate counting contract and is listed only as a candidate variant. Sources consulted: Kedlaya (arXiv abstract and ar5iv full text), the van Dam abstract, the Tuitman full text (ar5iv), and the Abelard–Gaudry–Spaenlehauer abstract. Harvey's and Adleman–Huang's bounds were seen only through search snippets. Pila, Lauder–Wan, Watrous and Huang–Ierardi were seen only as citations. This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z66-1",
+    "Algorithm": "Kedlaya's quantum algorithm for computing the zeta function (numerator P(t)) of a genus-g curve over F_q (Kedlaya, Computational Complexity 15:1-19, 2006; arXiv:math/0411623), using Watrous's quantum black-box group-order algorithm on class groups",
+    "Family": "Zeta Functions (Quantum Algorithm Zoo, algebraic and number theoretic algorithms)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an explicit plane model of a curve over F_q (q=p^a), compute the zeta-function numerator P(t) of degree 2g (equivalently all point counts N_r over F_{q^r})",
+    "Input access": "Explicit coefficients of a homogeneous ternary polynomial of degree d=poly(g) over F_q stored in classical memory; the quantum route receives it through controller-issued operations (reversible classical Riemann-Roch arithmetic implementing class-group operations); no oracle is assumed",
+    "Output and accuracy": "Exact classical output: the 2g integer coefficients of P(t) (g of them determine the rest by the functional equation), O(g^2 log q) bits",
+    "Quantum primitive / cost": "About 2g calls to Watrous's quantum group-order algorithm (Shor-type period finding) on class groups Cl(C_e) with group law via Huang-Ierardi effective Riemann-Roch; total time poly(g, log q) (Kedlaya Thm 1, Prop. 11, Sec. 8); Monte Carlo with error <=1/4, amplifiable by majority vote; polynomial degree not stated",
+    "Classical comparator / cost": "Best documented portfolio: l-adic Schoof-Pila/Adleman-Huang (log q)^{g^{O(1)}} (hyperelliptic (log q)^{O(g^2 log g)}; Abelard-Gaudry-Spaenlehauer (log q)^{O(g)} expected for hyperelliptic, fixed g); p-adic Lauder-Wan poly(p, d, log_p q), Tuitman O~(p d_x^6 d_y^4 a^3), Harvey O~(p^{1/2}) poly(g,a) for hyperelliptic curves; all upper bounds, superpolynomial in input length when g->inf and log p = omega(log g)",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Explicit-input contract, exact P(t), success probability >= 3/4, regime g->inf with log p = omega(log g); comparison only of upper bounds: U_Q = poly(g, log q) against best-known classical upper bounds superpolynomial in N; no classical lower bound, no published tight cost of best-known methods, no reduction from a standard complexity hypothesis",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "Zoo label 'Superpolynomial' rests on best-known classical upper bounds; it is not certified as a procedure-relative (L_bk) or task-wide advantage, and it applies only in the joint regime where both g and log p grow (log p = omega(log g)); for fixed g (Schoof-Pila-type) or fixed p (p-adic methods) classical algorithms are polynomial and at most a polynomial gap of unknown degree remains",
+    "Scientific cautions": "Black-box group-order query separations do not transfer to the explicit-curve contract. Tuitman's bound requires a suitable lift (assumptions of the paper); Harvey's p^{1/2} bound concerns hyperelliptic curves only (smooth plane curves of degree>=4 are not hyperelliptic). Kedlaya does not state the quantum polynomial degree; Sec. 9 notes ~2g quantum calls appear necessary for the method. Logical-work statement only; no fault-tolerant or physical-time resource estimate. Newer classical methods (e.g. p^{1/2} methods for nondegenerate curves, average polynomial time for families) were not consulted and may narrow the regime. Van Dam's proposal is conjectural except for Fermat/diagonal cases.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:math/0411623; doi:10.1007/s00037-006-0204-7; arXiv:quant-ph/0405081",
+    "Speedup ceiling": "None binding: interface lower bounds L_in=Omega(N/w) (input bits N=Theta(d^2 log q)) and L_out=Omega(g^2 log q / w) are polynomial while U_C is superpolynomial in the restricted regime; no quantum lower bound of matching size",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (classical word-RAM + quantum coprocessor); no oracle model in the contract",
+    "Type evidence": "Only upper bounds on both sides: U_Q=poly(g,log q) (Kedlaya Thm 1) vs classical upper bounds (log q)^{g^{O(1)}} and p^{1/2+o(1)}..p^{1+o(1)} poly(g,a); g (exponent) undetermined because no L_C or L_bk",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Parameter regime fixed to genus g -> infinity with log p = omega(log g) (curves with d = poly(g), q = p^a with a polynomially bounded), the regime in which all best-known classical methods are superpolynomial in the input length."
+   },
+   "taxonomy": {
+    "task_family": "Algebraic and number-theoretic computation (exact classical output)",
+    "subfamily": "Point counting / zeta functions of curves over finite fields via class-group order computation"
+   },
+   "nominal_claim": {
+    "statement": "Quantum computers can determine the zeta function of a genus g curve over F_{p^r} in poly(log p, r, g) time; the fastest known classical algorithms are all exponential in either log(p) or g.",
+    "source": "Quantum Algorithm Zoo, entry 'Zeta Functions', citing Kedlaya [64] and van Dam [87]",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Running time (time complexity), relative to best-known classical algorithms"
+   },
+   "contract": {
+    "task": "Compute the numerator P(t) of the zeta function Z(t)=P(t)/((1-t)(1-qt)) of the curve defined by an explicit plane polynomial over F_q",
+    "claim_under_test": "Superpolynomial speedup of Kedlaya's quantum algorithm over the best documented classical point-counting algorithms in end-to-end logical work",
+    "input": {
+     "classical": "Explicit coefficients of a homogeneous degree-d ternary polynomial over F_q (q=p^a), d=poly(g), in classical memory; Theta(d^2 a log p) bits",
+     "quantum": "Same explicit data; the quantum coprocessor receives it via controller-issued operations; class-group operations are implemented by reversible classical polynomial-time Riemann-Roch algorithms (Huang-Ierardi), no external oracle"
+    },
+    "output": "Classical list of the coefficients of P(t) (degree 2g, integer coefficients bounded by C(2g,i) q^{i/2})",
+    "accuracy": "Exact",
+    "reliability": "Success probability >= 3/4 (Monte Carlo, Kedlaya Sec. 2, Lemma 10), amplifiable to 1-delta by O(log 1/delta) repetitions and majority vote",
+    "instances": {
+     "N": "Input bit length N = Theta(d^2 a log p)",
+     "family": "Curves over F_q given by possibly singular plane models of degree d = poly(g)",
+     "parameters_and_scaling": "g -> infinity; p grows with log p = omega(log g); a (extension degree) polynomially bounded; d = poly(g); exact output; delta fixed (1/4)"
+    },
+    "workload": "M = 1 curve, one zeta function",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations + logical quantum gates/measurements)",
+     "statistic": "Worst-case time with bounded-error success probability"
+    },
+    "comparator": "Best documented classical methods: Pila/Adleman-Huang l-adic methods; Lauder-Wan, Tuitman, Harvey p-adic methods; Abelard-Gaudry-Spaenlehauer (hyperelliptic, fixed g)",
+    "route": "Kedlaya's algorithm: compute #Cl(C_e) for e = 1..~2g (or via primes m1<m2, Sec. 8) with Watrous's quantum group-order algorithm; recover P(t) from cyclic resultants / Newton-Girard identities"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract with audit-restricted parameter regime)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii) not needed beyond reading input: O(N) word reads (shared with quantum route); no instance-independent compilation",
+     "number_of_runs": "1 (deterministic l-adic/p-adic methods; Las Vegas expected time for AGS)",
+     "cost_per_run": "U_C = min{(log q)^{g^{O(1)}} [Adleman-Huang; Kedlaya Sec. 1: exponential in g], O~(p d_x^6 d_y^4 a^3) [Tuitman Thm 4.6, under lift assumptions], poly(p, d, a) [Lauder-Wan via Kedlaya Sec. 10], O~(p^{1/2}) poly(g,a) [Harvey, hyperelliptic]}; unit: bit/word operations; upper bounds of selected implementations; superpolynomial in N in the restricted regime",
+     "postprocessing": "Included in cost_per_run (CRT / reconstruction of P(t) is polynomial)",
+     "total": "U_C superpolynomial in N in the restricted regime; no L_C beyond Omega(N/w) input reading; no published tight cost (L_bk)"
+    },
+    "quantum": {
+     "construction": "Case (ii)/(iii): reversible circuits for class-group arithmetic generated from explicit input in poly(g, log q) time; absorbed in U_Q",
+     "number_of_runs": "O(g) group-order computations (~2g quantum calls, Kedlaya Sec. 8-9), each repeated O(log(g/delta)) times for amplification (own derivation; polynomial)",
+     "cost_per_run": {
+      "preparation": "Superposition over exponents of random class-group elements generated (Lemma 10) in poly(g, log q)",
+      "primitive": "Watrous/Shor-type period finding over abelian group Cl(C_e) with group law by Huang-Ierardi Riemann-Roch (charged at implementation cost, not as queries); poly(g, log q, e)",
+      "measurement": "Computational-basis measurements and classical continued-fraction / lattice postprocessing; poly"
+     },
+     "postprocessing": "Recovery of P(t) from #Cl(C_e) values via cyclic resultants and Newton-Girard identities (Sec. 8-9); poly(g, log q)",
+     "total": "U_Q = poly(g, log q) end-to-end logical work (Kedlaya Thm 1); degree unspecified; no quantum lower bound beyond input/output",
+     "shared_dependencies": "Input reading Theta(N) and output writing O(g^2 log q) bits are shared by both accounts and charged once in each; class-group arithmetic is classical polynomial and counted inside the quantum primitive only"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup over best-known classical point counting",
+     "comparator": "Best documented classical portfolio (Adleman-Huang/Pila; Lauder-Wan; Tuitman; Harvey; AGS)",
+     "L_C": "Omega(N/w) (input reading, shared); no nontrivial classical lower bound",
+     "U_C": "Superpolynomial in N in regime g->inf, log p=omega(log g): min{(log q)^{g^{O(1)}}, p^{1/2+o(1)} or p^{1+o(1)} times poly(g,a)}",
+     "L_Q": "Omega(N/w) and Omega(g^2 log q / w)",
+     "U_Q": "poly(g, log q)",
+     "inequality_for_S": "Only S <= U_C/L_Q (superpolynomial, non-binding); no lower ratio L_C/U_Q or L_bk/U_Q available",
+     "propositions_used": "Proposition 1 (interface ceiling, non-binding); Proposition 2 inapplicable as a separator (input reading is polynomial)",
+     "scope": "Explicit-input contract, restricted regime, logical work",
+     "assumptions": "Kedlaya Thm 1 correctness; classical bounds as published upper bounds",
+     "verdict": "Indeterminate",
+     "ceiling": "None binding",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both sides have only upper bounds. Ratios of upper bounds do not certify a speedup, and no tight cost of the best-known classical algorithms or classical lower bound is published. Hardness of point counting is not a standard complexity hypothesis, and no published reduction from one was found, so no named-hypothesis verdict is available."
+    },
+    {
+     "claim": "Query-model separation",
+     "comparator": "Classical algorithms with black-box group access",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "O(poly) group operations per order computation (Watrous)",
+     "inequality_for_S": "Not applicable to the declared contract",
+     "propositions_used": "None",
+     "scope": "The contract has explicit input and no oracle; black-box group lower bounds do not apply to classical algorithms that see the curve",
+     "assumptions": "None",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The declared contract defines no oracle model. A black-box class-group contract is a different Input field and is listed as a candidate variant."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Input loading / construction of reversible class-group arithmetic",
+      "cost": "poly(g, log q)",
+      "S_j": "Superpolynomial against U_C only (upper-bound ratio)"
+     },
+     {
+      "name": "Quantum processing (~2g group-order computations)",
+      "cost": "poly(g, log q), degree unspecified",
+      "S_j": "Undetermined (no L_C)"
+     },
+     {
+      "name": "Measurement and classical postprocessing (cyclic resultants)",
+      "cost": "poly(g, log q)",
+      "S_j": "Undetermined"
+     }
+    ],
+    "dominant_component": "Quantum processing (group-order computations with Riemann-Roch arithmetic), poly(g, log q); compared with classical upper bounds (log q)^{g^{O(1)}} or p^{1/2+o(1)} poly(g,a)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism decided; possible Classical competition if newer classical methods (e.g., p^{1/2} methods for general nondegenerate curves) narrow the regime",
+     "Unfavorable scaling outside the restricted regime: for fixed g or fixed p the classical cost is polynomial"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "K. S. Kedlaya, Quantum computation of zeta functions of curves, Computational Complexity 15:1-19 (2006)",
+     "identifier": "arXiv:math/0411623; doi:10.1007/s00037-006-0204-7",
+     "locator": "Theorem 1 (Sec. 1); Sec. 2 (Monte Carlo); Lemma 2 (Watrous group order); Sec. 6 (plane model input, d poly in g); Lemma 10; Proposition 11; Sec. 8-9 (~2g quantum calls, cyclic resultants); Sec. 1 and 10 (classical methods: Schoof/Pila/Adleman-Huang exponential in g; Lauder-Wan polynomial in p; polynomial algorithm in g and log q 'remains elusive')",
+     "result": "U_Q = poly(g, log q); classical landscape",
+     "status": "Provided and consulted (arXiv abstract and ar5iv full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "W. van Dam, Quantum computing and zeros of zeta functions (2004)",
+     "identifier": "arXiv:quant-ph/0405081",
+     "locator": "Abstract",
+     "result": "Conjectural eigenvalue-estimation approach; efficient algorithm only for Fermat hypersurfaces",
+     "status": "Provided and consulted (abstract only)"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Abelard, P. Gaudry, P.-J. Spaenlehauer, Improved complexity bounds for counting points on hyperelliptic curves",
+     "identifier": "arXiv:1710.03448",
+     "locator": "Abstract",
+     "result": "Las Vegas expected time (log q)^{O(g)} for fixed g, large characteristic (upper bound)",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S4",
+     "reference": "J. Tuitman, Counting points on curves using a map to P^1, Math. Comp. 85 (2016) 961-981",
+     "identifier": "arXiv:1402.6758; doi:10.1090/mcom/2996",
+     "locator": "Theorem 4.6",
+     "result": "Time O~(p d_x^6 d_y^4 n^3), quasilinear in p (upper bound)",
+     "status": "Consulted (ar5iv full text)"
+    },
+    {
+     "id": "S5",
+     "reference": "D. Harvey, Kedlaya's algorithm in larger characteristic, IMRN (2007)",
+     "identifier": "arXiv:math/0610973",
+     "locator": "Main result as reported by search snippet",
+     "result": "O~(p^{1/2} N^{5/2} g^omega n + N^4 g^4 n log p) for hyperelliptic curves (upper bound)",
+     "status": "Seen via search snippet only; not fetched"
+    },
+    {
+     "id": "S6",
+     "reference": "L. M. Adleman, M.-D. Huang, Counting points on curves and abelian varieties over finite fields, J. Symbolic Comput. 32(3):171-189 (2001)",
+     "identifier": null,
+     "locator": "As reported by MaRDI/survey snippets",
+     "result": "(log q)^{O(g^2 log g)} for hyperelliptic curves; (log q)^delta with delta polynomial in g and embedding dimension for abelian varieties (upper bounds)",
+     "status": "Seen via search snippets only"
+    },
+    {
+     "id": "S7",
+     "reference": "J. Pila, Frobenius maps of abelian varieties and finding roots of unity in finite fields, Math. Comp. 55 (1990)",
+     "identifier": null,
+     "locator": null,
+     "result": "Polynomial in log q for fixed g, exponential in g",
+     "status": "Cited only (via S1 and snippets)"
+    },
+    {
+     "id": "S8",
+     "reference": "A. Lauder, D. Wan, p-adic (Dwork) point counting",
+     "identifier": null,
+     "locator": "As cited in S1 Sec. 1 and 10",
+     "result": "Deterministic, polynomial in p, d, log_p q",
+     "status": "Cited only"
+    },
+    {
+     "id": "S9",
+     "reference": "J. Watrous, Quantum algorithms for solvable groups; M.-D. Huang and D. Ierardi, effective Riemann-Roch",
+     "identifier": null,
+     "locator": "As cited in S1 Lemma 2 and Sec. 6",
+     "result": "Quantum group order in black-box groups; classical polynomial-time class-group arithmetic",
+     "status": "Cited only"
+    },
+    {
+     "id": "S10",
+     "reference": "Quantum Algorithm Zoo, entry 'Zeta Functions'",
+     "identifier": null,
+     "locator": "Entry text supplied in INPUT",
+     "result": "Nominal claim 'Superpolynomial'",
+     "status": "Provided (text in prompt)"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_bk / L_C",
+     "reason": "No published tight cost or lower bound for the best-known classical point-counting methods in regime g->inf, log p=omega(log g), and no classical lower bound for the task",
+     "evidence_needed": "Published lower-bound analysis of the best-known classical methods (e.g. that Schoof-Pila-type methods need (log q)^{Omega(g)} and p-adic methods need p^{Omega(1)}), or a reduction of point counting from a standard hardness hypothesis"
+    },
+    {
+     "field": "U_Q polynomial degree",
+     "reason": "Kedlaya states poly(g, log q) without explicit exponents",
+     "evidence_needed": "Explicit gate-count analysis of group-order computations with Riemann-Roch arithmetic"
+    },
+    {
+     "field": "Physical time / fault-tolerant resources",
+     "reason": "Not analysed in the sources",
+     "evidence_needed": "Fault-tolerant resource estimate"
+    },
+    {
+     "field": "Most recent classical comparators",
+     "reason": "Newer methods (e.g. p^{1/2}-time controlled-reduction methods for nondegenerate curves) were not consulted",
+     "evidence_needed": "Cost analyses of state-of-the-art classical methods for general plane curves in large characteristic with growing genus"
+    },
+    {
+     "field": "Harvey and Adleman-Huang bounds",
+     "reason": "Verified only via search snippets",
+     "evidence_needed": "Full-text locators"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z66-1",
+   "field": "Instances",
+   "change": "Fixed genus g (e.g. elliptic or genus-2 curves), q -> infinity",
+   "expected_effect": "Classical Schoof/Pila/AGS cost becomes poly(log q). At most a polynomial speedup of unknown degree remains; possibly a bounded ceiling or classical competition"
+  },
+  {
+   "based_on": "Z66-1",
+   "field": "Instances",
+   "change": "Fixed small characteristic p, q = p^a with a and g growing",
+   "expected_effect": "p-adic classical methods (Kedlaya, Lauder-Wan, Tuitman) run in time poly(g, a). The superpolynomial gap disappears and at most a polynomial gap remains"
+  },
+  {
+   "based_on": "Z66-1",
+   "field": "Workload",
+   "change": "M > 1: one curve over Q reduced modulo all primes up to X",
+   "expected_effect": "Harvey's average-polynomial-time classical methods amortize to poly(log p) per prime. The per-instance quantum advantage is reduced or removed"
+  },
+  {
+   "based_on": "Z66-1",
+   "field": "Comparator",
+   "change": "Newer classical methods (Costa-Harvey-Kedlaya controlled reduction, p^{1/2+o(1)} for nondegenerate curves; Castryck-Tuitman lifts)",
+   "expected_effect": "The classical cost drops to p^{1/2} poly(g,a), shrinking the regime where best-known methods are superpolynomial. The regime requirement on log p versus g may change"
+  },
+  {
+   "based_on": "Z66-1",
+   "field": "Input",
+   "change": "Black-box class-group (or Jacobian) oracle with unique encodings instead of the explicit curve",
+   "expected_effect": "Classical black-box group-order lower bounds become applicable. A query-model separation could be certified, but it would not transfer to explicit input"
+  },
+  {
+   "based_on": "Z66-1",
+   "field": "Route",
+   "change": "Van Dam's eigenvalue-estimation route (quant-ph/0405081) for Fermat/diagonal hypersurfaces, with approximate counting as output",
+   "expected_effect": "This is a different Output/Accuracy contract (approximate count), and the route is conjectural outside special families. Classical Gauss/Jacobi-sum formulas may compete for diagonal equations"
+  },
+  {
+   "based_on": "Z66-1",
+   "field": "Resource",
+   "change": "Physical time under a fault-tolerant architecture",
+   "expected_effect": "Requires gate counts and constants. It could fix crossover sizes but cannot certify an asymptotic type without classical lower bounds"
+  }
+ ]
+}

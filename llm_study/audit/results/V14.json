@@ -1,0 +1,284 @@
+{
+ "written_assessment": "V14-1 — Quantum Boltzmann machine (Amin, Andriyash, Rolfe, Kulchytskyy and Melko, Phys. Rev. X 8, 021050 (2018), arXiv:1601.02036). LLM assessment pending human review. Verdict: Outside comparison scope. The source task is generative learning. A model distribution P_v = Tr[Λ_v e^{−H}]/Tr[e^{−H}] is fitted to empirical data, where H is a transverse-field Ising Hamiltonian (Sec. II, Eqs. 12–16). Fitting means minimizing the negative log-likelihood (Eq. 17), or the Golden–Thompson upper bound on it used by the bound-based \"bQBM\" (Sec. II.A, Eqs. 27–29). The result is a set of trained classical parameters, judged by the KL divergence to the data (Sec. IV, Eq. 58). The paper's positive claim compares models, not computations. On synthetic Bernoulli-mixture data with very small systems (10 fully visible units; 8 visible plus 2 hidden; 11 units with 8 inputs and 3 outputs), the QBM and bQBM reach a lower KL divergence than a classical Boltzmann machine of the same size (Figs. 2–4; for example, about 0.42 against 0.62 in the fully visible case). Both models were trained classically, by exact diagonalization and BFGS. The paper states no speedup, no accuracy target as a function of size, no quantum cost and no classical cost to compare. Its conclusion leaves open whether the QBM learns better at larger sizes (Sec. VI). The supplied nominal claim is \"not specified\". The only advantage the source asserts is statistical (model quality at fixed size), and it is not a claim about resources on the reference machine.\n\nUnder the contract rules, the claim does not establish a matched task contract. A classical BM and a QBM with the same number of units are different hypothesis classes, so a lower KL divergence measures model capacity, not computational cost. No KL tolerance is fixed that both procedures must reach. The quantum route the paper proposes — drawing approximate quantum-Boltzmann samples from a D-Wave-type annealer through a narrow freeze-out region (Sec. V) — has no stated sampling accuracy, failure probability, run count or per-sample cost. The authors themselves say that current annealers \"are not designed to provide quantum Boltzmann samples\" and that not every problem has a narrow freeze-out region (Secs. V–VI). For that reason no L_Q or U_Q exists for a quantum procedure. The classical computation actually carried out in the source simulates the quantum model itself. Exact diagonalization of a 2^N-dimensional Hamiltonian costs Θ(2^{3N}) arithmetic per dense evaluation of the likelihood and gradient, by an own derivation from standard dense eigensolvers. That is a classical upper bound for the QBM-training task, not evidence of a quantum advantage. Because the source states no accuracy target and no computational comparison, the record is Outside comparison scope. This verdict does not rest on missing access to sources. The query-model and end-to-end speedup types remain Not determined, and no limiting mechanism or nominal-claim discrepancy in speedup can be assigned.\n\nSeveral points would decide a future computational comparison; they are listed as candidate variants and not assessed here. (a) A matched computational subtask would be estimating, to additive error ε, the positive- and negative-phase expectations of a transverse-field Ising Gibbs state at given parameters, which bQBM training needs. With Γ_a ≥ 0 this Hamiltonian is stoquastic, so path-integral quantum Monte Carlo applies without a sign problem (Bravyi, arXiv:1402.2295, seen in search only). For ferromagnetic couplings, Bravyi and Gosset give a classical randomized approximation of the partition function in poly(n, β, 1/ε) time (PRL 119, 100503; arXiv:1612.05602, consulted through search summaries). That would cap any speedup on that instance family at polynomial. For general couplings at low temperature, approximating the partition function is reported to be NP-hard (Sinclair–Vuong, TQC 2026, seen only in a search snippet). In that regime quantum Gibbs preparation is not known to be efficient either. (b) Copy-based training contracts, such as the polynomial bound on the number of Gibbs states for relative-entropy QBM learning (Coopmans and Benedetti, Commun. Phys. 7, 274 (2024), arXiv:2306.14969, consulted through search summaries), concern a different resource: sample complexity in Gibbs-state copies. (c) Fault-tolerant Gibbs-preparation routes for QBM training (for example, Kieferová and Wiebe, Phys. Rev. A 96, 062327 (2017), cited from memory and not consulted) would need per-iteration costs and a classical comparator at the same accuracy. Additional data that would sharpen the record are a size-dependent KL or gradient-accuracy target, the cost and error of the sampler as functions of N and inverse temperature, and the cost of an admissible classical comparator (QMC, or Bravyi–Gosset where it applies) under the same accuracy.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V14-1",
+    "Algorithm": "Quantum Boltzmann machine (QBM) and bound-based QBM (bQBM) with transverse-field Ising Hamiltonian, Amin et al., PRX 8, 021050 (2018), arXiv:1601.02036",
+    "Family": "Quantum machine learning / generative models",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Generative learning: fit the visible marginal P_v = Tr[Λ_v e^{-H}]/Z of a transverse-field Ising Gibbs state to an empirical data distribution by minimizing negative log-likelihood (QBM) or its Golden–Thompson upper bound (bQBM); output trained classical parameters (b, w, Γ).",
+    "Input access": "Classical training data (binary vectors; synthetic Bernoulli mixture, M=8 modes, p=0.9) held in classical memory; model evaluated classically by exact diagonalization in the source; proposed quantum route: approximate quantum Boltzmann samples from a quantum annealer via freeze-out (no access cost or accuracy stated).",
+    "Output and accuracy": "Trained classical parameters; quality reported as KL divergence to data (Eq. 58) at fixed small sizes (N=10, 8+2, 8+3). No accuracy/KL tolerance, no gradient-accuracy target, no failure probability specified.",
+    "Quantum primitive / cost": "Proposed: sampling of transverse-field Ising Gibbs states (negative phase) and clamped-Hamiltonian expectations (positive phase; closed form for restricted QBM, Eq. 36) on a quantum annealer via freeze-out. Cost, number of samples and sampling error not specified; the source states current annealers are not designed to provide quantum Boltzmann samples.",
+    "Classical comparator / cost": "In the source: classical BM of equal size (model-quality comparator, not a cost comparator); QBM itself trained classically by exact diagonalization + BFGS, Θ(2^{3N}) arithmetic per dense likelihood/gradient evaluation (own derivation), iteration count unspecified. Candidate cost comparators (not assessed): path-integral QMC for stoquastic TFIM; Bravyi–Gosset poly(n,β,1/ε) for ferromagnetic instances.",
+    "Verdict": "Outside comparison scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Source contract: the only claim is improved statistical model quality (lower KL) of QBM vs equal-size classical BM on small synthetic instances; no computational resource claim, accuracy target or quantum cost is stated, so no matched task contract on the reference machine exists.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "No nominal speedup claim was supplied (field 7: not specified) and the source states none; the source's claim (lower KL than BM at N≈10, Sec. IV/VI) concerns model capacity, not cost, and does not translate into a query-model or end-to-end speedup.",
+    "Scientific cautions": "Results are from exact diagonalization at 10–11 units; authors state scaling of the learning advantage is open (Sec. VI). bQBM cannot learn the transverse field (Γ_ν→0 artifact, Sec. II.A). Annealer freeze-out samples approximate the Gibbs distribution only for narrow freeze-out regions (Sec. V), with uncontrolled error. The TFIM with Γ≥0 is stoquastic, so QMC is a sign-free classical comparator for any future cost contract; ferromagnetic instances admit a classical poly(n,β,1/ε) approximation (Bravyi–Gosset). A model-quality advantage at equal unit count may be matched by a classical model with more hidden units.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1103/PhysRevX.8.021050; arXiv:1601.02036",
+    "Speedup ceiling": "None established for the source contract (no matched cost contract). For a candidate Gibbs-expectation contract restricted to ferromagnetic couplings, the Bravyi–Gosset classical upper bound would limit any speedup to at most polynomial (not assessed).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "None; the source compares KL divergence (model quality), not a resource measure of the reference machine.",
+    "Type evidence": "No quantum cost bound (L_Q, U_Q) and no matched-accuracy classical bound are stated in the source; g undefined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Machine learning and statistical learning",
+    "subfamily": "Generative model training (quantum Gibbs/Boltzmann models)"
+   },
+   "nominal_claim": {
+    "statement": "Source statement (Sec. VI): 'We have shown small-size examples in which QBM learned the data distribution better than BM'; no speedup claimed. Catalogue nominal claim: not specified in input.",
+    "source": "Amin et al., PRX 8, 021050 (2018), Sec. IV and VI",
+    "claimed_type": null,
+    "claimed_resource": "Model quality (KL divergence) at fixed size; not a computational resource"
+   },
+   "contract": {
+    "task": "Train a transverse-field Ising Boltzmann model (QBM/bQBM) on classical binary data by minimizing NLL or its upper bound; return trained parameters.",
+    "claim_under_test": "QBM learns the data distribution better (lower KL) than a classical BM of equal size; possibility of quantum-annealer training (no cost claim).",
+    "input": {
+     "classical": "Empirical data distribution P^data_v over N-bit vectors stored explicitly; model parameters in classical memory.",
+     "quantum": "Proposed: annealer implementing H with programmable b, w, Γ, producing approximate quantum-Boltzmann samples via freeze-out; data enters via classical controller (clamping or classical positive phase)."
+    },
+    "output": "Trained classical parameters; reported KL divergence.",
+    "accuracy": "Not specified (no KL or gradient tolerance).",
+    "reliability": "Not specified.",
+    "instances": {
+     "N": "Number of units (qubits): visible plus hidden.",
+     "family": "Synthetic Bernoulli mixture data (Eq. 57, M=8, p=0.9); fully visible N=10; restricted 8 visible + 2 hidden; supervised 8 inputs + 3 outputs.",
+     "parameters_and_scaling": "N fixed small (10–11); effective inverse temperature absorbed in parameters; Γ learned (QBM) or fixed (bQBM); number of training iterations and data-set size not scaled; no asymptotic family declared."
+    },
+    "workload": "One training run on one data set (M=1); number of optimizer iterations unspecified.",
+    "resource": {
+     "measure": "None declared by the source (model quality, KL divergence); no queries, gates or end-to-end work.",
+     "statistic": "Not specified"
+    },
+    "comparator": "Classical Boltzmann machine of equal size (model-quality comparator), trained by exact computation.",
+    "route": "Exact diagonalization in the source; proposed quantum annealer sampling with freeze-out (uncosted)."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "Not applicable.",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): reading the empirical distribution over at most 2^N visible configurations, O(min(D, 2^N)·N) for D data vectors (own derivation); not stated in source.",
+     "number_of_runs": "1 deterministic training run; BFGS iteration count T unspecified (source Sec. IV).",
+     "cost_per_run": "Per likelihood/gradient evaluation by dense exact diagonalization of 2^N×2^N Hamiltonian: Θ(2^{3N}) arithmetic operations (own derivation from standard dense eigensolvers; source states only 'exact diagonalization'). Classical BM comparator: exact enumeration O(2^N·N^2) per evaluation (own derivation).",
+     "postprocessing": "KL evaluation O(2^N) (own derivation).",
+     "total": "O(T·2^{3N}) for QBM by ED; O(T·2^N N^2) for exact classical BM; upper bounds for these selected implementations only, at fixed N≈10.",
+     "evidence": "S1 (Sec. IV: ED + BFGS); costs are own derivations.",
+     "shared_dependencies": "Data reading is shared by any procedure; not double counted."
+    },
+    "quantum": {
+     "construction": "Case (iii): programming annealer parameters per iteration, O(N^2) classical writes (own derivation); hardware calibration not specified.",
+     "number_of_runs": "Not specified (number of annealer samples per gradient and of training iterations not given).",
+     "cost_per_run": {
+      "preparation": "Annealing schedule to freeze-out; duration and dependence on N and temperature not specified.",
+      "primitive": "Approximate quantum Boltzmann sampling of H (negative phase); positive phase closed form for restricted QBM (Eq. 36) or clamped-Hamiltonian sampling otherwise, which the source notes can be expensive for large data sets (Sec. II.B).",
+      "measurement": "Computational-basis readout of N qubits per sample; σ^x-type terms needed for exact Γ gradients cannot be estimated by sampling (Eq. 23).",
+      "oracle_charging": "No oracle model; costs not specified."
+     },
+     "postprocessing": "Averaging samples into gradient estimates; O(N^2) per sample (own derivation).",
+     "total": "Unknown (not zero): sampling accuracy, sample count and per-sample cost unspecified; freeze-out approximation error uncontrolled (S1 Sec. V).",
+     "evidence": "S1 Sec. II, V, VI."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Computational advantage of QBM training (end-to-end and query model)",
+     "comparator": "None matched in source; classical BM is a model-quality comparator only",
+     "L_C": null,
+     "U_C": "O(T·2^{3N}) for ED simulation of QBM (selected implementation, own derivation)",
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "None derivable",
+     "propositions_used": [],
+     "scope": "Source contract at N=10–11, synthetic data",
+     "assumptions": [
+      "No accuracy target defined",
+      "Quantum sampler cost and error not specified"
+     ],
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source compares KL divergences of two different models at fixed size, both computed classically, and states no accuracy target or computational cost for either procedure; hence no matched task contract and neither ratio bound can be formed. End-to-end comparison status: not established; quantum route costs missing."
+    },
+    {
+     "claim": "Model quality: QBM achieves lower KL than equal-size BM",
+     "comparator": "Classical BM with same number of units",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable (not a resource)",
+     "propositions_used": [],
+     "scope": "N=10 fully visible, 8+2 restricted, 8+3 supervised; Bernoulli mixture",
+     "assumptions": [
+      "Exact diagonalization training"
+     ],
+     "verdict": "Outside comparison scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Reported in S1 Figs. 2–4 (e.g., KL≈0.42 vs ≈0.62); this is a statistical-capacity result, not a cost separation, and authors leave larger sizes open (Sec. VI)."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (parameter programming)",
+      "cost": "O(N^2) per iteration (own derivation)",
+      "S_j": null
+     },
+     {
+      "name": "Quantum sampling (preparation+primitive)",
+      "cost": "Unknown; freeze-out dependent",
+      "S_j": null
+     },
+     {
+      "name": "Readout repetitions",
+      "cost": "Unknown; sample count not specified",
+      "S_j": null
+     },
+     {
+      "name": "Classical postprocessing/optimizer",
+      "cost": "O(N^2) per sample plus optimizer updates (own derivation)",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "Not determined (quantum sampling cost and error unspecified)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No decided comparison; potential future limits: classical competition from sign-free QMC for stoquastic TFIM and Bravyi–Gosset for ferromagnetic instances; uncontrolled sampling error of annealer freeze-out (quantum overhead/hardware assumption)"
+    ],
+    "nominal_discrepancy_source": "Not applicable"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "M. H. Amin, E. Andriyash, J. Rolfe, B. Kulchytskyy, R. Melko, Quantum Boltzmann Machine, Phys. Rev. X 8, 021050 (2018)",
+     "identifier": "doi:10.1103/PhysRevX.8.021050; arXiv:1601.02036",
+     "locator": "Sec. II Eqs. 12–23; Sec. II.A Eqs. 27–29; Sec. II.B Eq. 36; Sec. IV Eqs. 57–58, Figs. 2–4; Sec. V; Sec. VI",
+     "result": "Model definition, bound-based training, ED experiments (N=10–11), annealer freeze-out discussion, absence of speedup claim",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "S. Bravyi, D. Gosset, Polynomial-time classical simulation of quantum ferromagnets, Phys. Rev. Lett. 119, 100503 (2017)",
+     "identifier": "arXiv:1612.05602",
+     "locator": "Theorem 1 (as reported in search summary)",
+     "result": "Randomized approximation of partition function of ferromagnetic TFIM-type models in poly(n, β, 1/ε)",
+     "status": "Consulted via search summary only; not fetched in full"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Bravyi, Monte Carlo simulation of stoquastic Hamiltonians",
+     "identifier": "arXiv:1402.2295",
+     "locator": null,
+     "result": "QMC for stoquastic Hamiltonians (comparator background)",
+     "status": "Seen in search results only"
+    },
+    {
+     "id": "S4",
+     "reference": "L. Coopmans, M. Benedetti, On the sample complexity of quantum Boltzmann machine learning, Commun. Phys. 7, 274 (2024)",
+     "identifier": "arXiv:2306.14969; doi:10.1038/s42005-024-01763-x",
+     "locator": "Abstract (search summary)",
+     "result": "Polynomial number of Gibbs states suffices for SGD training with relative-entropy loss",
+     "status": "Consulted via search summary only"
+    },
+    {
+     "id": "S5",
+     "reference": "Sinclair, Vuong, TQC 2026 (LIPIcs vol. 389), hardness of approximating TFIM partition function",
+     "identifier": "LIPIcs.TQC.2026.1",
+     "locator": null,
+     "result": "NP-hardness of approximating TFIM partition function at low temperature in some regimes",
+     "status": "Seen in search snippet only; not verified"
+    },
+    {
+     "id": "S6",
+     "reference": "M. Kieferová, N. Wiebe, Tomography and generative training with quantum Boltzmann machines, Phys. Rev. A 96, 062327 (2017)",
+     "identifier": "arXiv:1612.05204",
+     "locator": null,
+     "result": "Fault-tolerant QBM training routes",
+     "status": "Cited from memory; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Accuracy",
+     "reason": "Source defines no KL or gradient-accuracy target as a function of N",
+     "evidence_needed": "Size-dependent accuracy target for gradient or likelihood estimates"
+    },
+    {
+     "field": "Quantum cost",
+     "reason": "Annealer sampling cost, sample count, freeze-out error and their N/temperature dependence unspecified",
+     "evidence_needed": "Bounds on Gibbs-sampling error and runtime for the proposed route or a fault-tolerant Gibbs sampler"
+    },
+    {
+     "field": "Classical comparator",
+     "reason": "No cost comparator stated; equal-size BM is a model-quality comparator",
+     "evidence_needed": "Cost of QMC or Bravyi–Gosset (where applicable) at the same accuracy for the Gibbs expectations needed by training"
+    },
+    {
+     "field": "Instances",
+     "reason": "Only N=10–11 synthetic data; no asymptotic family",
+     "evidence_needed": "Declared instance family and scaling of N, couplings and temperature"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V14-1",
+   "field": "Output",
+   "change": "Replace 'trained model with lower KL' with the computational subtask of estimating, to additive error ε, the bQBM gradient expectations (positive and negative phase) of a transverse-field Ising Gibbs state at given parameters.",
+   "expected_effect": "Defines a matched cost contract. Classical side: sign-free path-integral QMC (the Hamiltonian is stoquastic for Γ≥0), with mixing time not guaranteed. Quantum side: the cost of Gibbs-state preparation plus O(1/ε²) readout repetitions, which together determine the ratio."
+  },
+  {
+   "based_on": "V14-1",
+   "field": "Instances",
+   "change": "Restrict to ferromagnetic couplings (w_ab ≥ 0, Γ_a ≥ 0).",
+   "expected_effect": "The Bravyi–Gosset classical poly(n, β, 1/ε) approximation applies, so any speedup in this family is at most polynomial (a classical-competition ceiling)."
+  },
+  {
+   "based_on": "V14-1",
+   "field": "Instances",
+   "change": "Allow general couplings at low temperature (large β).",
+   "expected_effect": "Classical approximation of the partition function is reported to be NP-hard in some regimes. Quantum Gibbs preparation is also not known to be efficient there, so any favorable result would likely need a named hypothesis on the quantum preparation cost."
+  },
+  {
+   "based_on": "V14-1",
+   "field": "Resource",
+   "change": "Measure the number of Gibbs-state copies used in training (sample complexity) instead of end-to-end work.",
+   "expected_effect": "Coopmans–Benedetti give a polynomial bound on the number of Gibbs states for relative-entropy QBM learning. Converting this into a logical-work comparison needs the per-copy preparation cost and a classical copy-free comparator."
+  },
+  {
+   "based_on": "V14-1",
+   "field": "Route",
+   "change": "Replace the annealer freeze-out sampler with a fault-tolerant quantum Gibbs sampler (for example, the Kieferová–Wiebe training routes or later quantum Gibbs samplers).",
+   "expected_effect": "Supplies explicit gate-cost upper bounds U_Q in terms of N, β and ε. These still need a matched classical lower or best-known bound before any verdict."
+  },
+  {
+   "based_on": "V14-1",
+   "field": "Comparator",
+   "change": "Compare model quality against a classical BM/RBM with more hidden units, or another classical generative model of equal parameter count or equal training cost.",
+   "expected_effect": "Could remove the observed KL gap at fixed size. This stays a model-capacity question unless a cost-matched accuracy target is fixed."
+  }
+ ]
+}

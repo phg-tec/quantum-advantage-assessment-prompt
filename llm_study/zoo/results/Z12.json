@@ -1,0 +1,363 @@
+{
+ "written_assessment": "Z12-1 — van Dam–Shparlinski quantum algorithm for exponential congruences (arXiv:0804.1109, Theorem 3). Source contract; LLM assessment pending human review.\n\nVerdict: Indeterminate. The task is the following. The input is an explicitly represented finite field F_q and elements a, b, c, f, g ∈ F_q^*. The output is a pair of nonnegative integers (x, y) with a·f^x + b·g^y = c, or a correct statement that no such pair exists. The comparison is end-to-end logical work on the reference machine (word-RAM plus coprocessor), worst case over admissible instances, with the quantum route allowed bounded error (δ ≤ 1/3). The comparator is the best documented classical method, which runs in time q^{3/4}(log q)^{O(1)}.\n\nThe quantum route has a checked upper bound U_Q = q^{3/8}(log q)^{O(1)} [S1, Thm 3]. It works in four steps:\n- Shor's algorithm finds the multiplicative orders s ≥ t.\n- The scan length is r = min(t, ⌈C q^{3/2} s^{-1} log q⌉). Corollary 1 of S1 guarantees a solution with y < r when r ≤ t; when r = t the search covers every y, so a miss certifies that no solution exists.\n- Grover/BBHT search runs over y < r. The predicate S(y) \"c − b g^y ∈ a⟨f⟩\" is computed coherently by a poly(log q)-gate circuit (Shor discrete log in S1; a membership test h^s = 1 also suffices).\n- This gives O(√r) ≤ O(q^{3/8}(log q)^{1/2}) iterations.\n\nThe task has no designated oracle: the input is O(log q) bits of explicit data, and every oracle call is charged at its gate cost. There is therefore no data-loading or readout bottleneck, the circuit width is poly(log q), and the query-to-gate conversion adds only polylogarithmic factors. S1 does not state a success probability. The bounded-error reliability and the polylogarithmic error reduction of the inner discrete-log calls are audit promises and an own derivation.\n\nOn the classical side, the nominal baseline is the deterministic q^{9/8}(log q)^{O(1)} algorithm of S1, Theorem 1. It runs one square-root discrete logarithm per candidate y, costing s^{1/2}(log q)^{O(1)} each, so it is not the most competitive documented method:\n- S1, Section 6 states a probabilistic q^{3/4+o(1)} version for fields where rigorous subexponential discrete logarithms are known (prime and binary fields).\n- Shparlinski (Bull. Aust. Math. Soc. 99 (2019) 388–391, S3) improves the deterministic algorithms. Its abstract was verified, and a search-index excerpt indicates (st)^{1/2}-type and q^{3/4} bounds, but the full text could not be decoded.\n- An own, checkable derivation from S1 Corollary 1 gives a deterministic worst-case U_C = q^{3/4}(log q)^{O(1)}. It scans y < r with the cheap membership test ((c − b g^y)/a)^s = 1, costing (log q)^{O(1)} per y. It then computes one discrete logarithm in s^{1/2}(log q)^{O(1)} ≤ q^{1/2}(log q)^{O(1)} and factors q − 1 in q^{1/2}(log q)^{O(1)} [S1, Sec. 3]. The bound follows because min(t, C q^{3/2} s^{-1} log q) ≤ (C q^{3/2} log q)^{1/2} for t ≤ s.\n\nEvery classical bound available is an upper bound. No classical lower bound for the task exists in the sources, and no published tight cost (L_bk) is available for the best-known classical algorithm. The only bound valid for every quantum procedure is the trivial input-reading bound Ω(log q). Under the evidence-to-claim matrix, upper guarantees alone leave the comparison Indeterminate. The interface ceiling (Proposition 1) is the trivial S_E2E ≤ q^{3/4+o(1)}, and it does not exclude a polylogarithmic quantum algorithm, which S1, Section 6 leaves open.\n\nThere is no query-model separation to record, because the contract designates no oracle. The internal predicate S(y) admits Θ(√r) quantum against Θ(r) classical black-box evaluations, but that relativized model is not the task, so the query-model type is Not determined. End to end, both type fields remain Not determined.\n\nThe nominal claim is the Zoo label \"Polynomial\" with the Õ(q^{3/8}) versus Õ(q^{9/8}) \"cubic\" speedup. Its discrepancy comes from the classical baseline. Against the best documented classical upper bound q^{3/4}, the apparent gap shrinks to q^{3/8}. That would correspond to g = 1/2 (quadratic, k = 2) rather than g = 2/3 (cubic), and only if both upper bounds were tight, which is not established.\n\nThe dominant quantum component is the Grover loop (q^{3/8}(log q)^{O(1)} gates). The mechanism that erodes the nominal claim is classical competition, but no limiting mechanism is assigned because no comparison is decided. Three pieces of evidence would sharpen the result:\n- a classical lower bound for the task, or a published tight worst-case cost of the best-known classical algorithm, which would certify a best-known comparison of type at most quadratic;\n- the full statement of S3;\n- a lower bound valid for all quantum procedures, which would yield a non-trivial ceiling.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z12-1",
+    "Algorithm": "van Dam–Shparlinski quantum algorithm for exponential congruences: Grover (BBHT) search over one exponent y with a coherent Shor discrete-logarithm / subgroup-membership predicate (Theorem 3 of W. van Dam and I. E. Shparlinski, 'Classical and quantum algorithms for exponential congruences', TQC 2008, LNCS 5106, arXiv:0804.1109)",
+    "Family": "Algebraic and number theoretic (Quantum Algorithm Zoo entry 'Solving Exponential Congruences')",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an explicitly represented finite field F_q and a, b, c, f, g in F_q^*, find nonnegative integers (x, y) with a f^x + b g^y = c, or decide that no solution exists.",
+    "Input access": "Explicit classical input of O(log q) bits (field description plus five field elements) in the controller's memory on both sides; the quantum route accesses it only through controller-issued gates. There is no data-loading interface and no designated oracle.",
+    "Output and accuracy": "An exact classical certificate (x, y) that can be verified in poly(log q), or the decision 'no solution'. Exact answer; classical deterministic; quantum bounded error δ ≤ 1/3 (audit promise; S1 states no failure probability).",
+    "Quantum primitive / cost": "Shor's algorithm finds the orders s ≥ t. Grover/BBHT search runs over y < r = min(t, ⌈C q^{3/2} s^{-1} log q⌉) with a poly(log q)-gate coherent predicate. This gives O(√r) ≤ O(q^{3/8}(log q)^{1/2}) iterations, for a total of q^{3/8}(log q)^{O(1)} logical gates with poly(log q) width [S1 Thm 3; implementation account is own derivation].",
+    "Classical comparator / cost": "Best documented classical method: deterministic q^{3/4}(log q)^{O(1)} worst-case upper bound. Own derivation from S1 Cor. 1: scan y < min(t, r) with the subgroup-membership test, then compute one discrete log in s^{1/2}(log q)^{O(1)}. It is corroborated by S1 Sec. 6 (probabilistic q^{3/4+o(1)} for prime/binary fields) and reported by S3 (Shparlinski 2019; full text not verified). The nominal baseline is S1 Thm 1 (deterministic q^{9/8}(log q)^{O(1)}). All classical bounds are upper bounds; no classical lower bound is available.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the reference machine, worst case over all a, b, c, f, g in F_q^* and all finite fields F_q, as q → ∞. Comparator scope: best documented classical procedures (upper bounds only). Only upper guarantees exist on both sides (U_C = q^{3/4}(log q)^{O(1)}, U_Q = q^{3/8}(log q)^{O(1)}), and there is neither a classical lower bound nor a published tight cost (L_bk) for the best-known classical algorithm.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The Zoo/S1 nominal claim is Õ(q^{3/8}) quantum vs Õ(q^{9/8}) 'best classical', a polynomial (cubic) speedup. The q^{9/8} baseline is superseded by documented and derivable q^{3/4}(log q)^{O(1)} classical upper bounds. The apparent gap is then q^{3/8}, which would mean g = 1/2 (quadratic) and only if both bounds were tight. The cubic claim does not survive as a certified query-model or end-to-end type; source of discrepancy: classical baseline.",
+    "Scientific cautions": "(1) S1 Theorem 1's algorithm computes a discrete logarithm for every candidate y, but subgroup membership ((c − b g^y)/a)^s = 1 decides solvability for a fixed y in poly(log q). This alone lowers the classical bound to q^{3/4}(log q)^{O(1)} (own derivation, checkable from S1 Cor. 1). (2) S3's exact theorem, its cost statistic (worst case vs all but o(q) values of c) and its determinism were not verified from full text. (3) S1 gives no failure probability for Theorem 3; bounded error and the error reduction of the inner Shor calls (polylog overhead) are audit assumptions. (4) Arithmetic in general F_q (q = p^k) is assumed to cost poly(log q) given an explicit representation. (5) Tightness of the quantum bound q^{3/8} on worst-case instances (s ≈ t ≈ q^{3/4} with no or few solutions) is not established. Lemma 1's error term O(q^{1/2} log q) does not exclude such instances. (6) Whether a poly(log q) quantum algorithm exists is open (S1 Sec. 6), so no non-trivial ceiling holds. (7) The relativized S(y)-predicate search gives a quadratic black-box separation, but that model is not the task.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:0804.1109; DOI 10.1007/978-3-540-89304-2_1 (TQC 2008, LNCS 5106); comparator DOI 10.1017/S0004972718001302",
+    "Speedup ceiling": "Only the trivial interface ceiling: L_in = Ω(log q) (reading the input) gives S_E2E ≤ U_C / L_in = q^{3/4}(log q)^{O(1)}. No quantum lower bound valid for all procedures is documented, so no polynomial or polylogarithmic ceiling is established.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (word-RAM instructions plus logical gates/measurements), worst case, bounded-error quantum vs deterministic/randomized classical; no designated oracle (explicit input).",
+    "Type evidence": "No classical lower bound or L_bk is available, so no type is certified. If U_C = q^{3/4+o(1)} and U_Q = q^{3/8+o(1)} were both tight, g = 1/2 (quadratic, k = 2). The nominal cubic (g = 2/3, k = 3) relies on the superseded q^{9/8} baseline.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Algebraic and number-theoretic problems (no supplied taxonomy; provisional assignment)",
+    "subfamily": "Exponential equations over finite fields: search/decision with discrete-logarithm structure",
+    "historical_family_label": "Algebraic and number theoretic (Quantum Algorithm Zoo)"
+   },
+   "nominal_claim": {
+    "statement": "Given a, b, c, f, g in F_q, find integers x, y with a f^x + b g^y = c; quantum computers can solve this in Õ(q^{3/8}) time whereas the best classical algorithm requires Õ(q^{9/8}) time (an 'about cubic' speedup per S1).",
+    "source": "Quantum Algorithm Zoo, entry 'Solving Exponential Congruences' [111]; S1 abstract and Section 1",
+    "claimed_type": "Polynomial (cubic per S1)",
+    "claimed_resource": "Time (q^{3/8}(log q)^{O(1)} quantum vs q^{9/8}(log q)^{O(1)} classical deterministic), asymptotic"
+   },
+   "contract": {
+    "task": "Exponential congruence: find nonnegative integers (x, y) with a f^x + b g^y = c over F_q, or decide that no solution exists.",
+    "claim_under_test": "The quantum algorithm of S1 Thm 3 solves the task in q^{3/8}(log q)^{O(1)} time, polynomially (cubically) faster than the best classical algorithm.",
+    "input": {
+     "classical": "Explicit description of F_q (prime p and, for k > 1, an irreducible polynomial; assumed) and a, b, c, f, g in F_q^*, O(log q) bits in RAM.",
+     "quantum": "The same explicit data; the controller issues gates whose classical parameters encode a, b, c, f, g. There is no QRAM or oracle; the predicate is computed by reversible F_q arithmetic."
+    },
+    "output": "A classical pair (x, y) with 0 ≤ x < s, 0 ≤ y < t, or 'no solution'.",
+    "accuracy": "Exact (the certificate is verifiable in poly(log q)).",
+    "reliability": "Classical: deterministic (δ = 0) for the comparator; randomized classical also admissible. Quantum: success probability ≥ 2/3 on every instance (audit promise; not stated in S1).",
+    "instances": {
+     "N": "q (field size); input length n = Θ(log q) bits",
+     "family": "All finite fields F_q and all a, b, c, f, g in F_q^*",
+     "parameters_and_scaling": "s = ord(f), t = ord(g) are divisors of q − 1 chosen adversarially (worst case); ε = 0 (exact); δ ≤ 1/3 fixed; output length O(log q) bits; M = 1. The worst case for both scan-based routes is at s ≈ t ≈ q^{3/4} (up to logs)."
+    },
+    "workload": "One instance (M = 1); repetitions for amplification included in the account.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (classical word operations plus logical gates/measurements)",
+     "statistic": "Worst case over instances (quantum: bounded-error worst-case cost; expected cost for the BBHT variant)"
+    },
+    "comparator": "Best documented classical method: deterministic scan with subgroup-membership test plus one square-root discrete log, q^{3/4}(log q)^{O(1)} (own derivation from S1 Cor. 1; corroborated by S1 Sec. 6 and reported by S3). Nominal baseline: S1 Thm 1, q^{9/8}(log q)^{O(1)}.",
+    "route": "S1 Thm 3: Shor order finding/factoring, then Grover/BBHT over y < r with a coherent Shor discrete-log (or membership) predicate, then classical recovery and verification of x."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 beyond reading the O(log q)-bit input",
+      "case": "(iii) trivial: explicit input; no instance-dependent structure to build",
+      "evidence": "Own derivation"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (deterministic)",
+      "evidence": "Own derivation"
+     },
+     "cost_per_run": {
+      "expression": "(1) Factor q − 1 and obtain s, t: q^{1/2}(log q)^{O(1)} [S1 Sec. 3]. (2) WLOG s ≥ t; set r = min(t, ⌈C q^{3/2} s^{-1} log q⌉); for y = 0..r−1 test ((c − b g^y)/a)^s = 1 at (log q)^{O(1)} each. Scan length min(t, C q^{3/2} log q / s) ≤ (C q^{3/2} log q)^{1/2} since t ≤ s, so cost O(q^{3/4}(log q)^{O(1)}). If no hit with r = t, output 'no solution' (all residues y mod t covered); if r < t a hit is guaranteed by S1 Cor. 1. (3) For the hit y, compute x = log_f((c − b g^y)/a) by a square-root discrete-log method at s^{1/2}(log q)^{O(1)} ≤ q^{1/2}(log q)^{O(1)} [S1 Sec. 3 citing Crandall–Pomerance §5.3].",
+      "unit": "word-RAM operations",
+      "conditions": "Worst case over instances; F_q arithmetic in (log q)^{O(1)}",
+      "evidence": "Own derivation from S1 Lemma 1/Cor. 1 and the subgroup-membership criterion in cyclic F_q^*; consistent with S1 Sec. 6 (probabilistic q^{3/4+o(1)}, special fields) and S3 (reported, unverified)"
+     },
+     "postprocessing": {
+      "expression": "0",
+      "evidence": "Deterministic single run"
+     },
+     "total": {
+      "expression": "U_C = q^{3/4}(log q)^{O(1)} (upper bound, deterministic, worst case). Nominal baseline S1 Thm 1: q^{9/8}(log q)^{O(1)} (upper bound). No lower bound L_C or L_bk.",
+      "direction": "upper",
+      "scope": "Selected (assembled) implementation; not a bound on every classical procedure"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Generation of the instruction list for G = q^{3/8}(log q)^{O(1)} gates: O(G polylog G), absorbed by execution; instance constants enter as classical parameters of O(log q) gates per iteration",
+      "case": "(ii) instance-dependent compilation nearly linear in circuit size, width poly(log q); (iii) negligible data-dependent construction (O(log q)-bit input)",
+      "evidence": "Own derivation under step 4(ii)"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = O(1) BBHT runs (expected O(√r) total iterations) to reach δ ≤ 1/3; 'no solution' is declared after the iteration budget without a verified hit",
+      "evidence": "BBHT as cited by S1 [S5]; failure statistic is an audit promise"
+     },
+     "cost_per_run": {
+      "preparation": "Uniform superposition over y < r: O(log q) gates; order computation s, t via Shor factoring of q − 1 (classical controller plus quantum circuit): poly(log q), once",
+      "primitive": "O(√r) ≤ O(q^{3/8}(log q)^{1/2}) Grover iterations, each one coherent predicate evaluation S(y) plus its uncomputation and an O(log q)-gate diffusion. S(y) is computed via Shor discrete log [S1] with error reduced to O(1/√r) by O(log q)-fold repetition, or via the membership test h^s = 1 by modular exponentiation in F_q: (log q)^{O(1)} gates. Oracle calls are charged at implementation (gate) cost, not as queries.",
+      "measurement": "Measure the y register (O(log q) measurements); recover x by one Shor discrete log (poly(log q)) and verify a f^x + b g^y = c classically",
+      "expression": "q^{3/8}(log q)^{O(1)} logical gates per run (worst case)"
+     },
+     "postprocessing": {
+      "expression": "(log q)^{O(1)} classical verification",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "U_Q = q^{3/8}(log q)^{O(1)} logical operations, bounded error; L_Q = Ω(log q) only (input reading)",
+      "direction": "upper (route) / trivial lower (all procedures)",
+      "evidence": "S1 Thm 3 (time bound) plus own implementation account; the gate-set/topology proposition applies (width poly(log q)), so overhead is polylogarithmic"
+     },
+     "shared_dependencies": "Factoring q − 1 / computing s, t and F_q arithmetic appear on both sides and are charged once per side. The Grover predicate's gates include the discrete-log or membership circuit; the surrounding diffusion is charged separately. Final discrete log and verification are charged to measurement/postprocessing only."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end polynomial speedup of S1 Thm 3 over the best documented classical method",
+     "comparator": "Deterministic scan plus membership test plus one square-root discrete log (own derivation from S1 Cor. 1); S1 Sec. 6 probabilistic q^{3/4+o(1)} (prime/binary fields); S3 (reported)",
+     "L_C": null,
+     "U_C": "q^{3/4}(log q)^{O(1)} word operations, worst case, deterministic (own derivation; upper bound for the selected procedure)",
+     "L_Q": "Ω(log q) (input reading; valid for all procedures)",
+     "U_Q": "q^{3/8}(log q)^{O(1)} logical operations, bounded error (S1 Thm 3 plus own implementation account)",
+     "inequality_for_S": "S_E2E ≤ U_C / L_Q = q^{3/4}(log q)^{O(1)}; no lower ratio available (no L_C or L_bk)",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling, trivial L_in)",
+      "Evidence-to-claim matrix: upper guarantees alone give Indeterminate"
+     ],
+     "scope": "All finite fields F_q, worst case over a, b, c, f, g in F_q^*",
+     "assumptions": [
+      "Explicit F_q representation with (log q)^{O(1)} arithmetic",
+      "Quantum bounded error δ ≤ 1/3 (audit promise)",
+      "Error reduction of inner Shor calls with polylog overhead"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "Trivial: q^{3/4}(log q)^{O(1)}",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both sides have only upper guarantees. A diverging ratio U_C/U_Q = q^{3/8} certifies nothing without a classical lower bound for the class or a published tight cost of the best-known algorithm. The only all-procedure quantum lower bound is Ω(log q), so no meaningful ceiling exists. If both upper bounds were tight, g would be 1/2 (quadratic)."
+    },
+    {
+     "claim": "Nominal claim: cubic speedup vs S1 Theorem 1 baseline q^{9/8}",
+     "comparator": "S1 Theorem 1 deterministic algorithm (discrete log per candidate y)",
+     "L_C": null,
+     "U_C": "q^{9/8}(log q)^{O(1)} (S1 Thm 1, upper bound)",
+     "L_Q": "Ω(log q)",
+     "U_Q": "q^{3/8}(log q)^{O(1)}",
+     "inequality_for_S": "No lower ratio: S1 Thm 1 gives an upper bound, not L_bk; the baseline is also not the best documented method",
+     "propositions_used": [
+      "Step 3: a method outperformed by the best documented methods does not stand in for them"
+     ],
+     "scope": "Procedure-relative to S1 Thm 1",
+     "assumptions": [
+      "As above"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Theorem 1 is superseded by q^{3/4}-time classical methods, so it cannot serve as the best-known comparator. Its cost is in any case published only as an upper bound."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "None: the contract has explicit input and no designated oracle",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "O(√r) evaluations of the internal predicate S(y) (route-internal count, not a task query model)",
+     "inequality_for_S": "Not applicable",
+     "propositions_used": [],
+     "scope": "Not a task-level resource for this contract",
+     "assumptions": [],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "A quadratic black-box separation for searching with S(y) holds only in a relativized model that ignores the problem's algebraic structure. It is listed as a candidate variant and not assessed."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction / circuit generation",
+      "cost": "O(G polylog G), G = q^{3/8}(log q)^{O(1)}; absorbed",
+      "S_j": "Same order as the Grover loop; not separately limiting"
+     },
+     {
+      "name": "Classical and quantum preprocessing (orders s, t via Shor)",
+      "cost": "(log q)^{O(1)}",
+      "S_j": "q^{3/4}(log q)^{O(1)} relative to U_C (proxy)"
+     },
+     {
+      "name": "Loading (O(log q)-bit input as gate parameters)",
+      "cost": "O(log q) per iteration, included in the loop",
+      "S_j": "Not limiting"
+     },
+     {
+      "name": "Quantum processing: Grover/BBHT loop with coherent predicate",
+      "cost": "q^{3/8}(log q)^{O(1)}",
+      "S_j": "q^{3/8}(log q)^{O(1)} relative to U_C (proxy; not a certified ratio)"
+     },
+     {
+      "name": "Extraction and classical verification",
+      "cost": "(log q)^{O(1)}",
+      "S_j": "q^{3/4}(log q)^{O(1)} relative to U_C (proxy)"
+     }
+    ],
+    "dominant_component": "Quantum processing (Grover/BBHT loop): q^{3/8}(log q)^{O(1)} gates, compared with the classical upper bound q^{3/4}(log q)^{O(1)}",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Classical competition: the q^{3/4}(log q)^{O(1)} classical upper bounds (own derivation; S1 Sec. 6; S3) reduce the nominal cubic gap to at most an unverified quadratic gap",
+     "Missing necessary-cost bounds: no classical lower bound and no all-procedure quantum lower bound",
+     "No interface bottleneck: explicit O(log q)-bit input, computed predicate"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "W. van Dam and I. E. Shparlinski, 'Classical and Quantum Algorithms for Exponential Congruences', arXiv:0804.1109 (2008); TQC 2008, LNCS 5106, pp. 1–10",
+     "identifier": "arXiv:0804.1109; DOI 10.1007/978-3-540-89304-2_1",
+     "locator": "Lemma 1, Corollary 1 (Sec. 2); Theorem 1 and Sec. 3.1 (classical, q^{9/8}); Theorem 3 (quantum, q^{3/8}); Theorems 4–6; Sec. 6 (probabilistic q^{3/4+o(1)} for prime/binary fields; open problem of a poly(log q) quantum algorithm)",
+     "supports": "Task definition, solution-count lemma, nominal classical and quantum bounds, special-field classical bound",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML full text; the arXiv PDF was fetched but not decodable by the tool)"
+    },
+    {
+     "id": "S2",
+     "reference": "Quantum Algorithm Zoo, entry 'Solving Exponential Congruences'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Algebraic and number theoretic section, entry citing [111]",
+     "supports": "Nominal claim (label 'Polynomial', Õ(q^{3/8}) vs Õ(q^{9/8}))",
+     "status": "Consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "I. E. Shparlinski, 'On finding solutions to exponential congruences', Bull. Aust. Math. Soc. 99(3) (2019) 388–391",
+     "identifier": "DOI 10.1017/S0004972718001302",
+     "locator": "Abstract (verified); Theorems 2.1–2.2 (titles seen in PDF bookmarks; statements not decoded)",
+     "supports": "Existence of improved deterministic classical algorithms; a search-index excerpt indicates (st)^{1/2}-type and q^{3/4} bounds (unverified)",
+     "status": "Consulted (abstract via Cambridge page and Semantic Scholar; full text not readable)"
+    },
+    {
+     "id": "S4",
+     "reference": "R. Crandall and C. Pomerance, Prime Numbers: A Computational Perspective, Sec. 5.3",
+     "identifier": null,
+     "locator": "Sec. 5.3 (as cited by S1)",
+     "supports": "Deterministic square-root discrete logarithm in s^{1/2}(log q)^{O(1)}",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "L. K. Grover (1996) and M. Boyer, G. Brassard, P. Høyer, A. Tapp, 'Tight bounds on quantum searching' (1998)",
+     "identifier": null,
+     "locator": "As cited by S1 Sec. 4 ([6], [3])",
+     "supports": "O(√(r/m)) search with unknown number m of marked items",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "P. W. Shor, polynomial-time quantum algorithms for factoring and discrete logarithms",
+     "identifier": null,
+     "locator": "As cited by S1 Sec. 4",
+     "supports": "poly(log q) order finding and discrete logarithm in F_q^*",
+     "status": "Cited in S1; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound L_C or tight cost L_bk of the best-known classical algorithm",
+     "reason": "Only upper bounds (q^{9/8}, q^{3/4}) are documented",
+     "evidence_needed": "A published worst-case lower bound for the task (any classical procedure) or a published tight cost analysis of the best-known algorithm"
+    },
+    {
+     "field": "Exact statement of Shparlinski 2019 (S3)",
+     "reason": "Full text could not be decoded; the statistic (worst case vs all but o(q) values of c) and the exact exponent are unverified",
+     "evidence_needed": "Theorems 2.1–2.2 of S3"
+    },
+    {
+     "field": "Quantum failure probability",
+     "reason": "S1 Thm 3 states 'find a solution or conclude there is none' without an error bound",
+     "evidence_needed": "Explicit success-amplification analysis including the error of the inner Shor discrete-log calls"
+    },
+    {
+     "field": "All-procedure quantum lower bound",
+     "reason": "Only the trivial Ω(log q) is available; S1 leaves a poly(log q) quantum algorithm open",
+     "evidence_needed": "A quantum lower bound for the task under explicit input"
+    },
+    {
+     "field": "Worst-case instance existence and tightness of U_Q",
+     "reason": "Lemma 1's error term does not show that instances with s ≈ t ≈ q^{3/4} and no or few solutions exist",
+     "evidence_needed": "An explicit hard-instance family or a tighter solution-count bound"
+    },
+    {
+     "field": "F_q representation and arithmetic cost for q = p^k",
+     "reason": "Not specified in S1",
+     "evidence_needed": "A declared field representation; poly(log q) arithmetic is assumed"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z12-1",
+   "field": "Comparator",
+   "change": "Replace the assembled q^{3/4} comparator with the verified statement of Shparlinski 2019 (Bull. Aust. Math. Soc. 99 (2019) 388–391), if it is a published worst-case deterministic bound",
+   "expected_effect": "Documented best-known classical upper bound q^{3/4+o(1)}; still Indeterminate unless a tight cost or lower bound is published. The apparent gap would be q^{3/8} (quadratic if tight)."
+  },
+  {
+   "based_on": "Z12-1",
+   "field": "Instances",
+   "change": "Typical instances: all but o(q) values of c (S1 Lemma 2, Cor. 2, Thms 2 and 5)",
+   "expected_effect": "Quantum q^{1/3}(log q)^{O(1)} (S1 Thm 5) vs classical q(log q)^{O(1)} (S1 Thm 2). The membership-scan derivation with r = q^2 s^{-2} log q suggests a classical upper bound near q^{2/3}(log q)^{O(1)}, so the apparent ratio would again be quadratic."
+  },
+  {
+   "based_on": "Z12-1",
+   "field": "Instances",
+   "change": "Large orders: st > C q^{3/2}(log q)^{1/2} (S1 Thm 4) or st > q^{4/3}(log q)^{2/3} for typical c (S1 Thm 6)",
+   "expected_effect": "Quantum q^{1/2}(st)^{-1/4}(log q)^{O(1)}. Classical scanning finds a solution within about q/s membership tests (expected for random y), which needs its own comparator analysis; the separation could shrink to quadratic or less."
+  },
+  {
+   "based_on": "Z12-1",
+   "field": "Instances",
+   "change": "Restrict to prime fields or binary fields where rigorous subexponential classical discrete logarithms are known (S1 Sec. 6)",
+   "expected_effect": "Classical probabilistic q^{3/4+o(1)} is stated by the source itself, so the documented best-known comparator becomes a source result. Verdict still requires a lower bound."
+  },
+  {
+   "based_on": "Z12-1",
+   "field": "Resource",
+   "change": "Relativized query model: the predicate S(y) is given as a black box and only its evaluations are counted",
+   "expected_effect": "Θ(√r) quantum vs Θ(r) classical predicate evaluations (unstructured-search bounds), a quadratic query-model separation. It does not transfer to the explicit-input task."
+  },
+  {
+   "based_on": "Z12-1",
+   "field": "Input",
+   "change": "Elliptic-curve analogue a·x([u]F) + b·x([v]G) = c proposed in S1 Sec. 6",
+   "expected_effect": "No subexponential classical discrete logarithm is known for elliptic curves, so classical comparators change. This is a different task requiring its own record."
+  },
+  {
+   "based_on": "Z12-1",
+   "field": "Instances",
+   "change": "Special case f = g of order p ≈ √q related to the hidden subgroup problem over Z/q ⋊ Z/p (S1 Sec. 5)",
+   "expected_effect": "S1 states classical brute force O*(q) vs Grover O*(q^{1/4}) over x. The membership test may lower the classical cost, and a better classical comparator analysis is needed."
+  }
+ ]
+}

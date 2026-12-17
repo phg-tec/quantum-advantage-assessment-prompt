@@ -1,0 +1,389 @@
+{
+ "written_assessment": "Record Z48-1: Bravyi–Harrow–Hassidim estimator of L1 distance between distributions (EstDist / Statistical Difference tester), arXiv:0907.3920. LLM assessment pending human review.\n\nVerdict: Established advantage, Polynomial (quadratic) type, in the coherent-oracle query model. The end-to-end type is Not determined. The task is from the headline algorithm of the Quantum Algorithm Zoo entry \"Properties of Probability Distributions\": the Bravyi–Harrow–Hassidim (BHH) algorithm [S2]. Two distributions p and q on [N] are induced by black-box functions A, B: [T] → [N] under a uniformly random input. The task is to output a classical estimate of ||p − q||_1 to a constant additive error ε, with success probability at least 2/3. The quantum side has the unitary oracle |s⟩|0⟩ ↦ |s⟩|O(s)⟩, its inverse and controlled versions, each counted as one query [S2, Sec. 2]. The classical side can query A and B at chosen inputs. The comparator is the class of all classical randomized query algorithms. Its best documented upper bound is the Valiant–Valiant linear estimator, with O(N/(ε² log N)) samples [S10, search-level verification]. Its lower bound is Ω(N/log N) for a suitable constant ε. Bun–Kothari–Thaler restate this bound as the classical complexity of the special case \"statistical distance from uniform\", citing Valiant–Valiant [S9, S10]. BHH itself already cites Valiant [19] for the weaker statement that no O(N^α) query algorithm exists for any α < 1 [S2, Sec. 1].\n\nThe sample-based classical lower bound applies to the source's query contract through the source's own model statement. BHH Lemma 9 shows that a classical algorithm making k queries gains only O(k/S) in error from choosing its inputs over uniform sampling, where S is the domain size (T in the Zoo). So for a domain large enough relative to the query count, the classical query cost is at least the sample complexity. This is the \"sufficiently large T\" condition that both the Zoo and BHH state. On the quantum side, BHH Theorem 1 (with Lemma 1) gives U_Q = O(√N) queries for constant ε and constant failure probability. Montanaro restates the cost as O(√N/(ε⁸δ⁵)) [S4, Theorem 15] and improves it to O((√N/ε^{5/2}) log(1/ε) log(1/δ)) [S4, Sec. 4]. Bun–Kothari–Thaler prove a matching quantum query lower bound of Ω̃(√N) for the special case where one distribution is uniform, at a constant additive error c [S9, Theorem 5, informal]. That lower bound is proved with the domain size linear in the range. It extends to larger domains by duplicating each input, which is our own derivation. The quantum query cost is therefore Θ̃(√N) and the classical query cost is N^{1−o(1)}, between Ω(N/log N) and O(N/log N). This gives S_query = Θ̃(√N), g = 1/2 and k = 2, a quadratic speedup in queries. The quantum lower bound also gives a query-model ceiling of S ≤ U_C/L_Q = Õ(√N). The classical bound covers every classical query algorithm in the large-T regime, so the certificate is task-wide within the oracle model. The oracle model defines the task and is not a parameter-regime restriction.\n\nThe end-to-end comparison remains open. The contract supplies A and B as black boxes and charges each call as one query. The source specifies no implementation of the oracles, so the gate-level and end-to-end costs stay in the source's query model. BHH note that if circuits C_p and C_q of size poly(log N) are given, the algorithm becomes a circuit of size Õ(√N) [S2, Sec. 6]. For that contract, though, no classical lower bound is documented: a classical algorithm that receives the circuits explicitly is not limited to sampling. Settling the end-to-end type requires either a declared oracle implementation together with a classical lower bound for the same white-box input, or an explicit-data contract. In the explicit-data case, Proposition 3 transfers the Ω(N/log N) randomized lower bound to every hybrid procedure and would give a bounded ceiling; this is listed as a candidate variant. The dominant quantum component is the amplitude estimation (quantum counting) per sampled point, about √N queries, compared with a classical cost of N^{1−o(1)} queries. No limiting mechanism applies to the supported advantage. The nominal Zoo claim (classical cost essentially linear in N, quantum O(√N) queries, label Polynomial) survives unchanged as a query-model type. It is not established end to end because the oracle implementation is unspecified. The ε dependence also differs between routes: ε^{-8} in BHH versus ε^{-5/2} in Montanaro, and secondary sources quote other exponents. For constant ε, which is the contract, this does not affect the type. The other Zoo sub-results (uniformity and orthogonality in O(N^{1/3}) queries, entropy estimation, multiplicative entropy approximation, nested expectations) are separate contracts, listed under candidate variants.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z48-1",
+    "Algorithm": "Bravyi–Harrow–Hassidim quantum estimator of L1 distance between two black-box distributions (EstDist: sampling from (p+q)/2 plus quantum counting / amplitude estimation of p(x)/(p(x)+q(x))), arXiv:0907.3920, IEEE Trans. Inf. Theory 57(6):3971–3981 (2011)",
+    "Family": "Properties of Probability Distributions (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": "Not documented (new LLM assessment)",
+    "Task": "Estimate the L1 distance ||p−q||_1 between distributions p, q on [N] induced by black boxes A, B: [T]→[N] on uniformly random inputs, to constant additive precision",
+    "Input access": "Quantum: unitary oracles O_A, O_B (|s>|0> -> |s>|O(s)>), their inverses and controlled versions, each counted as one query. Classical: query access to A, B at chosen inputs. Domain size T sufficiently large relative to the query count (BHH Lemma 9), so classical queries are equivalent to samples",
+    "Output and accuracy": "Classical number x with |x − ||p−q||_1| ≤ ε for a fixed constant ε (equivalently, deciding ||p−q||_1 ≤ a versus ≥ b for constants a < b); success probability ≥ 2/3",
+    "Quantum primitive / cost": "Sampling from r=(p+q)/2 plus quantum counting (amplitude estimation) of the ratio at each sampled point. U_Q = O(√N) queries for constant ε and δ (BHH Thm 1; O(√N ε^-8 δ^-5) as restated by Montanaro Thm 15; improved to O(√N ε^-5/2 log(1/ε) log(1/δ)) in Montanaro Sec. 4). L_Q = Ω̃(√N) (Bun–Kothari–Thaler Thm 5, statistical distance from uniform)",
+    "Classical comparator / cost": "All classical randomized query algorithms. Best documented upper bound: Valiant–Valiant linear estimator, O(N/(ε² log N)) samples, which are also queries. Lower bound: Ω(N/log N) for a suitable constant ε (Valiant–Valiant, as cited by BKT), and at least N^{1−o(1)} (Valiant 2008, cited by BHH). Transferred from samples to queries for large T via BHH Lemma 9",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Task-wide in the coherent-oracle query model (A and B black boxes with inverse access on the quantum side; classical query access with domain T large relative to the query count). Constant additive ε, success probability 2/3. Comparator: every classical randomized query algorithm. S_query = Θ̃(√N), g = 1/2, k = 2. End-to-end (gate or logical-work) comparison not determined because the oracle implementation is unspecified",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The nominal claim (classical queries essentially linear in N, quantum O(√N) queries, label Polynomial) survives as a quadratic query-model type and is confirmed tight by the Ω̃(√N) quantum lower bound. It is not established end to end because the black-box oracles have no specified implementation. The ε dependence is ε^-8 in BHH and ε^-5/2 in Montanaro; this is irrelevant at the contract's constant ε",
+    "Scientific cautions": "(1) The classical query lower bound depends on T being large relative to the number of queries (BHH Lemma 9). For T = O(N) a classical algorithm can read the full table with O(T) queries, but the cost remains linear in N. (2) The BKT quantum lower bound is stated informally, for domain size linear in the range. Extending it to larger T by duplicating inputs is our own derivation. (3) The classical Θ(N/log N) bound was verified only through secondary citation (BKT) and search snippets of Valiant–Valiant; the primary PDFs could not be parsed. (4) Quantum access needs the inverse oracle and coherent controlled calls, which are not available from sample access alone. (5) If explicit poly(log N)-size circuits for A and B are given, BHH give an Õ(√N)-size circuit, but no classical white-box lower bound exists, so the end-to-end type stays open. (6) Secondary sources report different ε exponents for Montanaro's bound (ε^-5/2 log(1/ε) in the arXiv text; ε^-2 log(1/ε) quoted in a 2025 survey snippet).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:0907.3920; doi:10.1109/TIT.2011.2134250 (not verified); arXiv:1710.09079; arXiv:1504.06987",
+    "Speedup ceiling": "Query model: S ≤ U_C/L_Q = O(N/(log N))/Ω̃(√N) = Õ(√N). End-to-end: no ceiling established",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query complexity in the BHH oracle model: quantum counts O, O^†, and controlled versions; classical counts evaluations of A, B at chosen inputs; worst case over instances, constant success probability",
+    "Type evidence": "L_C ≥ N^{1−o(1)} (BHH Sec. 1, citing Valiant) and Ω(N/log N) (Valiant–Valiant via BKT). U_C = O(N/log N) (Valiant–Valiant). U_Q = O(√N) (BHH Thm 1). L_Q = Ω̃(√N) (BKT Thm 5). Hence C_C = N^{1−o(1)}, C_Q = N^{1/2+o(1)}, g = lim log S/log C_C = 1/2, k = 2 (quadratic)",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None. Audit promises taken from the source: constant additive ε, success probability 2/3, and domain size T large relative to the query count (BHH Lemma 9)"
+   },
+   "taxonomy": {
+    "task_family": "Estimation of properties of probability distributions (distribution property testing/estimation)",
+    "subfamily": "Distance estimation between two distributions (L1 / total variation) with classical numerical output"
+   },
+   "nominal_claim": {
+    "statement": "Approximating the L1 distance between distributions given by black boxes A, B: [T]→[N] to constant precision needs classically essentially linear in N queries; a quantum computer achieves it with O(√N) queries [117]; improved quantum algorithm in [265]",
+    "source": "Quantum Algorithm Zoo, entry 'Properties of Probability Distributions', citing Bravyi–Harrow–Hassidim [117], Brassard–Høyer–Tapp [16], Montanaro [265]",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Queries"
+   },
+   "contract": {
+    "task": "Additive estimation of ||p−q||_1 for distributions on [N] induced by uniform inputs to A, B: [T]→[N]",
+    "claim_under_test": "Quantum query complexity O(√N) versus classical query complexity essentially linear in N, i.e. a polynomial (quadratic) query speedup for constant precision",
+    "input": {
+     "classical": "Black-box query access to A and B (evaluate at chosen s ∈ [T]); T sufficiently large so queries are equivalent to random samples (BHH Lemma 9)",
+     "quantum": "Unitary oracles Ô_A, Ô_B on C^T ⊗ C^(N+1), their inverses and controlled versions, each counted as one query; implementation unspecified"
+    },
+    "output": "Classical real number estimating ||p−q||_1 (or a decision between ||p−q||_1 ≤ a and ≥ b)",
+    "accuracy": "Additive error ε, fixed constant",
+    "reliability": "Success probability ≥ 2/3 (amplifiable by median of O(log 1/δ) repetitions)",
+    "instances": {
+     "N": "Range size (support size of the distributions)",
+     "family": "All pairs of functions A, B: [T]→[N]; worst case over instances",
+     "parameters_and_scaling": "N grows; ε fixed constant; δ fixed (1/3); T ≥ T0(N) large relative to the classical query count (for the transfer), with the BKT quantum lower bound valid for T ≥ c·N via duplication; no sparsity, rank or conditioning parameters; output length O(1) words; M = 1"
+    },
+    "workload": "One estimation on one pair of oracles (M = 1)",
+    "resource": {
+     "measure": "Query complexity (oracle calls); end-to-end logical work also examined",
+     "statistic": "Worst-case cost over instances at constant success probability"
+    },
+    "comparator": "All classical randomized query algorithms; best documented upper bound: Valiant–Valiant linear-estimator / unseen-type estimator O(N/(ε² log N)) samples",
+    "route": "BHH EstDist: sample x from r = (p+q)/2 (1 query), estimate p(x)/(p(x)+q(x)) by quantum counting with O(√N)-scale queries, average |p−q|/(p+q) over O(1/ε²) samples"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "(i) none; the oracle is supplied",
+      "unit": "queries",
+      "evidence": "Contract"
+     },
+     "number_of_runs": {
+      "expression": "1 (constant number of repetitions for success amplification)",
+      "evidence": "Standard"
+     },
+     "cost_per_run": {
+      "expression": "Upper O(N/(ε² log N)) queries (Valiant–Valiant estimator using random-input queries as samples); lower Ω(N/log N) for suitable constant ε, ≥ N^{1−o(1)} for every algorithm when T is large",
+      "unit": "oracle queries",
+      "conditions": "T large (BHH Lemma 9 transfer), constant ε",
+      "evidence": "S10, S9 (citation of VV), S2 Sec. 1 and Lemma 9; the plug-in estimator with O(N/ε²) samples is a weaker, standard admissible upper bound (own derivation from standard L1 learning)"
+     },
+     "postprocessing": {
+      "expression": "Computation of the linear estimator from sample fingerprints; word-RAM time not counted in the query model; poly(N) per VV (unverified)",
+      "unit": "word operations",
+      "evidence": "S10 (not fully verified)"
+     },
+     "total": {
+      "expression": "Θ(N/log N) queries for constant ε (N^{1−o(1)})",
+      "unit": "queries",
+      "conditions": "query model, worst case, large T",
+      "evidence": "S2, S9, S10"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "0 in the query model; oracle circuits unspecified (would be case (iii) if A, B are built from data)",
+      "case": "(i) none in the query model",
+      "unit": "queries",
+      "evidence": "S2"
+     },
+     "number_of_runs": {
+      "expression": "n = 27/(τ ε²) sampled points (BHH Lemma 1), each with one counting subroutine; O(1) for constant ε, τ",
+      "evidence": "S2 Lemma 1"
+     },
+     "cost_per_run": {
+      "preparation": "1 query to prepare a sample from r = (p+q)/2 (uniform superposition over [T] plus oracle call, then measurement)",
+      "primitive": "Quantum counting / amplitude estimation of p(x)/(p(x)+q(x)) using O(√N)-scale queries for constant ε, τ (BHH: c√N/(ε⁶τ⁴)); oracle calls charged as queries, not by implementation",
+      "measurement": "Measurement of the phase-estimation register; O(1) classical bits per run",
+      "expression": "O(√N) queries for constant ε, τ",
+      "evidence": "S2 Lemma 1, Thm 1; S4 Thm 15"
+     },
+     "postprocessing": {
+      "expression": "Averaging O(1/ε²) estimates: O(1/ε²) word operations",
+      "unit": "word operations",
+      "evidence": "S2"
+     },
+     "total": {
+      "expression": "U_Q = O(√N ε^-8 δ^-5) (BHH as restated in S4 Thm 15); O(√N ε^-5/2 log(1/ε) log(1/δ)) (S4 Sec. 4); O(√N) for constant ε, δ. L_Q = Ω̃(√N) (S9 Thm 5)",
+      "unit": "queries",
+      "conditions": "Coherent oracle with inverse; gate-level cost Õ(√N) only if A, B have poly(log N)-size circuits (S2 Sec. 6)",
+      "evidence": "S2, S4, S9"
+     },
+     "shared_dependencies": "Both sides are charged per oracle call. The sampling step and the counting step of the quantum route are counted separately; classical postprocessing is excluded from the query measure on both sides. Oracle implementation cost is not charged on either side (query model)."
+    }
+   },
+   "comparisons": [
+    {
+     "resource": "Queries (worst case, constant success probability)",
+     "claim": "Quantum O(√N) versus classical ~N queries for constant-precision L1 distance estimation",
+     "comparator": "All classical randomized query algorithms (large T)",
+     "L_C": "Ω(N/log N) for a suitable constant ε (VV via BKT); N^{1−o(1)} (Valiant via BHH); valid for every classical query algorithm when T is large (BHH Lemma 9)",
+     "U_C": "O(N/(ε² log N)) (VV linear estimator)",
+     "L_Q": "Ω̃(√N) for constant additive error (BKT Thm 5; extension to larger T by duplication is own derivation)",
+     "U_Q": "O(√N) for constant ε, δ (BHH Thm 1)",
+     "inequality_for_S": "N^{1/2−o(1)} ≤ L_C/U_Q ≤ S_query ≤ U_C/L_Q = Õ(√N)",
+     "propositions_used": "Evidence-to-claim matrix: L_C/U_Q lower ratio and U_C/L_Q upper ratio; BHH Lemma 9 transfers sample lower bounds to classical queries",
+     "scope": "Task-wide within the oracle model; large-T regime; constant ε and δ",
+     "assumptions": "BKT and VV results as stated in consulted secondary text; constant ε for which the VV lower bound holds lies within the contract's constant-precision family",
+     "verdict": "Established advantage",
+     "ceiling": "Õ(√N)",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "L_C is a lower bound for every classical query algorithm and U_Q is a constructive quantum bound, so S_query ≥ N^{1/2−o(1)} → ∞. The BKT quantum lower bound and the VV upper bound cap S_query at Õ(√N). Hence log S/log C_C → 1/2, a quadratic polynomial speedup in queries."
+    },
+    {
+     "resource": "End-to-end logical work on the reference machine",
+     "claim": "Same task with oracle implementations charged",
+     "comparator": "Not identified (depends on the oracle implementation and on what the classical side receives)",
+     "L_C": null,
+     "U_C": "O(N/log N)·G_orc classical oracle evaluations, if the oracle is a classical circuit of cost G_orc (own derivation)",
+     "L_Q": null,
+     "U_Q": "Õ(√N)·G_orc gates if A, B have poly(log N)-size reversible circuits (BHH Sec. 6)",
+     "inequality_for_S": "Not available: only upper guarantees",
+     "propositions_used": "Step 5: upper guarantees alone give Indeterminate",
+     "scope": "Undetermined",
+     "assumptions": "Oracle implementation unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The contract treats A and B as black boxes. With explicit circuits the classical side is not restricted to sampling, so no classical lower bound applies. Without an implementation the comparison stays in the query model."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Sampling from r=(p+q)/2 (preparation)",
+      "cost": "O(1/ε²) queries = O(1) for constant ε",
+      "S_j": "Θ(N/log N)"
+     },
+     {
+      "name": "Quantum counting per sampled point (primitive)",
+      "cost": "O(√N) queries in total for constant ε, τ",
+      "S_j": "Θ̃(√N)"
+     },
+     {
+      "name": "Classical averaging (postprocessing)",
+      "cost": "O(1/ε²) word operations; not a query cost",
+      "S_j": "Not applicable in the query measure"
+     }
+    ],
+    "dominant_component": "Quantum counting / amplitude estimation of p(x)/(p(x)+q(x)): O(√N) queries against classical N^{1−o(1)} (Θ(N/log N)) queries",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None for the supported query-model advantage",
+     "End-to-end extension blocked by the unspecified oracle implementation (per-query access cost unknown)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Properties of Probability Distributions'",
+     "identifier": "https://quantumalgorithmzoo.org",
+     "locator": "Entry text as supplied in the input",
+     "result": "Nominal claim (Polynomial label; O(√N) vs essentially linear classical)",
+     "status": "Provided in input; not separately fetched"
+    },
+    {
+     "id": "S2",
+     "reference": "S. Bravyi, A. W. Harrow, A. Hassidim, Quantum algorithms for testing properties of distributions, IEEE Trans. Inf. Theory 57(6):3971–3981 (2011)",
+     "identifier": "arXiv:0907.3920",
+     "locator": "Sec. 2 (oracle model, inverse oracle); Theorem 1 and Lemma 1 (EstDist, O(√N)); Theorems 2–4 (uniformity, orthogonality, Ω(N^{1/3})); Lemma 9 (query vs sample equivalence for large domain); Sec. 1 (classical lower bound citing Valiant [19]); Sec. 6 (circuit size Õ(√N) for poly(log N) oracle circuits)",
+     "result": "U_Q = O(√N); classical lower bound N^{1−o(1)}; transfer of classical query bounds to samples",
+     "status": "Consulted (full text via ar5iv)"
+    },
+    {
+     "id": "S3",
+     "reference": "G. Brassard, P. Høyer, A. Tapp, Quantum counting, ICALP 1998, LNCS 1443:820–831",
+     "identifier": "arXiv:quant-ph/9805082",
+     "locator": null,
+     "result": "Quantum counting subroutine used by S2",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "A. Montanaro, Quantum speedup of Monte Carlo methods, Proc. R. Soc. A 471:20150301 (2015)",
+     "identifier": "arXiv:1504.06987",
+     "locator": "Sec. 4, Theorem 15 (restatement of BHH: O(√n/(ε⁸δ⁵))); improved bound O((√n/ε^{5/2}) log(1/ε) log(1/δ))",
+     "result": "Improved quantum route, same √N scaling",
+     "status": "Consulted (ar5iv text, partially)"
+    },
+    {
+     "id": "S5",
+     "reference": "A. Gilyén, T. Li, Distributional property testing in a quantum world, ITCS 2020, LIPIcs 151:25",
+     "identifier": "arXiv:1902.00814",
+     "locator": "Abstract",
+     "result": "Closeness testing and entropy estimation with coherent access; context for candidate variants",
+     "status": "Abstract consulted only"
+    },
+    {
+     "id": "S6",
+     "reference": "T. Gur, M.-H. Hsieh, S. Subramanian, Sublinear quantum algorithms for estimating von Neumann entropy (2021)",
+     "identifier": "arXiv:2111.11139",
+     "locator": null,
+     "result": "Multiplicative entropy approximation (candidate variant)",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "J. Blanchet, Y. Hamoudi, M. Szegedy, G. Wang, Quantum speedup of non-linear Monte Carlo problems, NeurIPS 38 (2025)",
+     "identifier": "arXiv:2502.05094",
+     "locator": null,
+     "result": "Nested expectations (candidate variant)",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "Y. Sun, G. Wang, J. Blanchet, Optimal quantum speedups for repeatedly nested expectation estimation, ICML 2026",
+     "identifier": "arXiv:2602.08120",
+     "locator": null,
+     "result": "Repeated nesting (candidate variant)",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "M. Bun, R. Kothari, J. Thaler, The polynomial method strikes back: tight quantum query bounds via dual polynomials (STOC 2018; Theory of Computing 2020)",
+     "identifier": "arXiv:1710.09079",
+     "locator": "Abstract; Theorem 5 (informal), Statistical Distance from Uniform Ω̃(√n); Theorem 6 (Shannon entropy Ω̃(√n)); text citing Valiant–Valiant for classical Θ(n/log n)",
+     "result": "L_Q = Ω̃(√N) for constant-additive distance estimation (special case B uniform); classical Θ(N/log N) as cited",
+     "status": "Consulted (abstract and ar5iv text, first part)"
+    },
+    {
+     "id": "S10",
+     "reference": "G. Valiant, P. Valiant, The power of linear estimators, FOCS 2011; Estimating the unseen, J. ACM 64(6) (2017)",
+     "identifier": "doi:10.1145/3125643 (JACM)",
+     "locator": "Not verified (PDF not parseable); search snippet: L1-distance estimator with O(n/(ε² log n)) samples per distribution, constant-factor optimal for constant ε",
+     "result": "U_C = O(N/(ε² log N)); matching Ω(N/log N) lower bound for constant ε",
+     "status": "Search-level verification only"
+    },
+    {
+     "id": "S11",
+     "reference": "J. Jiao, Y. Han, T. Weissman, Minimax estimation of the L1 distance",
+     "identifier": "arXiv:1705.00807",
+     "locator": "Abstract (uniform Q is essentially hardest; effective sample size n ln n)",
+     "result": "Corroborates Θ(S/ln S) sample complexity for constant-error L1 estimation",
+     "status": "Abstract consulted; rate formula verified only through search snippet"
+    },
+    {
+     "id": "S12",
+     "reference": "K. Chen, Q. Wang, Z. Zhang, A list of complexity bounds for property testing by quantum sample-to-query lifting (2025)",
+     "identifier": "arXiv:2512.01971",
+     "locator": "Abstract; ℓ1-estimation lower bound Ω(√d/(ε√log(d/ε))) reported in search snippet only",
+     "result": "ε-dependent quantum lower bound (for candidate variant)",
+     "status": "Abstract consulted; table not readable"
+    },
+    {
+     "id": "S13",
+     "reference": "P. Valiant, Testing symmetric properties of distributions (STOC 2008; SIAM J. Comput. 2011)",
+     "identifier": null,
+     "locator": "Cited as [19] in S2",
+     "result": "No O(N^α), α<1, classical algorithm for statistical difference",
+     "status": "Cited via S2; not consulted directly"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end cost / oracle implementation",
+     "reason": "A and B are black boxes; implementation cost unspecified",
+     "evidence_needed": "Declared oracle implementation (circuit or data structure) plus a classical lower bound for the same white-box input, or an explicit-data contract"
+    },
+    {
+     "field": "Exact constant ε for the classical Ω(N/log N) lower bound and primary theorem locator",
+     "reason": "Valiant–Valiant PDFs could not be parsed; verified via BKT citation and search snippets",
+     "evidence_needed": "Theorem statement from Valiant–Valiant (FOCS 2011 / JACM 2017) or Jiao–Han–Weissman with the explicit rate"
+    },
+    {
+     "field": "Formal statement of BKT Theorem 5 (domain-to-range relation, constant c)",
+     "reason": "Only the informal statement was read",
+     "evidence_needed": "Formal theorem in arXiv:1710.09079 (later sections)"
+    },
+    {
+     "field": "Explicit domain-size threshold T0(N) for the classical query-to-sample transfer",
+     "reason": "BHH Lemma 9 gives an O(k/S)-type error without an explicit threshold in the extracted text",
+     "evidence_needed": "Exact statement of BHH Lemma 9"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z48-1",
+   "field": "Accuracy",
+   "change": "Let ε decrease with N (e.g., ε = N^-a)",
+   "expected_effect": "Quantum Õ(√N ε^-5/2) (Montanaro) versus classical O(N/(ε² log N)), with a quantum lower bound Ω(√N/(ε√log)) (Chen–Wang–Zhang, unverified). The exponent g would depend on a and on the unresolved ε gap."
+  },
+  {
+   "based_on": "Z48-1",
+   "field": "Input",
+   "change": "Explicit tables of A and B (T words) in classical memory instead of a coherent oracle",
+   "expected_effect": "Proposition 3 transfers the classical randomized lower bound Ω(N/log N) to every hybrid procedure, and VV gives U_C = O(N/log N), so a bounded (O(1)) ceiling is expected (shared-interface bottleneck)."
+  },
+  {
+   "based_on": "Z48-1",
+   "field": "Input",
+   "change": "Sample access only (independent samples or classical copies), with no coherent oracle or inverse",
+   "expected_effect": "Amplitude estimation is unavailable, and the quantum cost reverts to the sample complexity Θ(N/log N). Speedup is expected to be bounded."
+  },
+  {
+   "based_on": "Z48-1",
+   "field": "Resource",
+   "change": "End-to-end gates with A, B given as explicit poly(log N)-size reversible circuits",
+   "expected_effect": "Quantum Õ(√N) gates (BHH Sec. 6). A classical white-box lower bound is needed; without one the result is Indeterminate."
+  },
+  {
+   "based_on": "Z48-1",
+   "field": "Route",
+   "change": "Montanaro's improved estimator O(√N ε^-5/2 log(1/ε) log(1/δ))",
+   "expected_effect": "Same √N scaling at constant ε, with better ε dependence. The verdict for constant ε is unchanged."
+  },
+  {
+   "based_on": "Z48-1",
+   "field": "Output",
+   "change": "Uniformity or orthogonality testing (BHH Thms 2–4)",
+   "expected_effect": "Quantum Θ(N^{1/3}) queries (upper bound in BHH; lower bounds via collision) versus classical Θ(√N), a polynomial query speedup (g ≈ 1/3). For orthogonality, circuit size may exceed the query count without QRAM."
+  },
+  {
+   "based_on": "Z48-1",
+   "field": "Output",
+   "change": "Shannon entropy to constant additive error (Gilyén–Li)",
+   "expected_effect": "Õ(√N) quantum queries versus Θ(N/log N) classical, with an Ω̃(√N) quantum lower bound (BKT Thm 6): a quadratic query speedup is expected."
+  },
+  {
+   "based_on": "Z48-1",
+   "field": "Output",
+   "change": "Multiplicative γ-approximation of entropy (Gur–Hsieh–Subramanian)",
+   "expected_effect": "Õ(N^{(1+η)/(2γ²)}) quantum queries versus classical Ω(N^{1/γ²−o(1)}) in the regime H(p) > 3γ+4/η, a parameter-conditional polynomial query speedup."
+  },
+  {
+   "based_on": "Z48-1",
+   "field": "Input",
+   "change": "Nested expectations with classical programs for sampling and function evaluation (Blanchet–Hamoudi–Szegedy–Wang; Sun–Wang–Blanchet)",
+   "expected_effect": "Õ(ε^-1) quantum cost versus classical Θ̃(ε^-2) in the size parameter 1/ε, a quadratic speedup in ε under Lipschitz and moment assumptions. This is a different task family (Monte Carlo)."
+  }
+ ]
+}

@@ -1,0 +1,415 @@
+{
+ "written_assessment": "Z74-1 — QAOA (Farhi, Goldstone and Gutmann, arXiv:1411.4028), depth-1 version for bounded-occurrence Max E3LIN2 (arXiv:1412.6062). LLM assessment, pending human review.\n\nVerdict: No claimed advantage within scope, negative tier (iii) conditional. The record is an audit-restricted contract. Given an explicitly stored Max E3LIN2 instance with m equations over n Boolean variables, where each variable appears in at most D equations, the task is to output a classical assignment that satisfies at least (1/2 + 1/(101·√D·ln D))·m equations with probability at least 1 − δ. This threshold is the worst-case guarantee of the current version (v2) of arXiv:1412.6062 (Sec. II, Eqs. 45 and 58). D is held fixed with D ≥ D0, where D0 is the finite degree above which the classical guarantee is the larger one. The resource is end-to-end logical work on the word-RAM plus coprocessor reference machine. The comparator is the randomized algorithm of Barak et al. (arXiv:1505.03424, Thm. 1.1 and Sec. 3). It finds an assignment with value at least 1/2 + c/√D, where c = exp(−O(k)), for every degree-D Max-kXOR instance with odd k, in time poly(m, n, exp(k)). Because 1/(101·√D·ln D) < c/√D once ln D > 1/(101c), this classical algorithm meets the quantum guarantee in polynomial time for every D ≥ D0. That removes the approximation-ratio gap on which the Zoo's 'Superpolynomial' label rests, as the Zoo entry itself concedes. v2 of the FGG paper also concedes it: it calls its worst-case bound weaker by a ln D factor than the classical constant/√D (Sec. I).\n\nThe cost accounts are built as follows. The paper gives no explicit running time, so the classical cost comes from the structure of the published algorithm (own derivation, admissible only as an upper bound U_C). One pass over the equations computes every G_i(z) in O(m). O(√D) random trials of z, the sign choice for y, the three randomized roundings, exact evaluation and O(√D·log(1/δ)) repetitions of the rounding give U_C = O((m√D + n)·log(1/δ)) word operations. That is O(n) for fixed D and δ, since m ≤ nD/3.\n\nThe quantum route as specified in the source works like this. Each run is a circuit of n Hadamards, m commuting three-qubit phase gadgets and n mixer rotations with β = π/4. Each arbitrary-angle Rz(γ) adds a synthesis factor polylogarithmic in m. The circuit is run at up to 5·ln D angles γ_r, and m·log m strings are sampled, each of which is evaluated classically in O(m). This gives C_Q = Θ̃(m²·log m·ln D), so the specified route is asymptotically slower than the classical comparator (S → 0). A leaner sampling schedule based on Markov's inequality (own derivation) still pays Ω(m + n) per run. It is therefore bounded for fixed D: route ceiling O(√D).\n\nThe task-wide ceiling uses the output interface only (Proposition 1). Every admissible procedure must write an explicit n-bit assignment, which takes L_out = Ω(n/log n) word writes. So S_E2E ≤ U_C/L_out = O(D^{3/2}·log n·log(1/δ)). This is a polylogarithmic ceiling. Since log C_C = Ω(log n), it rules out any polynomial or superpolynomial end-to-end speedup for every quantum procedure, not only QAOA, in the declared regime. If D is allowed to grow with n, the same argument still rules out superpolynomial speedups, because U_C is polynomial for every D ≥ D0.\n\nNo oracle is involved, so the query-model and end-to-end speedup types stay 'Not determined'. The evidence bounds the speedup from above but does not certify any speedup. The limiting mechanism is classical competition. The bound that makes the ceiling task-wide is the output-writing cost, which both procedures pay. The source route's own sampling and per-sample evaluation, Θ(m²·log m), is a quantum-specific overhead that makes that route slower still.\n\nCompared with the nominal claim, the Zoo's superpolynomial label does not survive in any resource model. The discrepancy comes from the classical baseline: the comparison was made against Håstad's 1/2 + Ω(1/D) algorithm, which v1 of FGG (1/2 + 1/(22·D^{3/4})) did beat. The Barak et al. algorithm superseded it within months, and Trevisan's hardness result (as cited by FGG v2) prevents any efficient algorithm from going much beyond 1/2 + O(1/√D) unless P = NP.\n\nThe verdict would be sharpened by two data:\n- an explicit constant c in Barak et al., or in Håstad's 2015 result, which would fix D0 and decide the small-D regime;\n- a common-witness sensitivity argument for the input, which would upgrade the ceiling to a bounded one.\n\nThe typical-case QAOA guarantee (random right-hand sides, 1/2 + 1/(2√(3e)·√D)), the MaxCut p = 1 result of the defining paper, and the later high-depth, LABS, k-SAT and SK studies are separate contracts. They are listed as candidate variants and receive no verdict here.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z74-1",
+    "Algorithm": "Quantum Approximate Optimization Algorithm (QAOA), Farhi–Goldstone–Gutmann arXiv:1411.4028; depth p = 1 instance for bounded-occurrence Max E3LIN2 as analysed in arXiv:1412.6062 (v2, worst-case guarantee)",
+    "Family": "Quantum Approximate Optimization (Quantum Algorithm Zoo entry)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an explicit Max E3LIN2 instance (m equations mod 2, each on exactly 3 of n Boolean variables, each variable in at most D equations), output an assignment satisfying at least (1/2 + 1/(101·√D·ln D))·m equations.",
+    "Input access": "Explicit list of m equations (variable triples and right-hand sides) in classical memory on both sides; the quantum route builds its circuit from this list through controller-issued gates (one phase gadget per equation). No oracle or QRAM is involved.",
+    "Output and accuracy": "Explicit classical n-bit assignment; additive guarantee on the satisfied fraction of at least 1/2 + 1/(101·√D·ln D) (FGG v2 worst-case bound); success probability ≥ 1 − δ with δ fixed (the source's protocol gives 1 − 1/m).",
+    "Quantum primitive / cost": "Depth-1 QAOA: per run, n H + m three-qubit phase gadgets e^{-iγC_a} (O(1) Clifford gates + one Rz synthesized in polylog(m) gates) + n mixer rotations (β = π/4) + n measurements; source protocol: ≤ 5·ln D angles γ_r and m·log m samples, each evaluated in O(m). Total Θ̃(m²·log m·ln D) logical operations (own derivation from FGG v2 Sec. I–II).",
+    "Classical comparator / cost": "Barak et al. (arXiv:1505.03424, Thm. 1.1, Sec. 3): randomized, value ≥ 1/2 + c/√D, c = exp(−O(k)), time poly(m,n,exp(k)); own derivation from the Sec. 3 structure: U_C = O((m√D + n)·log(1/δ)) word operations. Upper bound for a selected implementation.",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(iii) conditional",
+    "Logical scope": "Every quantum procedure on the reference machine that writes the explicit assignment (output-interface lower bound), against an admissible classical upper bound assembled from Barak et al.; instances with fixed D ≥ D0, where D0 is the finite degree above which c/√D ≥ 1/(101·√D·ln D); fixed δ; end-to-end logical work, worst-case input, Monte Carlo with failure ≤ δ.",
+    "Limiting mechanism": "Classical competition",
+    "Nominal-claim discrepancy": "The Zoo assigns 'Superpolynomial' on the basis of an approximation-ratio gap. That gap existed only against Håstad's 1/2 + Ω(1/D) classical baseline (FGG v1: 1/2 + 1/(22·D^{3/4})). Barak et al. give a polynomial-time classical 1/2 + Ω(1/√D), which dominates both FGG v1 and v2 guarantees for large D. The superpolynomial claim survives neither as a query-model type nor as an end-to-end type; the discrepancy comes from the classical baseline.",
+    "Scientific cautions": "(1) The constant c in Barak et al. is not explicit, so D0 is finite but unknown; for D < D0 the comparison is not decided (missing data). (2) U_C is an own derivation from the published algorithm structure; it is admissible for a ceiling but does not provide L_bk. (3) L_in from Proposition 2 is not claimed, because common-witness sensitivity for a threshold-approximation output was not established. Only L_out = Ω(n/log n) is used, so the task-wide ceiling is polylogarithmic rather than bounded. (4) The source's QAOA protocol (m·log m samples) is slower than the classical algorithm; a Markov-based schedule reduces the quantum cost to Θ̃((m+n)·√D·ln D·log(1/δ)), which remains Ω(m+n) per run. (5) FGG v2 cites Trevisan (2001): an efficient classical 1/2 + C/√D algorithm with a sufficiently large constant C would imply P = NP. This caps both sides up to constants; it was not consulted directly. (6) The typical-case QAOA guarantee and the later high-depth studies are separate contracts (see candidate variants). (7) Physical time was not assessed. LLM assessment pending human review.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Task-wide: S_E2E ≤ U_C/L_out = O(D^{3/2}·log n·log(1/δ)), i.e. O(log n) for fixed D and δ (polylogarithmic; rules out g > 0 because log C_C = Ω(log n)). For D growing with n (D ≥ D0), S_E2E ≤ poly(m)/Ω(n/log n), which rules out superpolynomial speedups. Route-specific (FGG v2 protocol): S ≤ O(m√D)/Ω(m²·log m) → 0. Route with a Markov-based sampling schedule: S = O(√D·log(1/δ)), bounded for fixed D.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the word-RAM + quantum coprocessor reference machine (word operations and O(1)-qubit gates/measurements); no oracle or query model is defined by the source.",
+    "Type evidence": "Only upper bounds on S exist (polylogarithmic task-wide ceiling; route ratio → 0). No lower bound on the classical cost exceeding the quantum cost is available, so no speedup type is certified; g = 0 is the only value compatible with the ceiling in the fixed-D regime.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The approximation target is fixed to the FGG v2 worst-case guarantee 1/2 + 1/(101·√D·ln D), and instances are restricted to fixed degree bound D ≥ D0 (the regime where the Barak et al. guarantee c/√D is at least this target), with fixed failure probability δ."
+   },
+   "taxonomy": {
+    "task_family": "Combinatorial optimization — approximate constraint satisfaction",
+    "subfamily": "Bounded-occurrence Max-kXOR (Max E3LIN2) approximation with explicit classical assignment output"
+   },
+   "nominal_claim": {
+    "statement": "Quantum Algorithm Zoo, 'Quantum Approximate Optimization', label 'Superpolynomial': in the gap between the best classical polynomial-time approximation and NP-hardness of approximation there is potential for exponential speedup; [243] showed that QAOA solves Max E3LIN2 with a better approximation ratio than any polynomial-time classical algorithm known at the time; [260] later gave a better classical algorithm; later work gives some evidence of potential advantage.",
+    "source": "Quantum Algorithm Zoo entry (provided in input), citing [242] arXiv:1411.4028, [243] arXiv:1412.6062, [260] arXiv:1505.03424 and others",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Bounded-occurrence Max E3LIN2: output an assignment satisfying at least (1/2 + 1/(101·√D·ln D))·m of the m equations.",
+    "claim_under_test": "A polynomial-time quantum algorithm (depth-1 QAOA) achieves an approximation guarantee that polynomial-time classical algorithms do not reach, implying a superpolynomial (potentially exponential) end-to-end speedup for this approximation task.",
+    "input": {
+     "classical": "Explicit list of m equations (three variable indices and a parity bit each) in word-RAM memory; Θ(m) words.",
+     "quantum": "Same explicit list read by the controller, which issues one three-qubit phase gadget per equation; no coherent oracle or QRAM."
+    },
+    "output": "Explicit classical n-bit assignment (written to memory).",
+    "accuracy": "Fraction of satisfied equations ≥ 1/2 + 1/(101·√D·ln D) (FGG v2, Eq. 45/58).",
+    "reliability": "Success probability ≥ 1 − δ, δ a fixed constant ≤ 1/3 (the source's protocol attains 1 − 1/m; using δ = 1/m only adds a log m factor to both sides).",
+    "instances": {
+     "N": "N = m, the number of equations (n ≤ 3m variables; for fixed D and no isolated variables, m = Θ(n)).",
+     "family": "All Max E3LIN2 instances in which each variable occurs in at most D equations (FGG's body uses D+1 for convenience).",
+     "parameters_and_scaling": "D fixed with D ≥ D0 (restriction); ε (target advantage) = 1/(101·√D·ln D), fixed with D; δ fixed; output length n bits; b = O(log n) bits per index; M = 1; QAOA depth p = 1 fixed; data-register width q = n qubits (basis encoding of the assignment), so width grows linearly; topology not declared."
+    },
+    "workload": "One instance, M = 1; repetitions for angle selection and sampling are included.",
+    "resource": {
+     "measure": "End-to-end logical work (word operations + logical gates/measurements) on the reference machine",
+     "statistic": "Worst-case input, Monte Carlo cost with failure probability ≤ δ"
+    },
+    "comparator": "Barak et al. 2015 (arXiv:1505.03424) randomized Max-kXOR algorithm, Thm. 1.1 and Sec. 3 (Max-3XOR); historical baseline Håstad 2000 (1/2 + Ω(1/D)), cited in the sources and superseded.",
+    "route": "FGG v2 protocol: depth-1 QAOA at β = π/4 and γ_r = cos(πr/k)/(10√D), k ≈ 5·ln D; m·log m samples; classical evaluation of the samples and selection of the best."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, audit-restricted source contract).",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): build per-variable incidence lists from the m equations, O(m + n) word operations (own derivation). Evidence: S4.",
+     "number_of_runs": "R_C = O(√D) z-trials plus O(√D·log(1/δ)) rounding repetitions (the Markov argument of Sec. 3, amplified); own derivation from S4 Sec. 3.",
+     "cost_per_run": "O(m) per z-trial (computing all G_i(z) in one pass) and O(n + m) per rounding plus exact evaluation of val(x); also evaluating −x for odd k.",
+     "postprocessing": "O(1) per run to keep the best assignment; writing the final n-bit assignment costs O(n/w) words.",
+     "total": "U_C = O((m√D + n)·log(1/δ)) word operations, which is O(n) for fixed D and δ. Upper bound for a selected implementation (own derivation; the source states only poly(m, n, exp(k)) time, Thm. 1.1). Admissible for a ceiling, not as L_bk. Valid as a comparator for the contract only when D ≥ D0 (unspecified constant c)."
+    },
+    "quantum": {
+     "construction": "Case (iii)/(ii): generate the instance-dependent gate list of Θ(m + n) gates (at least its description length) and compile it in O(G·polylog G); arbitrary-angle Rz synthesis at polylog(m) gates per rotation under an inverse-polynomial error budget (appendix proposition). Evidence: S3 Sec. I (gate count ≤ n + number of constraints), own derivation.",
+     "number_of_runs": "R_Q = (≤ 5·ln D angle values) × (m·log m samples) in the source protocol (S3 Sec. II). A Markov-based alternative, O(√D·ln D·log(1/δ)) runs, is an own derivation and is not the source route.",
+     "cost_per_run": "Preparation: n Hadamards. Primitive: m phase gadgets (O(1) Clifford gates + one synthesized Rz each, polylog(m)) + n mixer rotations e^{-iπ/4 X} (Clifford). Measurement: n computational-basis measurements. Per run Θ(m·polylog m + n). There are no oracle calls; every equation is charged at its gate implementation.",
+     "postprocessing": "Evaluating each sampled string, O(m) per sample, Θ(m·R_Q) in total; selecting the angle and the best string, O(R_Q).",
+     "total": "U_Q(route) = O(m²·log m·ln D·polylog m); the route's own lower bound is Ω(m²·log m) (m·log m runs each with ≥ m gadgets). Task-wide lower bound for every quantum procedure: L_out = Ω(n/log n) word writes for the explicit assignment. Shared dependencies: the equation list is read once to build the circuit and reused across runs (charged once in construction); per-sample evaluation reuses the same list."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial (or any growing polynomial) end-to-end speedup of quantum procedures for the approximation task",
+     "comparator": "Barak et al. 2015 algorithm (own cost derivation)",
+     "L_C": null,
+     "U_C": "O((m√D + n)·log(1/δ)) word operations (own derivation from S4, upper bound, selected implementation)",
+     "L_Q": "L_out = Ω(n/log n) word writes, valid for every procedure that outputs the explicit n-bit assignment (Proposition 1, output bound)",
+     "U_Q": "O(m²·log m·ln D·polylog m) for the FGG v2 route",
+     "inequality_for_S": "S_E2E ≤ U_C / L_out = O(D^{3/2}·log n·log(1/δ))",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling, output requirement)",
+      "Appendix proposition on gate sets (polylog synthesis overhead)"
+     ],
+     "scope": "Every quantum procedure on the reference machine with explicit output, for fixed D ≥ D0 and fixed δ",
+     "assumptions": [
+      "D ≥ D0 so that the Barak et al. guarantee meets the contract target (c unspecified)",
+      "word size w = Θ(log n)",
+      "m ≤ nD/3"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "Polylogarithmic: O(log n) for fixed D and δ",
+     "type": "Not determined",
+     "g": "0 is the only value compatible with the ceiling (no certified speedup)",
+     "k": null,
+     "justification": "The output assignment has n bits, so any procedure performs Ω(n/log n) word writes. A classical procedure assembled from the published Barak et al. algorithm meets the contract target in O(n) work for fixed D. The ratio is therefore O(log n), and because log C_C = Ω(log n) this rules out any polynomial or superpolynomial speedup for every quantum procedure in the regime."
+    },
+    {
+     "claim": "End-to-end advantage of the specific FGG v2 QAOA protocol",
+     "comparator": "Barak et al. 2015 algorithm (own cost derivation)",
+     "L_C": null,
+     "U_C": "O((m√D + n)·log(1/δ))",
+     "L_Q": "Ω(m²·log m) for the prescribed protocol (m·log m runs × ≥ m gadgets)",
+     "U_Q": "O(m²·log m·ln D·polylog m)",
+     "inequality_for_S": "S_E2E ≤ O(√D·log(1/δ)/(m·log m)) → 0",
+     "propositions_used": [
+      "Proposition 4 (component diagnosis)"
+     ],
+     "scope": "Route-specific (FGG v2 sampling protocol)",
+     "assumptions": [
+      "Source protocol of m·log m samples per the FGG v2 Sec. II"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "Ratio tends to 0 (the quantum route is asymptotically slower)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The prescribed sampling plus per-sample evaluation costs Θ̃(m²) against an O(m) classical algorithm. Even a leaner Markov-based schedule leaves Ω(m+n) work per run, i.e. at most an O(√D) ratio."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "Not applicable — no oracle",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": null,
+     "propositions_used": [],
+     "scope": "The source defines no designated oracle; the instance is explicit data.",
+     "assumptions": [],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The claim concerns approximation quality achievable in polynomial time, assessed in end-to-end logical work; no query model is defined, so the query-model type is not determined."
+    },
+    {
+     "claim": "Approximation-quality gap (QAOA guarantee unattainable by known polynomial-time classical algorithms)",
+     "comparator": "Barak et al. 2015 (S4, Thm. 1.1)",
+     "L_C": null,
+     "U_C": "poly(m, n, exp(k)) time (source result, Thm. 1.1) for guarantee 1/2 + c/√D",
+     "L_Q": null,
+     "U_Q": "poly(m) for guarantee 1/2 + 1/(101·√D·ln D) (S3)",
+     "inequality_for_S": null,
+     "propositions_used": [],
+     "scope": "All bounded-degree Max E3LIN2 instances, D ≥ D0",
+     "assumptions": [
+      "c = exp(−O(k)) unspecified"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "Polynomial classical cost, so no superpolynomial gap",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "c/√D exceeds 1/(101·√D·ln D) for ln D > 1/(101c), so the quantum guarantee is reached classically in polynomial time; FGG v2 Sec. I concedes this."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation and compilation)",
+      "cost": "Θ(m + n)·polylog m",
+      "S_j": "O(√D) for fixed D (bounded)"
+     },
+     {
+      "name": "Preparation (Hadamards, all runs)",
+      "cost": "Θ(n·R_Q) = Θ(n·m·log m·ln D)",
+      "S_j": "→ 0"
+     },
+     {
+      "name": "Primitive (phase gadgets + mixer, all runs)",
+      "cost": "Θ(m·polylog m·R_Q)",
+      "S_j": "→ 0"
+     },
+     {
+      "name": "Measurement (n measurements per run)",
+      "cost": "Θ(n·R_Q)",
+      "S_j": "→ 0"
+     },
+     {
+      "name": "Classical postprocessing (evaluation of each sample)",
+      "cost": "Θ(m·R_Q) = Θ(m²·log m·ln D)",
+      "S_j": "→ 0"
+     },
+     {
+      "name": "Output writing (every procedure)",
+      "cost": "Ω(n/log n)",
+      "S_j": "O(D^{3/2}·log n) — task-wide ceiling"
+     }
+    ],
+    "dominant_component": "For the source route, primitive and postprocessing (Θ̃(m²·log m·ln D)) against C_C = O(m√D); for the task-wide ceiling, the output-writing floor Ω(n/log n) against U_C = O(n) for fixed D.",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Classical competition (controlling): Barak et al. achieve a stronger guarantee in polynomial time",
+     "Shared output interface: writing the n-bit assignment bounds every procedure and gives the polylog ceiling",
+     "Quantum overhead / route-specific readout repetitions: m·log m sampling and per-sample evaluation make the source route slower than classical"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Quantum Approximate Optimization'",
+     "identifier": "https://quantumalgorithmzoo.org",
+     "locator": "Entry text as quoted in the input",
+     "result": "Nominal claim, label 'Superpolynomial'",
+     "status": "Provided in input; page not fetched"
+    },
+    {
+     "id": "S2",
+     "reference": "E. Farhi, J. Goldstone, S. Gutmann, A quantum approximate optimization algorithm (2014)",
+     "identifier": "arXiv:1411.4028",
+     "locator": "Abstract",
+     "result": "Defines QAOA; gate locality matches the objective; depth linear in p and in the number of constraints; MaxCut on 3-regular graphs at p=1 gives ≥ 0.6924·optimum",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S3",
+     "reference": "E. Farhi, J. Goldstone, S. Gutmann, A quantum approximate optimization algorithm applied to a bounded occurrence constraint problem (2014/2015)",
+     "identifier": "arXiv:1412.6062 (v1 18 Dec 2014; v2 25 Jun 2015)",
+     "locator": "v1 abstract; v2 abstract and full text (ar5iv): Sec. I (gate count ≤ n + #constraints; classical results of Håstad, Trevisan, Barak et al.), Sec. II Eqs. 38–45, 58 (worst case 1/2 + 1/(101·√D·ln D); ≤ 5·ln D angles; m·log m samples, success 1 − 1/m), Sec. III Eqs. 50–54, 59 (typical case 1/2 + 1/(2√(3e)·√D))",
+     "result": "Quantum guarantee and route; v1 guarantee 1/2 + 1/(22·D^{3/4}); concession that the worst-case bound is weaker than the classical constant/√D",
+     "status": "Consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "B. Barak et al., Beating the random assignment on constraint satisfaction problems of bounded degree, APPROX/RANDOM 2015, LIPIcs 40:110–123",
+     "identifier": "arXiv:1505.03424",
+     "locator": "Abstract; Thm. 1.1 (c = exp(−O(k)), |val − 1/2| ≥ c/√D, randomized, poly(m,n,exp(k)) time); Sec. 3 (Max-3XOR: decoupling, G_i(z), O(√D) trials, three rounding schemes, derandomization)",
+     "result": "Classical comparator guarantee; structure used for own U_C derivation",
+     "status": "Consulted (abstract and full text via ar5iv)"
+    },
+    {
+     "id": "S5",
+     "reference": "L. Trevisan (2001), hardness for bounded-occurrence Max E3LIN2, as cited in S3 Sec. I",
+     "identifier": null,
+     "locator": "Cited in S3 Sec. I",
+     "result": "An efficient classical 1/2 + C/√D algorithm with a sufficiently large constant would imply P = NP",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "J. Håstad (2000), On bounded occurrence constraint satisfaction, as cited in S3 and S4",
+     "identifier": null,
+     "locator": "Cited in S3 Sec. I, S4 Sec. 1",
+     "result": "Classical 1/2 + Ω(1/D) (historical baseline)",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "J. Basso, E. Farhi, K. Marwaha, B. Villalonga, L. Zhou, QAOA at high depth for MaxCut on large-girth regular graphs and the SK model, TQC 2022",
+     "identifier": "arXiv:2110.14206",
+     "locator": "Abstract",
+     "result": "At p = 11, QAOA beats all known assumption-free classical algorithms on large-girth D-regular graphs as D → ∞ (candidate variant)",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S8",
+     "reference": "R. Shaydulin et al., Evidence of scaling advantage for QAOA on a classically intractable problem, Sci. Adv. 10, eadm6761 (2024)",
+     "identifier": "arXiv:2308.02342",
+     "locator": "Abstract",
+     "result": "LABS: fixed-parameter QAOA scales better than branch-and-bound; QAOA + quantum minimum finding has the best empirical scaling (candidate variant)",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S9",
+     "reference": "S. Boulebnane, A. Montanaro, Solving Boolean satisfiability problems with QAOA, PRX Quantum 5, 030348 (2024)",
+     "identifier": "arXiv:2208.06909",
+     "locator": "Abstract",
+     "result": "Random 8-SAT: QAOA matches WalkSATlm scaling at ~14 layers and outperforms it at more layers (numerical; candidate variant)",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S10",
+     "reference": "E. Farhi, S. Gutmann, D. Ranard, B. Villalonga, Lower bounding the MaxCut of high girth 3-regular graphs using the QAOA (2025)",
+     "identifier": "arXiv:2503.12789",
+     "locator": "Abstract",
+     "result": "For girth ≥ 16 and p ≥ 7, QAOA improves previously known MaxCut lower bounds; claims an exponential speedup over the best known classical algorithm guaranteeing such cuts (candidate variant)",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S11",
+     "reference": "S. Boulebnane et al., Spin-Boson Mapping of the QAOA, Phys. Rev. Lett. 136, 240601 (2026)",
+     "identifier": "arXiv:2505.07929",
+     "locator": "Abstract",
+     "result": "Numerical evidence that QAOA reaches a (1−ε) approximation of the SK ground energy at depth O(n/ε^1.13), average case; no classical comparison in the abstract",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S12",
+     "reference": "[300] Lin & Zhu arXiv:1601.01744; [301] Wecker, Hastings, Troyer arXiv:1605.05370; [302] Farhi & Harrow arXiv:1602.07674; [314] Yang et al. arXiv:1607.06473",
+     "identifier": "arXiv:1601.01744, 1605.05370, 1602.07674, 1607.06473",
+     "locator": null,
+     "result": "Further Zoo references on QAOA performance and sampling hardness",
+     "status": "Provided in input; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Explicit constant c in the Barak et al. guarantee (or in Håstad 2015)",
+     "reason": "S4 states c = exp(−O(k)) only; D0 is therefore finite but unknown",
+     "evidence_needed": "An explicit constant for Max-3XOR, which would fix D0 and decide the small-D regime against 1/(101·√D·ln D)"
+    },
+    {
+     "field": "Explicit running time of the classical comparator",
+     "reason": "S4 states poly(m,n,exp(k)); U_C = O((m√D + n)·log(1/δ)) is an own derivation from Sec. 3",
+     "evidence_needed": "A published operation count, or verification of the derivation"
+    },
+    {
+     "field": "Input lower bound L_in for every procedure",
+     "reason": "Common-witness sensitivity (Proposition 2) for a threshold-approximation output was not established",
+     "evidence_needed": "An instance family on which changing any single equation invalidates every output correct for the original; this would turn the polylog ceiling into a bounded one"
+    },
+    {
+     "field": "Classical lower bound L_C or L_bk",
+     "reason": "No published lower bound on the cost of the classical algorithm",
+     "evidence_needed": "Only needed to certify a type; not needed for the negative verdict"
+    },
+    {
+     "field": "Physical time, topology and fault-tolerance overhead",
+     "reason": "Not specified in the sources; the circuit width is n qubits and grows linearly",
+     "evidence_needed": "Hardware model and routing costs (not needed for the logical-work verdict)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z74-1",
+   "field": "Instances",
+   "change": "Fixed degree D < D0 (small D), where the unspecified constants of Barak et al. / Håstad 2000 / Håstad 2015 may fall below 1/(101·√D·ln D)",
+   "expected_effect": "The classical comparator may not meet the target; the quantum side stays poly(m). The comparison stays undecided until explicit classical constants are available; any advantage would be in approximation quality at fixed D, not a growing cost ratio, unless no classical polynomial-time method reaches the target."
+  },
+  {
+   "based_on": "Z74-1",
+   "field": "Instances",
+   "change": "Typical-case instances (fixed triples, independent uniformly random right-hand sides) with the QAOA guarantee 1/2 + 1/(2√(3e)·√D) (FGG v2 Sec. III)",
+   "expected_effect": "The same √D scaling as Barak et al.'s worst-case guarantee; the comparison reduces to constants (c unspecified). Costs are unchanged on both sides."
+  },
+  {
+   "based_on": "Z74-1",
+   "field": "Accuracy",
+   "change": "FGG v1 target 1/2 + 1/(22·D^{3/4})",
+   "expected_effect": "A weaker target than v2 for large D; the Barak et al. algorithm dominates it for D above a (different) finite threshold. The verdict is expected to be unchanged for large D."
+  },
+  {
+   "based_on": "Z74-1",
+   "field": "Comparator",
+   "change": "Historical comparator Håstad 2000 (1/2 + Ω(1/D)) only, i.e. the classical state of the art when FGG v1 appeared",
+   "expected_effect": "Reproduces the original approximation-ratio gap at the time; it would support at most a statement over that superseded method. Barak et al. is the admissible best-known comparator."
+  },
+  {
+   "based_on": "Z74-1",
+   "field": "Instances",
+   "change": "MaxCut on 3-regular graphs at p = 1 with ratio ≥ 0.6924 (defining paper arXiv:1411.4028)",
+   "expected_effect": "Classical polynomial-time approximation algorithms (e.g., Goemans–Williamson 0.878; not consulted here) reach a better ratio, so classical competition is expected to remove any advantage."
+  },
+  {
+   "based_on": "Z74-1",
+   "field": "Output",
+   "change": "Output a sample from the depth-1 QAOA output distribution (Farhi–Harrow arXiv:1602.07674)",
+   "expected_effect": "A different sampling task; classical hardness would rest on complexity hypotheses (non-collapse of the polynomial hierarchy), a named-hypothesis setting with no optimization-quality claim."
+  },
+  {
+   "based_on": "Z74-1",
+   "field": "Instances",
+   "change": "High-depth QAOA (p ≥ 11) for MaxCut on large-girth D-regular graphs as D → ∞, and Max-q-XORSAT on large-girth hypergraphs (arXiv:2110.14206)",
+   "expected_effect": "A quality comparison against assumption-free classical algorithms; conjecture-based classical algorithms are excluded by the source. The comparator choice and the D → ∞ limit decide the outcome; the costs are polynomial on both sides."
+  },
+  {
+   "based_on": "Z74-1",
+   "field": "Instances",
+   "change": "MaxCut on 3-regular graphs of girth ≥ 16 with QAOA depth p ≥ 7 (arXiv:2503.12789)",
+   "expected_effect": "The source claims guaranteed cuts above previously known bounds and an exponential speedup over the best known classical algorithm guaranteeing such cuts; this needs a comparator check against classical local algorithms and existence proofs."
+  },
+  {
+   "based_on": "Z74-1",
+   "field": "Output",
+   "change": "Exact optimization of LABS (time-to-solution), with QAOA and QAOA + quantum minimum finding against branch-and-bound (arXiv:2308.02342)",
+   "expected_effect": "An exponential-time task with empirical scaling-exponent comparisons up to 40 qubits; the quantum minimum finding part is Grover-type (at most polynomial); fitted exponents give no asymptotic certificate."
+  },
+  {
+   "based_on": "Z74-1",
+   "field": "Instances",
+   "change": "Random k-SAT at the satisfiability threshold (k = 8), time-to-solution against WalkSATlm (arXiv:2208.06909)",
+   "expected_effect": "An exponential-time decision/search task; numerical scaling comparisons at small sizes; the comparator set and the extrapolation would decide; expected to be at most an empirical polynomial-factor statement."
+  },
+  {
+   "based_on": "Z74-1",
+   "field": "Instances",
+   "change": "Sherrington–Kirkpatrick model, average case, (1−ε)-approximate ground energy at high depth (arXiv:2505.07929)",
+   "expected_effect": "Classical message-passing algorithms (e.g., Montanari's, which relies on a no-overlap-gap premise; not consulted here) may give a polynomial-time (1−ε) approximation, which would make classical competition decisive."
+  }
+ ]
+}

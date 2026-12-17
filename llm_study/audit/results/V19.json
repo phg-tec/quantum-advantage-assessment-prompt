@@ -1,0 +1,334 @@
+{
+ "written_assessment": "V19-1: Quantum convolutional neural network (QCNN) for quantum phase recognition (Cong, Choi and Lukin, Nature Physics 15, 1273–1278 (2019); arXiv:1810.03787). Verdict: Indeterminate. This is an LLM assessment pending human review.\n\nThe source defines the task as follows. The procedure receives copies of an unknown N-qubit state ρ_in, without access to its classical description, and must decide whether ρ_in lies in the Z2×Z2 symmetry-protected topological (SPT) phase. The states are ground states of the cluster-Ising chain H = −J Σ Z X Z − h1 Σ X − h2 Σ X X (Eq. 2). The decision is a test of whether the measured probability p exceeds p0 = 0.5 at 95% confidence, and the number of copies it needs is M_min (Eq. 4). The source compares the QCNN with direct measurement of a string order parameter (SOP) on the line h1/J = 0.5. At N = 135 and depths d = 1–4, the analytic QCNN of Fig. 2b needs \"substantially fewer input copies … especially near criticality\". The reduction factor grows roughly as 1.73·e^{0.28d} in the numerically accessible range (Fig. 2d and inset). The source also implies an advantage over classical processing, which it says would require exponentially costly tomography. Following rule 1(d), record 1 therefore fixes the minimal classical interface as an audit promise. The classical side receives the classical outcomes of single-copy product-basis (Pauli) measurements on copies of ρ_in and processes them classically. This is exactly the source's own SOP baseline, and it is the interface used by classical-shadow learning methods. The resource is the number of copies of ρ_in, together with the end-to-end logical work that this number multiplies. N is the chain length. The distance Δ = h2c − h2 to the phase boundary (h2c/J ≈ 0.423 from DMRG) varies independently and decides the comparison. The QCNN depth satisfies d ≤ log3 N, the confidence is fixed at 95%, and the output is one bit.\n\nBoth routes pay the same per-copy cost of preparing ρ_in, P(N), which the source does not specify. The SOP route then needs O(N) single-qubit measurements and an O(N) parity computation per copy. The QCNN route needs at most (7N/2)(1 − 3^{1−d}) + N·3^{1−d} multi-qubit operations, 4d single-qubit rotations and O(N) mid-circuit pooling measurements per copy; this is the Rydberg implementation count in the Methods. On a line topology, my own derivation adds at most an O(N log N) routing term. Both per-copy costs are therefore Θ(N) + P(N), up to at most a logarithmic factor. Assuming P(N) is equal for both routes and P(N) = Ω(N), it follows that S_E2E = Θ(M_C/M_Q), so the end-to-end question reduces to the copy-count question. On that question the evidence consists only of finite-size numerical estimates of M for both routes (Eq. 4, Fig. 2d, N = 135, d ≤ 4). There is no upper bound on M_QCNN(N, Δ, d) as N grows, and there is no lower bound L_C on the copies needed by every procedure that uses product-measurement data with classical processing. Extrapolating the fit with d = log3 N would give a reduction of about N^{0.26}, but this is not certified. The SOP baseline is also not the best documented classical-processing method. Huang et al. (Science 2022, Theorem 2) prove polynomial sample and time complexity for classifying phases with classical shadows and kernel SVMs. This holds when a nonlinear function of constant-size reduced density matrices separates the phases, and the paper establishes it for a class of 1D spin-1 SPT chains. Bermejo et al. (PRX Quantum 7, 020304 (2026)) simulate QCNNs classically from Pauli shadows on up to 1024 qubits, including a Haldane-chain SPT task, using a few hundred to a few thousand shadows per state. They report that misclassifications concentrate near the phase transitions. However, their guarantees cover randomly initialised QCNNs on \"locally-easy\" data, not the hand-designed QCNN of Fig. 2b. That QCNN measures a multiscale string order parameter: a sum of products of exponentially many SOPs (Methods, Eq. 10). Neither comparator has a cost analysis at the contract's accuracy, a 95% decision at distance Δ from criticality. Under the rules, the SOP baseline cannot stand in for them, so the missing admissible comparator leaves the verdict Indeterminate.\n\nThe query-like copy-count type and the end-to-end type are both Not determined. No speedup ceiling is established for the declared contract. My own derivation gives a ceiling only at fixed Δ inside the SPT phase. There the SOP expectation stays bounded away from zero; the source states that SOP sample complexity does not depend on string length. So M_SOP = O(1), while any procedure needs at least one copy, which bounds the copy-count ratio by O(1) at fixed Δ. Any growing advantage can therefore exist only as Δ → 0. The nominal claim survives as a finite-size numerical advantage in copies over one specific quantum-measurement baseline. It does not survive as a certified advantage, because the classical baseline is weak (SOP measurement or tomography rather than shadow-based learning) and no bounds are proven. The source's \"doubly exponential reduction\" in variational parameters compares parameter counts with generic quantum-circuit classifiers. Parameter count is not a cost in the reference model; the QCNN's gate count is linear in N. The trained QCNN of Fig. 4 (N = 15, 1309 parameters, 40 training points on the solvable line h2 = 0) carries an up-front training cost that the source does not quantify. Three pieces of evidence would settle the comparison: a lower bound on the copies needed by single-copy measurement-data procedures near the boundary, a cost analysis of shadow-based estimators of the multiscale SOP, and an asymptotic bound on M_QCNN in N and Δ.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V19-1",
+    "Algorithm": "Quantum convolutional neural network (QCNN), analytic depth-d circuit for Z2xZ2 SPT phase recognition (Cong, Choi, Lukin 2019, Fig. 2b); trained variant of Fig. 4 noted",
+    "Family": "Quantum machine learning",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Quantum phase recognition: given copies of an unknown N-qubit ground state rho_in of the cluster-Ising chain (Eq. 2), decide whether it lies in the Z2xZ2 SPT phase",
+    "Input access": "Quantum side: copies of rho_in supplied as physical quantum states, with no classical description (source). Classical side (audit promise, rule 1(d)): classical outcomes of single-copy product-basis (Pauli) measurements on copies of rho_in, followed by classical processing; this matches the source's SOP-measurement baseline. Per-copy preparation cost P(N) is shared and not specified.",
+    "Output and accuracy": "One decision bit (SPT or not), from a test of p > p0 = 0.5 at 95% confidence; the copy count is M_min of Eq. 4",
+    "Quantum primitive / cost": "Per copy: at most (7N/2)(1-3^{1-d}) + N*3^{1-d} multi-qubit operations, 4d single-qubit rotations and O(N) pooling measurements (source Methods, Rydberg implementation); depth about log3 N; O(log N) parameters. Copies M_QCNN(Delta,d) known only numerically (Fig. 2d, N=135, d=1..4).",
+    "Classical comparator / cost": "Source baseline: direct SOP measurement, M_SOP(Delta) copies with O(N) product measurements and classical parity per copy (numerical, Fig. 2d). Best documented classical-processing methods: classical-shadow learning (Huang et al. 2022, Thm 2: polynomial cost under constant-size-RDM separability) and shadow-based QCNN simulation (Bermejo et al. 2026, empirical). Neither has a cost analysis at the contract accuracy near criticality.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Copy count (sample complexity) and end-to-end logical work. Instances: cluster-Ising chain on the SPT side of the line h1/J=0.5, at distance Delta from h2c/J about 0.423. Single-copy access on both sides. Comparator scope: the source's SOP baseline only. The best documented classical-processing comparators lack an analysis at this accuracy, and no lower bound covers all measurement-data procedures.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "Nominal claim: the QCNN needs substantially fewer copies than SOP measurement near criticality, with a reduction of about 1.73e^{0.28d}, plus a 'doubly exponential' reduction in parameter count. The copy-count claim survives only as a finite-size numerical result against one quantum-measurement baseline (N=135, d<=4). It is not a certified query-model or end-to-end type. The gap comes from the classical baseline (SOP or tomography instead of shadow-based learning) and from the lack of bounds. The parameter-count claim is not a cost in the reference model; the gate count is Theta(N) per copy.",
+    "Scientific cautions": "(1) Extrapolating e^{0.28d} with d=log3 N gives about N^{0.26}; this is not certified. (2) The QCNN observable is a multiscale SOP, a sum of products of exponentially many SOPs (Methods, Eq. 10). Whether product-measurement estimators can match its sample complexity is open. (3) Own derivation: at fixed Delta inside the SPT phase, M_SOP=O(1) and L_Q>=1 copy, so the copy-count speedup is O(1); a growing advantage needs Delta->0. (4) Copy preparation P(N) is unspecified but shared. (5) Width N grows with the problem: a line topology adds at most O(N log N) routing (own derivation). (6) The training cost of the trained QCNN (Fig. 4, N=15, 1309 parameters) is unquantified and was done by classical simulation. (7) Bermejo et al.'s guarantees are average-case for randomly initialised QCNNs on locally-easy data and do not cover the hand-designed multiscale-SOP QCNN. (8) Noise and fault tolerance are outside the logical model.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1038/s41567-019-0648-8; arXiv:1810.03787",
+    "Speedup ceiling": "None established for the declared contract (Delta free). Own derivation: at fixed Delta inside the SPT phase, S_copies = O(1), with M_SOP=O(1) and a trivial lower bound of 1 copy for every procedure. End-to-end S_E2E = Theta(M_C/M_Q) when the per-copy preparation P(N)=Omega(N) is shared.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Number of copies of rho_in (sample complexity, single-copy access) and end-to-end logical work on the reference machine",
+    "Type evidence": "Only finite-size numerics (Eq. 4, Fig. 2d, N=135, d=1..4). No asymptotic upper bound on M_QCNN and no lower bound on classical measurement-data procedures; g and k are undetermined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None. The audit promise fixes the classical interface as single-copy product-measurement data with classical processing, matching the source's SOP baseline."
+   },
+   "taxonomy": {
+    "task_family": "Learning and classification from quantum data",
+    "subfamily": "Quantum phase recognition (binary classification of many-body ground states)"
+   },
+   "nominal_claim": {
+    "statement": "The QCNN uses O(log N) variational parameters, a 'doubly exponential reduction' compared with a generic quantum-circuit classifier. It recognises the 1D Z2xZ2 SPT phase while requiring substantially fewer input copies than SOP measurement, especially near criticality, with a reduction growing about exponentially in depth (~1.73e^{0.28d}). Classical processing would need exponentially costly tomography.",
+    "source": "Cong, Choi, Lukin, Nat. Phys. 15, 1273 (2019), arXiv:1810.03787: abstract, Fig. 2d and inset, Eq. 4, introduction (field 7 of the input not specified)",
+    "claimed_type": "Reduction in copies that grows exponentially with QCNN depth (numerical); doubly exponential reduction in parameter count",
+    "claimed_resource": "Number of input copies (sample complexity); number of variational parameters"
+   },
+   "contract": {
+    "task": "Decide whether an unknown N-qubit state rho_in, a ground state of H = -J Sum Z_i X_{i+1} Z_{i+2} - h1 Sum X_i - h2 Sum X_i X_{i+1}, lies in the Z2xZ2 SPT phase",
+    "claim_under_test": "The QCNN needs asymptotically fewer copies of rho_in (and less end-to-end work) than the best documented classical-processing method on single-copy measurement data to reach a 95%-confidence decision, especially near the phase boundary",
+    "input": {
+     "classical": "Audit promise: classical outcomes of single-copy product-basis (Pauli) measurements on copies of rho_in, chosen by the controller, then classical processing (the source's SOP baseline interface; classical-shadow interface of S2 and S3)",
+     "quantum": "Copies of rho_in loaded into the coprocessor as physical quantum states (quantum-data interface, outside controller-issued loading); single-copy processing by the QCNN circuit"
+    },
+    "output": "One classical decision bit (SPT / not SPT)",
+    "accuracy": "One-sided test of p > p0=0.5 with p=(<S>+1)/2 for the measured observable S, via the arcsine variance-stabilising transform (Eq. 4)",
+    "reliability": "95% confidence (delta = 0.05 fixed)",
+    "instances": {
+     "N": "Number of spins (qubits) in the chain",
+     "family": "Ground states of the cluster-Ising chain on the SPT side of the line h1/J=0.5 (source analysis); the trained version is evaluated over the whole (h1,h2) plane",
+     "parameters_and_scaling": "N grows; d <= log3 N; Delta = h2c - h2 varies independently and makes M diverge as Delta->0; confidence fixed; output length 1 bit; M=1 task. Source numerics: N=135 (DMRG, bond dimension D=130), d=1..4."
+    },
+    "workload": "One decision on one input state (M=1), using M_min copies",
+    "resource": {
+     "measure": "Number of copies of rho_in; end-to-end logical work = copies x per-copy work + post-processing",
+     "statistic": "Expected copies at a given instance (Eq. 4 estimate); worst case over the instance family near the boundary"
+    },
+    "comparator": "Best documented classical method on single-copy measurement data: SOP measurement (source baseline, S1); classical-shadow kernel learning (S2); Pauli-shadow QCNN simulation (S3)",
+    "route": "Analytic QCNN of Fig. 2b (MERA plus QEC-syndrome pooling), depth d, measured output qubit, M_QCNN repetitions"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Rule 1(d) minimal classical interface for quantum-state input"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "Choose the SOP / shadow observable; instance-independent",
+      "case": "(i)",
+      "unit": "operations",
+      "evidence": "S1 (SOP baseline)"
+     },
+     "number_of_runs": {
+      "expression": "R_C = M_SOP(Delta) = 1.96^2/(arcsin sqrt(p) - arcsin sqrt(p0))^2 with p=(<S_SOP>+1)/2",
+      "conditions": "Numerical values only (N=135); independent of string length (S1); diverges as Delta->0",
+      "evidence": "S1 Eq. 4, Fig. 2d"
+     },
+     "cost_per_run": {
+      "expression": "P(N) [shared copy preparation, unspecified] + O(N) single-qubit Pauli measurements + O(N) classical parity",
+      "unit": "operations",
+      "evidence": "Own derivation from the definition of the SOP"
+     },
+     "postprocessing": {
+      "expression": "O(M_SOP) averaging and threshold test",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "M_SOP(Delta) * (P(N) + O(N)) + O(M_SOP)",
+      "status": "Upper-type estimate for the SOP baseline only; not L_C, and not the best documented comparator's cost at this accuracy",
+      "evidence": "S1, own derivation"
+     },
+     "shared_dependencies": "P(N) per copy is charged once per copy on each side; the product measurements on the classical side are counted as interface reads"
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Analytic QCNN: instance-independent design (case (i)); gate list O(N), compiled by a near-linear compiler (case (ii), absorbed). Trained QCNN (Fig. 4): up-front classical training (gradient descent with finite differences, 1309 parameters, 40 labelled points, N=15), instance-independent (case (i)), cost unquantified",
+      "evidence": "S1 Fig. 2b, Fig. 4, Methods"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = M_QCNN(Delta, d) from Eq. 4 with p from the QCNN output",
+      "conditions": "Numerical only, N=135, d=1..4; ratio M_SOP/M_QCNN of about 1.73e^{0.28d} near the boundary",
+      "evidence": "S1 Eq. 4, Fig. 2d inset"
+     },
+     "cost_per_run": {
+      "preparation": "P(N): one copy of rho_in (shared, unspecified)",
+      "primitive": "At most (7N/2)(1-3^{1-d}) + N*3^{1-d} multi-qubit operations + 4d single-qubit rotations; conditional corrections after pooling charged here; line topology adds at most O(N log N) routing (own derivation)",
+      "measurement": "O(N) pooling measurements + O(1) output-qubit measurements",
+      "oracle_charging": "No oracle; the input is a physical quantum state, and each copy is counted as one unit plus P(N)",
+      "evidence": "S1 Methods (Rydberg gate count), Fig. 2b"
+     },
+     "postprocessing": {
+      "expression": "O(M_QCNN) averaging and threshold test",
+      "evidence": "Own derivation"
+     },
+     "total": {
+      "expression": "M_QCNN(Delta,d) * (P(N) + Theta(N) [+ O(N log N) on a line]) + O(M_QCNN)",
+      "status": "Finite-size numerical estimate; no asymptotic upper bound",
+      "evidence": "S1, own derivation"
+     },
+     "shared_dependencies": "Copy preparation P(N) is common to both routes, so S_E2E = Theta(M_C/M_Q) when P(N)=Omega(N)"
+    }
+   },
+   "comparisons": [
+    {
+     "resource": "Number of copies of rho_in",
+     "claim": "QCNN needs fewer copies than classical processing of single-copy measurement data, with a growing ratio near criticality",
+     "comparator": "SOP measurement (S1); classical-shadow learning (S2, S3)",
+     "L_C": null,
+     "U_C": "SOP: numerical M_SOP(Delta) (S1 Fig. 2d), an upper-type estimate for one selected procedure; S2 Thm 2: poly(N) copies under constant-size-RDM separability (upper, selected method, not analysed at 95% near criticality)",
+     "L_Q": "1 copy (trivial, valid for every procedure)",
+     "U_Q": "Numerical M_QCNN(Delta,d), N=135, d<=4 (S1 Fig. 2d); no asymptotic bound",
+     "inequality_for_S": "None certifiable; at fixed Delta (own derivation) S_copies <= M_SOP(Delta)/1 = O(1)",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone give Indeterminate",
+      "Proposition 1 (trivial copy floor) for the fixed-Delta ceiling"
+     ],
+     "scope": "Cluster-Ising SPT side, h1/J=0.5, single-copy access",
+     "assumptions": [
+      "Classical interface = single-copy product-measurement data (audit promise)",
+      "SOP expectation bounded away from 0 uniformly in N at fixed Delta inside the SPT phase (from the source's statement that SOP sample complexity is independent of string length)"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "O(1) at fixed Delta (own derivation); none as Delta->0",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Both sides have only finite-size numerical copy counts, and there is no lower bound on copies for measurement-data procedures. The most competitive documented classical-processing methods (S2, S3) have no cost analysis at 95% confidence near the boundary, so the SOP baseline cannot stand in for them. The comparison is therefore undecided."
+    },
+    {
+     "resource": "End-to-end logical work",
+     "claim": "Same, in total operations",
+     "comparator": "Same as above",
+     "L_C": null,
+     "U_C": "M_SOP(Delta)*(P(N)+O(N)) for the SOP route (numerical M)",
+     "L_Q": "Omega(P(N)) (at least one copy); per copy the QCNN route performs Theta(N) operations",
+     "U_Q": "M_QCNN*(P(N)+O(N)) with Rydberg operations, or with an O(N log N) routing term on a line",
+     "inequality_for_S": "S_E2E = Theta(M_C/M_Q) if P(N)=Omega(N) and shared; otherwise the per-copy work ratio is Theta(1) up to a log factor",
+     "propositions_used": [
+      "Proposition 4 (component diagnosis)",
+      "Appendix proposition on topology (polylog overhead)"
+     ],
+     "scope": "As above",
+     "assumptions": [
+      "Equal per-copy preparation cost on both sides"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "O(1) at fixed Delta inside the SPT phase if P(N)=Omega(N) (own derivation)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Per-copy work is Theta(N) on both routes, so the end-to-end comparison reduces to the undecided copy-count comparison. The preparation cost P(N) is missing, though shared."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Copy preparation (loading)",
+      "cost": "M_QCNN * P(N), P unspecified",
+      "S_j": "M_SOP/M_QCNN if P(N) is equal on both sides"
+     },
+     {
+      "name": "Quantum processing (QCNN gates, pooling corrections)",
+      "cost": "M_QCNN * Theta(N) [O(N log N) on a line]",
+      "S_j": "Theta(M_SOP/M_QCNN) up to a log factor"
+     },
+     {
+      "name": "Measurement / readout repetitions",
+      "cost": "M_QCNN * O(N) pooling and output measurements",
+      "S_j": "Theta(M_SOP/M_QCNN)"
+     },
+     {
+      "name": "Classical post-processing",
+      "cost": "O(M_QCNN)",
+      "S_j": "at least the other ratios"
+     }
+    ],
+    "dominant_component": "Readout repetitions, i.e. the copy count M_QCNN(Delta,d) multiplying the per-copy cost Theta(N)+P(N), compared with M_SOP(Delta)*(Theta(N)+P(N)) on the classical side",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Classical competition (shadow-based classical learning and dequantisation, S2 and S3, unresolved at the contract accuracy)",
+     "Unfavorable scaling (the advantage requires Delta->0; at fixed Delta the copy ratio is O(1))",
+     "Interface: per-copy preparation P(N), shared"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "I. Cong, S. Choi, M. D. Lukin, Quantum convolutional neural networks, Nature Physics 15, 1273-1278 (2019)",
+     "identifier": "doi:10.1038/s41567-019-0648-8; arXiv:1810.03787 (v2)",
+     "locator": "Abstract; Eq. 2 (Hamiltonian); Fig. 2b (analytic QCNN); Eq. 4 (M_min); Fig. 2d and inset (sample complexity, ~1.73e^{0.28d}); Methods (N=135 DMRG/MPS with D=130; Eq. 10 multiscale SOP; Rydberg gate count); Fig. 4 (trained QCNN, N=15, 1309 parameters)",
+     "supports": "Task, route, copy-count numerics, gate count, nominal claim",
+     "status": "Provided and consulted (arXiv abstract page, arXiv HTML v2, ar5iv)"
+    },
+    {
+     "id": "S2",
+     "reference": "H.-Y. Huang, R. Kueng, G. Torlai, V. V. Albert, J. Preskill, Provably efficient machine learning for quantum many-body problems, Science 377, eabk3333 (2022)",
+     "identifier": "doi:10.1126/science.abk3333; arXiv:2106.12627",
+     "locator": "Abstract; Sec. IV, Theorem 2 (informal), phase classification; Lemma 1 (shadow size r*12^r*log(n/delta)/eps^2); Sec. IV.B and App. K (spin-1 SPT chains)",
+     "supports": "Classical-shadow comparator with polynomial cost under constant-size-RDM separability; no analysis near criticality at 95% confidence",
+     "status": "Consulted (abstract page and partial ar5iv text); not in the provided sources"
+    },
+    {
+     "id": "S3",
+     "reference": "P. Bermejo, P. Braccia, M. S. Rudolph, Z. Holmes, L. Cincio, M. Cerezo, Quantum Convolutional Neural Networks are Effectively Classically Simulable, PRX Quantum 7, 020304 (2026)",
+     "identifier": "doi:10.1103/8qt9-72ts; arXiv:2408.12739",
+     "locator": "Abstract; Sec. II.1; Sec. III.1-III.2 (average-case and locally-easy caveats); Sec. IV.1.1-IV.1.4 (shadow-based simulations up to 1024 qubits, Haldane chain n=512, misclassifications near transitions)",
+     "supports": "Dequantisation-type comparator; empirical shadow counts; does not cover the hand-designed multiscale-SOP QCNN",
+     "status": "Consulted (abstract and partial HTML v2); not in the provided sources"
+    },
+    {
+     "id": "S4",
+     "reference": "J. Herrmann et al., Realizing quantum convolutional neural networks on a superconducting quantum processor to recognize quantum phases, Nature Communications (2022)",
+     "identifier": "doi:10.1038/s41467-022-31679-5",
+     "locator": null,
+     "supports": "Experimental 7-qubit QCNN reported to outperform direct SOP measurement (search snippet only)",
+     "status": "Seen in search results only; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C (copies)",
+     "reason": "No lower bound on copies for single-copy product-measurement procedures with classical processing for SPT recognition at distance Delta",
+     "evidence_needed": "A learning-theoretic or statistical lower bound on copies near the boundary, for all procedures on that interface"
+    },
+    {
+     "field": "Admissible best-known comparator at contract accuracy",
+     "reason": "S2 and S3 do not analyse 95%-confidence decisions near criticality or estimators of the multiscale SOP",
+     "evidence_needed": "Sample-complexity analysis of shadow-based estimators of the QCNN observable (Eq. 10) as a function of N and Delta"
+    },
+    {
+     "field": "U_Q asymptotic",
+     "reason": "M_QCNN is known only numerically for N=135, d<=4",
+     "evidence_needed": "Proven bound on M_QCNN(N, Delta, d) with d=log3 N"
+    },
+    {
+     "field": "Copy preparation cost P(N)",
+     "reason": "Not specified by the source",
+     "evidence_needed": "State-preparation or physical-system cost model (shared by both sides)"
+    },
+    {
+     "field": "Training cost (trained QCNN route)",
+     "reason": "Unquantified; done by classical simulation at N=15",
+     "evidence_needed": "Training data size, iterations and per-iteration shots as functions of N"
+    },
+    {
+     "field": "Topology",
+     "reason": "Width N grows; the source's MPS simulation uses nearest-neighbour SWAPs and its Rydberg count assumes native operations",
+     "evidence_needed": "A declared architecture and routing cost"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V19-1",
+   "field": "Instances",
+   "change": "Fix the distance Delta>0 inside the SPT phase (away from criticality)",
+   "expected_effect": "M_SOP=O(1) and at least 1 copy is needed, so the copy ratio is O(1) (a parameter-restricted bounded ceiling). If copy preparation is excluded, the SOP route costs O(xi) per copy against Theta(N) for the QCNN, so the route ratio may vanish."
+  },
+  {
+   "based_on": "V19-1",
+   "field": "Instances",
+   "change": "Let Delta shrink with N (finite-size critical scaling, e.g. Delta ~ N^{-1/nu})",
+   "expected_effect": "The regime in which the numerical reduction ~e^{0.28 log3 N} ~ N^{0.26} might grow; deciding it requires asymptotic U_Q and L_C"
+  },
+  {
+   "based_on": "V19-1",
+   "field": "Comparator",
+   "change": "Replace the SOP baseline with classical-shadow learning (Huang et al. 2022, Thm 2) or Pauli-shadow QCNN simulation (Bermejo et al. 2026)",
+   "expected_effect": "Polynomial classical cost off criticality under locality assumptions, which may remove any advantage. Near criticality the effect is unknown and depends on the shadow variance of the multiscale SOP."
+  },
+  {
+   "based_on": "V19-1",
+   "field": "Input",
+   "change": "Supply the classical Hamiltonian parameters (h1,h2,N) to the classical side instead of measurement data",
+   "expected_effect": "Classical phase determination via DMRG or the known phase diagram in poly(N) work; this changes the task, which the source explicitly excludes"
+  },
+  {
+   "based_on": "V19-1",
+   "field": "Input",
+   "change": "Allow multi-copy / quantum-memory (collective) measurements on the quantum side",
+   "expected_effect": "Different access resource; separations between memory-assisted and single-copy protocols would require their own theorems"
+  },
+  {
+   "based_on": "V19-1",
+   "field": "Route",
+   "change": "Trained QCNN (Fig. 4) instead of the analytic circuit, with the training cost charged",
+   "expected_effect": "Adds an up-front training cost (shots x iterations x Theta(N)); per-instance cost unchanged if the parameters are reused"
+  },
+  {
+   "based_on": "V19-1",
+   "field": "Resource",
+   "change": "Variational parameter count (O(log N) vs a generic quantum-circuit classifier)",
+   "expected_effect": "Not a cost in the reference model; likely Outside comparison scope as a speedup claim"
+  },
+  {
+   "based_on": "V19-1",
+   "field": "Output",
+   "change": "QEC-code optimisation application (QCNN as encoder/decoder, 9 qubits, 126 parameters), measured by logical error rate against known codes",
+   "expected_effect": "Separate contract with finite-size, constant-factor improvements for specific error models; no asymptotic resource comparison"
+  }
+ ]
+}

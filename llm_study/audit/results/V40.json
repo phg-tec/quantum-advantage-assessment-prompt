@@ -1,0 +1,276 @@
+{
+ "written_assessment": "V40-1: Variational quantum simulation (Li & Benjamin, PRX 7, 021050, 2017). Source contract with a classical-readout interface and an ansatz-quality promise fixed for the audit. LLM assessment pending human review.\n\nVerdict: Indeterminate. The task is to estimate, to fixed additive accuracy ε, the expectation value of a Pauli-sum observable in the state at time T. That state evolves under H = Σ_i h_i σ_i (N_H Pauli terms on n qubits, given classically), starting from a reference state that the ansatz can represent. The comparator is the best documented classical method for this contract, and the resource is logical end-to-end work on the reference machine. The source's output is a classical parameter vector λ(T) defining a trial state |Ψ(T)⟩ = R(λ(T))|0̄⟩ that approximates |Φ(T)⟩. The only comparison the source makes is with optimised Trotterisation, which is another quantum route (Abstract; Sec. III; Sec. VIII; App. D). The source does, however, place the method where classical computation fails: it says \"We are interested in the case where evaluating coefficients M and V … is intractable in a classical computer\" (Sec. V), and the Introduction notes that classical cost grows exponentially with the number of particles. Step 1(d) therefore applies. Record 1 fixes the minimal classical interface: a classical Hamiltonian description replaces quantum data access, and an observable readout at additive error ε replaces the state output. The source's error bound (Eq. 24) contains a trial-state term √Δ^(2)·T that the algorithm does not control. The audit therefore adds a promise that this term, the initial-state error and the integration error together stay below ε/3 along the trajectory. Without that promise the algorithm guarantees no accuracy relative to the true dynamics, and the record would fall outside comparison scope.\n\nOn the quantum side, the source gives an explicit polynomial upper bound (Sec. VI B, Eq. 26) under the assumptions it states:\n- Each time step uses N_c = N_v²N_d² + N_vN_dN_H Hadamard-test circuits (Fig. 2; ref. 52 of the source, Ekert et al.).\n- Each circuit has N_g ≤ N_vN_R + 2(K+1) gates and is repeated N_r ∼ ‖A‖Δ²T²/ε′² times to control shot noise. ‖A‖ reflects the conditioning of the linear system M λ̇ = V.\n- About Δ^(3)T³/ε² Euler steps are needed.\n\nThe total gate count is O(‖A‖Δ²Δ^(3)T⁵/(ε²ε′²) · N_vN_d(N_vN_d + N_H) · [N_vN_R + 2(K+1)]). The classical controller also solves an N_v × N_v linear system at each step and averages the shots. No input loading is needed beyond the classical Pauli coefficients, which both sides must read; that cost is shared and small, Θ(N_H). The cost is polynomial in n only if N_v, N_d, N_R, ‖A‖, Δ and Δ^(3) are polynomial. The source assumes polynomial parameter counts and polynomial N_H, but it does not show these scalings for any instance family, nor does it bound ‖A‖. The quantum account is dominated by readout repetitions (N_r shots for each of the N_c circuits at every step). That cost belongs to the quantum route. In the logical model, the zero-noise extrapolation of Sec. VII is unnecessary. On noisy hardware it adds a sampling overhead the source does not quantify.\n\nThe documented classical methods give only upper bounds:\n- Exact state-vector integration of the Schrödinger equation, or of the same McLachlan equations with M and V computed exactly, costs 2^n·poly(n, N_H, T, 1/ε).\n- Variational time evolution with matrix product states (time-dependent variational principle) is efficient for one-dimensional states with low entanglement.\n\nNeither the source nor the consulted material gives a classical lower bound, or a published hardness reduction, for the promise class: instances whose exact evolution stays close to a polynomially parameterised ansatz manifold. This promise may itself make some instances classically tractable. Estimating amplitudes ⟨0̄|U|0̄⟩ of polynomial-size circuits is a BQP-type task, but no published reduction is identified that maps a BQP-complete problem onto this promise-restricted variational task. A reduction built for this audit would not transfer the premise BQP ⊄ BPP. The available evidence therefore consists of upper guarantees on both sides, and the comparison remains Indeterminate. The query-model and end-to-end speedup types are Not determined, and no ceiling is established. Three things would resolve the comparison: (a) a classical lower bound or a published BQP-hardness reduction for the promise class, which would support a named-hypothesis verdict; (b) the scaling with n of N_v, N_d, Δ^(2), ‖A‖ and Δ^(3) for a declared family; and (c) a comparison with tensor-network time-dependent variational methods in the regimes where the promise holds. The source's nominal statement is that the method is \"efficient\" and \"more robust against error accumulation\" than optimised Trotterisation. That statement concerns noisy-hardware accuracy against another quantum method, not classical computation. It therefore cannot be converted into a quantum-versus-classical speedup type, so the discrepancy comes from the contract or model.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V40-1",
+    "Algorithm": "Variational quantum simulation of real-time dynamics (McLachlan variational principle with Hadamard-test estimation of M and V, plus zero-noise extrapolation), Li & Benjamin 2017",
+    "Family": "Quantum simulation (variational / NISQ hybrid)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Approximate the time evolution |Φ(T)⟩ = e^{-iHT}|Φ(0)⟩ for H = Σ_i h_i σ_i (Pauli terms), starting from a reference state that the ansatz can represent. Classical interface fixed for the audit: output an estimate of ⟨Φ(T)|O|Φ(T)⟩ for a Pauli-sum observable O.",
+    "Input access": "Classical list of N_H Pauli terms and coefficients h_i, a classical ansatz description R(λ) = R_{N_v}(λ_{N_v})…R_1(λ_1) and initial parameters λ(0). The quantum side receives circuits issued by the controller; there is no coherent data oracle or QRAM. The classical side reads the same description.",
+    "Output and accuracy": "Source output: classical parameter vector λ(T) defining the trial state |Ψ(T)⟩, with trace-distance error bounded by Eq. 24–25. Audit output: additive-ε estimate of ⟨O⟩ at time T with constant failure probability. Audit promise: D(Φ0,Ψ0) + √Δ^(2)·T + integration error ≤ ε/3.",
+    "Quantum primitive / cost": "Per time step, N_c = N_v²N_d² + N_vN_dN_H ancilla-assisted Hadamard-test circuits, each with N_g ≤ N_vN_R + 2(K+1) gates, repeated N_r ∼ ‖A‖Δ²T²/ε′² times; about Δ^(3)T³/ε² Euler steps. Total gates O(‖A‖Δ²Δ^(3)T⁵/(ε²ε′²)·N_vN_d(N_vN_d+N_H)·[N_vN_R+2(K+1)]) (Eq. 26). Classical per-step solve of M λ̇ = V costs O(N_v³). Polynomial in n only if N_v, N_d, N_R, ‖A‖ and Δ are polynomial, which the source does not show.",
+    "Classical comparator / cost": "Best documented methods give upper bounds only: exact state-vector integration (or exact evaluation of M and V for the same ansatz) costs 2^n·poly(n, N_H, T, 1/ε); MPS-based variational time evolution is efficient for 1D low-entanglement states. No classical lower bound or published hardness reduction exists for the promise class.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Logical end-to-end work on the reference machine (error-free logical gates; zero-noise extrapolation not needed). Comparator scope: documented classical methods only, with upper bounds only. Conditions: polynomial N_H, ansatz-quality promise, fixed ε and T. The scaling with n of N_v, N_d, ‖A‖, Δ and Δ^(3) is left explicit.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The source's claim ('efficient', 'more robust against error accumulation') is made against optimised Trotterisation, which is a quantum route, on noisy hardware. It states no speedup over classical computation and no type, so it survives neither as a query-model type nor as an end-to-end type. The difference comes from the contract or model.",
+    "Scientific cautions": "(1) The ansatz error √Δ^(2)·T is not controlled by the algorithm; accuracy relative to the true dynamics requires a promise on the ansatz. (2) ‖A‖ (conditioning of M) can grow and inflate the shot count; the source gives no bound. (3) Instances satisfying the promise may be classically tractable, for example via MPS variational time evolution or a classically simulable ansatz. (4) No published reduction places BQP-hard problems in the promise class; a reduction built for this audit (for example via Trotter-form ansätze) would not transfer BQP ⊄ BPP. (5) On noisy hardware, zero-noise extrapolation assumes stochastic, stationary noise with N_g·ε ≲ 1 and adds shot overhead that is not quantified. (6) The numerics cover only 3 spins with a 2-parameter ansatz, which is not evidence of asymptotic advantage.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1103/PhysRevX.7.021050; arXiv:1611.09301",
+    "Speedup ceiling": "None established. No quantum lower bound exists for every procedure; the only interface floor is reading the N_H Pauli terms, which is shared and polynomial.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Logical end-to-end operation count (gates + classical word operations); no oracle model.",
+    "Type evidence": "Quantum polynomial upper bound (Eq. 26, conditional on parameter scalings) against classical exponential upper bounds only. No L_C or L_bk is available, so g is undetermined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "Under step 1(d), classical Pauli-list input and an additive-ε observable readout replace the state output, and a promise is added that the ansatz, initial-state and integration errors (Eq. 24) total at most ε/3."
+   },
+   "taxonomy": {
+    "task_family": "Quantum simulation",
+    "subfamily": "Real-time dynamics, variational (projected) evolution with observable readout"
+   },
+   "nominal_claim": {
+    "statement": "Compared with a more conventional optimised Trotterisation technique, the protocol is efficient and appears to be fundamentally more robust against error accumulation (Abstract). The source is interested in cases where evaluating M and V is classically intractable (Sec. V).",
+    "source": "Li & Benjamin, PRX 7, 021050 (2017), Abstract and Sec. V",
+    "claimed_type": null,
+    "claimed_resource": "Gate count and error robustness on noisy hardware, compared with a quantum Trotter route; polynomial total gate count (Eq. 26)"
+   },
+   "contract": {
+    "task": "Estimate ⟨O⟩ in the state evolved under H = Σ h_i σ_i for time T from an ansatz-representable initial state",
+    "claim_under_test": "Implied: polynomial-cost quantum simulation where the classical evaluation of the variational dynamics is intractable",
+    "input": {
+     "classical": "Explicit list of N_H Pauli terms with coefficients, the ansatz description, λ(0) and T",
+     "quantum": "The same data, used by the classical controller to issue ansatz and Hadamard-test circuits; no quantum data access"
+    },
+    "output": "Classical estimate of ⟨O⟩(T); the source's native output is λ(T)",
+    "accuracy": "Additive ε on ⟨O⟩, under the promise that the Eq. 24 error terms total ≤ ε/3 (trial-state error √Δ^(2)T, initial error, integration error)",
+    "reliability": "Constant failure probability δ < 1/2 (for example 1/3)",
+    "instances": {
+     "N": "n = number of system qubits (Hilbert dimension 2^n)",
+     "family": "Pauli-sum Hamiltonians with N_H = poly(n), and ansatz families whose McLachlan trajectory stays within ε/3 of the exact dynamics",
+     "parameters_and_scaling": "ε and T fixed (kept explicit). N_H is assumed poly(n). N_v, N_d, N_R, K, ‖A‖, Δ, Δ^(3) ∼ ‖H‖³ and Δ^(2) have n-dependence not specified and stay explicit. M = 1."
+    },
+    "workload": "One trajectory and one observable (M = 1); repetitions are N_r shots per circuit per step, plus readout shots at T",
+    "resource": {
+     "measure": "Logical end-to-end work (gates + classical word operations)",
+     "statistic": "Worst case over the promise family, with constant success probability"
+    },
+    "comparator": "Best documented classical method: exact state-vector integration, or MPS variational time evolution where applicable",
+    "route": "Li & Benjamin Euler/RK integration of the McLachlan equations, with Hadamard-test estimates of M and V (logical, noise-free; extrapolation omitted)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract with step 1(d) interface)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Step 1(d): minimal classical interface for a quantum-state output"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Read the N_H terms: Θ(N_H) (case iii, shared)",
+     "number_of_runs": "1 (deterministic integration)",
+     "cost_per_run": "Exact state-vector integration: O(2^n·N_H·(T‖H‖)·polylog(1/ε)) arithmetic operations, for example via Krylov or Taylor-series propagation; own derivation from standard methods, upper bound only. MPS variational evolution: poly(n, χ) for bond dimension χ, efficient only for low entanglement. No lower bound.",
+     "postprocessing": "Evaluate ⟨O⟩ on the final state: O(2^n·|O|)",
+     "total": "U_C = 2^n·poly(n, N_H, T, log 1/ε) (upper bound, selected implementation); L_C unknown"
+    },
+    "quantum": {
+     "construction": "Per step, generate N_c circuits of N_g gates with updated parameters. Circuits are regenerated at every step (a declared exception to 1(ii)), but the generation cost O(N_c·N_g) per step is absorbed by executing each circuit N_r ≥ 1 times (case ii/iii)",
+     "number_of_runs": "N_steps·N_c·N_r, with N_steps ∼ Δ^(3)T³/ε², N_c = N_v²N_d² + N_vN_dN_H and N_r ∼ ‖A‖Δ²T²/ε′² (Sec. VI B), plus O(|O|²/ε²) final readout shots",
+     "cost_per_run": "Preparation: |0̄⟩ plus ancilla, O(n) gates. Primitive: N_g ≤ N_vN_R + 2(K+1) gates, including two controlled unitaries. Measurement: one ancilla measurement in the X basis. No oracle; all gates are charged at implementation cost",
+     "postprocessing": "Average the shots: O(N_c·N_r) per step. Solve the N_v × N_v system: O(N_v³) per step. Euler update: O(N_v) per step",
+     "total": "U_Q = O(‖A‖Δ²Δ^(3)T⁵/(ε²ε′²)·N_vN_d(N_vN_d+N_H)·[N_vN_R+2(K+1)] + N_steps·N_v³) (Eq. 26 plus classical solve). Polynomial in n only if the explicit parameters are poly(n). Shared dependency: the N_H coefficients are read once on each side and enter both V and the classical update; they are not double-counted."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial quantum work against intractable classical evaluation of the dynamics or observable",
+     "comparator": "Exact state-vector integration; MPS variational time evolution",
+     "L_C": null,
+     "U_C": "2^n·poly(n, N_H, T, log 1/ε) (upper bound, selected implementation)",
+     "L_Q": null,
+     "U_Q": "Eq. 26 polynomial expression (conditional on parameter scalings)",
+     "inequality_for_S": "Only upper bounds on both sides; no inequality on S_E2E follows",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees only lead to Indeterminate"
+     ],
+     "scope": "Logical end-to-end work, worst case over the promise family",
+     "assumptions": [
+      "Ansatz-quality promise",
+      "N_H, N_v, N_d, ‖A‖, Δ poly(n)",
+      "Error-free logical gates"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The quantum route has a polynomial upper bound only under unproven parameter scalings. The classical side has exponential upper bounds but no lower bound and no published hardness reduction for the promise class, so neither ratio direction can be certified. The end-to-end comparison is undecided."
+    },
+    {
+     "claim": "Query-model comparison",
+     "comparator": "None (no oracle model in the source)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable: the source defines no designated oracle",
+     "propositions_used": [],
+     "scope": "N/A",
+     "assumptions": [],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The algorithm is specified at gate level with explicit classical data; there is no query model in which to state a type."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation per step)",
+      "cost": "O(N_steps·N_c·N_g)",
+      "S_j": "Undetermined (C_C^E2E lacks a lower bound)"
+     },
+     {
+      "name": "Loading (initial and ansatz state preparation within shots)",
+      "cost": "Included in N_g per shot",
+      "S_j": "Undetermined"
+     },
+     {
+      "name": "Quantum processing plus measurement repetitions (shots for M and V)",
+      "cost": "N_steps·N_c·N_r·N_g (Eq. 26)",
+      "S_j": "Undetermined"
+     },
+     {
+      "name": "Classical processing (linear solves and averaging)",
+      "cost": "O(N_steps·(N_v³ + N_c·N_r))",
+      "S_j": "Undetermined"
+     }
+    ],
+    "dominant_component": "Readout repetitions: N_r ∼ ‖A‖Δ²T²/ε′² shots for each of the N_c circuits at every one of the ∼Δ^(3)T³/ε² steps, compared with the classical U_C = 2^n·poly. No classical lower bound is available to compare against.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Readout repetitions (route-specific interface cost) dominate the quantum account",
+     "Possible classical competition from MPS variational methods on promise instances",
+     "Possible unfavourable scaling of ‖A‖, N_v and Δ^(2) with n (unverified)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Y. Li and S. C. Benjamin, Efficient Variational Quantum Simulator Incorporating Active Error Minimization, Phys. Rev. X 7, 021050 (2017)",
+     "identifier": "doi:10.1103/PhysRevX.7.021050; arXiv:1611.09301",
+     "locator": "Abstract; Sec. III; Sec. IV, Eqs. 4–6; Sec. V, Eqs. 7–13 and Fig. 2; Sec. VI, Eqs. 19–20, 24–26; Sec. VII, Eq. 28; Sec. VIII; App. D",
+     "result": "Task, McLachlan equations, circuit count N_c, gate count N_g, shot count N_r, step count, total gate cost (Eq. 26), error bounds, Trotter comparison, 3-spin Ising numerics",
+     "status": "Provided and consulted (arXiv abstract page, ar5iv HTML full text, APS landing page)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Ekert et al., Direct estimations of linear and nonlinear functionals of a quantum state, PRL 88, 217901 (2002)",
+     "identifier": "doi:10.1103/PhysRevLett.88.217901",
+     "locator": "Cited as ref. 52 of S1",
+     "result": "Hadamard-test style circuit used to measure M and V",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "A. D. McLachlan, A variational solution of the time-dependent Schrödinger equation, Mol. Phys. 8, 39 (1964)",
+     "identifier": "doi:10.1080/00268976400100041",
+     "locator": "Cited in S1 (ref. 49)",
+     "result": "Variational principle underlying Eq. 4",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "K. Temme, S. Bravyi, J. M. Gambetta, Error mitigation for short-depth quantum circuits, PRL 119, 180509 (2017)",
+     "identifier": "doi:10.1103/PhysRevLett.119.180509",
+     "locator": "Cited as ref. 63 of S1",
+     "result": "Zero-noise extrapolation (relevant only to physical noisy execution)",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "J. Haegeman et al., Time-dependent variational principle for quantum lattices, PRL 107, 070601 (2011)",
+     "identifier": "doi:10.1103/PhysRevLett.107.070601",
+     "locator": "Whole paper (not verified)",
+     "result": "Classical MPS variational time evolution as a competing classical comparator for low-entanglement 1D instances",
+     "status": "Identified by the analyst; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound / hardness",
+     "reason": "No L_C, L_bk or published BQP-hardness reduction exists for the promise class (dynamics close to a poly-parameter ansatz)",
+     "evidence_needed": "A published reduction from a BQP-complete problem to the promise-restricted variational task, or a classical lower bound for a declared instance family"
+    },
+    {
+     "field": "Parameter scaling",
+     "reason": "The n-dependence of N_v, N_d, N_R, ‖A‖ (conditioning of M), Δ and Δ^(2) is not specified",
+     "evidence_needed": "Bounds on these quantities for a declared Hamiltonian/ansatz family"
+    },
+    {
+     "field": "Admissible comparator analysis",
+     "reason": "No cost analysis of tensor-network or other classical variational methods on the same promise instances at accuracy ε",
+     "evidence_needed": "Comparative cost of MPS/TDVP or classical simulation of the ansatz circuits on the promise family"
+    },
+    {
+     "field": "Accuracy guarantee",
+     "reason": "The algorithm does not control the trial-state error √Δ^(2)·T",
+     "evidence_needed": "An a priori bound on Δ^(2) for the instance family, or a source-declared accuracy target"
+    },
+    {
+     "field": "Noisy-hardware overhead",
+     "reason": "The sampling cost of zero-noise extrapolation is not quantified (relevant only to a physical-resource variant)",
+     "evidence_needed": "Shot-overhead analysis of extrapolation as a function of N_g·ε"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V40-1",
+   "field": "Comparator",
+   "change": "Use MPS-based variational time evolution (Haegeman et al. 2011/2016) as the classical comparator on 1D low-entanglement promise instances",
+   "expected_effect": "Classical cost becomes poly(n, χ). The speedup ceiling would likely become polynomial or bounded, pointing to classical competition."
+  },
+  {
+   "based_on": "V40-1",
+   "field": "Instances",
+   "change": "Restrict to Trotter-form ansätze that can represent exact Trotterised evolution, for which a published BQP-hardness reduction might apply",
+   "expected_effect": "Could support an advantage under the named hypothesis BQP ⊄ BPP, if a published reduction covers the promise class"
+  },
+  {
+   "based_on": "V40-1",
+   "field": "Output",
+   "change": "Require the full parameter vector λ(T), or the trace-distance-accurate state, instead of a single observable",
+   "expected_effect": "Output cost is unchanged for λ(T) (N_v numbers). A state-tomography readout would add exponential extraction cost."
+  },
+  {
+   "based_on": "V40-1",
+   "field": "Accuracy",
+   "change": "ε = 1/poly(n) instead of fixed",
+   "expected_effect": "Quantum cost grows as ε^{-2}·ε′^{-2} through the step and shot counts (Eq. 26), shrinking any polynomial gap (unfavourable scaling)."
+  },
+  {
+   "based_on": "V40-1",
+   "field": "Resource",
+   "change": "Physical noisy-device cost with zero-noise extrapolation instead of logical work",
+   "expected_effect": "Adds an extrapolation sampling overhead and requires N_g·ε ≲ 1. Asymptotic scaling with growing circuits is likely unfavourable."
+  },
+  {
+   "based_on": "V40-1",
+   "field": "Route",
+   "change": "The source's own comparison: a fault-tolerant or optimised Trotterisation route instead of the variational route",
+   "expected_effect": "This is a quantum-versus-quantum comparison outside the classical-advantage framework. Trotterisation gives guaranteed accuracy without the ansatz promise, at greater depth."
+  }
+ ]
+}

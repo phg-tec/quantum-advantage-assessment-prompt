@@ -1,0 +1,273 @@
+{
+ "written_assessment": "V27-1. Quantum annealing in the transverse Ising model (Kadowaki and Nishimori, Phys. Rev. E 58, 5355 (1998)). Audit-restricted source contract. LLM assessment pending human review.\n\nVerdict: Indeterminate. The task is to find the ground state of a classical Ising Hamiltonian H0 = −Σ J_ij σ^z_i σ^z_j − h Σ σ^z_i with explicitly supplied couplings and to return the classical spin configuration with constant success probability. The instance family is the source's dense Sherrington–Kirkpatrick type, with N spins growing. The resource is end-to-end logical work on the reference machine (worst case, or expected cost on the worst-case instance). The comparator is the best documented exact classical method, for which the audit records two upper bounds: exhaustive enumeration at O(2^N N^2), and Williams's split-and-list algorithm for MAX-2-CSP at O*(2^{ωN/3}) when integer weights are polynomially bounded. The source's own claim is different. It says quantum annealing (QA) reaches the ground state \"with much larger probability\" than thermal simulated annealing (SA) \"in almost all cases\" when both use the same schedule shape (Γ(t) or T(t) = c/log(t+1), c/√t, c/t). The source supports this only by integrating the Schrödinger equation and the SA master equation numerically for N = 8 (Secs. III.A–C, Figs. 1–8). It also solves the single-spin case exactly (Sec. IV, Eqs. 10, 16, 19). The paper states that its time unit is arbitrary and that the relative position of the QA and SA curves \"has no significance\". It also says that, unlike SA, \"the corresponding reduction of the computational complexity is lacking in QA\", and it gives no cost scaling in N (Sec. V). That claim compares probability against time t, where t is Schrödinger time for QA and master-equation time for SA. These two quantities share no unit, so they cannot measure the same resource. The audit therefore keeps the source's task, input, output and instances, and fixes the resource and reliability target that the source leaves free.\n\nThe output conversion is justified and cheap. Measuring the final state |ψ(t_f)⟩ in the σ^z basis gives a configuration that is the ground state with probability P_QA(t_f) = |⟨g|ψ(t_f)⟩|². The classical energy of each sample costs O(N^2) to evaluate, and keeping the lowest-energy sample of R runs raises the success probability to 1 − (1 − P_QA)^R. The single-spin result for Γ = c/√t is P_QA(∞) ≈ 1 − h²/(64c⁴) (Eq. 19). This suggests that a constant success probability is reachable, so a constant R suffices for a fixed failure probability, but it is proven only for one spin. The quantum account on the reference machine needs a gate-level implementation of the analog evolution, such as a Trotterized evolution under H(t). Each step costs O(N^2) two-qubit rotations for dense couplings. The number of steps depends on the total annealing time t_f(N) needed to reach a constant P_QA, and on the Trotter error tolerance. The source gives no t_f(N) and no gap bound. It reports only N = 8, a numerical 1 − P_QA ∝ 1/t for the ferromagnet (Fig. 3), and a perturbative 1/t approach for small Γ (Eqs. 20–22). It also says explicitly that QA has no rigorous convergence theorem analogous to the Geman–Geman condition for SA. For this reason no U_Q exists in queries, gates or end-to-end work. The paper's own computation is a classical simulation with cost exponential in N (Sec. II), and that cost is not a quantum cost. On the classical side, the upper bounds are only procedure upper bounds. Ising spin-glass ground-state search is NP-hard for non-planar couplings (Barahona 1982, cited but not consulted), but no unconditional classical lower bound applies to the whole admissible class. With classical and quantum upper guarantees both missing or one-sided, no ratio L_C/U_Q or U_C/L_Q can be formed.\n\nNo speedup type is determined, either in the query model (no oracle is defined, because the input is explicit couplings) or end to end. No speedup ceiling is established either, because no quantum lower bound valid for the admissible quantum procedures is available. The nominal claim does not survive as a cost statement. The source compares the quality of the dynamics at equal schedule-time, using the SA run with the same schedule as the comparator. That comparator is neither cost-matched nor the most competitive classical method. The discrepancy therefore comes from the contract or model (the resource measure), not from an interface cost. Three pieces of evidence would sharpen the result: (1) a bound on the annealing time t_f(N), equivalently on the minimum spectral gap along the path, needed for a constant P_QA on the instance family; (2) a digitization cost for implementing H(t) on the reference machine at that accuracy; and (3) a comparator with a published cost analysis at the same exact-ground-state target, which could give a best-known lower bound L_bk or a class-wide L_C. Later work that the audit only saw cited, and did not consult, reports that exponentially small gaps can occur (Altshuler, Krovi and Roland 2010). Separately, the consulted Rønnow et al. (2014) benchmark of an annealing device on random spin glasses found no evidence of speedup. Both are listed as candidate variants and do not change this record.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V27-1",
+    "Algorithm": "Quantum annealing (QA) in the transverse Ising model, H(t) = H0 − Γ(t) Σ σ^x_i, schedules Γ(t) = c/log(t+1), c/√t, c/t (Kadowaki & Nishimori 1998)",
+    "Family": "Quantum annealing / adiabatic optimization",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Find the ground state of a classical Ising Hamiltonian H0 = −Σ_{i<j} J_ij σ^z_i σ^z_j − h Σ σ^z_i (h = 0.1 breaks the up-down symmetry) on N spins, returning the classical spin configuration",
+    "Input access": "Explicit couplings J_ij and field h in classical memory on both sides. QA builds H(t) from them; the quantum route charges them through the construction of a digitized evolution",
+    "Output and accuracy": "A classical configuration that is an exact ground state of H0, with success probability ≥ 2/3 (audit target), obtained by σ^z measurement of the final annealed state plus energy-based selection over repetitions",
+    "Quantum primitive / cost": "Time-dependent transverse-field evolution, Schrödinger time t_f (arbitrary units). On the reference machine: Trotterized evolution at O(N^2) gates per step for dense couplings × number of steps K(t_f, N, error). t_f(N) for a constant ground-state probability is not given by the source, so U_Q is missing",
+    "Classical comparator / cost": "Best documented exact methods: enumeration O(2^N N^2) (own derivation, upper); Williams split-and-list MAX-2-CSP O(m^{3/2} 2^{ωN/3}), ω < 2.376, for polynomially bounded integer weights (source result, upper, specific procedure). The source's comparator, SA with the same schedule shape, has no cost analysis in N. No unconditional class-wide lower bound exists (NP-hardness only)",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Exact Ising ground-state search, dense SK-type instances, explicit classical input, end-to-end logical work. Quantum upper bound in N missing; classical bounds are procedure upper bounds only; no query model (no oracle) defined",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The source claims a higher ground-state probability than SA at equal schedule-time for N = 8 (numerical) and states that the time unit is arbitrary and that QA lacks a complexity reduction. The claim does not survive as a query-model or end-to-end cost statement; the difference arises from the contract/model (non-commensurate time resource, same-schedule SA comparator, fixed N)",
+    "Scientific cautions": "Evidence covers only N = 8 and single-spin exact solutions. P_QA(∞) < 1 for finite c under all schedules studied (Eqs. 10, 16, 19). There is no rigorous QA convergence theorem (source, Sec. I/V). QA time (ħ = 1, energy units of J) and SA master-equation time are not commensurate. The paper's numerics are classical simulations costing ~2^N. Easy sub-families in the source (uniform ferromagnet, frustrated ring) are classically solvable in polynomial time. Gaussian SK couplings require finite-precision rounding for Williams' algorithm. Later literature reports exponentially small gaps for random instances (cited, not consulted)",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1103/PhysRevE.58.5355; arXiv:cond-mat/9804280",
+    "Speedup ceiling": "None established (no quantum lower bound valid for admissible procedures)",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the classical word-RAM + quantum coprocessor reference machine; worst case over the instance family, constant success probability",
+    "Type evidence": "No U_Q(N) in any resource; classical bounds are upper bounds only. g undefined",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "The resource is fixed to end-to-end logical work with an exact-ground-state output at success probability ≥ 2/3 and dense SK-type instances with growing N, replacing the source's non-commensurate equal-schedule-time comparison at N = 8."
+   },
+   "taxonomy": {
+    "task_family": "Optimization",
+    "subfamily": "Exact ground-state search of classical Ising Hamiltonians (QUBO/MAX-CUT type)"
+   },
+   "nominal_claim": {
+    "statement": "Quantum annealing leads to the ground state with much larger probability than classical simulated annealing in almost all cases when the same annealing schedule is used; QA converges to the ground state with larger probability than SA in all cases studied (N = 8).",
+    "source": "Kadowaki & Nishimori 1998, abstract and Sec. V (S1)",
+    "claimed_type": null,
+    "claimed_resource": "Ground-state probability at equal (arbitrary-unit) annealing time under matched schedule shape; no computational-cost resource"
+   },
+   "contract": {
+    "task": "Exact ground-state search of H0 = −Σ J_ij σ^z_i σ^z_j − h Σ σ^z_i",
+    "claim_under_test": "QA yields a lower end-to-end cost than the best documented classical method for returning the exact ground state with constant probability, as N grows",
+    "input": {
+     "classical": "Explicit couplings J_ij (N(N−1)/2 entries of b bits) and h in memory",
+     "quantum": "Same explicit data; the controller issues gates implementing the H(t) evolution (no coherent oracle, no QRAM)"
+    },
+    "output": "Classical spin configuration (N bits); QA state converted by σ^z measurement (justified conversion, O(N) measurements per run plus O(N^2) energy evaluation)",
+    "accuracy": "Exact ground state (zero residual energy)",
+    "reliability": "Success probability ≥ 2/3 (audit promise; source reports P(t) without a target)",
+    "instances": {
+     "N": "Number of spins",
+     "family": "Dense Ising instances of SK type (Gaussian J_ij, mean 0, variance 1/N, h = 0.1), as in the source Sec. III.C; the source's ferromagnetic and frustrated-ring instances are easy special cases",
+     "parameters_and_scaling": "b = O(log N) bits per coupling (assumed); input size n = Θ(N^2 b); h fixed; schedule constant c fixed (c = 3 in the source); annealing time t_f(N) unspecified (left explicit); spectral gap Δ_min(N) unspecified; ε = 0 (exact); δ = 1/3 fixed; M = 1"
+    },
+    "workload": "One instance, M = 1; R repetitions of the anneal with best-energy selection",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine",
+     "statistic": "Worst case over the instance family (expected cost on the worst-case input for randomized routes)"
+    },
+    "comparator": "Best documented exact classical method: Williams 2005 split-and-list (upper bound, specific procedure); enumeration (own derivation, upper)",
+    "route": "Digitized (Trotterized) QA with the Γ(t) = c/√t schedule, σ^z readout, best-of-R selection"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, audit-restricted source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): reading the explicit couplings, Θ(N^2) word reads (shared with the quantum route)",
+     "number_of_runs": "R_C = 1 (deterministic exact algorithm)",
+     "cost_per_run": "Enumeration: O(2^N N^2) word operations (own derivation, upper). Williams: O(m^{3/2} 2^{ωN/3}) with m = O(N^2) constraints, for integer weights bounded by poly(N) (S3, source result, upper; requires rounding Gaussian couplings, effect on exactness not analysed)",
+     "postprocessing": "0",
+     "total": "U_C = O*(2^{ωN/3}) ≈ O*(1.73^N) under bounded integer weights, else O(2^N N^2). No lower bound L_C or L_bk is available from published analyses at this contract"
+    },
+    "quantum": {
+     "construction": "Case (iii): reading the Θ(N^2) couplings and generating the instance-dependent gate list; at least its description length, O(K·N^2) gates if regenerated per step, or O(N^2) parameters reused across Trotter steps (case (ii) compilation absorbed)",
+     "number_of_runs": "R_Q = O(log(1/δ)/P_QA(t_f)); constant if P_QA(t_f) is bounded below (supported only for one spin, Eq. 19, and N = 8 numerics)",
+     "cost_per_run": "prep: N Hadamard-type gates (ground state of −Σσ^x), O(N). prim: K Trotter steps × O(N^2) ZZ/X rotations, K = f(t_f(N), ||H||, Trotter error), with t_f(N) unknown. meas: N single-qubit σ^z measurements. No oracle calls: input charged by implementation",
+     "postprocessing": "O(R N^2) energy evaluations and selection of the minimum",
+     "total": "C_Q^E2E = O(N^2) + R·[O(N) + K(t_f(N))·O(N^2) + N] + O(R N^2); U_Q unknown because t_f(N) (equivalently the minimum gap) is not bounded by any consulted source. Shared dependency: the Θ(N^2) input read is counted once in construction on each side"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end logical-work advantage of QA over the best documented exact classical method",
+     "comparator": "Williams 2005 split-and-list; enumeration",
+     "L_C": null,
+     "U_C": "O*(2^{ωN/3}) (bounded integer weights), O(2^N N^2) in general (upper, specific procedures)",
+     "L_Q": "Ω(N^2) input read (trivial, shared)",
+     "U_Q": null,
+     "inequality_for_S": "None formable: S_E2E ≤ U_C/L_Q = O*(2^{ωN/3}/N^2) is a vacuous ceiling; no L_C/U_Q",
+     "propositions_used": [
+      "Proposition 1 (only the trivial interface floor L_in = Ω(N^2) applies, from common-witness sensitivity of the explicit couplings, Proposition 2)"
+     ],
+     "scope": "Dense SK-type instances, exact ground state, constant success probability",
+     "assumptions": "Digitized route; b = O(log N)",
+     "verdict": "Indeterminate",
+     "ceiling": "None (vacuous exponential ceiling only)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source supplies no quantum runtime as a function of N and explicitly states that QA lacks a complexity analysis; classical evidence consists of upper bounds only. Classical and quantum upper guarantees alone, with one missing, leave the comparison indeterminate."
+    },
+    {
+     "claim": "Source claim: higher ground-state probability than SA at equal schedule-time (N = 8)",
+     "comparator": "Thermal SA with the same schedule shape, master-equation dynamics (S1, Eqs. 4–5)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable: the time variables are not a common cost measure (source notes arbitrary time unit)",
+     "propositions_used": [],
+     "scope": "N = 8, fixed instances, numerical",
+     "assumptions": "Same functional form of Γ(t) and T(t)",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Probability-vs-time curves of two dynamics with non-commensurate time units at fixed N do not provide a cost ratio in any resource of the reference machine; the comparison is recorded as qualitative evidence only."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction/input read",
+      "cost": "Θ(N^2)",
+      "S_j": "≥ 2^{Ω(N)}/N^2 relative to U_C (not a certified ratio)"
+     },
+     {
+      "name": "Quantum processing (Trotterized annealing)",
+      "cost": "K(t_f(N))·O(N^2), unknown",
+      "S_j": "Unknown"
+     },
+     {
+      "name": "Extraction and repetitions",
+      "cost": "R·N measurements, R unknown beyond single-spin evidence",
+      "S_j": "Unknown"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(R N^2)",
+      "S_j": "Unknown"
+     }
+    ],
+    "dominant_component": "Expected to be quantum processing (annealing time t_f(N), controlled by the minimum spectral gap), but not established",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Undetermined; potential Unfavorable scaling through t_f(N) ∝ gap dependence (not established by the source)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "T. Kadowaki, H. Nishimori, Quantum annealing in the transverse Ising model, Phys. Rev. E 58, 5355–5363 (1998)",
+     "identifier": "doi:10.1103/PhysRevE.58.5355; arXiv:cond-mat/9804280",
+     "locator": "Abstract; Sec. II Eqs. 1–5 (Hamiltonian, master equation, 2^N simulation cost); Sec. III.A–C, Figs. 1–8 (N = 8 numerics); Sec. IV Eqs. 10, 16, 19 (single-spin exact results); Eqs. 20–22 (perturbative 1/t); Sec. V (no complexity reduction, arbitrary time unit)",
+     "result": "Task, schedules, nominal claim, absence of a cost analysis",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML full text)"
+    },
+    {
+     "id": "S2",
+     "reference": "T. F. Rønnow et al., Defining and detecting quantum speedup, Science 345, 420 (2014)",
+     "identifier": "doi:10.1126/science.1252319; arXiv:1401.2910",
+     "locator": "Abstract",
+     "result": "No evidence of speedup of an annealing device on random spin-glass benchmarks (candidate-variant context only)",
+     "status": "Consulted (abstract/search summary only)"
+    },
+    {
+     "id": "S3",
+     "reference": "R. Williams, A new algorithm for optimal 2-constraint satisfaction and its implications, Theor. Comput. Sci. 348(2–3):357–365 (2005); ECCC TR04-032",
+     "identifier": "ECCC TR04-032",
+     "locator": "Abstract",
+     "result": "O(m^{3/2} 2^{ωn/3}) for counting optima of MAX-2-SAT/MAX-CUT (weighted 2-CSP with bounded integer weights): classical upper bound",
+     "status": "Consulted (abstract/search summary only)"
+    },
+    {
+     "id": "S4",
+     "reference": "F. Barahona, On the computational complexity of Ising spin glass models, J. Phys. A 15, 3241 (1982)",
+     "identifier": null,
+     "locator": null,
+     "result": "NP-hardness of Ising ground states on non-planar graphs",
+     "status": "Cited from background knowledge; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "B. Altshuler, H. Krovi, J. Roland, Anderson localization makes adiabatic quantum optimization fail, PNAS 107, 12446 (2010)",
+     "identifier": null,
+     "locator": null,
+     "result": "Exponentially small gaps for random instances (candidate-variant context)",
+     "status": "Cited from background knowledge; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "S. Geman, D. Geman (1984), stochastic relaxation / log-schedule convergence of SA",
+     "identifier": null,
+     "locator": "As cited in S1",
+     "result": "SA converges for T(t) ≥ c/log t",
+     "status": "Seen cited in S1; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "U_Q (annealing time t_f(N))",
+     "reason": "The source gives only N = 8 numerics and single-spin results and states that a complexity analysis is lacking",
+     "evidence_needed": "A bound on the minimum gap or on the annealing time for constant ground-state probability on the instance family"
+    },
+    {
+     "field": "Digitization cost",
+     "reason": "An analog evolution is not costed on the reference machine",
+     "evidence_needed": "Trotter/Hamiltonian-simulation error analysis for H(t) with the c/√t schedule at the required fidelity"
+    },
+    {
+     "field": "Classical lower bound / L_bk",
+     "reason": "Only upper bounds (Williams, enumeration) are documented; NP-hardness gives no unconditional bound",
+     "evidence_needed": "A published tight cost of the best exact method on the family, or a class-wide lower bound"
+    },
+    {
+     "field": "Precision of couplings",
+     "reason": "Gaussian couplings must be rounded for exact discrete algorithms",
+     "evidence_needed": "Bits b needed so that rounding preserves the ground state"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V27-1",
+   "field": "Comparator",
+   "change": "Thermal SA with a Geman–Geman log schedule, or parallel tempering / simulated quantum annealing via path-integral Monte Carlo, with published time-to-solution scaling",
+   "expected_effect": "Supplies classical cost analyses at the exact-ground-state target; could give L_bk-type evidence or show classical competition"
+  },
+  {
+   "based_on": "V27-1",
+   "field": "Resource",
+   "change": "Physical time on a declared analog annealing device (e.g. the Rønnow et al. 2014 benchmark)",
+   "expected_effect": "Requires device durations and scheduling. Rønnow et al. found no evidence of speedup on random spin glasses, which suggests no advantage for that route"
+  },
+  {
+   "based_on": "V27-1",
+   "field": "Instances",
+   "change": "Restrict to the source's uniform ferromagnet or frustrated ring",
+   "expected_effect": "Classical cost drops to O(N^2) or O(N); quantum cost is at least the Ω(N^2) input read, so a bounded ceiling is expected"
+  },
+  {
+   "based_on": "V27-1",
+   "field": "Instances",
+   "change": "Random-instance families with exponentially small gaps (Altshuler–Krovi–Roland 2010)",
+   "expected_effect": "t_f(N) would grow exponentially; possibly no advantage through unfavorable scaling"
+  },
+  {
+   "based_on": "V27-1",
+   "field": "Accuracy",
+   "change": "Approximate optimization (residual-energy or approximation-ratio target) instead of an exact ground state",
+   "expected_effect": "Different classical comparators (polynomial heuristics, SDP); the cost balance changes"
+  },
+  {
+   "based_on": "V27-1",
+   "field": "Input",
+   "change": "Unstructured search encoded as a projector Hamiltonian with a local adiabatic schedule (Roland–Cerf)",
+   "expected_effect": "A different task with a known quadratic query-model speedup; not the source's Ising contract"
+  }
+ ]
+}

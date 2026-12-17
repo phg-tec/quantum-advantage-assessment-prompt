@@ -1,0 +1,318 @@
+{
+ "written_assessment": "V10-1 — Quantum support vector machine (Rebentrost, Mohseni, Lloyd, PRL 113, 130503 (2014); arXiv:1307.0471v3). Source contract, with classical input data and a classical decision readout fixed as audit promises under rule 1(d). LLM assessment pending human review.\n\nVerdict: No claimed advantage within scope, negative tier (i) route-specific, in end-to-end logical work on the reference machine. The task is to train a least-squares SVM with a linear or polynomial kernel, using the eigenvalue-thresholded inverse of F = [[0, 1^T], [1, K + γ^-1 I]] (Eq. 5 of [S1]), and to return the ±1 label of one query vector x. M training vectors in R^N are stored explicitly in classical memory, and the classifier value is resolved to additive accuracy ε with constant success probability. The comparator is exact dense classical linear algebra. The source itself states its cost as O(M^2(N+M)) up to log(1/ε) factors for the kernel method and O(M^3) for LS-SVM ([S1], introduction). The excluded claim is the exponential speedup over classical computation stated in the abstract of [S1]. The source proves its O(κ_eff^3 ε^-3 log MN) bound only relative to quantum-RAM oracles. These oracles return |x_j>, |x_j| and y_j at O(log MN) operations per access, on O(MN) hardware ([S1], data-access paragraph and training-run-time paragraph).\n\nUnder classical input data, the evaluated route must first write all MN entries, and the norms it computes from them, into the quantum RAM. This is data-dependent construction of case (iii) and costs Ω(MN) operations for this route. Calls are then charged at the source's QRAM access cost of O(log MN), which is an unproven architecture assumption of kind (b). A direct active-circuit lookup would cost O(MN) per call and only enlarge the quantum account. The quantum primitive costs O(κ_eff^3 ε^-3 log MN), including O(κ_eff) post-selection repetitions. The swap-test readout needs O(P(1−P)/ε^2) repetitions of the whole state preparation ([S1], classification paragraph). Combining L_Q = Ω(MN) for this route with the exact classical upper bound U_C = Õ(M^2 N + M^3) gives S_E2E ≤ Õ(M + M^2/N). This is an own derivation from identified results. Because C_C ≥ S·C_Q ≥ S·MN, any diverging speedup of this route has g ≤ 2/3 + o(1). That excludes the superpolynomial (exponential) type claimed for the route, whatever κ_eff and ε are.\n\nThe controlling cost is the quantum-RAM construction, a route-specific interface bottleneck. The classical comparators also read all the data, but no common-witness-sensitivity or transfer lower bound was established for this approximate, margin-dependent decision task. Proposition 2 therefore does not make the cost shared, and the ceiling binds only the evaluated route.\n\nThe analysis does not settle whether a polynomial speedup survives. Two pieces of evidence point against it, but neither has been verified at matched accuracy. First, dequantized algorithms work under length-squared sampling access, which can be built from explicit data in O(MN) time. Ding, Bao and Huang [S2, Theorem 1] give a run time polylogarithmic in m and n and polynomial in rank, condition number, 1/ε and log(1/η). However, their additive error bound on x^T Xα carries a factor ε κ^2 √m. Chia, Gilyén, Li, Lin, Tang and Wang [S3, Fig. 1, SVM row] give Õ(λ^-28 ε^-6) with an eigenvalue threshold λ. If their error notion matches the quantum route's, the ceiling would fall to polylogarithmic or bounded for fixed λ and ε. Their Section 6.6 could not be read, so this remains a classical-competition candidate variant and not a supported bound.\n\nIn the source's own oracle model, the quantum bound is O(κ_eff^3 ε^-3 log MN) oracle calls. No classical lower bound in a matching access model is available: the Ω(M) bound the source cites from Bar-Yossef concerns low-rank approximation, a different task. The sampling-access dequantizations also match the logarithmic dependence on M and N. The query-model comparison is therefore Indeterminate, and both certified type fields stay Not determined.\n\nThe nominal exponential speedup does not survive end to end under classical data. The discrepancy comes from the interface cost of preloading the quantum RAM, together with the assumed O(log MN) access cost and an implicit regime with fixed κ_eff and ε (O(1) dominant eigenvalues of K/tr K). Three pieces of evidence would sharpen the result:\n- (a) a lower bound for every procedure with explicit-data input for this decision task, which would make the bottleneck shared;\n- (b) the error notion and full cost of the dequantized SVM in [S3, §6.6], which could tighten the ceiling to polylogarithmic;\n- (c) how ε, which must resolve the classification margin, scales with M.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V10-1",
+    "Algorithm": "Quantum support vector machine (least-squares SVM via non-sparse kernel-matrix exponentiation and HHL-type inversion, swap-test classification), Rebentrost–Mohseni–Lloyd 2014, arXiv:1307.0471v3",
+    "Family": "Quantum machine learning",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Train a least-squares SVM (linear or polynomial kernel) on M labelled vectors x_j in R^N by solving F(b,α)^T=(0,y)^T with eigenvalues of K/trK below ε_K filtered out, then return the ±1 label of one query vector x",
+    "Input access": "Audit promise (rule 1(d)): training vectors, labels and the query are explicit classical data (MN words) in reference-machine memory; the quantum route must build the source's quantum-RAM oracles (|x_j>, |x_j|, y_j) from these data; the classical side reads memory directly",
+    "Output and accuracy": "Classical decision bit sign(Σ α_j k(x_j,x)+b), obtained from P=½(1−<ũ|x̃>) estimated to additive accuracy ε, with constant success probability (boostable to 1−δ by O(log 1/δ) repetitions); inversion accuracy ε after eigenvalue thresholding at ε_K=1/κ_eff",
+    "Quantum primitive / cost": "QRAM construction Ω(MN) (route-specific, case iii) + O(κ_eff^3 ε^-3 log MN) per training-and-classification attempt, including O(κ_eff) post-selection repetitions [S1], with each QRAM call charged O(log MN) under the source's architecture assumption; swap-test estimation needs O(ε^-2) repetitions of the state preparation; total Ω(MN) + Õ(κ_eff^3 ε^-5 log MN) (own derivation)",
+    "Classical comparator / cost": "Exact dense LS-SVM: Gram matrix O(M^2 N) + eigen-thresholded solve O(M^3) (polylog precision overhead) + O(MN) evaluation of the classifier: U_C = Õ(M^2 N + M^3) (source statements in [S1] intro; own assembly). Dequantized alternatives [S2, Thm 1; S3, Fig. 1] polylog in M,N under sampling access built in O(MN), but accuracy matching not verified",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "End-to-end logical work on the reference machine; classical explicit input; decision output at additive accuracy ε; the evaluated QRAM route of [S1]; worst-case cost over the admissible family, constant success probability. Excludes the claimed exponential (superpolynomial) speedup for this route for every κ_eff and ε; does not exclude a polynomial speedup, and does not bind other quantum procedures with the same interface",
+    "Limiting mechanism": "Route-specific interface bottleneck",
+    "Nominal-claim discrepancy": "Source claims an exponential speedup (O(log MN) vs poly(M,N)). This survives only relative to preloaded QRAM oracles with O(log MN) access, and in that query model it is not certified because no classical lower bound exists and dequantized sampling algorithms reach the same log(MN) dependence. End to end with classical data, the Ω(MN) QRAM construction caps the route's speedup at Õ(M + M^2/N), with g ≤ 2/3. Source of the discrepancy: interface cost (and contract/model: oracle access, fixed κ_eff and ε)",
+    "Scientific cautions": "(1) The polynomial dependence on κ_eff, ε^-1 and the swap-test repetitions is omitted from the abstract's 'logarithmic' claim. (2) ε must resolve the classification margin; if ε shrinks with M, costs grow polynomially (unfavorable scaling). (3) Eigenvalue thresholding means the quantum route solves a filtered LS-SVM, not the exact SVM QP. (4) O(log MN) QRAM access is an unproven hardware assumption; an active-circuit lookup costs O(MN) per call. (5) Dequantized comparators [S2,S3] probably reduce the ceiling to polylogarithmic for fixed parameters, but their error notions (S2 carries a √m factor) were not matched. (6) Reusing the QRAM over many queries (workload M>1) is outside this record.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "Source paper identifiers: doi:10.1103/PhysRevLett.113.130503; arXiv:1307.0471",
+    "Speedup ceiling": "S_E2E ≤ U_C/L_Q = Õ((M^2N+M^3)/(MN)) = Õ(M + M^2/N) for the evaluated QRAM route (own derivation); if S diverges, g ≤ 2/3+o(1), so superpolynomial is excluded. Conditional (unverified accuracy match): polylogarithmic in MN for fixed λ, ε using dequantized comparators [S3]",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (reference machine, classical explicit input); query model = QRAM state-preparation oracle calls of [S1]",
+    "Type evidence": "Only a ceiling is supported: L_Q(route)=Ω(MN) and U_C=Õ(M^2N+M^3) give g ≤ 2/3. No classical lower bound for this task in either the explicit-data or the oracle model, so no type is certified",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None beyond the rule-1(d) audit promises: classical explicit input data in place of QRAM access, and a classical decision readout at additive accuracy ε"
+   },
+   "taxonomy": {
+    "task_family": "Machine learning: supervised classification via linear-algebraic training",
+    "subfamily": "Kernel least-squares SVM training plus single-query classification (decision output)"
+   },
+   "nominal_claim": {
+    "statement": "Abstract of [S1]: the SVM can be implemented on a quantum computer 'with complexity logarithmic in the size of the vectors and the number of training examples'; 'In cases when classical sampling algorithms require polynomial time, an exponential speed-up is obtained.'",
+    "source": "S1 (abstract; training-run-time paragraph: O(κ_eff^3 ε^-3 log MN))",
+    "claimed_type": "Superpolynomial (exponential)",
+    "claimed_resource": "Run time relative to quantum-RAM oracles (oracle/query model with O(log MN) per access)"
+   },
+   "contract": {
+    "task": "LS-SVM training with eigenvalue thresholding at ε_K, then classification of one query vector x",
+    "claim_under_test": "Exponential end-to-end speedup over classical computation for training and classification",
+    "input": {
+     "classical": "Explicit M×N real data matrix, labels y in {±1}^M and query x in classical memory (word-RAM)",
+     "quantum": "Same classical memory; the route builds the QRAM / state-preparation oracles for |x_j>, |x_j|, y_j and |x> by controller-issued operations, charged at construction cost Ω(MN) plus O(log MN) per access (source architecture assumption)"
+    },
+    "output": "Classical label ±1 for the query x (equivalently an estimate of P=½(1−<ũ|x̃>) and the decision P<1/2)",
+    "accuracy": "Additive error ε on P; inversion relative error O(ε) after thresholding eigenvalues of K/trK below ε_K=1/κ_eff",
+    "reliability": "Constant success probability (≥2/3), boostable by majority vote",
+    "instances": {
+     "N": "Problem size indexed by M (training examples) and N (feature dimension); input size MN words",
+     "family": "Real training sets whose normalized kernel K/trK has few (O(1)) dominant eigenvalues, as in the source's low-rank regime; linear or polynomial kernel",
+     "parameters_and_scaling": "M, N grow; κ_eff=1/ε_K and ε are kept explicit (the source treats them as O(1) for its exponential claim); γ is fixed; P(1−P)=O(1); b bits per entry fixed (O(log MN))"
+    },
+    "workload": "One training set and one query classification (M_workload = 1)",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (secondary: oracle calls in the source's QRAM model)",
+     "statistic": "Worst case over the admissible family, constant success probability"
+    },
+    "comparator": "Best documented classical method with explicit data and a verified cost at matched accuracy: exact dense LS-SVM linear algebra (U_C=Õ(M^2N+M^3)); dequantized SVMs [S2,S3] considered but not certified for matched accuracy",
+    "route": "Rebentrost–Mohseni–Lloyd QRAM route: build QRAM, prepare |χ>, partial trace to K/trK, Lie-product exponentiation of F/trF, phase estimation and controlled rotation with post-selection, swap test against the query state"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract with rule-1(d) audit promises)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Rule 1(d) classical interface; route-specific construction cost (case iii)"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (data already in memory); case (iii) not triggered for the exact method. For the dequantized alternative, an O(MN) length-squared sampling tree is built once",
+      "unit": "word-RAM operations",
+      "conditions": "explicit data",
+      "evidence": "own derivation; S2 (arborescent data structure)"
+     },
+     "number_of_runs": "R_C=1 (deterministic exact method)",
+     "cost_per_run": {
+      "expression": "O(M^2 N) Gram matrix + Õ(M^3) eigen-decomposition/thresholded solve of the (M+1)×(M+1) system + O(MN) classifier evaluation",
+      "unit": "arithmetic operations; logical work with polylog precision overhead",
+      "conditions": "arithmetic-model bound; finite precision O(log(MN/ε)) bits",
+      "evidence": "S1 introduction (O(M^2(N+M)) kernel method and O(M^3) LS-SVM, citing Coppersmith–Winograd); own assembly"
+     },
+     "postprocessing": "0 (the sign is read directly)",
+     "total": {
+      "expression": "U_C = Õ(M^2 N + M^3) (upper bound, selected implementation)",
+      "unit": "logical work",
+      "conditions": "any κ_eff, ε (polylog dependence)",
+      "evidence": "own derivation from S1 statements"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Ω(MN) and O(MN·polylog): write all MN entries and M norms/labels into the QRAM (case iii, data-dependent); instance-independent circuit compilation is case (i), reported separately and not charged",
+      "unit": "logical operations",
+      "conditions": "explicit classical data; the QRAM structure is built once and reused across runs",
+      "evidence": "S1 (QRAM needs O(MN) hardware); methodology step 4(iii)"
+     },
+     "number_of_runs": "O(κ_eff) post-selection attempts × O(P(1−P)/ε^2) swap-test repetitions × O(log 1/δ) for boosting",
+     "cost_per_run": {
+      "preparation": "O(log MN) per QRAM call (source architecture assumption, kind b) to prepare |χ>, the |u> components and the query state; O(MN) per call under an active-circuit lookup",
+      "primitive": "O(t0^2/ε)=Õ(κ_eff^2 ε^-3) Lie-product exponentiation steps with t0=O(κ_eff/ε), each costing O(log MN) with copies of K/trK; oracle calls charged at the assumed QRAM implementation cost",
+      "measurement": "One swap-test outcome per run (O(1) gates beyond preparation)",
+      "evidence": "S1 training-run-time and classification paragraphs"
+     },
+     "postprocessing": "O(ε^-2) classical averaging of swap-test outcomes and the threshold decision",
+     "total": {
+      "expression": "C_Q = Ω(MN) + Õ(κ_eff^3 ε^-5 log MN) with swap-test repetitions (source states O(κ_eff^3 ε^-3 log MN) excluding swap-test repetitions); L_Q(route) = Ω(MN)",
+      "unit": "logical work",
+      "conditions": "O(log MN) QRAM access assumption; constant success probability",
+      "evidence": "S1 plus own derivation"
+     },
+     "shared_dependencies": "QRAM construction is charged once and reused across post-selection and swap-test repetitions; per-call access is charged in preparation only, not again in the primitive"
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Exponential end-to-end speedup",
+     "comparator": "Exact dense LS-SVM linear algebra (selected implementation)",
+     "L_C": null,
+     "U_C": "Õ(M^2N+M^3) (upper, selected implementation, own derivation from S1 statements)",
+     "L_Q": "Ω(MN) (route-specific: QRAM construction)",
+     "U_Q": "O(MN polylog) + Õ(κ_eff^3 ε^-5 log MN) (upper, route; under the QRAM access assumption)",
+     "inequality_for_S": "S_E2E ≤ U_C/L_Q = Õ(M + M^2/N)",
+     "propositions_used": [
+      "Step 5 upper ratio U_C/L_Q (route-specific)",
+      "Construction case (iii)"
+     ],
+     "scope": "Evaluated QRAM route of S1 only",
+     "assumptions": [
+      "Explicit classical input (rule 1(d))",
+      "Decision output at additive accuracy ε"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "Õ(M + M^2/N); g ≤ 2/3 if S diverges",
+     "type": "Not determined",
+     "g": "≤ 2/3 (ceiling only)",
+     "k": null,
+     "justification": "The route must write MN entries into the QRAM, so C_Q ≥ Ω(MN). Exact classical LS-SVM costs Õ(M^2N+M^3), so S ≤ Õ(M+M^2/N). Since C_C ≥ S·MN, log S/log C_C ≤ 2/3+o(1) in every M–N regime, which excludes a superpolynomial speedup for this route. No L_C exists, so no positive type is certified."
+    },
+    {
+     "claim": "Exponential speedup in the source's oracle model",
+     "comparator": "Classical algorithms with sampling-and-query access (dequantized: S2 Theorem 1; S3 Fig. 1, Õ(λ^-28 ε^-6)), or classical entry-query access",
+     "L_C": "None for this task (the Ω(M) bound of Bar-Yossef cited in S1 concerns low-rank approximation)",
+     "U_C": "polylog(MN)·poly(1/λ, 1/ε, k, κ) under sampling access (S2, S3; accuracy matching not verified)",
+     "L_Q": null,
+     "U_Q": "O(κ_eff^3 ε^-3 log MN) oracle calls/operations (S1)",
+     "inequality_for_S": "Not certifiable: upper guarantees only",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper bounds alone give Indeterminate"
+     ],
+     "scope": "QRAM oracle model vs classical sampling access (different access resources)",
+     "assumptions": [
+      "Preloaded QRAM with O(log MN) access"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "There are only upper bounds on both sides, and the matched-access classical comparators show the same polylog(MN) dependence. A certificate would require a classical lower bound in a matched access model and a matched error notion."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "QRAM construction (loading)",
+      "cost": "Θ(MN) up to polylog",
+      "S_j": "≤ Õ(M + M^2/N) against U_C"
+     },
+     {
+      "name": "Quantum processing (exponentiation, phase estimation, post-selection)",
+      "cost": "Õ(κ_eff^3 ε^-3 log MN)",
+      "S_j": "large for fixed κ_eff, ε (not controlling)"
+     },
+     {
+      "name": "Extraction (swap-test repetitions)",
+      "cost": "factor O(ε^-2) on the preparation and processing runs",
+      "S_j": "large for fixed ε (not controlling)"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(ε^-2)",
+      "S_j": "not controlling"
+     }
+    ],
+    "dominant_component": "QRAM construction from explicit data, Θ(MN), compared with classical U_C=Õ(M^2N+M^3)",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Route-specific interface bottleneck (loading/construction), controlling",
+     "Classical competition (dequantized SVMs, accuracy match unverified)",
+     "Unfavorable scaling (κ_eff, ε^-1 polynomial; ε must resolve the margin)",
+     "Quantum overhead (O(κ_eff) post-selection)"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "P. Rebentrost, M. Mohseni, S. Lloyd, Quantum Support Vector Machine for Big Data Classification, Phys. Rev. Lett. 113, 130503 (2014)",
+     "identifier": "doi:10.1103/PhysRevLett.113.130503; arXiv:1307.0471v3",
+     "locator": "Abstract; Eqs. (1),(2),(4),(5),(10); data-access (QRAM) paragraph; training-run-time paragraph (O(κ_eff^3 ε^-3 log MN)); classification/swap-test paragraph; introduction (classical O(log(1/ε)M^2(N+M)), O(M^3))",
+     "result": "Quantum route, costs, access assumption, classical baseline statements, nominal claim",
+     "status": "provided and consulted (arXiv abstract page and ar5iv HTML)"
+    },
+    {
+     "id": "S2",
+     "reference": "C. Ding, T.-Y. Bao, H.-L. Huang, Quantum-Inspired Support Vector Machine, IEEE Trans. Neural Netw. Learn. Syst. (2021)",
+     "identifier": "arXiv:1906.08902",
+     "locator": "Theorem 1; Eqs. (6)–(7); Algorithm 3",
+     "result": "Dequantized LS-SVM (linear kernel, b=0) with run time polylog(m,n)·poly(k,κ,1/ε,log 1/η); error ε κ^2 √m ‖x‖ on x^T Xα; success probability 1−η",
+     "status": "found by search and consulted (ar5iv HTML, first 100k characters)"
+    },
+    {
+     "id": "S3",
+     "reference": "N.-H. Chia, A. Gilyén, T. Li, H.-H. Lin, E. Tang, C. Wang, Sampling-based sublinear low-rank matrix arithmetic framework for dequantizing quantum machine learning, STOC 2020 / J. ACM 69(5) Art. 33 (2022)",
+     "identifier": "arXiv:1910.06151; doi:10.1145/3357713.3384314; doi:10.1145/3549524",
+     "locator": "Figure 1 (SVM row: quantum 1/(λ^3ε^3) for strictly rank-k inputs; this work 1/(λ^28 ε^6), polylog factors ignored); Section 6.6 (not read)",
+     "result": "Dequantized SVM under sampling-and-query access",
+     "status": "found by search and partially consulted (abstract and Figure 1 only)"
+    },
+    {
+     "id": "S4",
+     "reference": "Z. Bar-Yossef, sampling lower bounds (cited in S1 as ref. [30])",
+     "identifier": null,
+     "locator": null,
+     "result": "Ω(M) lower bound for classical low-rank approximation (different task)",
+     "status": "only cited in S1, not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "Coppersmith–Winograd matrix multiplication (cited in S1 as ref. [22])",
+     "identifier": null,
+     "locator": null,
+     "result": "O(M^3)-type dense linear-algebra cost used for the classical baseline",
+     "status": "only cited in S1, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound L_C (explicit data, decision output)",
+     "reason": "No common-witness-sensitivity or transfer bound has been established for the approximate, margin-dependent classification relation",
+     "evidence_needed": "A randomized query lower bound for the LS-SVM decision task under the admissible family (Proposition 2 or 3)"
+    },
+    {
+     "field": "Dequantized comparator at matched accuracy",
+     "reason": "S3 Section 6.6 (error notion, output form, ‖X‖_F normalization) was not read; S2's error carries a √m factor",
+     "evidence_needed": "S3 Section 6.6 statement and its conversion to additive accuracy ε on P"
+    },
+    {
+     "field": "Scaling of ε and κ_eff with M",
+     "reason": "The source keeps them as free parameters; correct classification needs ε below the margin",
+     "evidence_needed": "Margin assumptions for the instance family"
+    },
+    {
+     "field": "QRAM access cost",
+     "reason": "O(log MN) per access is an architecture assumption, not a gate-level implementation",
+     "evidence_needed": "A gate-level QRAM implementation with its construction and per-access cost"
+    },
+    {
+     "field": "Quantum lower bound valid for all procedures with this interface",
+     "reason": "Only the route-specific Ω(MN) construction is established",
+     "evidence_needed": "An interface lower bound (Proposition 1/2) for every admissible quantum procedure"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V10-1",
+   "field": "Input",
+   "change": "Preloaded quantum RAM / coherent state-preparation oracle as in S1, against classical length-squared sampling-and-query access (the dequantization model)",
+   "expected_effect": "The Ω(MN) construction is removed from the quantum account; the quantum cost is O(κ_eff^3 ε^-3 log MN) calls; the classical side becomes polylog(MN)·poly(1/λ,1/ε) [S2,S3]; expected classical competition with a polylog or polynomial-in-parameters ceiling"
+  },
+  {
+   "based_on": "V10-1",
+   "field": "Comparator",
+   "change": "Chia–Gilyén–Li–Lin–Tang–Wang dequantized SVM (S3 §6.6, Õ(λ^-28 ε^-6) after an O(MN) sampling-structure build), or the later improved classical SVT (Bakshi–Tang, arXiv:2303.01492), once accuracy is matched",
+   "expected_effect": "U_C = Õ(MN) + poly(1/λ,1/ε)·polylog; the route's ceiling would tighten from Õ(M+M^2/N) to polylogarithmic or bounded for fixed λ, ε"
+  },
+  {
+   "based_on": "V10-1",
+   "field": "Instances",
+   "change": "Margin or required accuracy ε shrinks polynomially with M (or κ_eff grows with M)",
+   "expected_effect": "The quantum terms κ_eff^3 ε^-5 grow polynomially; unfavorable scaling erodes even the query-model separation"
+  },
+  {
+   "based_on": "V10-1",
+   "field": "Route",
+   "change": "Swap-test estimation by amplitude estimation (ε^-1) and improved linear-system/QSVT inversion (better κ_eff and ε dependence)",
+   "expected_effect": "Reduces the quantum primitive and readout terms but not the Ω(MN) construction; the end-to-end ceiling is unchanged"
+  },
+  {
+   "based_on": "V10-1",
+   "field": "Output",
+   "change": "Return the quantum state |b,α> (training only) with no classical readout",
+   "expected_effect": "Different output contract; outside comparison scope unless a classical conversion is specified"
+  },
+  {
+   "based_on": "V10-1",
+   "field": "Workload",
+   "change": "Many query classifications reusing one QRAM construction",
+   "expected_effect": "Amortizes the Ω(MN) build over queries; per-query comparison returns to the oracle-model contest with dequantized methods"
+  },
+  {
+   "based_on": "V10-1",
+   "field": "Input",
+   "change": "Training data generated by an efficiently computable structured function (no explicit MN-word table)",
+   "expected_effect": "Removes the linear loading cost; the advantage then depends on the oracle circuit cost and on classical methods for the structured family"
+  }
+ ]
+}

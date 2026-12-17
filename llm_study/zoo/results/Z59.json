@@ -1,0 +1,322 @@
+{
+ "written_assessment": "Z59-1: Jordan–Lee–Preskill quantum algorithm for scattering in massive φ⁴ theory (Science 336, 1130 (2012), arXiv:1111.3633; full analysis in QIC 14, 1014 (2014), arXiv:1112.4833). Verdict: Indeterminate. The task is to sample the outcomes of relativistic scattering in massive φ⁴ quantum field theory in d = 1, 2 or 3 spatial dimensions. The input is a list of incoming-particle momenta, and each returned outcome must have a probability within ±ε of the true value (relative error ε for derived cross sections). The comparison is against the best documented classical methods, and the resource is end-to-end logical work (gates plus classical instructions) on the reference machine. This algorithm is the headline of the Quantum Algorithm Zoo entry \"Quantum Field Theory Simulation\". The entry lists Byrnes and Yamamoto [107] first, but their abstract (consulted) gives only a Pauli-operator encoding and a gate count that grows linearly to quadratically with the number of sites. It states no accuracy target and makes no comparison with classical methods, so it does not carry the speedup label. The label rests on the scalar-field scattering line [166, 228] and the BQP-completeness result [622]. The quantum side is well specified. No oracle is involved: the Hamiltonian is a local lattice-regularized φ⁴ Hamiltonian, and the input is O(n_in) momenta of polylogarithmic bit length, so the costs are gate counts with no oracle to charge. At weak coupling, Eq. (1) of the Science paper gives a gate cost per sample of (1/ε)^{1.5+o(1)} for d = 1, (1/ε)^{2.376+o(1)} for d = 2 and (1/ε)^{3.564+o(1)} for d = 3. The lattice spacing is a ~ √ε, so the number of sites is V = poly(1/ε). The dominant parts are adiabatic turn-on of the interaction, of order (1/ε)^{1+d/2+o(1)}, and free-vacuum preparation by the Kitaev–Webb method. That preparation needs a classical LDLᵀ decomposition of a V×V covariance matrix, costing Õ(V^{2.376}), which is data-dependent construction (case iii) and is charged once. The rendering of the long paper I consulted gives (1/ε)^{5.5+o(1)} for d = 3 (Eq. 48), and its strong-coupling exponents (Table 1) differ from the Science version: (λ_c−λ)^{-9} against ^{-8} for d = 1, and ^{-6.3} against ^{-5.04} for d = 2. In both versions, cost at strong coupling is polynomial in 1/(λ_c−λ₀), in the momentum p and in n_out. It relies on assumed near-critical gap scaling (Eqs. 99–102 of the Science appendix), and the lattice-error estimates come from effective-field-theory arguments rather than complete proofs. Each run returns one sample. Estimating a probability or cross section adds O(ε⁻²)-type repetitions. All of this is polynomial in 1/ε at fixed d, n_in and λ < λ_c.\n\nThe classical side does not supply what the decision rules require. The papers support the claim of \"exponential speedup over the fastest known classical algorithm\" only qualitatively, in their introductions:\n- Feynman-diagram counts grow factorially.\n- The perturbation series is asymptotic (b_k ~ k! c₁^k k^{c₂}), so its precision has a floor near exp(−c/λ).\n- Euclidean lattice field theory gives static quantities, not real-time amplitudes.\n- Direct solution of the Schrödinger equation is infeasible because the Hilbert space is exponentially large.\n\nPerturbation theory is not an admissible comparator for the contract: at fixed nonzero coupling it cannot reach arbitrarily small ε, and at strong coupling it does not apply. Exact state-vector evolution of the same lattice truncation gives an admissible classical upper bound by my own derivation, U_C = exp(O(V log(1/ε))) = exp(Õ(ε^{-d/2})). That is a procedure built for this audit, so it gives neither L_bk nor a best-known certificate. The most competitive documented classical methods for real-time scattering in d = 1 are matrix-product-state (uniform MPS with TDVP) simulations of φ⁴ and Ising-field-theory collisions (arXiv:2511.15697; Jha et al., PRR 7, 023266 (2025); I saw these only as search results and did not consult them). They have no cost analysis at the contract's precision. Under the rules, a weaker method they outperform cannot stand in for them, so the admissible comparator is missing. No unconditional classical lower bound exists. The BQP-hardness of Jordan, Krovi, Lee and Preskill [622] (consulted) concerns a different contract: a vacuum-to-vacuum decision problem in 1+1 dimensions with bit-specified spacetime-dependent sources J(t,x). The paper itself notes that this differs from the sourceless process simulated in [14, 15]. I found no published reduction from that problem to the sourceless particle-scattering task, so the premise BQP ⊄ BPP cannot be applied to record 1. What is established is only a quantum upper bound polynomial in 1/ε, alongside an exponential classical upper bound and no matching necessary cost. Both type fields remain Not determined (there is no oracle model here, so no separate query-model claim exists), no speedup ceiling follows, and the limiting-mechanism label is Not applicable.\n\nThe Zoo's \"Superpolynomial\" label therefore survives neither as an established nor as a best-known end-to-end type for this contract. It survives only as a plausible but uncertified best-known comparison. The discrepancy is mainly one of contract and model: the hardness evidence belongs to the sourced decision variant [622]. A secondary cause is the classical baseline (no costed tensor-network comparator, and perturbation theory is inadmissible at fixed coupling). Four data would sharpen the result:\n- a published reduction from the sourced BQP-complete problem to sourceless scattering, or a direct BQP-hardness proof for it, which would support Advantage under a named hypothesis;\n- a cost analysis at precision ε of tensor-network methods in d = 1, and of any competitive method in d = 2 and 3;\n- a rigorous lattice-error and adiabatic-gap analysis for the strong-coupling regime;\n- reconciliation of the d = 3 and strong-coupling exponents between the two versions of the paper.\n\nThe sourced decision variant, improved vacuum-preparation routes [624, 625] and newer classical comparators are listed as candidate variants without verdicts. This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z59-1",
+    "Algorithm": "Jordan–Lee–Preskill quantum algorithm for relativistic scattering in massive φ⁴ (scalar) quantum field theory (Science 336, 1130–1133 (2012), arXiv:1111.3633; detailed analysis QIC 14(11/12), 1014–1080 (2014), arXiv:1112.4833)",
+    "Family": "Quantum Field Theory Simulation (Quantum Algorithm Zoo; Simulation section)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given the momenta of n_in incoming particles of massive φ⁴ theory in d ∈ {1,2,3} spatial dimensions at coupling λ < λ_c (weak or strong), return a sample of the outgoing scattering outcome (particle momenta and occupations) from a distribution whose outcome probabilities are within ±ε of the continuum-theory probabilities; repeated runs estimate scattering probabilities or cross sections.",
+    "Input access": "Classical description of the instance (d, bare parameters m₀, λ₀, incoming momenta and wavepacket parameters, ε) of O(n_in·polylog(1/ε)) bits in classical memory; no oracle. The quantum route builds the lattice field register (V = O((L/a)^d) sites with a ~ √ε, O(log(1/ε)) qubits per site); the classical comparator receives the same description.",
+    "Output and accuracy": "Classical sample of scattering outcome per run; each outcome probability within ±ε (Science, Intro), cross sections within relative error ε (QIC Eq. 40); constant success probability; probability or cross-section estimates require additional repetitions.",
+    "Quantum primitive / cost": "Free-vacuum preparation (Kitaev–Webb, classical LDLᵀ Õ(V^{2.376})), wavepacket creation via H_ψ, adiabatic turn-on with interleaved backward evolutions, Suzuki–Trotter time evolution, adiabatic turn-off, particle-number/momentum measurement. Weak coupling: gates per sample (1/ε)^{1.5+o(1)} (d=1), (1/ε)^{2.376+o(1)} (d=2), (1/ε)^{3.564+o(1)} (d=3) [Science Eq. 1]; long version gives (1/ε)^{5.5+o(1)} for d=3 [QIC Eq. 48 as rendered]. Strong coupling: poly(1/(λ_c−λ₀), p, n_out) [Table 1]. Upper bounds only; no oracle calls.",
+    "Classical comparator / cost": "Best documented: perturbation theory (Feynman diagrams; factorial diagram growth, asymptotic series with precision floor; inadmissible at fixed nonzero coupling for ε→0 and at strong coupling); Euclidean lattice Monte Carlo (static quantities only; inapplicable); tensor-network MPS/TDVP real-time scattering in d=1 (documented, no cost analysis at precision ε); exact state-vector evolution of the lattice truncation, U_C = exp(O(V log(1/ε))) = exp(Õ(ε^{-d/2})) (own derivation, admissible upper bound only). No L_C and no L_bk available.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the reference machine for the sourceless scattering-sampling task of [166,228], family N = 1/ε → ∞ at fixed d, n_in, momenta and λ < λ_c (strong-coupling scaling in λ_c−λ₀, p, n_out recorded as secondary); comparator scope: best documented classical methods. Quantum polynomial upper bound established (modulo stated assumptions); no classical necessary-cost bound, no costed best-known comparator, and no complexity premise applicable to this task.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "Zoo label 'Superpolynomial' (and the source's 'exponential speedup over the fastest known classical algorithm' at strong coupling/high precision) is not certified for this contract: the BQP-completeness [622] concerns a different task (1+1D vacuum-to-vacuum decision with spacetime-dependent sources) with no published reduction to sourceless scattering; the classical baseline is qualitative (perturbation theory inadmissible at fixed coupling, tensor-network methods uncosted). The claim survives only as an uncertified best-known comparison; neither query-model nor end-to-end type is determined.",
+    "Scientific cautions": "Quantum costs are asymptotic upper bounds with o(1) exponents and no constants; lattice-spacing error O(a²) and mass renormalization rely on perturbative/effective-field-theory arguments; strong-coupling costs assume near-critical gap scaling (γ_min ≈ (λ_c−λ₀)²/p in d=1); exponents differ between the Science and QIC versions (d=3: 3.564 vs 5.5; strong coupling: 8 vs 9 and 5.04 vs 6.3) and were not reconciled; the 2.376 exponent is the Coppersmith–Winograd matrix-multiplication exponent used for the classical LDLᵀ in vacuum preparation; incoming bound states excluded; qubit width grows polynomially in 1/ε, so a d-dimensional grid connectivity is natural and a line topology could add polynomial routing overhead; physical-qubit estimate (10³–10⁴ perfect qubits, d=2, ε ~ 1–10%) is described as crude by the authors; Byrnes–Yamamoto [107], listed first in the entry, makes no classical comparison or accuracy target and therefore was not taken as the headline.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1111.3633; arXiv:1112.4833; related arXiv:1703.00454",
+    "Speedup ceiling": "None established: no quantum lower bound valid for all procedures; only S_E2E ≤ U_C/L_Q with U_C = exp(Õ(ε^{-d/2})) (own derivation, state-vector) and trivial L_Q, which is uninformative.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (gates + classical word operations) on the reference machine; no oracle model is defined by the source, so no separate query-model claim exists.",
+    "Type evidence": "U_Q = (1/ε)^{c_d+o(1)} gates per sample (c_1=1.5, c_2=2.376, c_3=3.564 or 5.5) [S1 Eq. 1; S2 Eq. 48]; no L_C, no L_bk, no applicable hypothesis; g undetermined.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Problem size fixed as N = 1/ε (lattice sites V = poly(N)) with d ∈ {1,2,3}, n_in, momenta and λ < λ_c held fixed; strong-coupling dependence on λ_c−λ₀, p, n_out kept explicit; sampling output as stated by the source."
+   },
+   "taxonomy": {
+    "task_family": "Hamiltonian simulation / quantum dynamics",
+    "subfamily": "Real-time scattering in lattice-regularized quantum field theory (sample output)"
+   },
+   "nominal_claim": {
+    "statement": "Quantum computers can sample scattering outcomes and estimate real-time observables in quantum field theories; a vacuum-transition-amplitude decision problem for massive scalar field theory with spacetime-dependent sources is BQP-complete, establishing classical hardness unless BPP = BQP. Source [166]: run time polynomial in the number of particles, their energy and the desired precision; exponential speedup over the fastest known classical algorithm in strong-coupling and high-precision regimes.",
+    "source": "Quantum Algorithm Zoo entry 'Quantum Field Theory Simulation' citing [166] Jordan–Lee–Preskill 2012, [228] 2014, [622] Jordan–Krovi–Lee–Preskill 2018",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Sample scattering outcomes of massive φ⁴ theory in d ≤ 3 spatial dimensions from given incoming particle momenta.",
+    "claim_under_test": "Superpolynomial (exponential) speedup in end-to-end work over the best documented classical methods at high precision and strong coupling.",
+    "input": {
+     "classical": "Explicit classical description of theory parameters, incoming momenta/wavepackets and ε, O(n_in polylog(1/ε)) bits.",
+     "quantum": "Same classical description, issued by the controller as gates; field register of V·O(log(1/ε)) qubits built on the coprocessor; no oracle or QRAM."
+    },
+    "output": "One classical sample of outgoing particle content/momenta per run.",
+    "accuracy": "Outcome probabilities within ±ε of the continuum-theory values (cross sections to relative error ε).",
+    "reliability": "Constant success probability per sample (adiabatic and Trotter errors included in ε).",
+    "instances": {
+     "N": "N = 1/ε",
+     "family": "Massive φ⁴ theory, d ∈ {1,2,3}, λ < λ_c (unbroken phase), incoming particles only (no bound states), constant momentum spread wavepackets.",
+     "parameters_and_scaling": "ε = 1/N decreasing; a ~ √ε; V = O(ε^{-d/2}) sites (box size fixed); qubits per site O(log(1/ε)); n_in, p, λ, d fixed; strong-coupling dependence on λ_c−λ₀, p, n_out explicit; workload M = 1."
+    },
+    "workload": "One sampling task on one instance (M = 1); one run per sample; estimates of probabilities require further repetitions not counted in record 1.",
+    "resource": {
+     "measure": "End-to-end logical work (gates + classical instructions); no oracle model",
+     "statistic": "Worst case over admissible instances at given parameters, constant success probability"
+    },
+    "comparator": "Best documented classical method for real-time scattering at precision ε (perturbation theory, lattice Monte Carlo, tensor networks, exact state-vector evolution considered).",
+    "route": "Jordan–Lee–Preskill: Kitaev–Webb free-vacuum preparation, wavepacket creation, adiabatic interaction turn-on, Suzuki–Trotter evolution, adiabatic turn-off, measurement."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract with audit restriction N = 1/ε).",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): build lattice Hamiltonian description, O(V) = O(ε^{-d/2}) operations (own derivation).",
+     "number_of_runs": "1 for exact state-vector evolution (deterministic distribution, then sampling); unknown for tensor-network methods.",
+     "cost_per_run": "State-vector: exp(O(V log(1/ε))) = exp(Õ(ε^{-d/2})) word operations (own derivation; upper bound for this procedure only). Perturbation theory: diagram count grows factorially in order and number of external legs [S2 Intro], but precision floor ~exp(−c/λ) makes it inadmissible for ε → 0 at fixed λ. Tensor networks (d=1): no cost bound at precision ε [S6, S7].",
+     "postprocessing": "Sampling from computed distribution: poly(dimension) for state-vector route (own derivation).",
+     "total": "U_C = exp(Õ(ε^{-d/2})) (own derivation, admissible upper bound); L_C: none; L_bk: none available."
+    },
+    "quantum": {
+     "construction": "Case (iii): classical LDLᵀ decomposition of the V×V free-vacuum covariance, Õ(V^{2.376}) = Õ(ε^{-1.188d}) [S1 §A.1, Eq. 19]; instance-independent compilation reported separately (not quantified by source); circuit generation nearly linear in gate count, case (ii), absorbed.",
+     "number_of_runs": "1 per sample (each run yields one outcome); probability/cross-section estimation needs O(ε^{-2})-type repetitions (not in record 1).",
+     "cost_per_run": {
+      "preparation": "Free vacuum (Kitaev–Webb) Õ(ε^{-1.188d}) gates; wavepacket creation linear in n_in; adiabatic turn-on (1/ε)^{1+d/2+o(1)} [S1 Eqs. 18–19]; strong coupling: τ ~ J/(γ²√ε) with γ_min ≈ (λ_c−λ₀)²/p (d=1) [S1 Eqs. 99–102].",
+      "primitive": "Suzuki–Trotter evolution of local lattice Hamiltonian, gates Õ(V·t) up to higher-order Trotter factors [S2 §4.3]; no oracle calls (Hamiltonian terms implemented directly by gates).",
+      "measurement": "Adiabatic turn-off plus measurement of particle-number/momentum mode occupations [S2 §4.4–4.5]; included in stated totals.",
+      "total_per_run": "Weak coupling: (1/ε)^{1.5+o(1)} (d=1), (1/ε)^{2.376+o(1)} (d=2), (1/ε)^{3.564+o(1)} (d=3) [S1 Eq. 1] or (1/ε)^{5.5+o(1)} for d=3 [S2 Eq. 48]; strong coupling (fixed ε): (λ_c−λ₀)^{-8 or -9}, p^{4}, Õ(n_out^5) for d=1; (λ_c−λ₀)^{-5.04 or -6.3}, p^{6}, Õ(n_out^{7.128}) for d=2 [S1/S2 Table 1]."
+     },
+     "postprocessing": "Outcome readout O(V log(1/ε)) classical operations per sample (own derivation).",
+     "total": "U_Q = (1/ε)^{c_d+o(1)} end-to-end at weak coupling (construction term Õ(ε^{-1.188d}) already included in c_d); L_Q: none valid for all procedures.",
+     "shared_dependencies": "Lattice discretization (a ~ √ε, V = O(ε^{-d/2})) and field truncation set both the quantum register size and the dimension of the classical state-vector comparator; the classical LDLᵀ for vacuum preparation is charged once to the quantum construction and not again to preparation."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup over best documented classical methods (high precision / strong coupling)",
+     "comparator": "Best documented classical methods: perturbation theory (inadmissible at fixed coupling for ε→0), lattice Monte Carlo (inapplicable), MPS/TDVP (d=1, uncosted), state-vector evolution (own-derived upper bound)",
+     "L_C": null,
+     "U_C": "exp(Õ(ε^{-d/2})) word operations (own derivation, state-vector)",
+     "L_Q": null,
+     "U_Q": "(1/ε)^{c_d+o(1)} gates+operations, c_1=1.5, c_2=2.376, c_3=3.564 (or 5.5) [S1 Eq.1; S2 Eq.48]",
+     "inequality_for_S": "Only upper guarantees on both sides; no L_C or L_bk; S_E2E undetermined (U_C/L_Q uninformative).",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone → Indeterminate"
+     ],
+     "scope": "End-to-end logical work, sourceless scattering-sampling task, fixed d, n_in, p, λ < λ_c, N = 1/ε",
+     "assumptions": "Lattice error O(a²) via EFT/perturbative arguments; adiabatic gap assumptions; Kitaev–Webb preparation; constant success probability",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The quantum route has a polynomial-in-1/ε upper bound. No classical lower bound for all procedures exists, no published tight cost of a best-known admissible classical algorithm at precision ε exists (perturbation theory fails the accuracy requirement at fixed coupling; tensor-network methods are uncosted), and the state-vector upper bound is an own derivation that cannot serve as L_bk. Hence only upper guarantees are available."
+    },
+    {
+     "claim": "Superpolynomial speedup under BQP ⊄ BPP (Zoo justification)",
+     "comparator": "All polynomial-time classical algorithms",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "poly(1/ε) as above",
+     "inequality_for_S": "Not applicable to this contract",
+     "propositions_used": [
+      "Named-hypothesis rule (premise must concern the task or a problem reducing to it by a published reduction)"
+     ],
+     "scope": "Premise proven only for the 1+1D vacuum-to-vacuum decision problem with spacetime-dependent sources [S3]",
+     "assumptions": "No published reduction from the sourced problem to sourceless particle scattering was found",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "[S3] shows BQP-hardness for a task differing from the [S1,S2] process by the presence of spacetime-dependent sources and stated as a decision problem; without a published reduction the premise does not transfer to record 1 and is reported as a candidate variant."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction: classical LDLᵀ for free-vacuum covariance",
+      "cost": "Õ(ε^{-1.188d})",
+      "S_j": null
+     },
+     {
+      "name": "Loading/preparation: free vacuum, wavepackets, adiabatic turn-on",
+      "cost": "(1/ε)^{1+d/2+o(1)} (adiabatic) and Õ(ε^{-1.188d}) (vacuum)",
+      "S_j": null
+     },
+     {
+      "name": "Quantum processing: Trotter time evolution",
+      "cost": "Õ(V t) per run, subdominant per source",
+      "S_j": null
+     },
+     {
+      "name": "Extraction: adiabatic turn-off and mode measurement",
+      "cost": "Comparable to turn-on; included",
+      "S_j": null
+     }
+    ],
+    "dominant_component": "Adiabatic state preparation (d=1, and d=3 in long version) or free-vacuum preparation (d=2) [S1 App. A; S2 §3.2]; S_j undetermined because C_C^E2E is not bounded below.",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Classical competition (unresolved: uncosted tensor-network methods in d=1)",
+     "Unfavorable scaling (strong-coupling cost diverges polynomially as λ→λ_c; assumed gap scaling)"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. P. Jordan, K. S. M. Lee, J. Preskill, Quantum algorithms for quantum field theories, Science 336, 1130–1133 (2012)",
+     "identifier": "arXiv:1111.3633",
+     "locator": "Abstract; Introduction; Eq. (1); Table 1; Appendix Eqs. (17)–(20), (72), (93)–(102), §A.1",
+     "result": "Task definition, polynomial gate costs, qualitative classical comparison, exponential-speedup claim over fastest known classical algorithm",
+     "status": "Provided and consulted (arXiv abstract and ar5iv full text, first ~100k characters)"
+    },
+    {
+     "id": "S2",
+     "reference": "S. P. Jordan, K. S. M. Lee, J. Preskill, Quantum simulation of scattering in scalar quantum field theories, QIC 14(11/12), 1014–1080 (2014)",
+     "identifier": "arXiv:1112.4833",
+     "locator": "Abstract; Intro; §3.2 Eqs. (40)–(48), Table 1; §4.1–4.6; App. F",
+     "result": "Detailed error analysis, cross-section accuracy definition, d=3 and strong-coupling exponents, asymptotic-series discussion",
+     "status": "Provided and consulted (ar5iv rendering, first ~100k characters)"
+    },
+    {
+     "id": "S3",
+     "reference": "S. P. Jordan, H. Krovi, K. S. M. Lee, J. Preskill, BQP-completeness of scattering in scalar quantum field theory, Quantum 2, 44 (2018)",
+     "identifier": "arXiv:1703.00454",
+     "locator": "Abstract; Sec. 1; Sec. 2.2–2.3; Sec. 5",
+     "result": "BQP-hardness/completeness of 1+1D vacuum-to-vacuum decision with spacetime-dependent sources; differs from the [S1,S2] process",
+     "status": "Provided and consulted (ar5iv, first ~100k characters)"
+    },
+    {
+     "id": "S4",
+     "reference": "T. Byrnes, Y. Yamamoto, Simulating lattice gauge theories on a quantum computer, PRA 73, 022328 (2006)",
+     "identifier": "arXiv:quant-ph/0510027",
+     "locator": "Abstract",
+     "result": "No accuracy target or classical comparison; not the label-carrying algorithm",
+     "status": "Provided; abstract consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "Quantum Algorithm Zoo, entry 'Quantum Field Theory Simulation'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Simulation section",
+     "result": "Nominal claim, speedup label Superpolynomial",
+     "status": "Provided and consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "Al Sayegh, Chemissany, Real-time scattering in φ⁴ theory using matrix product states",
+     "identifier": "arXiv:2511.15697",
+     "locator": null,
+     "result": "Documented MPS/TDVP real-time φ⁴ scattering in 1+1D (no cost bound at precision ε identified)",
+     "status": "Seen in search results only; not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "Jha et al., scattering in Ising field theory with MPS (sandwich geometry), Phys. Rev. Research 7, 023266 (2025)",
+     "identifier": null,
+     "locator": null,
+     "result": "Documented tensor-network real-time scattering methodology",
+     "status": "Seen in search results only; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "Real-time simulation of scattering in φ⁴ theory: localized excitation, scalable wave packet preparation, and peak-generating artifacts",
+     "identifier": "arXiv:2611.18552",
+     "locator": null,
+     "result": "Classical MPS wavepacket preparation for φ⁴ (related comparator)",
+     "status": "Seen in search results only; not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "Other Zoo-cited works [229],[368],[623],[624],[625] etc.",
+     "identifier": "see input",
+     "locator": null,
+     "result": "Alternative routes (candidate variants)",
+     "status": "Provided as citations only; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Admissible classical comparator",
+     "reason": "Most competitive documented classical methods (tensor networks in d=1) have no cost analysis at precision ε; no documented competitive method with cost analysis for d=2,3",
+     "evidence_needed": "Published cost/error analysis of tensor-network or other classical real-time scattering methods at precision ε, or tight cost of a best-known admissible algorithm"
+    },
+    {
+     "field": "Classical lower bound / complexity premise",
+     "reason": "BQP-hardness [S3] covers a sourced decision variant only",
+     "evidence_needed": "Published reduction from the [S3] problem to sourceless particle scattering, or direct BQP-hardness of the sourceless sampling task"
+    },
+    {
+     "field": "Rigorous quantum error bounds",
+     "reason": "Lattice-spacing error and strong-coupling gap scaling rely on perturbative/EFT and universality assumptions",
+     "evidence_needed": "Rigorous discretization and adiabatic-gap bounds in the stated regimes"
+    },
+    {
+     "field": "Exponent reconciliation",
+     "reason": "Science and QIC versions report different exponents (d=3: 3.564 vs 5.5; strong coupling 8 vs 9, 5.04 vs 6.3)",
+     "evidence_needed": "Full reading of both final versions to determine which bound applies"
+    },
+    {
+     "field": "Constants and finite-size costs",
+     "reason": "Only o(1)-exponent asymptotics given",
+     "evidence_needed": "Explicit gate counts with constants for crossover statements"
+    },
+    {
+     "field": "Repetition count for estimated quantities",
+     "reason": "Record 1 counts per-sample cost; probability/cross-section estimation adds repetitions depending on outcome probability",
+     "evidence_needed": "Statement of the estimation target and its repetition count"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z59-1",
+   "field": "Instances; Input; Output",
+   "change": "Jordan–Krovi–Lee–Preskill task [622]: 1+1D massive φ⁴ with bit-specified spacetime-dependent sources J(t,x), decision on whether vacuum-to-vacuum probability is > 2/3 or < 1/3",
+   "expected_effect": "Quantum cost remains polynomial (state preparation ~ max(n⁸, G²), simulation Õ(G²D)); the classical side gains a BQP-hardness premise, likely supporting Advantage under a named hypothesis (BQP ⊄ BPP) with limsup-superpolynomial type."
+  },
+  {
+   "based_on": "Z59-1",
+   "field": "Comparator",
+   "change": "Tensor-network (uniform MPS/TDVP) real-time scattering methods for d=1 with a cost/error analysis at precision ε (arXiv:2511.15697; Jha et al. PRR 7, 023266)",
+   "expected_effect": "Could supply an admissible best-known comparator; if its cost is polynomial in 1/ε for bounded-entanglement scattering, the d=1 speedup would narrow to polynomial or vanish."
+  },
+  {
+   "based_on": "Z59-1",
+   "field": "Instances",
+   "change": "Weak-coupling regime with λ → 0 jointly with ε → 0 so that perturbation theory reaches precision ε",
+   "expected_effect": "Perturbation theory becomes admissible; factorial growth of diagram counts could provide a procedure-relative classical cost growing superpolynomially in 1/ε, enabling a best-known comparison if a published tight cost exists."
+  },
+  {
+   "based_on": "Z59-1",
+   "field": "Route",
+   "change": "Replace Kitaev–Webb vacuum preparation by nearly optimal free-field vacuum preparation [624] or W-state wavepacket preparation [625], or improved digitization [623]",
+   "expected_effect": "Removes or reduces the Õ(V^{2.376}) classical LDLᵀ and vacuum-preparation term, lowering the quantum polynomial degree in d=2; does not by itself change the classical side."
+  },
+  {
+   "based_on": "Z59-1",
+   "field": "Route",
+   "change": "Fermionic scattering (Gross–Neveu) algorithms [229] and improved version [368]",
+   "expected_effect": "Different model and costs; classical comparison status likely similar (no costed comparator, no hardness)."
+  },
+  {
+   "based_on": "Z59-1",
+   "field": "Resource",
+   "change": "Physical time / fault-tolerant resource estimates (source App. F: 10³–10⁴ perfect qubits for d=2)",
+   "expected_effect": "Requires error-correction overhead, operation times and connectivity; constants could move any crossover substantially."
+  },
+  {
+   "based_on": "Z59-1",
+   "field": "Output",
+   "change": "Estimate a cross section or scattering probability to relative error ε instead of returning one sample",
+   "expected_effect": "Adds a repetition factor of order 1/(P ε²) (or 1/(√P ε) with amplitude estimation) to the quantum cost; classical state-vector route unaffected in growth class."
+  }
+ ]
+}

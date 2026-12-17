@@ -1,0 +1,345 @@
+{
+ "written_assessment": "V54-1: van Dam–Hallgren–Ip algorithm for the shifted Legendre symbol problem (source contract). LLM assessment, pending human review.\n\nVerdict: Advantage under a named hypothesis. The task is to find the hidden shift s in Z_p, given an oracle for f_s(x) = (x+s | p) over a prime field F_p. The comparator is the best documented classical method with classical query access to the same oracle. The resource is logical work in the oracle model: reference-machine operations, with each oracle call charged one unit. The paper presents three unknown-shift problems (arXiv quant-ph/0211140, the SODA 2003 version of SIAM J. Comput. 36(3):763–778; source S1). The shifted Legendre symbol is the only one for which the paper argues classical hardness, so it carries the nominal claim and forms record 1. The other problems go to candidate_variants: general multiplicative characters of F_q, Z/nZ with known or unknown n, and the hidden coset problem.\n\nThe quantum route works as follows. It prepares a uniform superposition over Z_p and writes χ(x+s) into the phase using a constant number of oracle calls (S1 Sec. 2.2, Lemma 1). It applies the Fourier transform over Z_p, which S1 Lemma 2 assumes to be efficient. It then applies a second phase χ(y), computed classically in polynomial time by quadratic reciprocity, and undoes the shift with an inverse Fourier transform. The run succeeds with probability (1−1/q)² (S1 Thm. 1, with q = p). van Dam's earlier analysis recovers s exactly with two quantum queries (S2). Any classical randomized procedure needs more than log q + log((1−ε)/2) queries (S2). By an own derivation from the Weil bound, O(log p) random queries identify s uniquely with high probability. The unconditional query gap is therefore O(1) against Θ(log p). This gives a task-wide separation in the query model, with g = 1 under the classical-cost-relative convention, although the absolute gap is only logarithmic. The time claim is different. Classical query complexity is only logarithmic, so the classical difficulty lies in computation, not in information. In the oracle model, the quantum cost is poly(log p). The proven unconditional classical bounds are Ω(log p) from below and O(p log p) from above (exhaustive search with early abort, an own derivation). The best documented classical attacks come from the Legendre-PRF key-recovery literature, which studies the same problem:\n- Khovratovich (S6) gives roughly O(√p) operations.\n- Beullens–Beyne–Udovenko–Vitto (S7) give O(p log² p / M²) Legendre-symbol evaluations with M ≤ about p^{1/4} queries, that is Õ(√p).\n- Kaluđerović–Kleinjung–Kostić (S8) give O(M²/log p + p log p log log p / M²).\n\nThese bounds were seen only through abstracts or search snippets. They are upper guarantees, and the run did not verify whether their analyses are rigorous or heuristic. They give no lower bound L_bk on any best-known algorithm, so they do not support a best-known certificate. The superpolynomial gap, polylog(p) against a classical cost that is not polylog(p), therefore rests on a premise. The premise is the paper's conjecture that the shifted Legendre symbol is classically pseudorandom (S1 Sec. 1): no classical polynomial-time algorithm recovers s. It is a cryptographic, complexity-type premise of kind (a), not a standard class separation. The paper supports it with a published reduction (S1 Sec. 4.1, Cor. 1). That reduction shows that a classical polylog(p) algorithm for the problem would break algebraically homomorphic cryptosystems over F_p. The best known classical attack on those cryptosystems is subexponential under a smoothness assumption (Boneh–Lipton, as cited in S1). That attack does not contradict a superpolynomial separation in log p, but it shows that the supporting premise is weaker than exponential hardness. The hypothesis-qualified type is Superpolynomial in the limsup sense. Following the protocol, the query-model and end-to-end type fields stay Not determined. The certified query separation is recorded in the comparisons and in Type evidence.\n\nThe end-to-end extension remains open. The source treats the oracle as a black box and specifies no implementation. On the reference machine, the oracle cost decides the outcome. An implementation that stores s readably makes the task trivial classically. A hiding implementation, such as homomorphic evaluation of χ(x+s) from E(s) as in Cor. 1, costs O(log p) black-box ring operations per call. That implementation, however, gives the classical side the stronger black-box-field access, and the Boneh–Lipton subexponential method then applies. This access change is listed as a candidate variant. No limiting cost removes the advantage under the premise. The dominant quantum component in the oracle model is the Fourier transform over Z_p together with the reversible Legendre-symbol phase, both poly(log p), against classical best-known Õ(√p) operations. The assessment agrees with the source's own framing, which offers evidence of classical hardness, not proof, so no discrepancy with the nominal claim is recorded. Three data would sharpen the result: a rigorous (tight) cost analysis of the best Legendre-PRF key-recovery algorithm, which would give a best-known certificate; any unconditional classical time lower bound beyond Ω(log p), which would itself imply P ≠ NP-type separations, so none should be expected; and a declared oracle implementation for an end-to-end account.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V54-1",
+    "Algorithm": "van Dam–Hallgren–Ip hidden-shift algorithm (Fourier-transform algorithm for the shifted Legendre symbol problem over F_p; Algorithm 1 / Theorem 1 of S1 with q = p)",
+    "Family": "Algebraic and number-theoretic algorithms (hidden shift)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an odd prime p and oracle access to f_s(x) = (x+s | p) (Legendre symbol, values in {0, ±1}) for an unknown s in Z_p, output s.",
+    "Input access": "p supplied explicitly. Quantum side: coherent (standard reversible) oracle for f_s, a black box. Classical side: classical query access to the same black-box oracle. Oracle implementation not specified by the source.",
+    "Output and accuracy": "Classical value s in Z_p, exact. Bounded failure probability δ < 1/2, fixed. The quantum route succeeds with probability (1−1/p)² per run, and a candidate can be verified classically with O(log(1/δ)) extra queries.",
+    "Quantum primitive / cost": "Uniform superposition over Z_p; phase oracle χ(x+s) with O(1) queries (two per superposition creation, S1 Lemma 1); QFT over Z_p; reversible phase χ(y); inverse QFT; measurement. Cost: O(1) oracle calls plus poly(log p) gates (S1 Thm. 1, Lemma 2); exactly two queries in S2.",
+    "Classical comparator / cost": "Best documented: Legendre-PRF key-recovery attacks (Khovratovich S6 ~O(√p); Beullens et al. S7 O(p log² p / M²) Legendre evaluations, M ≤ ~p^{1/4}; Kaluđerović et al. S8 O(M²/log p + p log p log log p / M²)), i.e. Õ(√p) word operations; upper guarantees only, rigor unverified. Proven upper bound: O(p log p) word operations (exhaustive search with early abort, own derivation). Query lower bound > log p + log((1−ε)/2) (S2).",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle (relativized) model: logical work with unit-cost oracle calls; worst-case input, fixed bounded error; p prime → ∞, N = p, input length n = ⌈log2 p⌉. Comparator scope: all classical randomized procedures with classical oracle access, conditional on the named premise. Premise (kind (a), cryptographic/complexity hypothesis): the shifted Legendre symbol is classically pseudorandom, so no classical poly(log p)-time algorithm recovers s (S1 Sec. 1). It is supported by the published reduction from breaking algebraically homomorphic cryptosystems over F_p (S1 Sec. 4.1, Cor. 1). Unconditionally, the query model gives an established task-wide separation: O(1) quantum vs Θ(log p) classical queries.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "None in substance. The source claims efficient quantum solution plus evidence (not proof) of classical hardness; this matches the hypothesis verdict. Unconditionally, the nominal superpolynomial gap survives only in the query model, as O(1) vs Θ(log p) (g = 1 in classical-cost-relative terms, logarithmic in absolute terms). The time gap requires the premise. The end-to-end extension is undetermined because the oracle implementation is unspecified.",
+    "Scientific cautions": "(1) The classical query complexity is only Θ(log p), so the hardness is computational. Finding s from O(log p) answers is an NP search, so an unconditional superpolynomial classical time lower bound would imply P ≠ NP (own observation, not a published reduction). (2) The supporting cryptosystems are broken classically in subexponential time exp(O(√(log p log log p))) under a smoothness assumption (Boneh–Lipton, cited in S1), and quantumly via Shor's discrete logarithm. The premise is therefore not exponential hardness. (3) The best-known classical Legendre-PRF attacks (S6–S8) were seen only via abstracts or snippets; their rigor and exact conditions on M are unverified, and they provide no L_bk. (4) An oracle implementation that exposes s trivializes the task. A hiding homomorphic implementation changes the classical access to black-box field operations. (5) The QFT over Z_p for prime p is approximate. Its cost and error enter as poly(log p) per S1 Lemma 2 (cited works not consulted).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1137/S009753970343141X; arXiv:quant-ph/0211140",
+    "Speedup ceiling": "Query model: S = Θ(log p) (U_C = O(log p), own derivation; L_Q ≥ 1). Logical work: no informative unconditional ceiling (U_C/L_Q = O(p log p)/Ω(log p) = O(p)); no unconditional diverging lower ratio (L_C/U_Q = Ω(log p)/poly(log p)).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Advantage type: hypothesis-qualified, logical work in the oracle model (unit-cost oracle calls), limsup-relative convention. The query model is certified separately (see Type evidence). End-to-end with an implemented oracle: not determined.",
+    "Type evidence": "Under the premise: C_Q = poly(log p), and C_C is not poly(log p) (best documented Õ(√p)), giving the Superpolynomial label (g → 1 against best-known). Certified independently of the premise in the query model: L_C > log p + log((1−ε)/2) (S2) and U_Q = O(1) (S1 Lemma 1, Thm. 1; 2 queries in S2), so S_queries = Θ(log p) and g_queries = 1 (Superpolynomial in classical-cost-relative convention). Per protocol, the type fields stay Not determined under a named-hypothesis verdict.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Hidden structure identification (hidden shift / hidden coset)",
+    "subfamily": "Shifted multiplicative character over a prime field: recover the shift as a classical value"
+   },
+   "nominal_claim": {
+    "statement": "Three unknown-shift problems can be solved efficiently on a quantum computer using the quantum Fourier transform; for the shifted Legendre symbol problem, evidence of classical hardness is given via a reduction from breaking algebraically homomorphic cryptosystems; the shifted Legendre symbol is conjectured to be a classical pseudorandom function.",
+    "source": "S1 (abstract; Sec. 1; Sec. 4.1 Cor. 1). Field 7 of the input: not specified.",
+    "claimed_type": null,
+    "claimed_resource": "Computational (polynomial) time with oracle access"
+   },
+   "contract": {
+    "task": "Shifted Legendre symbol problem over F_p: recover s from an oracle for f_s(x) = χ(x+s), with χ the Legendre symbol.",
+    "claim_under_test": "A quantum computer solves the problem in poly(log p) time with O(1) oracle calls, while no classical algorithm with classical oracle access runs in poly(log p) time.",
+    "input": {
+     "classical": "p explicit; classical query access to the black-box oracle f_s: Z_p → {0, ±1}, one unit per call.",
+     "quantum": "p explicit; coherent oracle |x,b> → |x, b ⊕ f_s(x)> (black box), one unit per call; implementation not specified."
+    },
+    "output": "Classical value s ∈ Z_p.",
+    "accuracy": "Exact.",
+    "reliability": "Success probability ≥ 1 − δ for a fixed δ < 1/2 on every instance; the quantum route has (1−1/p)² per run, verifiable classically.",
+    "instances": {
+     "N": "N = p (order of the group Z_p, domain size of the oracle); input length n = ⌈log2 p⌉ bits.",
+     "family": "All odd primes p and all shifts s ∈ Z_p.",
+     "parameters_and_scaling": "p → ∞; δ fixed; accuracy exact; output length ⌈log2 p⌉ bits; data register q = ⌈log2 p⌉ qubits plus O(log p) ancillas for the Legendre-symbol computation; M = 1."
+    },
+    "workload": "One instance (M = 1); O(1) repetitions with classical verification to reach failure probability δ.",
+    "resource": {
+     "measure": "Logical work in the oracle model (reference-machine operations, each oracle call charged one unit); query complexity recorded separately.",
+     "statistic": "Worst-case input, expected cost at fixed bounded error"
+    },
+    "comparator": "Best documented classical method: Legendre-PRF key-recovery attacks (S6, S7, S8), ~Õ(√p) operations (upper guarantees). Proven baseline: exhaustive search O(p log p). Class-wide query lower bound from S2.",
+    "route": "S1 Algorithm 1: superposition creation (Lemma 1), QFT over Z_p (Lemma 2), Legendre phase via quadratic reciprocity, inverse QFT, measurement."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None (case (iii) not applicable: no data-dependent structure; the oracle is given).",
+     "number_of_runs": "1 (randomized algorithm, fixed δ)",
+     "cost_per_run": "Best documented: O(p log² p / M²) Legendre-symbol evaluations with M ≤ ~p^{1/4} oracle queries (S7), each evaluation O(log p) word operations by the Jacobi-reciprocity algorithm (own estimate), i.e. Õ(√p) word operations; S6 gives ~O(√p); S8 gives O(M²/log p + p log p log log p / M²). These are upper guarantees; rigor and heuristics unverified. Proven: O(log p) random queries + exhaustive candidate check with early abort, O(p) expected Legendre evaluations, O(p log p) word operations (own derivation from the Weil bound). Lower bound: > log p + log((1−ε)/2) queries (S2), hence Ω(log p) operations.",
+     "postprocessing": "Included in the run (candidate matching).",
+     "total": "Best documented upper: Õ(√p) word ops (S6–S8, unverified rigor); proven upper: O(p log p); unconditional lower: Ω(log p). Unit: word-RAM operations with unit-cost oracle calls."
+    },
+    "quantum": {
+     "construction": "Case (ii): circuit generation for given p (QFT over Z_p, reversible Legendre-symbol circuit), poly(log p), absorbed in execution cost. No data-dependent construction; the oracle is a supplied black box.",
+     "number_of_runs": "O(1) expected (success (1−1/p)² per run, S1 Thm. 1), with classical verification to reach δ.",
+     "cost_per_run": {
+      "preparation": "Uniform superposition over Z_p (non-power-of-two dimension): poly(log p) gates (S1 Sec. 2, efficient-FT assumption).",
+      "primitive": "O(1) oracle calls (two per superposition creation, S1 Lemma 1), charged as unit queries in the oracle model; QFT and inverse QFT over Z_p, poly(log p) gates (S1 Lemma 2); reversible Legendre-symbol phase χ(y), poly(log p) gates (quadratic reciprocity).",
+      "measurement": "Measure ⌈log2 p⌉ qubits once: O(log p) operations.",
+      "oracle_charging": "Charged as queries (unit cost); implementation unspecified by the source, so the end-to-end extension stays in the oracle model."
+     },
+     "postprocessing": "Classical verification of the candidate: O(log(1/δ)) oracle queries and Legendre evaluations, O(log p log(1/δ)) word operations (own derivation using Weil-bound agreement ≈ 1/2).",
+     "total": "O(1) oracle calls + poly(log p) logical operations (S1 Thm. 1, Lemma 2). Shared dependencies: the Legendre-symbol computation appears in both the classical attacks and the quantum phase step and is charged separately on each side; no operation is double-counted."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Quantum solves the problem in poly(log p) time; no classical poly(log p) algorithm exists.",
+     "comparator": "Best documented Legendre-PRF key recovery (S6–S8); proven exhaustive search; all classical randomized algorithms under the premise.",
+     "L_C": "Ω(log p) operations (from the query lower bound, S2), unconditional, all classical procedures; superpolynomial under the named premise only.",
+     "U_C": "O(p log p) proven (own derivation); Õ(√p) best documented upper guarantees (S6–S8, rigor unverified).",
+     "L_Q": "Ω(log p) (output length).",
+     "U_Q": "O(1) oracle calls + poly(log p) gates (S1 Thm. 1, Lemma 1, Lemma 2).",
+     "inequality_for_S": "Unconditional: Ω(log p)/poly(log p) ≤ S ≤ O(p log p)/Ω(log p). Under the premise: S ≥ (non-polylog)/poly(log p) → ∞ along a subsequence (limsup).",
+     "propositions_used": "Evidence-to-claim matrix (upper guarantees alone give Indeterminate unless recorded under a named premise); published reduction S1 Cor. 1.",
+     "scope": "Oracle model with unit-cost oracle calls; classical oracle access; fixed bounded error; p prime → ∞.",
+     "assumptions": "Named premise (a): classical pseudorandomness / hardness of the shifted Legendre symbol (S1 Sec. 1), supported by hardness of breaking algebraically homomorphic cryptosystems via S1 Cor. 1.",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "No informative unconditional ceiling.",
+     "type": "Superpolynomial (hypothesis-qualified, limsup-relative)",
+     "g": "1 under the premise (relative to the best documented Õ(√p): log S / log C_C → 1)",
+     "k": null,
+     "justification": "The quantum upper bound is poly(log p). The classical side has only upper guarantees (Õ(√p) best documented, O(p log p) proven) and an Ω(log p) lower bound, so no diverging certified ratio exists. The published reduction makes the favourable comparison conditional on the hardness of algebraically homomorphic cryptosystems / Legendre pseudorandomness. No published tight cost of the best-known attack is available, so no best-known certificate."
+    },
+    {
+     "claim": "Query-complexity separation for recovering s.",
+     "comparator": "All classical randomized query algorithms.",
+     "L_C": "> log p + log((1−ε)/2) queries (S2, abstract), tight up to constants, valid for every classical probabilistic procedure.",
+     "U_C": "O(log p) queries (own derivation: Weil bound gives agreement fraction 1/2 ± O(1/√p) between distinct shifts; union bound over p candidates).",
+     "L_Q": "1 query (trivial: s is undetermined without a query).",
+     "U_Q": "O(1) queries (S1 Lemma 1, Thm. 1); exactly 2 for exact recovery (S2).",
+     "inequality_for_S": "Ω(log p)/O(1) ≤ S_queries ≤ O(log p)/1, so S_queries = Θ(log p).",
+     "propositions_used": "Evidence-to-claim matrix (L_C/U_Q and U_C/L_Q).",
+     "scope": "Black-box oracle (query) model; task-wide on the classical side.",
+     "assumptions": "None beyond the oracle model.",
+     "verdict": "Established advantage",
+     "ceiling": "S_queries = O(log p)",
+     "type": "Superpolynomial (classical-cost-relative, g = 1); absolute gap logarithmic in p",
+     "g": "1",
+     "k": null,
+     "justification": "C_C,queries = Θ(log p) and C_Q,queries = Θ(1), so log S / log C_C → 1. Per protocol this certified query-model type is not entered in the record type fields under the named-hypothesis verdict."
+    },
+    {
+     "claim": "End-to-end logical work with an implemented oracle on the reference machine.",
+     "comparator": "Same as above, with the oracle implementation charged on both sides.",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not available.",
+     "propositions_used": "Step 0 (oracle calls charged at implementation cost; unspecified implementation keeps the comparison in the query/oracle model).",
+     "scope": "Not determined.",
+     "assumptions": "An implementation must hide s. A white-box implementation exposing s trivializes the task. A homomorphic implementation (S1 Cor. 1) costs O(log p) black-box ring operations per call but grants the classical side black-box-field access (Boneh–Lipton subexponential method).",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source specifies no oracle implementation, and the choice of implementation changes the classical access and therefore the comparator."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit generation for p)",
+      "cost": "poly(log p)",
+      "S_j": "Under the premise: superpolynomial in log p vs best documented Õ(√p)"
+     },
+     {
+      "name": "Preparation (uniform superposition over Z_p)",
+      "cost": "poly(log p)",
+      "S_j": "Same as above"
+     },
+     {
+      "name": "Oracle calls",
+      "cost": "O(1) units (oracle model)",
+      "S_j": "Θ(C_C) under unit-cost oracle"
+     },
+     {
+      "name": "Quantum processing (QFT/inverse QFT over Z_p, Legendre phase)",
+      "cost": "poly(log p)",
+      "S_j": "Under the premise: superpolynomial; vs best documented ~√p / poly(log p)"
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(log p)",
+      "S_j": "≥ S of the dominant component"
+     },
+     {
+      "name": "Classical verification",
+      "cost": "O(log p · log(1/δ))",
+      "S_j": "≥ S of the dominant component"
+     }
+    ],
+    "dominant_component": "Quantum processing: QFT over Z_p plus reversible Legendre-symbol phase, poly(log p) gates, compared with the classical best documented Õ(√p) word operations (S6–S8) or proven O(p log p).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting under the premise. The end-to-end extension depends on the unspecified oracle implementation (interface), and the strength of the premise is moderated by the subexponential Boneh–Lipton attack on the source-reduction cryptosystems (classical competition on a related contract)."
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "W. van Dam, S. Hallgren, L. Ip, Quantum Algorithms for Some Hidden Shift Problems, SIAM J. Comput. 36(3):763–778 (2006); conference version SODA 2003, pp. 489–498",
+     "identifier": "doi:10.1137/S009753970343141X; arXiv:quant-ph/0211140",
+     "locator": "Sec. 1 (pseudorandomness conjecture), Sec. 2.2 Lemma 1 (superposition creation, two queries), Sec. 2.4 Lemma 2 (efficient FT), Sec. 4 Def. 1 and Thm. 1 (success (1−1/q)²), Sec. 4.1 Cor. 1 (reduction from algebraically homomorphic cryptosystems; Boneh–Lipton subexponential attack cited), Sec. 5 Thms. 2–3, Sec. 6 Def. 4 and Thm. 4",
+     "result": "Quantum algorithm and costs; nominal claim; published reduction supporting the premise",
+     "status": "Provided; consulted via the ar5iv HTML of arXiv:quant-ph/0211140 (SODA version). The SIAM version's abstract was seen only via a search snippet."
+    },
+    {
+     "id": "S2",
+     "reference": "W. van Dam, Quantum Algorithms for Weighing Matrices and Quadratic Residues, Algorithmica 34(4):413–428 (2002)",
+     "identifier": "doi:10.1007/s00453-002-0975-4; arXiv:quant-ph/0008059",
+     "locator": "Abstract",
+     "result": "Exact recovery of s with two quantum queries; classical probabilistic lower bound > log q + log((1−ε)/2) queries",
+     "status": "Consulted (arXiv abstract only)"
+    },
+    {
+     "id": "S3",
+     "reference": "W. van Dam, S. Hallgren, Efficient Quantum Algorithms for Shifted Quadratic Character Problems",
+     "identifier": "arXiv:quant-ph/0011067",
+     "locator": "Abstract",
+     "result": "States that the classical complexity of the problem is unknown",
+     "status": "Seen via search snippet only"
+    },
+    {
+     "id": "S4",
+     "reference": "D. Boneh, R. Lipton, Algorithms for Black-Box Fields and their Application to Cryptography, CRYPTO 1996",
+     "identifier": null,
+     "locator": "As cited in S1 Sec. 4.1",
+     "result": "Subexponential classical attack exp(O(√(log p log log p))) on algebraically homomorphic cryptosystems under a smoothness assumption",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "I. Damgård, On the Randomness of Legendre and Jacobi Sequences, CRYPTO 1988",
+     "identifier": null,
+     "locator": "As cited in S1 Sec. 1",
+     "result": "Partial evidence for the pseudorandomness of Legendre sequences",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "D. Khovratovich, Key Recovery Attacks on the Legendre PRF within the Birthday Bound, IACR ePrint 2019/862",
+     "identifier": "ePrint 2019/862",
+     "locator": "Abstract",
+     "result": "Classical key recovery (shift recovery) in ~O(√p) (O(p log p / M) Legendre evaluations per S7's description)",
+     "status": "Seen via search snippet only (ePrint returned HTTP 403)"
+    },
+    {
+     "id": "S7",
+     "reference": "W. Beullens, T. Beyne, A. Udovenko, G. Vitto, Cryptanalysis of the Legendre PRF and Generalizations, IACR Trans. Symmetric Cryptol. 2020(1):313–330",
+     "identifier": "ePrint 2019/1357",
+     "locator": "Abstract",
+     "result": "O(p log² p / M²) Legendre-symbol evaluations with M ≤ ~p^{1/4} queries (the condition on M was garbled in the snippet)",
+     "status": "Seen via search snippet only (full text not retrievable)"
+    },
+    {
+     "id": "S8",
+     "reference": "N. Kaluđerović, T. Kleinjung, D. Kostić, Improved Key Recovery on the Legendre PRF, ANTS XIV (2020)",
+     "identifier": null,
+     "locator": "Abstract (via search snippet)",
+     "result": "O(M²/log p + p log p log log p / M²) operations",
+     "status": "Seen via search snippet only (PDF not parseable)"
+    },
+    {
+     "id": "D1",
+     "reference": "Own derivation",
+     "identifier": null,
+     "locator": "This record",
+     "result": "Classical O(log p) query upper bound and O(p log p) exhaustive-search time from the Weil character-sum bound; O(log(1/δ)) verification cost; the observation that unconditional hardness would imply P ≠ NP",
+     "status": "Assessment derivation"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Best-known classical lower bound L_bk",
+     "reason": "The best Legendre-PRF key-recovery attacks (S6–S8) were seen only as upper guarantees in abstracts; whether their analyses are rigorous or heuristic was not verified.",
+     "evidence_needed": "Published tight cost analysis of the best classical shift-recovery algorithm, to support an Advantage over best-known classical methods certificate."
+    },
+    {
+     "field": "Unconditional classical time lower bound",
+     "reason": "Only Ω(log p) (from queries) is known; a superpolynomial bound would imply P ≠ NP-type separations.",
+     "evidence_needed": "Proof of the pseudorandomness premise, or of hardness for the black-box field problem (not expected)."
+    },
+    {
+     "field": "Oracle implementation",
+     "reason": "The source keeps f_s as a black box.",
+     "evidence_needed": "Declared hiding implementation (for example homomorphic evaluation per S1 Cor. 1) and its cost on both sides, together with the classical access it grants."
+    },
+    {
+     "field": "Explicit gate count for the QFT over Z_p and the Legendre-symbol circuit",
+     "reason": "S1 states poly(log p) via Lemma 2; the cited constructions were not consulted.",
+     "evidence_needed": "Gate-level costs and error budget for the approximate QFT over Z_p and the reversible Jacobi-symbol circuit."
+    },
+    {
+     "field": "Nominal catalogue claim",
+     "reason": "Input field 7 not specified; no catalogue entry consulted.",
+     "evidence_needed": "Catalogue label (for example the Quantum Algorithm Zoo 'Shifted Legendre Symbol' entry), if a catalogue comparison is required."
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V54-1",
+   "field": "Resource",
+   "change": "Query complexity only (oracle calls), black-box model.",
+   "expected_effect": "Unconditional task-wide separation O(1) vs Θ(log p) (S1, S2): Established advantage in queries with S = Θ(log p) (g = 1 in classical-relative terms, logarithmic in absolute terms)."
+  },
+  {
+   "based_on": "V54-1",
+   "field": "Input",
+   "change": "Oracle realized as homomorphic evaluation from E(s) with public addition, multiplication and zero-test (algebraically homomorphic cryptosystem / black-box field, S1 Sec. 4.1 Cor. 1).",
+   "expected_effect": "Quantum cost becomes O(log p) black-box ring operations per oracle call plus poly(log p). The classical side gains black-box-field access, where Boneh–Lipton gives a subexponential attack under a smoothness assumption and Shor's discrete logarithm gives an alternative quantum route. The gap narrows to polylog vs subexponential, with different premises."
+  },
+  {
+   "based_on": "V54-1",
+   "field": "Input",
+   "change": "White-box oracle: explicit circuit or data containing s.",
+   "expected_effect": "Classical reading of s costs O(log p), so the advantage disappears (shared interface)."
+  },
+  {
+   "based_on": "V54-1",
+   "field": "Instances",
+   "change": "General nontrivial multiplicative character χ of F_q, q = p^r (S1 Def. 1, Thm. 1).",
+   "expected_effect": "Same quantum cost structure (poly(log q), success (1−1/q)²); classical hardness evidence not stated beyond the Legendre case."
+  },
+  {
+   "based_on": "V54-1",
+   "field": "Instances",
+   "change": "Completely nontrivial multiplicative character of Z/nZ with known n (S1 Def. 2, Thm. 2), or unknown n given a lower bound on the period (S1 Def. 3, Thm. 3).",
+   "expected_effect": "Success probability drops to Ω((1/log log n)³) per run (more repetitions). The output becomes a coset of solutions. The relation to factoring n and the classical comparator are unassessed."
+  },
+  {
+   "based_on": "V54-1",
+   "field": "Instances",
+   "change": "Hidden coset problem for general f(x) = g(x+s) under constant-magnitude Fourier conditions (S1 Def. 4, Thm. 4).",
+   "expected_effect": "Quantum cost depends on the efficiency of computing the phase of ĝ. Classical hardness is instance-dependent and requires separate comparators."
+  },
+  {
+   "based_on": "V54-1",
+   "field": "Comparator",
+   "change": "Rigorously analysed newest Legendre-PRF key-recovery algorithm (S7, S8, or later preprocessing attacks), if a tight cost is published.",
+   "expected_effect": "Could support an Advantage over best-known classical methods certificate: poly(log p) vs Θ̃(√p)."
+  },
+  {
+   "based_on": "V54-1",
+   "field": "Reliability",
+   "change": "Exact (zero-error) recovery using the two-query algorithm of S2.",
+   "expected_effect": "Removes the verification step; query counts unchanged in order."
+  }
+ ]
+}

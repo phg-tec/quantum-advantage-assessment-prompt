@@ -1,0 +1,331 @@
+{
+ "written_assessment": "V71-1 — IQP sampling (Bremner, Jozsa and Shepherd 2011), source contract restricted to the gate family that the source itself states is sufficient. Verdict: Advantage under a named hypothesis. The premise is of kind (a), a standard complexity hypothesis: the polynomial hierarchy does not collapse to its third level (PH ≠ Δ3^p). The task is as follows. The input is the classical description w of a circuit from a uniform IQP family. The circuit acts on n qubits prepared in |0…0⟩. It applies a Hadamard layer, then poly(n) diagonal gates (in this record, 1- and 2-qubit gates from {Z, CZ, P = e^{iπ/8 Z}}), then a second Hadamard layer, and it measures the output lines in the computational basis. The output is one sample x drawn from P_w. The accuracy notion is multiplicative: (1/c)·P_w(x) ≤ R_w(x) ≤ c·P_w(x) for every x, with 1 ≤ c < √2 (S1, §2.5(c), Eq. 2). The comparator is any classical randomized algorithm running in poly(n) time on the same description. The resource is end-to-end logical work, taken worst case over the uniform family. On the reference machine the quantum route works as follows. The controller turns w into an instruction list, at cost Θ(m) for m gates. The coprocessor applies n Hadamards, m gates that are exact in Clifford+T (P is T up to a global phase), n more Hadamards and n measurements. One run gives one sample with c = 1, so U_Q = Θ(n + m) = poly(n). There is no oracle, so the comparison is a gate/logical-work comparison, not a query-model one. Theorem 2 of S1 (§3.2) shows that a classical poly-time sampler with c < √2 would give post-BPP = PP. Corollary 1 then gives PH = Δ3 via Toda's theorem, using Theorem 1 (post-IQP = PP, built from Hadamard gadgets and post-selection). By contraposition, if PH does not collapse, some uniform IQP family has no classical poly-time sampler. That gives a superpolynomial classical-to-quantum ratio, but only in the limsup (\"infinitely often\") sense, against every admissible classical procedure. This is why the record has a named-hypothesis verdict and not an established one.\n\nThe evidence does not certify a speedup type in any resource. No unconditional lower bound L_C on classical sampling cost exists; proving one would separate classical classes that are still open. The best classical upper bound documented in the consulted corpus is not a cost-analysed algorithm from the literature. It is the generic exponential simulation, which this assessment derives itself. Compute the diagonal phase f(y) for all 2^n basis states, apply a fast Walsh–Hadamard transform, and sample with exact cyclotomic arithmetic. This gives U_C = O((m + n)·2^n·poly(n)). That bound is admissible as an upper bound, but it provides neither L_bk nor a best-known certificate. The output-write floor is L_Q = Ω(n_out/log n). Together these give only the trivial ceiling S_E2E ≤ 2^{O(n)}, which constrains no type. So the query-model and end-to-end type fields remain \"Not determined\". Under the convention for hypotheses that only exclude polynomial classical algorithms, the hypothesis-qualified advantage type is Superpolynomial (limsup, g = 1 along a subsequence). The quantum account is entirely polynomial. Its dominant components are the instruction-list construction and the m diagonal gates, both Θ(m). Since this is a supported advantage under a premise, no limiting mechanism is assigned.\n\nThe conditions of the result define its scope, and they are worth stating explicitly. First, the hardness is worst case over uniform families, not average case. Second, the accuracy is multiplicative, which an uncorrected physical device does not achieve. The source points out that additive or total-variation approximations are not covered (S1, §3.2). Third, the result needs more than O(log n) output lines: Theorem 3 of S1 gives exact classical poly-time sampling when only O(log n) lines are measured. Fourth, coarser phase sets are classically strongly simulable (Shepherd, cited in S1 §3.2 as [18]). Fifth, physical elapsed time and fault-tolerant overhead are not assessed. Several contracts would sharpen or change the conclusion; they are listed as candidate variants and not assessed here. One uses total-variation error under the average-case conjectures of Bremner–Montanaro–Shepherd 2016 (S2). Another uses noisy execution without error correction, which S3 reports is classically simulable in polynomial time for anticoncentrated circuits. Others restrict the output register or the phase sets. The nominal claim in S1 is that efficient classical weak simulation to 41% multiplicative error would collapse PH. It holds exactly as stated, as a hypothesis-qualified superpolynomial separation; no discrepancy with the source arises. Sources consulted: the arXiv abstract page and the ar5iv HTML rendering of S1 (definitions, Theorems 1–3 and Corollary 1). S2 and S3 were seen only through search-result abstracts. The other references were seen only as citations. This record is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V71-1",
+    "Algorithm": "IQP (instantaneous quantum polynomial-time) circuit sampling, Bremner–Jozsa–Shepherd 2011",
+    "Family": null,
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given the classical description w of a circuit C_w from a uniform family of poly(n)-size IQP circuits on n qubits, output one sample x from the circuit's output distribution P_w on its specified output lines.",
+    "Input access": "Explicit classical description of the circuit (poly(n) gates, each specified by its diagonal entries and lines), held in classical memory and available to both sides; the quantum route issues the corresponding gates to the coprocessor; there is no oracle.",
+    "Output and accuracy": "One classical sample x per run. Accuracy is multiplicative for every outcome: (1/c)P_w(x) ≤ R_w(x) ≤ c P_w(x) with 1 ≤ c < √2 (S1 §2.5(c)). The quantum route attains c = 1 under exact logical gates.",
+    "Quantum primitive / cost": "H^{⊗n} · D_w · H^{⊗n} on |0^n⟩, followed by a computational-basis measurement; D_w consists of m = poly(n) 1–2-qubit diagonal gates from {Z, CZ, e^{iπ/8 Z}}, exact in Clifford+T. U_Q = Θ(n + m) logical operations, including the Θ(m) instruction-list construction; one run per sample.",
+    "Classical comparator / cost": "All classical randomized poly(n)-time samplers are excluded only under the hypothesis PH ≠ Δ3^p (S1 Thm 2, Cor 1). The admissible upper bound is generic exponential simulation (own derivation: phase table plus fast Walsh–Hadamard transform plus exact sampling), U_C = O((m+n)·2^n·poly(n)). No unconditional L_C and no published L_bk.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the word-RAM plus coprocessor reference machine; worst case over uniform IQP families (restricted gate family); multiplicative error c < √2; one sample (M = 1). Premise (a), a standard complexity hypothesis: the polynomial hierarchy does not collapse to its third level. Comparator scope: all classical randomized polynomial-time algorithms (a class-wide statement, conditional on the premise). The separation is of limsup/infinitely-often type for at least one uniform family.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "None in substance. S1 claims that efficient classical weak simulation to multiplicative error c < √2 would collapse PH to Δ3, and the assessment confirms this as a hypothesis-qualified superpolynomial separation. No unconditional query-model or end-to-end type is certified, and S1 claims none. The result is worst-case, multiplicative-error and logical-gate only.",
+    "Scientific cautions": "(1) Conditional on PH non-collapse, with no unconditional classical lower bound. (2) Worst case over families, not average case. (3) Multiplicative accuracy is not achieved by uncorrected noisy hardware; total-variation error is outside S1 (S1 §3.2) and needs further conjectures (S2). With constant noise on anticoncentrated circuits, S3 reports classical poly-time simulation unless error correction is used. (4) With O(log n) output lines, classical exact poly-time sampling exists (S1 Thm 3). (5) Restricted (coarser) phase sets are strongly classically simulable (Shepherd [18], cited in S1 §3.2; the exact phase set was not verified in the rendering consulted). (6) No finite-size crossover, physical-time or fault-tolerance estimate is supported. (7) General IQP gates with arbitrary diagonal entries would need synthesis, giving additive rather than multiplicative error; the record therefore uses the gate family that S1 states suffices.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1098/rspa.2010.0301; arXiv:1005.1407",
+    "Speedup ceiling": "Only the trivial ceiling S_E2E ≤ U_C/L_Q = O(2^n poly(n)) / Ω(n_out/log n) = 2^{O(n)}; it does not exclude any speedup type.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (classical word operations plus logical Clifford+T gates and measurements); the hypothesis-qualified type is relative to classical randomized polynomial time. No oracle, so the query model does not apply to this contract.",
+    "Type evidence": "U_Q = Θ(n+m) = poly(n) (S1 §2.3 plus own accounting). Under PH ≠ Δ3^p, S1 Thm 2 and Cor 1 imply that no classical poly(n)-time sampler with c < √2 exists for some uniform family, so C_C^E2E is superpolynomial along a subsequence while C_Q^E2E is polynomial: limsup g = 1 (hypothesis-qualified Superpolynomial). Certified types stay Not determined because no unconditional L_C or published L_bk exists.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Instances are restricted to uniform IQP families made of 1- and 2-qubit diagonal gates whose entries are integer powers of e^{iπ/8} (generated by Z, CZ and e^{iπ/8 Z}) between Hadamard layers, which S1 §3.2 states already suffices for Thm 2 and Cor 1; the quantum route is then exact in Clifford+T and attains c = 1."
+   },
+   "taxonomy": {
+    "task_family": "Sampling from quantum circuit output distributions (quantum computational advantage tasks)",
+    "subfamily": "Commuting (IQP) circuit sampling with multiplicative error"
+   },
+   "nominal_claim": {
+    "statement": "If the output probability distributions generated by uniform families of IQP circuits could be weakly classically simulated to within multiplicative error 1 ≤ c < √2, then post-BPP = PP and the polynomial hierarchy collapses to its third level; hence efficient classical sampling of IQP is unlikely (the abstract states this as \"even up to 41% multiplicative error\").",
+    "source": "S1 (Bremner, Jozsa, Shepherd 2011), abstract, §3.2 Theorem 2 and Corollary 1",
+    "claimed_type": "Superpolynomial separation (no classical polynomial-time sampler), conditional on PH non-collapse",
+    "claimed_resource": "Classical polynomial time vs polynomial-size IQP circuits (sampling)"
+   },
+   "contract": {
+    "task": "Weak simulation (sampling) of the output distribution P_w of a uniform IQP circuit family member C_w.",
+    "claim_under_test": "A poly(n)-size quantum circuit samples P_w exactly, whereas no classical randomized poly(n)-time algorithm samples it to multiplicative error c < √2 unless PH collapses to Δ3.",
+    "input": {
+     "classical": "Explicit poly(n)-length description w of the circuit (gates, their diagonal entries and lines) in classical memory.",
+     "quantum": "The same description; the controller compiles it into an instruction list of Θ(m) Clifford+T operations issued to the coprocessor; there is no coherent oracle or QRAM."
+    },
+    "output": "One classical bit string x (the output-line measurement outcome) per run.",
+    "accuracy": "Multiplicative error for every x: (1/c)P_w(x) ≤ R_w(x) ≤ c P_w(x), 1 ≤ c < √2.",
+    "reliability": "Distributional guarantee with no separate failure probability; the classical sampler may use randomness.",
+    "instances": {
+     "N": "n = number of qubits (circuit width); the description length is poly(n).",
+     "family": "Uniform IQP families with 1–2-qubit diagonal gates whose entries are integer powers of e^{iπ/8}, using ω(log n) output lines (with O(log n) lines the task is classically easy, S1 Thm 3).",
+     "parameters_and_scaling": "m = poly(n) gates (for example O(n^2) for dense circuits); c fixed below √2; output length n_out ≤ n; M = 1; no ε→0 regime because the quantum route is exact."
+    },
+    "workload": "One sample from one circuit (M = 1).",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine",
+     "statistic": "Worst case over the uniform family (existence of a hard family), for each n; the classical bound is relative to polynomial time"
+    },
+    "comparator": "All classical randomized polynomial-time samplers (class-wide, conditional on PH ≠ Δ3^p); generic exponential state-vector or Walsh–Hadamard simulation as the admissible U_C.",
+    "route": "Direct execution of H^{⊗n} D_w H^{⊗n} on exact logical Clifford+T gates followed by computational-basis measurement; one shot."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract, audit-restricted to the sufficient gate family named in S1 §3.2).",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(m) to parse the description",
+      "case": "(iii) data-dependent",
+      "unit": "word operations",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 sample",
+      "evidence": "contract"
+     },
+     "cost_per_run": {
+      "expression": "Generic simulator: O(m·2^n·poly(n)) to tabulate the phases f(y) = ⟨y|D_w|y⟩ for every y, O(n·2^n) fast Walsh–Hadamard transform for the amplitudes, and O(2^n·poly(n)) to sample from |amp|^2 with exact arithmetic over Z[e^{iπ/8}]; conditional lower bound: superpolynomial for some uniform family, assuming PH ≠ Δ3^p.",
+      "unit": "word operations",
+      "conditions": "Exact cyclotomic arithmetic keeps c = 1, including exact zeros; poly(n)-bit coefficients",
+      "evidence": "Upper bound: own derivation (an admissible U_C, not L_bk). Conditional lower bound: S1 Thm 2 and Cor 1."
+     },
+     "postprocessing": {
+      "expression": "0 (the sample is written directly)",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_C = O((m+n)·2^n·poly(n)); L_C unconditional: none; conditional: not poly(n) for some family",
+      "unit": "word operations",
+      "evidence": "own derivation; S1"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "Θ(m) to generate the instruction list from w (each P gate is one T gate up to global phase; CZ and Z are Clifford)",
+      "case": "(ii)/(iii) instance-dependent, linear in circuit size, absorbed by execution",
+      "unit": "word operations",
+      "evidence": "own accounting from S1 §2.3"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = 1",
+      "evidence": "exact sampler, one shot per sample"
+     },
+     "cost_per_run": {
+      "preparation": "n qubit initialisations plus n Hadamards: Θ(n) logical operations",
+      "primitive": "m diagonal 1–2-qubit gates, each O(1) Clifford+T gates: Θ(m); no oracle calls, all gates charged at their implementation",
+      "measurement": "n Hadamards plus n_out computational-basis measurements plus O(n_out/log n) word writes: Θ(n)",
+      "expression": "Θ(n + m)",
+      "unit": "logical gates/measurements plus word operations",
+      "evidence": "S1 §2.3 (circuit form), own accounting"
+     },
+     "postprocessing": {
+      "expression": "0",
+      "evidence": "own accounting"
+     },
+     "total": {
+      "expression": "U_Q = Θ(n + m) = poly(n); output-write floor L_Q = Ω(n_out/log n)",
+      "unit": "logical operations",
+      "evidence": "own accounting"
+     },
+     "shared_dependencies": "Reading the description w (Θ(m)) is charged once on each side (construction). The quantum gate count is charged under primitive, and the Hadamards at the start and end under preparation and measurement respectively, so nothing is double counted."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end logical work: the quantum route samples in poly(n); no classical poly(n) sampler exists with c < √2",
+     "comparator": "All classical randomized polynomial-time algorithms (conditional); generic 2^n simulation as U_C",
+     "L_C": "None unconditional; conditional on PH ≠ Δ3^p: superpolynomial for some uniform family (S1 Thm 2, Cor 1)",
+     "U_C": "O((m+n)·2^n·poly(n)) (own derivation)",
+     "L_Q": "Ω(n_out/log n) (output-write floor)",
+     "U_Q": "Θ(n+m) = poly(n)",
+     "inequality_for_S": "Unconditional: S_E2E ≤ U_C/L_Q = 2^{O(n)} (trivial). Under the premise: S_E2E is superpolynomial along a subsequence of n for some family.",
+     "propositions_used": [
+      "Proposition 1 (output floor, trivial ceiling only)",
+      "S1 Theorem 1 (post-IQP = PP)",
+      "S1 Theorem 2",
+      "S1 Corollary 1 (with Toda's theorem)"
+     ],
+     "scope": "Class-wide classical comparator under a named complexity hypothesis; worst case over uniform IQP families; multiplicative error",
+     "assumptions": [
+      "PH does not collapse to Δ3^p (hypothesis (a))",
+      "Exact logical gates on the coprocessor",
+      "Uniform families with ω(log n) output lines and phases that are integer powers of e^{iπ/8}"
+     ],
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "2^{O(n)} (non-restrictive)",
+     "type": "Superpolynomial (hypothesis-qualified, limsup); certified end-to-end type: Not determined",
+     "g": "limsup g = 1 under the premise; not certified unconditionally",
+     "k": null,
+     "justification": "The quantum route is a poly(n)-size exact circuit. S1 shows that a classical poly-time sampler with c < √2 would imply post-BPP = PP and hence PH = Δ3. Contraposition under the standard hypothesis excludes every classical polynomial-time sampler for some uniform family, which gives a superpolynomial ratio along a subsequence. No unconditional lower bound exists, so the result is recorded under the named hypothesis."
+    },
+    {
+     "claim": "Query-model comparison",
+     "comparator": "Not applicable (no oracle in the contract)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable",
+     "propositions_used": [],
+     "scope": "The contract supplies an explicit circuit description, not oracle access",
+     "assumptions": [],
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "There is no designated oracle, so no query-model speedup can be certified; the query-model type field stays Not determined, and the record's verdict is set by the end-to-end logical-work comparison above."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (instruction list from w)",
+      "cost": "Θ(m)",
+      "S_j": "C_C/Θ(m); superpolynomial under the premise, undetermined unconditionally"
+     },
+     {
+      "name": "Preparation (initialisation plus Hadamard layer)",
+      "cost": "Θ(n)",
+      "S_j": "C_C/Θ(n)"
+     },
+     {
+      "name": "Quantum processing (diagonal gates)",
+      "cost": "Θ(m)",
+      "S_j": "C_C/Θ(m)"
+     },
+     {
+      "name": "Extraction (Hadamard layer, measurement, output write)",
+      "cost": "Θ(n)",
+      "S_j": "C_C/Θ(n)"
+     }
+    ],
+    "dominant_component": "Construction and quantum processing, both Θ(m) with m = poly(n), compared against a classical cost that is superpolynomial only under PH ≠ Δ3^p (unconditional upper bound O((m+n)2^n poly(n)))",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism for the supported (hypothesis-qualified) advantage",
+     "Restriction on extension: physical noise and fault-tolerance overhead (quantum overhead) for hardware execution, which this logical-gate contract does not assess",
+     "Restriction on extension: classical simulability with O(log n) output lines or coarser phase sets (instance-dependent classical competition)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "M. J. Bremner, R. Jozsa, D. J. Shepherd, Classical simulation of commuting quantum computations implies collapse of the polynomial hierarchy, Proc. R. Soc. A 467(2126):459–472 (2011)",
+     "identifier": "doi:10.1098/rspa.2010.0301; arXiv:1005.1407",
+     "locator": "§2.3 Definition 2 (IQP circuits); §2.5(c) Eq. 2 (multiplicative-error weak simulation); §3.1 Theorem 1 (post-IQP = PP via Hadamard gadgets, gate set {H, Z, CZ, e^{iπ/8 Z}}); §3.2 Theorem 2 (c < √2 implies post-BPP = PP), Corollary 1 (PH = Δ3), Theorem 3 (O(log n) output lines classically samplable), remark on restricted gate families",
+     "supports": "Task definition, accuracy notion, conditional hardness, easy subcases",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML rendering; the PDF binary could not be parsed)"
+    },
+    {
+     "id": "S2",
+     "reference": "M. J. Bremner, A. Montanaro, D. J. Shepherd, Average-case complexity versus approximate simulation of commuting quantum computations, Phys. Rev. Lett. 117, 080501 (2016)",
+     "identifier": "arXiv:1504.07999",
+     "locator": "Abstract",
+     "supports": "Additive-error (total-variation) hardness under average-case conjectures (candidate variant)",
+     "status": "Consulted only via search-result abstract summaries"
+    },
+    {
+     "id": "S3",
+     "reference": "M. J. Bremner, A. Montanaro, D. J. Shepherd, Achieving quantum supremacy with sparse and noisy commuting quantum computations, Quantum 1, 8 (2017)",
+     "identifier": "arXiv:1610.01808",
+     "locator": "Abstract",
+     "supports": "Classical poly-time simulation of anticoncentrated IQP circuits with constant noise on each qubit at the end of the circuit; hardness restored with classical error correction; sparse O(n log n)-gate circuits (candidate variants)",
+     "status": "Consulted only via search-result abstract summaries"
+    },
+    {
+     "id": "S4",
+     "reference": "D. J. Shepherd, Binary matroids and quantum probability distributions (preprint, 2010), reference [18] in S1",
+     "identifier": null,
+     "locator": "As cited in S1 §3.2",
+     "supports": "Strong classical simulability of IQP circuits with restricted phase sets",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "S. Toda, PP is as hard as the polynomial-time hierarchy (cited in S1 for PH ⊆ P^PP)",
+     "identifier": null,
+     "locator": "As used in the proof of S1 Corollary 1",
+     "supports": "PH ⊆ P^PP",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "B. M. Terhal, D. P. DiVincenzo, Adaptive quantum computation, constant depth quantum circuits and Arthur-Merlin games, Quant. Inf. Comp. (2004), reference [13] in S1",
+     "identifier": null,
+     "locator": "As cited in S1 §1",
+     "supports": "Earlier PH-collapse arguments for classical simulation of restricted circuits",
+     "status": "Cited only; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C (unconditional)",
+     "reason": "No unconditional superpolynomial lower bound on classical multiplicative-error IQP sampling is known.",
+     "evidence_needed": "A proof of a classical lower bound, which would resolve open complexity separations; otherwise the verdict stays hypothesis-qualified."
+    },
+    {
+     "field": "Best-known classical comparator cost (L_bk)",
+     "reason": "No cost-analysed published classical algorithm for general IQP sampling at multiplicative error was consulted; the 2^n bound is an own derivation.",
+     "evidence_needed": "A published analysis of the best classical exact or multiplicative-error IQP sampler (for example a path-sum or tensor-network method) with tight cost on worst-case families."
+    },
+    {
+     "field": "Finite-size crossover / physical time",
+     "reason": "No constants, hardware data or fault-tolerance overheads are given in S1.",
+     "evidence_needed": "Concrete classical simulation costs at specific n and fault-tolerant compilation and timing of the IQP circuit."
+    },
+    {
+     "field": "Exact phase set in Shepherd's strong-simulability remark",
+     "reason": "The ar5iv rendering of S1 §3.2 was ambiguous about the root of unity.",
+     "evidence_needed": "Direct reading of the published S1 §3.2 text or of S4."
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V71-1",
+   "field": "Accuracy",
+   "change": "Replace multiplicative error c < √2 with constant additive (total-variation) error δ, the setting of Bremner–Montanaro–Shepherd 2016 (S2).",
+   "expected_effect": "The S1 hardness argument no longer applies (S1 §3.2). The quantum cost stays poly(n), but classical hardness then depends on additional average-case #P-hardness conjectures (Ising partition functions or degree-3 polynomials) together with anticoncentration and PH non-collapse, so the premise set grows."
+  },
+  {
+   "based_on": "V71-1",
+   "field": "Route",
+   "change": "Run on noisy hardware without error correction, with constant depolarising noise on each qubit at the end of the circuit (S3).",
+   "expected_effect": "For anticoncentrated circuits, S3 reports a classical polynomial-time sampler, which removes the superpolynomial gap for that route. Classical error-correction encodings restore hardness at extra quantum cost."
+  },
+  {
+   "based_on": "V71-1",
+   "field": "Instances",
+   "change": "Restrict to circuits whose output register has O(log n) lines.",
+   "expected_effect": "S1 Theorem 3 gives exact classical poly(n)-time sampling, which excludes a superpolynomial advantage."
+  },
+  {
+   "based_on": "V71-1",
+   "field": "Instances",
+   "change": "Restrict diagonal phases to a Clifford-type set (for example Z, CZ, S only).",
+   "expected_effect": "Strong classical simulability (Shepherd [18] as cited in S1; Gottesman–Knill) gives a polynomial classical cost, so no superpolynomial advantage."
+  },
+  {
+   "based_on": "V71-1",
+   "field": "Output",
+   "change": "Strong simulation: compute an output probability P_w(x) to multiplicative or exponentially small additive precision, instead of drawing a sample.",
+   "expected_effect": "This is a different task, #P-hard in the worst case, and the quantum sampler gives only additive-error estimates at Θ(ε^-2) shots, so the favourable comparison is expected to disappear."
+  },
+  {
+   "based_on": "V71-1",
+   "field": "Instances",
+   "change": "Restrict to IQP families whose gate interaction graph has bounded or slowly growing treewidth (for example sparse 2D layouts) and use tensor-network classical simulators as comparator.",
+   "expected_effect": "Classical cost is exponential in treewidth rather than in n, which can make it polynomial for bounded treewidth and remove the separation; a published cost analysis is needed."
+  },
+  {
+   "based_on": "V71-1",
+   "field": "Resource",
+   "change": "Physical elapsed time on fault-tolerant hardware, including magic-state distillation for the e^{iπ/8 Z} (T) gates.",
+   "expected_effect": "Adds polylogarithmic-to-polynomial overheads and constants. The asymptotic hypothesis-qualified type is unaffected, but a finite-size crossover needs hardware and simulation data."
+  }
+ ]
+}

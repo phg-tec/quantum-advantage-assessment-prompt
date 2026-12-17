@@ -1,0 +1,347 @@
+{
+ "written_assessment": "Z03-1 — Hallgren's polynomial-time quantum algorithm for the regulator of a real quadratic field (Pell's equation). This is an LLM assessment pending human review.\n\nVerdict: Advantage under a named hypothesis, of kind (a), a standard complexity hypothesis. The task is the Quantum Algorithm Zoo's: given an n-bit positive nonsquare integer d, output ⌊R⌉, the integer closest to the regulator R = ln(x1 + y1√d) of the fundamental solution of x² − dy² = 1. The output must be correct with bounded error. The classical comparator is the best documented method, Vollmer's Monte Carlo index-calculus algorithm (ANTS 2002, LNCS 2369). Its published expected running time is L_Δ[1/2, 3/√8 + o(1)] = exp((3/√8 + o(1))·√(ln Δ · ln ln Δ)), with Δ ≤ 4d < 2^(n+2), and that bound is conditional on GRH. The resource is end-to-end logical work on the reference machine, taking worst-case expected cost over instances of input length n. Hallgren's algorithm (STOC 2002; J. ACM 2007, doi:10.1145/1206035.1206039) runs in time polynomial in n. According to Jozsa's exposition (arXiv:quant-ph/0302134), it succeeds with probability 1/poly(log d) per run. As reported for Proposition 2 of the same notes, an integer closest to R lets a classical machine compute R to any polynomial number of digits in polynomial time.\n\nThere is no oracle here. The input d is explicit and only n bits long. The quantum route computes its periodic function on the reals by reversible classical arithmetic: reduced ideals of Z[√d] together with their distances, discretised at polynomial precision. A quantum Fourier transform and continued-fraction post-processing follow. Query complexity and gate complexity therefore coincide with the end-to-end logical work, and there is no state-loading or readout bottleneck. Reading the input costs Θ(n) on both sides, and the output is a single integer of O(n) bits, because R = O(√d · log d). The quantum upper bound U_Q = poly(n) is a source result. The exact polynomial degree is not given in the material that could be consulted, so finite-size or crossover statements cannot be made.\n\nOn the classical side, the evidence consists only of upper bounds. Vollmer's L(1/2) bound is GRH-conditional, Buchmann's earlier subexponential algorithm is analysed heuristically or under GRH, and infrastructure (baby-step giant-step) methods are exponential in n. No lower bound L_C for all classical algorithms exists. No published lower bound L_bk on the cost of the best-known algorithm itself exists either. Under the evidence-to-claim rules, the comparison therefore certifies neither an Established advantage nor an Advantage over best-known classical methods. The favorable gap of poly(n) against exp(Θ(√(n log n))) rests on a premise. Hallgren's abstract states that factoring reduces to finding the integer solutions of Pell's equation. If factoring has no polynomial-time (randomized) classical algorithm, then neither does this task. On that premise, the hypothesis-qualified type is Superpolynomial in the limsup sense, with g = 1 against the best-known cost. The certified query-model and end-to-end type fields stay \"Not determined\".\n\nThe Zoo's \"Superpolynomial\" label survives only in this hypothesis-qualified form. The discrepancy comes from the classical baseline: \"no polynomial-time classical algorithm is known\" is a statement about known upper bounds, not a lower bound. No restrictive ceiling exists: the only available ceiling, U_C / Ω(n), is itself superpolynomial in n. Two cautions apply.\n- The published reduction concerns finding the solutions. Its transfer to the ⌊R⌉ output relies on the stated equivalence between ⌊R⌉ and (x1, y1), and on polynomial-time classical refinement of R (Jozsa, Proposition 2).\n- The GRH condition attaches to the classical comparator's bound, not to Hallgren's regulator algorithm.\n\nThe verdict could be sharpened by verifying Hallgren's theorem statement and its gate-count polynomial in the full text, which could not be retrieved (HTTP 403 and unparseable PDFs), and by checking the original factoring-to-Pell reduction that Hallgren cites. An unconditional classical lower bound would be required to upgrade the verdict, and none is known.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z03-1",
+    "Algorithm": "Hallgren's polynomial-time quantum algorithm for Pell's equation, computing the integer closest to the regulator R of a real quadratic field (S. Hallgren, STOC 2002; J. ACM 2007, doi:10.1145/1206035.1206039)",
+    "Family": "Algebraic and number theoretic (Quantum Algorithm Zoo entry 'Pell's Equation')",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given an n-bit positive nonsquare integer d, output ⌊R⌉, the integer closest to R = ln(x1 + y1√d), where (x1, y1) is the fundamental solution of x^2 − d y^2 = 1.",
+    "Input access": "Explicit classical input: d is written in n bits in classical memory. No oracle: the quantum route computes its periodic function (reduced ideals with their distances) from d by reversible arithmetic of size poly(n). The classical comparator reads the same n bits.",
+    "Output and accuracy": "Classical integer ⌊R⌉ of O(n) bits (an integer within distance less than 1 of R, which identifies (x1, y1)). R can then be refined classically to any poly(n) digits in poly(n) time (Jozsa, Proposition 2). Bounded error, success probability at least 2/3 after amplification.",
+    "Quantum primitive / cost": "Period finding for an irrational period over the reals: uniform superposition over a discretised domain, reversible evaluation of f(x) = reduced ideal and offset near distance x, quantum Fourier transform, measurement, then classical continued fractions on samples. Cost per run poly(n); per-run success 1/poly(log d), so poly(n) runs in total. U_Q = poly(n) logical operations end to end (S2, S3); the degree is not given in the consulted material.",
+    "Classical comparator / cost": "Vollmer's accelerated Buchmann (index-calculus) Monte Carlo algorithm, ANTS 2002: expected L_Δ[1/2, 3/√8 + o(1)] = exp((3/√8 + o(1))√(ln Δ ln ln Δ)) bit operations, conditional on GRH (published upper bound, selected implementation). Unconditional alternatives (infrastructure / baby-step giant-step) are exponential in n. No classical lower bound is known.",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Task-level comparison in end-to-end logical work (equal to gate complexity here, since there is no oracle) on the reference machine, all n-bit nonsquare d, bounded error, worst-case expected cost. The premise is of kind (a), a standard complexity hypothesis: integer factoring has no polynomial-time randomized classical algorithm. It transfers to this task through the published reduction from factoring to solving Pell's equation stated in Hallgren's abstract (S2). The favorable comparison against the best-known algorithm, poly(n) versus L_Δ[1/2, 3/√8 + o(1)] (GRH-conditional), is upper bound against upper bound only.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo label 'Superpolynomial' survives only as a hypothesis-qualified (limsup) type under the factoring-hardness premise. It is not certified in queries or end to end, because no classical lower bound and no published lower bound on the best-known algorithm (L_bk) exist. 'No polynomial time classical algorithm is known' is a statement about known upper bounds. Discrepancy source: classical baseline.",
+    "Scientific cautions": "(1) The reduction cited by Hallgren is from factoring to finding the integer solutions of Pell's equation. Transferring it to the ⌊R⌉ output uses the equivalence between ⌊R⌉ and (x1, y1) (Zoo; Jozsa, Proposition 2) and compact-representation arguments; the original reduction was not consulted. (2) The best-known classical bound (Vollmer) is conditional on GRH and Monte Carlo; Hallgren's regulator algorithm does not need GRH (only his class-group extension does). (3) The degree of U_Q = poly(n) was not verified, so no crossover or finite-size claim is possible. (4) Explicitly writing (x1, y1) needs Θ(R) bits, which can be exponential in n; that output contract is different and is listed as a candidate variant. (5) Amplification relies on classical checking of candidate multiples of R; the details were not verified in the full text. (6) The Hallgren full text (ACM, 403) and the PDFs of Jozsa's notes, Hallgren's slides and Childs's notes could not be parsed; the decisive statements come from abstracts and search-result excerpts.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": "Hallgren_Pell (Quantum Algorithm Zoo reference key, as reported by the catalogue page fetch)",
+    "Machine-readable identifiers": "doi:10.1145/1206035.1206039; arXiv:quant-ph/0302134 (Jozsa, expository notes); doi:10.1007/3-540-45455-1_12 (Vollmer, comparator)",
+    "Speedup ceiling": "No restrictive ceiling. The only available ceiling is S_E2E ≤ U_C / L_Q, with L_Q = Ω(n) for reading d and writing ⌊R⌉, which is L_Δ[1/2, 3/√8 + o(1)] / Ω(n) under GRH (expected cost). That is superpolynomial in n and excludes no type.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (classical word operations plus logical gates). There is no oracle, so the query model is not separately defined; gate complexity equals end-to-end work.",
+    "Type evidence": "Hypothesis-qualified: with C_Q = poly(n) and best-known C_C = exp(Θ(√(n log n))) (GRH-conditional upper bound), log C_Q / log C_C → 0, so g = 1 (Superpolynomial) relative to the best-known procedure, as a limsup statement under the factoring-hardness premise. No certified type: L_C and L_bk are missing.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Algebraic and number-theoretic problems",
+    "subfamily": "Unit group / regulator computation in real quadratic fields (hidden real-period finding)"
+   },
+   "nominal_claim": {
+    "statement": "Given an n-bit nonsquare d, a quantum computer can find ⌊R⌉, R = log(x1 + y1√d), in poly(n) time (Hallgren). No polynomial time classical algorithm for this problem is known. Factoring reduces to this problem. Breaks the Buchmann–Williams cryptosystem.",
+    "source": "Quantum Algorithm Zoo, entry 'Pell's Equation', citing [49] Hallgren, STOC 2002 / J. ACM 2007",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Running time (poly(n) quantum vs no known polynomial-time classical algorithm)"
+   },
+   "contract": {
+    "task": "Compute the integer closest to the regulator R of Q(√d) (equivalently, identify the fundamental solution of Pell's equation) for a given positive nonsquare integer d.",
+    "claim_under_test": "Quantum poly(n) end-to-end work versus superpolynomial cost for the best classical method (Zoo: Superpolynomial).",
+    "input": {
+     "classical": "d given explicitly as n bits in classical memory.",
+     "quantum": "Same explicit n bits, read by the controller; the quantum circuit is generated from d, and its function evaluation is reversible classical arithmetic on ideals. No coherent oracle or QRAM."
+    },
+    "output": "Classical integer ⌊R⌉ (O(n) bits).",
+    "accuracy": "Integer within distance less than 1 of R (closest integer). R to poly(n) digits is then classically derivable in poly time.",
+    "reliability": "Success probability at least 2/3 (bounded error), after poly(n) repetitions of a 1/poly-success run.",
+    "instances": {
+     "N": "n = bit length of d (problem size), with Δ ∈ {d, 4d} < 2^(n+2)",
+     "family": "All positive nonsquare integers d < 2^n",
+     "parameters_and_scaling": "No accuracy parameter (exact closest integer). R ranges up to O(√d log d), so the output has O(n) bits. The precision of the internal discretisation is poly(n), set by the algorithm. Number of qubits poly(n) (degree not verified). M = 1."
+    },
+    "workload": "One instance d, M = 1, with poly(n) internal repetitions included.",
+    "resource": {
+     "measure": "End-to-end logical work (gate complexity equals end-to-end work; no oracle)",
+     "statistic": "Worst case over n-bit d of expected cost (classical comparator: expected Monte Carlo time)"
+    },
+    "comparator": "Best documented classical method: Vollmer 2002, expected L_Δ[1/2, 3/√8 + o(1)] under GRH (published upper bound). Also considered: Buchmann's subexponential algorithm (1990, heuristic/GRH), infrastructure / baby-step giant-step methods (exponential), and Biasse–Jacobson practical index-calculus improvements (no new asymptotics).",
+    "route": "Hallgren's algorithm: discretised real-period finding over the infrastructure of reduced principal ideals, QFT, continued fractions, classical candidate checking, as described in S2/S3."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (case (i)/(iii) not triggered: the input is n explicit bits; factor-base setup is part of the run)",
+      "unit": "word operations",
+      "conditions": "none",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": {
+      "expression": "1 Monte Carlo run (expected time); boosting to 2/3 adds an O(1) factor",
+      "evidence": "S4 (abstract describes a probabilistic algorithm)"
+     },
+     "cost_per_run": {
+      "expression": "L_Δ[1/2, 3/√8 + o(1)] = exp((3/√8 + o(1))√(ln Δ ln ln Δ)) = exp(Θ(√(n log n)))",
+      "unit": "bit operations; equal to word operations up to polylog factors",
+      "conditions": "GRH; expected time; upper bound for this selected algorithm",
+      "evidence": "S4 abstract (via search excerpt); the GRH condition comes from a secondary excerpt"
+     },
+     "postprocessing": {
+      "expression": "included in run (linear algebra on relation matrix and regulator extraction)",
+      "evidence": "S4"
+     },
+     "total": {
+      "expression": "U_C = L_Δ[1/2, 3/√8 + o(1)] expected, under GRH; unconditional upper bounds are exponential in n; L_C unknown; L_bk unknown (no published lower bound for Vollmer's algorithm)",
+      "evidence": "S4, S7, S8"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "poly(n): instance-dependent circuit generated from d by uniform reversible-arithmetic construction, case (ii), absorbed into execution",
+      "unit": "classical operations",
+      "conditions": "no arbitrary-unitary synthesis; the circuit is not regenerated per iteration beyond poly(n)",
+      "evidence": "own derivation from S2/S3 structure"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = poly(n), because per-run success is 1/poly(log d)",
+      "evidence": "S3 abstract"
+     },
+     "cost_per_run": {
+      "preparation": {
+       "expression": "poly(n) gates: initialise poly(n)-qubit registers and a uniform superposition over the discretised domain; d is loaded as n classical control bits",
+       "evidence": "S3 / own derivation"
+      },
+      "primitive": {
+       "expression": "poly(n) gates: reversible computation of the reduced ideal and offset at distance x (ideal multiplication and reduction, fixed-point logarithms), plus a QFT over the poly(n)-bit domain",
+       "evidence": "S2 abstract; S3"
+      },
+      "measurement": {
+       "expression": "O(poly(n)) single-qubit computational-basis measurements",
+       "evidence": "S3"
+      },
+      "oracle_charging": "No oracle: the function is charged at its implementation cost (reversible arithmetic)."
+     },
+     "postprocessing": {
+      "expression": "poly(n): continued-fraction recovery of multiples of R from samples, classical checking of candidates by computing the ideal at the candidate distance, selection of the smallest valid candidate, and optional classical refinement of R (Jozsa, Proposition 2)",
+      "evidence": "S3 (Proposition 2 via search excerpt); amplification details not verified in S2 full text"
+     },
+     "total": {
+      "expression": "U_Q = poly(n) end-to-end logical operations; L_Q = Ω(n) (reading d)",
+      "unit": "logical operations on the reference machine",
+      "conditions": "bounded error; polynomial degree not verified",
+      "evidence": "S2 (abstract: polynomial-time), S3"
+     }
+    },
+    "shared_dependencies": "Reading the n-bit d and writing the O(n)-bit output are shared Θ(n) costs, each charged once per side. Reversible ideal arithmetic is charged within the quantum primitive only, not again in construction."
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup for computing ⌊R⌉",
+     "comparator": "Vollmer 2002 (best documented; GRH-conditional, expected)",
+     "L_C": null,
+     "U_C": "L_Δ[1/2, 3/√8 + o(1)] expected, under GRH (S4)",
+     "L_Q": "Ω(n) (input reading)",
+     "U_Q": "poly(n) (S2, S3)",
+     "inequality_for_S": "Only U_C/L_Q is available, which gives an upper bound S ≤ exp(Θ(√(n log n)))/Ω(n). With L_C and L_bk missing, there is no lower bound on S.",
+     "propositions_used": "Evidence-to-claim matrix: upper guarantees alone do not certify. Named-hypothesis rule with a published reduction (factoring ≤ Pell, S2).",
+     "scope": "All n-bit nonsquare d; end-to-end logical work; worst-case expected cost; bounded error",
+     "assumptions": "Premise (a): factoring is not in classical randomized polynomial time. The comparator's bound additionally assumes GRH.",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "Non-restrictive: U_C/Ω(n)",
+     "type": "Superpolynomial (hypothesis-qualified, limsup); certified type Not determined",
+     "g": "1 relative to the best-known upper bound, under the premise (not certified)",
+     "k": null,
+     "justification": "Hallgren proves a poly(n) quantum upper bound with no oracle, so it is an end-to-end logical-work bound. The best classical method has a superpolynomial (subexponential) published upper bound, but no classical lower bound or L_bk exists. Factoring reduces to Pell's equation (S2), so classical hardness of factoring implies that no polynomial-time classical algorithm exists for this task. Hence the advantage holds under that standard complexity hypothesis."
+    },
+    {
+     "claim": "Query-model comparison",
+     "comparator": "Not applicable (no oracle in the contract)",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable",
+     "propositions_used": "None",
+     "scope": "The query model is not defined; gate complexity equals end-to-end work",
+     "assumptions": "none",
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The input is explicit and no designated oracle exists, so the end-to-end comparison above is the operative one; the query-model type field stays Not determined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "construction (circuit generation from d)",
+      "cost": "poly(n)",
+      "S_j": "exp(Θ(√(n log n)))/poly(n) against the best-known classical cost (GRH)"
+     },
+     {
+      "name": "loading/preparation",
+      "cost": "poly(n) (n input bits plus superposition)",
+      "S_j": "superpolynomial against the best-known cost"
+     },
+     {
+      "name": "quantum processing (reversible ideal arithmetic plus QFT, times poly(n) runs)",
+      "cost": "poly(n)",
+      "S_j": "superpolynomial against the best-known cost"
+     },
+     {
+      "name": "extraction (measurement)",
+      "cost": "poly(n)",
+      "S_j": "superpolynomial against the best-known cost"
+     },
+     {
+      "name": "classical postprocessing (continued fractions, candidate checks)",
+      "cost": "poly(n)",
+      "S_j": "superpolynomial against the best-known cost"
+     }
+    ],
+    "dominant_component": "Quantum processing (reversible ideal arithmetic within the period-finding circuit, times poly(n) repetitions); exact polynomial degree not verified. It is compared with the best-known classical cost exp((3/√8 + o(1))√(ln Δ ln ln Δ)).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism for the hypothesis-qualified advantage. The lack of a classical lower bound (classical baseline) is what prevents certification."
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Pell's Equation'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "Algebraic and Number Theoretic Algorithms, 'Pell's Equation'",
+     "supports": "Nominal claim, output ⌊R⌉, Superpolynomial label, factoring reduction statement",
+     "status": "consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "S. Hallgren, Polynomial-time quantum algorithms for Pell's equation and the principal ideal problem, STOC 2002 (pp. 653–658); J. ACM (2007)",
+     "identifier": "doi:10.1145/1206035.1206039",
+     "locator": "Abstract (via search excerpts and the Penn State record); full text not accessible (HTTP 403)",
+     "supports": "Polynomial-time quantum algorithm; factoring reduces to finding solutions of Pell's equation; PIP; Buchmann–Williams break",
+     "status": "provided; abstract consulted indirectly, full text not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "R. Jozsa, Notes on Hallgren's efficient quantum algorithm for solving Pell's equation (2003)",
+     "identifier": "arXiv:quant-ph/0302134",
+     "locator": "Abstract (consulted); Proposition 2 (via search excerpt; PDF not parseable)",
+     "supports": "Output R to n digits; poly(log d, n) time; success probability 1/poly(log d); classical sub-exponential best; closest integer to R gives R classically in poly time",
+     "status": "consulted (abstract); Proposition 2 only via search excerpt"
+    },
+    {
+     "id": "S4",
+     "reference": "U. Vollmer, An accelerated Buchmann algorithm for regulator computation in real quadratic fields, ANTS-V, LNCS 2369, Springer 2002, pp. 148–162",
+     "identifier": "doi:10.1007/3-540-45455-1_12",
+     "locator": "Abstract (via search excerpt; Springer page not fetched)",
+     "supports": "Probabilistic regulator algorithm with expected time L(1/2, 3/√8 + o(1)); a secondary excerpt states GRH conditionality and best-known complexity",
+     "status": "consulted indirectly (search excerpt)"
+    },
+    {
+     "id": "S5",
+     "reference": "J.-F. Biasse, M. J. Jacobson Jr., Practical improvements to class group and regulator computation of real quadratic fields",
+     "identifier": "arXiv:1005.0205",
+     "locator": "Abstract",
+     "supports": "Practical index-calculus improvements (110-digit discriminants); no new asymptotic bound",
+     "status": "consulted (abstract)"
+    },
+    {
+     "id": "S6",
+     "reference": "F. Fontein, M. J. Jacobson Jr., Rigorous computation of fundamental units in algebraic number fields",
+     "identifier": "arXiv:1001.4187",
+     "locator": "Abstract",
+     "supports": "Unconditional unit-group computation/verification in exponential time O(Δ^{n/(4n+2)+ε}) given a full-rank subgroup",
+     "status": "consulted (abstract)"
+    },
+    {
+     "id": "S7",
+     "reference": "J. Buchmann, A subexponential algorithm for the determination of class groups and regulators of algebraic number fields, Séminaire de Théorie des Nombres, Paris 1988–89",
+     "identifier": null,
+     "locator": null,
+     "supports": "Earlier subexponential L(1/2) regulator algorithm (heuristic/GRH)",
+     "status": "cited from background, not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "H. W. Lenstra Jr., Solving the Pell equation, Notices of the AMS 49 (2002) 182–192",
+     "identifier": null,
+     "locator": null,
+     "supports": "Survey of classical methods; continued fractions near-optimal relative to output length for explicit (x1, y1)",
+     "status": "seen in search results only, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C / L_bk",
+     "reason": "No classical lower bound for regulator computation, and no published lower bound on the cost of Vollmer's or Buchmann's algorithm.",
+     "evidence_needed": "A tight cost analysis of the best-known algorithm (for an L_bk certificate) or an unconditional classical lower bound (for an Established advantage)."
+    },
+    {
+     "field": "U_Q polynomial degree and constants",
+     "reason": "The Hallgren full text was not accessible; the consulted material states only poly(log d).",
+     "evidence_needed": "Theorem statement and gate/qubit counts from J. ACM 54(1) or later resource estimates."
+    },
+    {
+     "field": "Reduction factoring → ⌊R⌉",
+     "reason": "The reduction is stated in Hallgren's abstract for finding the solutions of Pell's equation; the original reduction and its transfer to the ⌊R⌉ output were not verified.",
+     "evidence_needed": "The cited reduction paper and its locator, and confirmation that it applies to the regulator output."
+    },
+    {
+     "field": "Classical comparator hypotheses",
+     "reason": "The GRH conditionality and Monte Carlo nature of Vollmer's bound come from search excerpts.",
+     "evidence_needed": "Full text of Vollmer ANTS 2002, Theorem statement."
+    },
+    {
+     "field": "Amplification / verification procedure",
+     "reason": "How candidate multiples are checked and R is selected with bounded error was not verified in the source.",
+     "evidence_needed": "Hallgren 2007, the section on computing R from multiples."
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z03-1",
+   "field": "Output",
+   "change": "Write the fundamental solution (x1, y1) explicitly in binary instead of ⌊R⌉.",
+   "expected_effect": "The output needs Θ(R) bits, up to about √d·log d, which is exponential in n, so the output lower bound applies to every procedure. Classical continued fractions (or compact-representation expansion) nearly match that output length (Lenstra 2002), so a bounded-to-polylogarithmic ceiling is expected (an interface bottleneck shared by both procedures)."
+  },
+  {
+   "based_on": "Z03-1",
+   "field": "Output",
+   "change": "Output a compact (poly-size) representation of the fundamental unit, or R to poly(n) digits.",
+   "expected_effect": "Classical poly-time conversion from ⌊R⌉ (Jozsa, Proposition 2), so the cost accounts are unchanged up to poly(n); the verdict is expected to be unchanged."
+  },
+  {
+   "based_on": "Z03-1",
+   "field": "Comparator",
+   "change": "Restrict to unconditional (non-GRH) classical algorithms, such as infrastructure baby-step giant-step methods.",
+   "expected_effect": "The classical upper bound becomes exponential in n; the gap widens, but the comparison is still upper bound against upper bound."
+  },
+  {
+   "based_on": "Z03-1",
+   "field": "Instances",
+   "change": "Restrict d to families with small regulator (for example d = a^2 + 1, R ≈ ln(2a)).",
+   "expected_effect": "Classical continued fractions run in poly(n), so a bounded or polynomial ceiling is expected and the advantage vanishes."
+  },
+  {
+   "based_on": "Z03-1",
+   "field": "Resource",
+   "change": "Physical time or fault-tolerant resource counts for concrete d sizes.",
+   "expected_effect": "Requires explicit gate/qubit counts and hardware assumptions; finite-size crossover against index-calculus records (110-digit discriminants) is undetermined."
+  },
+  {
+   "based_on": "Z03-1",
+   "field": "Output",
+   "change": "Other contracts in the same source: the principal ideal problem (decide principality and output the generator's distance) and class group computation (GRH-dependent).",
+   "expected_effect": "Similar poly(n) quantum bounds and L(1/2) classical bounds, with additional GRH premises on the quantum side for the class group."
+  }
+ ]
+}

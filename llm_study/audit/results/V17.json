@@ -1,0 +1,656 @@
+{
+ "written_assessment": "LLM assessment pending human review. Scope of evidence: the primary source (Havlíček et al., Nature 567, 209–212 (2019), arXiv:1804.11326v2) was consulted through its arXiv abstract page and the ar5iv HTML rendering, which includes the Methods/Supplementary material. The direct PDF fetch returned unreadable binary content. Later literature (Thanasilp et al. 2024 on exponential kernel concentration; Liu, Arunachalam and Temme 2021 on a provable quantum kernel speed-up) was seen only through search-result summaries. Works cited inside the source (Goldberg & Guo; Demarie, Ouyang & Fitzsimons; Bremner et al.) were not consulted directly. No nominal claim was supplied in field 7, so the claim under test was taken from the source.\n\nV17-1 (source contract; quantum kernel estimator for binary classification). Verdict: Indeterminate. The task is binary classification of explicitly supplied classical data x ∈ (0,2π]^n. An SVM uses the kernel K(x,z) = |⟨Φ(x)|Φ(z)⟩|². This kernel comes from the two-layer feature map 𝒰_Φ(x) = U_Φ(x)H^{⊗n}U_Φ(x)H^{⊗n}, whose diagonal phases φ_S(x) have |S| ≤ 2. The training Gram matrix must be within ε in operator norm, test-kernel entries within an additive tolerance, with high probability. The resource is end-to-end logical work on the reference machine, and the comparator is the best documented classical method for producing the same classifier. The claim under test is the one the source puts forward. The source shows no advantage. Instead it states that 'a necessary condition to obtain a quantum advantage' is that the kernel cannot be estimated classically, and it conjectures that inner products from circuits with two basis changes and diagonal gates are hard to estimate to additive (polynomially small) error. Taken literally, the claim is that the quantum route needs poly(n, M, 1/ε) work while every classical procedure needs superpolynomial work in n. The quantum account follows from the source's own estimator. It uses R = O(ε⁻²|T|⁴) shots in total for an operator-norm-ε Gram matrix, O(ε_t⁻²) shots per test-kernel entry, and O(n + |E|) = O(n²) gates per shot for all-pairs couplings, followed by a classical SVM quadratic program costing poly(M). This gives U_Q = O(n²(ε⁻²M⁴ + |S|M ε_t⁻² log(·)) + poly(M)). The classical U_C is an own derivation from standard methods. Exact state-vector simulation with a fast Walsh–Hadamard transform and diagonal phase evaluation costs O(M(n+|E|)2ⁿ + M²2ⁿ + |S|(n²2ⁿ + M2ⁿ) + poly(M)) word operations, up to poly(n) precision overhead. This supplies an admissible upper bound but no L_bk. For this map, the documented classical alternatives cover only weaker or different settings. Uniform sampling estimates a single-basis-change (IQP-like) overlap to additive ε with O(ε⁻²) samples, and exact evaluation is #P-hard. Neither result bounds the classical cost of the two-basis-change map at the contract's additive accuracy.\n\nNeither classical nor quantum lower bound separates the two costs. The interface floors are input reads Ω(Mn) (Proposition 2) and output writes Ω(|S|), shared by both procedures. Set against U_C = 2ⁿ·poly, these give only an uninformative ceiling. The favorable comparison therefore rests on the authors' own conjecture. That conjecture is a task-specific hardness assumption and not a standard complexity hypothesis. No published reduction from a standard hypothesis is given: the source itself notes that the IQP hardness results of Bremner et al. do not carry over to the kernel. Under the methodology, two upper guarantees plus an unreduced, task-specific conjecture yield Indeterminate rather than Advantage under a named hypothesis. No query model is involved, because the feature-map circuit is generated from explicit classical data at O(n²) cost per circuit. The query-model and end-to-end types therefore stay Not determined, and the speedup type is not attained. The largest quantum component is the shot repetitions for the training Gram matrix, O(n²ε⁻²M⁴). Several costs would erode any separation: the M⁴ shot factor, ε shrinking with n, and possible exponential concentration of fidelity kernels for expressive, globally measured embeddings, which can force exponentially small ε. These are recorded as cautions, not as a limiting-mechanism label. Two kinds of evidence would settle the comparison: a reduction from a standard hypothesis (for example, BQP-hardness of additive 1/poly estimation for this circuit family), or a classical algorithm below 2ⁿ for that estimation.\n\nV17-2 (variant of V17-1 in Input, Output and Accuracy; full quantum-kernel Gram matrix). Verdict: Indeterminate. The task is to output all M×M entries of K for M explicitly supplied examples, each to additive tolerance ε with failure probability δ. The quantum side runs the feature-map circuits generated from the data, and their inverses. The resource is end-to-end logical work. The source's estimator, with a Hoeffding and union bound, gives U_Q = O(M²n²ε⁻² log(M/δ)), counting O(n²) gates and n measurements per shot. For the sampling route, the Bernoulli bound Θ(ε⁻²) per entry (entries bounded away from 0 and 1) is a route-specific floor. A coherent amplitude-estimation route using the inverse circuit could reduce this to Θ(ε⁻¹) per entry; it is listed as a candidate variant. The classical upper bound is the same state-vector derivation, O(M(n+|E|)2ⁿ + M²2ⁿ), now without classification. The Ω(M²) output writes and Ω(Mn) input reads are shared floors and give only the ceiling U_C/max{L_in, L_out} = O(2ⁿ(1 + n²/M)), which is uninformative for growing n.\n\nThis variant isolates exactly the quantity the source conjectures to be hard. The evidence gap is therefore the same as for V17-1, and the verdict agrees: no classical lower bound and no reduction from a standard hypothesis. The output requirement adds a shared Θ(M²) cost to both sides and leaves the exponential-versus-polynomial question untouched. In the experimental regime (fixed n = 2), U_C = O(M²) meets the shared output floor, so the ceiling is bounded. That regime is outside the declared family, where n grows, and is listed as a candidate variant. Exponential concentration of fidelity kernels is a further caution: for expressive embeddings and typical data, off-diagonal entries may fall below any 1/poly(n) tolerance. A trivial classical output would then meet the additive contract on such inputs, while informative estimation would need exponentially many shots. This affects average-case instances, not the worst-case contract assessed here.\n\nV17-3 (variant of V17-1 in Input, Output and Accuracy; product feature map). Verdict: No claimed advantage within scope, tier (i) route-specific. The task is to output the full M×M Gram matrix of a separable, non-entangling feature map from explicit classical data (M×d), each entry to a fixed additive tolerance ε. Here |Φ(x)⟩ = ⊗_i|φ(x_i)⟩, so K(x,z) = Π_i|⟨φ(x_i)|φ(z_i)⟩|². Each factor is a closed-form single-qubit overlap, so an exact classical computation costs U_C = O(Md + M²d) arithmetic operations, with only polylogarithmic precision overhead. The source states the same point: product-state feature maps can immediately be implemented classically, and no quantum advantage can be expected from them. The quantum route runs the source's estimator on this map. Each entry needs R = Θ(ε⁻²) shots (Bernoulli additive bound for the sampling route, entries bounded away from 0 and 1), and each shot needs at least d rotation and measurement operations. So the route's cost is Θ(M²dε⁻²) up to log(M/δ), and S ≤ U_C/L_Q^route = O(ε²) = O(1) at fixed ε. The quantum route is in fact slower by the shot factor.\n\nA task-wide ceiling uses the interface floors. Proposition 2 applies through an own common-witness argument: take identical examples, and change one feature value so that its single-qubit overlap factor drops by more than 2ε. This gives L_in = (1−2δ)Md, and the output requirement gives L_out = Ω(M²). Hence S ≤ O(M²d / max{Md, M²}) = O(min{M, d}). This is O(1) for every procedure with the same interface only when d (or M) is held fixed: a parameter-restricted tier (ii) statement that does not cover the declared family, where both grow. The largest cost of the evaluated route is the readout repetition with per-shot reloading of the d angles. This cost is specific to the quantum route. The underlying reason no growing speedup is possible is classical competition: the exact product formula already costs only O(d) per entry, the same as a single quantum shot. The result agrees with the source's own remark on product maps, so there is no nominal-claim discrepancy.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V17-1",
+    "Algorithm": "Quantum kernel estimator with quantum-enhanced (ZZ-type, two basis changes) feature map — Havlíček et al. 2019",
+    "Family": "Quantum machine learning / quantum kernel methods",
+    "Record class": "Documented",
+    "In 100-case sample": "not documented",
+    "Task": "Binary classification: train an SVM on M labelled classical examples with the kernel K(x,z)=|<Φ(x)|Φ(z)>|^2 defined by the feature map 𝒰_Φ(x)=U_Φ(x)H^{⊗n}U_Φ(x)H^{⊗n} (|S|≤2 phase terms), then output labels for |S| test points.",
+    "Input access": "Explicit classical data x∈(0,2π]^n in classical memory on both sides; quantum side generates the data-dependent feature-map circuits (O(n+|E|) gates each) and runs them; no oracle or QRAM.",
+    "Output and accuracy": "Classical labels from an SVM trained on a Gram estimate with ||K̂−K||≤ε in operator norm, and with test-kernel entries within additive ε_t; high success probability.",
+    "Quantum primitive / cost": "Compute–uncompute circuit 𝒰_Φ(x)†𝒰_Φ(z) with all-zero-frequency estimation. Training: R=O(ε^-2 M^4) shots in total (source). Test: O(|S|·M_sv·ε_t^-2) shots. O(n^2) gates per shot, classical SVM QP poly(M). U_Q=O(n^2(ε^-2M^4+|S|Mε_t^-2 log)+poly(M)) logical operations (own derivation from source bound).",
+    "Classical comparator / cost": "Best documented: exact state-vector simulation of the feature map (fast Walsh–Hadamard plus diagonal phases), then inner products and the same SVM. U_C=O(M(n+|E|)2^n+M^2 2^n+|S|(n^2 2^n+M2^n)+poly(M)), with poly(n) precision overhead (own derivation, upper bound for a selected procedure; no L_bk, no lower bound for the class).",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the reference machine; worst-case instances in the declared family (n=d growing, M≤poly(n), ε fixed or 1/poly(n)). Comparator: the selected state-vector procedure as an upper bound only. The favorable comparison depends on the source's task-specific conjecture (additive-error hardness of two-basis-change overlaps). That conjecture is not a standard complexity hypothesis and has no published reduction from one, so it is not recorded as a named hypothesis.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "No catalogue claim was supplied. The source itself makes no demonstrated advantage claim, only a conjectured classical hardness of kernel estimation as a necessary condition. The assessment agrees that no advantage is established. Even the conditional (hypothesis-qualified) form cannot be recorded, because the premise is the source's own conjecture.",
+    "Scientific cautions": "(1) The M^4 ε^-2 training-shot factor and any ε→0 with n erode a separation. (2) Exponential concentration of fidelity kernels for expressive or global-measurement embeddings may force exponentially small ε (Thanasilp et al. 2024, summary only). (3) Single-basis-change maps are classically estimable by uniform sampling, and restricted interaction graphs (e.g. a line) give constant-depth 1D circuits that are classically simulable (own remark). (4) Sampling noise can break PSD-ness of K̂ (source). (5) The classification-accuracy advantage over classical learners is not addressed by the source. (6) Interaction graph with polynomial width n: all-to-all logical connectivity assumed; line routing adds at most a poly(n) factor (own remark).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1038/s41586-019-0980-2; arXiv:1804.11326",
+    "Speedup ceiling": "No informative ceiling: U_C/max{L_in,L_out}=O(2^n poly(n,M)) with shared floors L_in=Ω(Mn) reads and L_out=Ω(|S|) writes.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (word-RAM plus logical gates); no oracle model applies",
+    "Type evidence": "Only upper bounds on both sides (U_Q poly in n, M, 1/ε; U_C exponential in n). No classical lower bound, no L_bk, no reduction from a standard hypothesis; g undetermined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Learning / classification with classical data and classical output",
+    "subfamily": "Fidelity quantum kernel SVM (kernel estimation + classical SVM)"
+   },
+   "nominal_claim": {
+    "statement": "Source: a necessary condition for quantum advantage is that the kernel cannot be estimated classically; the authors conjecture that estimating inner products from circuits with two basis changes and diagonal gates to additive (polynomially small) error is classically hard. No advantage is demonstrated.",
+    "source": "Havlíček et al., Nature 567, 209 (2019), main text 'Quantum feature map' and Supplementary 'Non-trivial feature map with entanglement'",
+    "claimed_type": null,
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "SVM classification with the quantum fidelity kernel of the two-layer ZZ feature map",
+    "claim_under_test": "Quantum route in poly(n,M,1/ε) logical work versus superpolynomial-in-n work for every classical procedure producing the same classifier at the same kernel accuracy (source-derived, conjectural)",
+    "input": {
+     "classical": "Explicit training set T (M points in (0,2π]^n with labels) and test set S in memory",
+     "quantum": "Same explicit data; the controller generates the feature-map circuits with angles φ_i(x)=x_i, φ_ij(x)=(π−x_i)(π−x_j) and sends gates to the coprocessor"
+    },
+    "output": "Classical labels for test points (and the SVM weights α, b)",
+    "accuracy": "||K̂−K||_op≤ε for the training Gram matrix; additive ε_t for test-kernel entries",
+    "reliability": "High probability (constant failure δ<1/2, amplifiable)",
+    "instances": {
+     "N": "n = number of features = number of qubits",
+     "family": "Data in (0,2π]^n, feature map with |S|≤2 phase terms on an interaction graph (V,E), |E|≤n(n−1)/2",
+     "parameters_and_scaling": "n grows; M=|T| and |S| at most poly(n), kept explicit; ε fixed or 1/poly(n), kept explicit; δ fixed; output length |S| labels"
+    },
+    "workload": "One classification task (M=1 task) including training and test labelling",
+    "resource": {
+     "measure": "End-to-end logical work (also gate count)",
+     "statistic": "Worst case over admissible inputs, with high-probability success"
+    },
+    "comparator": "Best documented classical method: exact state-vector simulation of the feature map plus the same SVM",
+    "route": "Source quantum kernel estimator (compute–uncompute, all-zero frequency), no error mitigation charged"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): computing φ_S(x) for all points, O(M(n+|E|)) arithmetic (source map definition; own count)",
+     "number_of_runs": "1 (deterministic)",
+     "cost_per_run": "State vectors: O(M(n+|E|)2^n) (WHT O(n2^n) plus phase evaluation O((n+|E|)2^n) per point). Gram matrix: O(M^2 2^n). Test kernels: O(|S|((n+|E|)2^n+M2^n)). Precision O(n+log 1/ε) bits gives a poly(n) word overhead. Own derivation; upper bound for this procedure.",
+     "postprocessing": "SVM dual QP on M×M matrix: poly(M), e.g. O(M^3) with a standard interior-point solver (assumption, not from source)",
+     "total": "U_C=O((M(n+|E|)+M^2+|S|(n^2+M))2^n·poly(n)+poly(M)); no lower bound beyond the Ω(Mn) input reads"
+    },
+    "quantum": {
+     "construction": "Case (iii) plus (ii): data-dependent angles O(M(n+|E|)); each kernel circuit is generated and compiled once per entry at O(n^2 polylog n) and reused across its shots, absorbed by execution",
+     "number_of_runs": "Training: R=O(ε^-2 M^4) shots in total for operator-norm ε (source). Test: O(|S|M_sv ε_t^-2 log(|S|M/δ)) shots (own, Hoeffding plus union bound).",
+     "cost_per_run": "Preparation: O(n) resets. Primitive: O(n+|E|)=O(n^2) gates (four diagonal layers, four Hadamard layers). Measurement: n single-qubit Z measurements plus O(n) classical check for the all-zero string. Charged at implementation cost; no oracle.",
+     "postprocessing": "Frequency aggregation O(R); SVM QP poly(M) (same as classical, shared)",
+     "total": "U_Q=O(n^2(ε^-2M^4+|S|M ε_t^-2 log)+poly(M)) logical operations (own derivation from source shot bound)",
+     "shared_dependencies": "Input reads, angle computation and the SVM QP are identical on both sides and are charged once per side; the shared costs differ only in kernel evaluation."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial (in n) end-to-end separation for computing the same classifier",
+     "comparator": "State-vector simulation (selected procedure, upper bound)",
+     "L_C": "Ω(Mn) input reads (Prop. 2; shared, uninformative)",
+     "U_C": "O(2^n·poly(n,M)+poly(M))",
+     "L_Q": "Ω(Mn) input reads",
+     "U_Q": "O(n^2(ε^-2M^4+|S|Mε_t^-2 log)+poly(M))",
+     "inequality_for_S": "Only upper guarantees on both sides: no lower ratio L_C/U_Q is available, and U_C/L_Q=O(2^n poly) is uninformative",
+     "propositions_used": [
+      "Proposition 1",
+      "Proposition 2"
+     ],
+     "scope": "Worst case over the declared family; end-to-end logical work",
+     "assumptions": [
+      "Source conjecture of additive-error hardness (not a standard hypothesis, not used as premise)"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "None informative",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The quantum cost is polynomial by the source's shot bound and the O(n^2) gate count. The best documented classical method is exponential in n, but this is only an upper bound. Exact hardness (#P) does not cover additive error, and the source states that IQP hardness results do not carry over. Without a classical lower bound or a reduction from a standard hypothesis, the ratio is uncertified."
+    },
+    {
+     "claim": "Query-model comparison",
+     "comparator": "None",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not applicable: no oracle; the circuits are generated from explicit data and charged at gate level",
+     "propositions_used": [],
+     "scope": "Not applicable",
+     "assumptions": [],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The contract defines no designated oracle, so only end-to-end logical work is assessed."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (angles, circuit generation)",
+      "cost": "O(M(n+|E|)+M^2 n^2 polylog n)",
+      "S_j": "undetermined (C_C only upper-bounded)"
+     },
+     {
+      "name": "Training-kernel shots (prep+prim+meas)",
+      "cost": "O(n^2 ε^-2 M^4)",
+      "S_j": "undetermined"
+     },
+     {
+      "name": "Test-kernel shots",
+      "cost": "O(n^2|S|Mε_t^-2 log)",
+      "S_j": "undetermined"
+     },
+     {
+      "name": "Classical postprocessing (counting, SVM QP)",
+      "cost": "O(R)+poly(M)",
+      "S_j": "undetermined"
+     }
+    ],
+    "dominant_component": "Training-kernel shot repetitions, O(n^2 ε^-2 M^4), compared with classical U_C=O(2^n poly(n,M)) (upper bound only)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No comparison decided",
+     "Potential unfavorable scaling: ε shrinking with n or exponential kernel concentration",
+     "Potential quantum overhead: M^4 shot factor"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "V. Havlíček et al., Supervised learning with quantum-enhanced feature spaces, Nature 567, 209–212 (2019)",
+     "identifier": "doi:10.1038/s41586-019-0980-2; arXiv:1804.11326v2",
+     "locator": "Main text 'Quantum feature map' and 'Quantum kernel estimation'; Supplementary 'Non-trivial feature map with entanglement' and product-state section; R=O(ε^-2|T|^4) statement in kernel-estimation section",
+     "result": "Feature-map definition, kernel estimator, shot bound, experiment (n=2, 20 points per label, 50,000 shots per entry), conjecture of hardness, product maps classically implementable",
+     "status": "Provided and consulted (arXiv abstract plus ar5iv HTML; PDF unreadable)"
+    },
+    {
+     "id": "S2",
+     "reference": "L. A. Goldberg, H. Guo, complexity of approximating complex-valued Ising/Tutte partition functions (ref. [21] of S1)",
+     "identifier": null,
+     "locator": "as cited in S1",
+     "result": "#P-hardness of exact single-layer inner product evaluation",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "T. F. Demarie, Y. Ouyang, J. F. Fitzsimons (ref. [22] of S1)",
+     "identifier": null,
+     "locator": "as cited in S1",
+     "result": "Additive-error classical estimation of single-layer circuits by uniform sampling",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "M. J. Bremner et al., IQP hardness (ref. [34] of S1)",
+     "identifier": null,
+     "locator": "as cited in S1",
+     "result": "Sampling hardness of IQP under extra conjectures; per S1 does not carry over to the kernel",
+     "status": "Cited in S1; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "S. Thanasilp, S. Wang, M. Cerezo, Z. Holmes, Exponential concentration in quantum kernel methods, Nat. Commun. (2024)",
+     "identifier": "doi:10.1038/s41467-024-49287-w; arXiv:2208.11060",
+     "locator": "abstract (via search summary)",
+     "result": "Fidelity kernels can concentrate exponentially (expressivity, global measurement, entanglement, noise), requiring exponentially many shots",
+     "status": "Seen via search summary only"
+    },
+    {
+     "id": "S6",
+     "reference": "Y. Liu, S. Arunachalam, K. Temme, A rigorous and robust quantum speed-up in supervised machine learning, Nat. Phys. 17, 1013 (2021)",
+     "identifier": "doi:10.1038/s41567-021-01287-z; arXiv:2010.02174",
+     "locator": "abstract (via search summary)",
+     "result": "End-to-end quantum kernel speed-up for a DLP-based learning problem under DLP hardness",
+     "status": "Seen via search summary only (candidate variant)"
+    },
+    {
+     "id": "S7",
+     "reference": "Methodology paper (Sections II–III, Propositions 1–4, appendix proposition)",
+     "identifier": null,
+     "locator": "as restated in the prompt",
+     "result": "Cost model, interface ceilings, verdict rules",
+     "status": "Provided through prompt restatement"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound / hardness premise",
+     "reason": "Only the source's task-specific conjecture is available",
+     "evidence_needed": "A reduction from a standard complexity hypothesis (e.g. BQP-hardness of additive 1/poly estimation for this circuit family) or a classical sub-2^n algorithm"
+    },
+    {
+     "field": "Best-known classical cost analysis (L_bk)",
+     "reason": "No published cost analysis of a classical method for this kernel at additive accuracy was found",
+     "evidence_needed": "Published classical simulator (tensor network or Pauli-path) with cost for two-basis-change ZZ maps on dense graphs"
+    },
+    {
+     "field": "Parameter scaling of ε and M with n",
+     "reason": "Not fixed by the source (experiment at n=2 only)",
+     "evidence_needed": "Required kernel precision for generalization as n grows, including concentration effects"
+    },
+    {
+     "field": "Test-phase kernel accuracy and support-vector count",
+     "reason": "Source gives no explicit count",
+     "evidence_needed": "Analysis of ε_t and M_sv needed for correct labels"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V17-2",
+    "Algorithm": "Quantum kernel estimator with quantum-enhanced feature map — full Gram-matrix estimation",
+    "Family": "Quantum machine learning / quantum kernel methods",
+    "Record class": "Controlled variant",
+    "In 100-case sample": "not documented",
+    "Task": "Compute the full quantum-kernel Gram matrix K_ij=|<Φ(x_i)|Φ(x_j)>|^2 for M examples (same two-layer feature-map family as V17-1).",
+    "Input access": "M explicit classical examples; quantum side runs the coherent feature-map circuits 𝒰_Φ(x) and their inverses generated from the data; classical side has the data and the circuit description.",
+    "Output and accuracy": "All M×M Gram entries, each within additive tolerance ε, failure probability δ.",
+    "Quantum primitive / cost": "Compute–uncompute sampling per entry: R=O(ε^-2 log(M^2/δ)) shots, O(n^2) gates plus n measurements per shot; U_Q=O(M^2 n^2 ε^-2 log(M/δ)) (own derivation from source estimator). Route floor Ω(ε^-2) shots per entry (Bernoulli, sampling route).",
+    "Classical comparator / cost": "State-vector simulation: U_C=O(M(n+|E|)2^n+M^2 2^n)·poly(n) precision (own derivation; selected-procedure upper bound).",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work; worst case over the V17-1 instance family (n growing, M≤poly(n)); ε kept explicit. The comparison stays uncertified for lack of a classical lower bound or a standard-hypothesis reduction.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "This variant isolates the quantity the source conjectures hard to estimate; the source claims no demonstrated advantage, and the assessment finds the claim unestablished. No discrepancy.",
+    "Scientific cautions": "(1) The output writes Ω(M^2) are shared and do not affect the exponential question. (2) For fixed n (the source's n=2 regime), U_C=O(M^2) meets the output floor: bounded ceiling outside this family. (3) Exponential concentration (S5) can make off-diagonal entries smaller than 1/poly ε for typical data, so a trivial classical output then meets the additive contract on such inputs. (4) Amplitude estimation with the inverse circuit could reduce shots to O(ε^-1) per entry at greater depth. (5) Hoeffding/union-bound shot count is an own derivation.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1038/s41586-019-0980-2; arXiv:1804.11326",
+    "Speedup ceiling": "No informative task-wide ceiling: U_C/max{L_in,L_out}=O(2^n(1+n^2/M)·poly(n)) with L_in=Ω(Mn), L_out=Ω(M^2).",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work; no oracle model",
+    "Type evidence": "Upper bounds only on both sides; g undetermined.",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Input, Output and Accuracy changed: coherent feature-map circuits on M classical examples; output the full M×M Gram matrix to componentwise additive ε instead of classification labels."
+   },
+   "taxonomy": {
+    "task_family": "Kernel / overlap estimation with classical input and full classical matrix output",
+    "subfamily": "Fidelity quantum kernel Gram matrix"
+   },
+   "nominal_claim": {
+    "statement": "Inherited from source: kernel conjectured hard to estimate classically to additive polynomially small error",
+    "source": "Havlíček et al. 2019, Supplementary 'Non-trivial feature map with entanglement'",
+    "claimed_type": null,
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Full Gram-matrix estimation for the two-layer ZZ feature map",
+    "claim_under_test": "Polynomial quantum work versus superpolynomial classical work in n for the full Gram matrix at componentwise ε",
+    "input": {
+     "classical": "M explicit examples in (0,2π]^n and the feature-map description",
+     "quantum": "Same data; controller generates 𝒰_Φ(x_i) and 𝒰_Φ(x_j)^† circuits (coherent access to the circuits and inverses)"
+    },
+    "output": "Explicit M×M real matrix",
+    "accuracy": "Componentwise additive ε (max-entry error)",
+    "reliability": "Success probability ≥1−δ for all entries jointly",
+    "instances": {
+     "N": "n = qubits = features",
+     "family": "As V17-1",
+     "parameters_and_scaling": "n grows; M≤poly(n) explicit; ε explicit (fixed or 1/poly(n)); δ fixed; output length M^2 entries"
+    },
+    "workload": "One Gram matrix",
+    "resource": {
+     "measure": "End-to-end logical work",
+     "statistic": "Worst case, high probability"
+    },
+    "comparator": "State-vector simulation (best documented)",
+    "route": "Source compute–uncompute sampling estimator per entry"
+   },
+   "variant": {
+    "variant_of": "V17-1",
+    "changed_fields": [
+     "Input",
+     "Output",
+     "Accuracy"
+    ],
+    "change": "Removes classification and test set; requires the full Gram matrix at componentwise additive ε; makes coherent circuit access (including inverses) explicit.",
+    "cost_effect": "Both sides gain a shared Ω(M^2) output cost; the quantum shot count changes from O(ε^-2M^4) (operator norm) to O(M^2ε^-2 log(M/δ)) (componentwise); the classical cost is unchanged up to dropping the SVM.",
+    "proposition_or_mechanism": "Proposition 1 (output floor) and Bernoulli estimation bound for the sampling route; no new separation mechanism"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): angle computation O(M(n+|E|))",
+     "number_of_runs": "1",
+     "cost_per_run": "O(M(n+|E|)2^n+M^2 2^n) with poly(n) precision overhead (own derivation)",
+     "postprocessing": "Writing M^2 entries: O(M^2)",
+     "total": "U_C=O((M(n+|E|)+M^2)2^n·poly(n))"
+    },
+    "quantum": {
+     "construction": "Case (iii) plus (ii): per-entry circuit generation O(n^2 polylog n), reused across shots",
+     "number_of_runs": "Per entry O(ε^-2 log(M^2/δ)); total O(M^2ε^-2 log(M/δ)) shots (own, Hoeffding plus union bound)",
+     "cost_per_run": "Preparation O(n); primitive O(n+|E|)=O(n^2) gates; measurement n qubits plus O(n) check; implementation cost charged, no oracle",
+     "postprocessing": "Counting O(total shots) plus writing O(M^2)",
+     "total": "U_Q=O(M^2 n^2 ε^-2 log(M/δ)); route floor Ω(M^2 n ε^-2) on instances with entries bounded away from 0 and 1",
+     "shared_dependencies": "Input reads and output writes charged once per side."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end separation for the full Gram matrix",
+     "comparator": "State-vector simulation (upper bound)",
+     "L_C": "max{Ω(Mn),Ω(M^2)} (shared interface floors)",
+     "U_C": "O((M(n+|E|)+M^2)2^n poly(n))",
+     "L_Q": "max{Ω(Mn),Ω(M^2)} task-wide; Ω(M^2 n ε^-2) for the sampling route",
+     "U_Q": "O(M^2 n^2 ε^-2 log(M/δ))",
+     "inequality_for_S": "L_C/U_Q is polynomially small; U_C/L_Q=O(2^n poly) is uninformative",
+     "propositions_used": [
+      "Proposition 1",
+      "Proposition 2"
+     ],
+     "scope": "Worst case over V17-1 family",
+     "assumptions": [],
+     "verdict": "Indeterminate",
+     "ceiling": "None informative for growing n",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Output and input floors are shared and polynomial, so they cannot decide an exponential-versus-polynomial question. The decisive missing datum is the same as in V17-1: a classical lower bound or standard-hypothesis reduction for additive-error estimation of the two-basis-change kernel."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Circuit construction",
+      "cost": "O(M^2 n^2 polylog n)",
+      "S_j": "undetermined"
+     },
+     {
+      "name": "Shots (prep+prim+meas)",
+      "cost": "O(M^2 n^2 ε^-2 log(M/δ))",
+      "S_j": "undetermined"
+     },
+     {
+      "name": "Counting and output writes",
+      "cost": "O(M^2 ε^-2 log)+O(M^2)",
+      "S_j": "undetermined"
+     }
+    ],
+    "dominant_component": "Shot repetitions O(M^2 n^2 ε^-2 log(M/δ)) versus classical U_C=O(2^n poly) (upper bound only)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No comparison decided",
+     "Potential unfavorable scaling (ε vs n, concentration)",
+     "Route-specific readout repetitions"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Havlíček et al. 2019",
+     "identifier": "doi:10.1038/s41586-019-0980-2; arXiv:1804.11326",
+     "locator": "Quantum kernel estimation section; Supplementary",
+     "result": "Estimator, O(ε^-2) shots per entry, conjecture",
+     "status": "Consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S5",
+     "reference": "Thanasilp et al., Nat. Commun. 2024",
+     "identifier": "doi:10.1038/s41467-024-49287-w",
+     "locator": "abstract",
+     "result": "Exponential concentration of fidelity kernels",
+     "status": "Search summary only"
+    },
+    {
+     "id": "S7",
+     "reference": "Methodology (prompt restatement)",
+     "identifier": null,
+     "locator": "Step 5, Bernoulli bounds; Propositions 1–2",
+     "result": "Θ(ε^-2) sampling bound; interface floors",
+     "status": "Provided"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound / hardness reduction",
+     "reason": "Only a source conjecture",
+     "evidence_needed": "Reduction from a standard hypothesis or a sub-exponential classical algorithm at additive ε"
+    },
+    {
+     "field": "Scaling of ε with n",
+     "reason": "Not specified",
+     "evidence_needed": "Declared ε(n) regime and concentration analysis for the instance family"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V17-3",
+    "Algorithm": "Quantum kernel estimator with a product (separable, non-entangling) feature map",
+    "Family": "Quantum machine learning / quantum kernel methods",
+    "Record class": "Controlled variant",
+    "In 100-case sample": "not documented",
+    "Task": "Compute the full M×M Gram matrix of a product feature map |Φ(x)>=⊗_i|φ(x_i)>, i.e. K(x,z)=Π_i|<φ(x_i)|φ(z_i)>|^2.",
+    "Input access": "Classical M×d data matrix in memory; quantum side runs the separable single-qubit feature-map circuits generated from the data.",
+    "Output and accuracy": "Full M×M matrix, each entry to fixed additive tolerance ε, failure probability δ.",
+    "Quantum primitive / cost": "Per entry R=Θ(ε^-2) shots (Bernoulli floor for the sampling route) with Θ(d) gates and d measurements per shot; route cost Θ(M^2 d ε^-2) up to log(M/δ).",
+    "Classical comparator / cost": "Exact closed-form product of single-qubit overlaps: U_C=O(Md+M^2 d) arithmetic with polylog precision overhead (own derivation; source states product maps can be implemented classically).",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(i) route-specific",
+    "Logical scope": "End-to-end logical work, worst case over the declared family (d and M growing), fixed ε. Route-specific: S≤O(ε^2)=O(1) for the source's sampling estimator. Task-wide: S≤O(min{M,d}) for every procedure with the explicit-data interface, which becomes O(1) (tier (ii) parameter-restricted) only when d or M is fixed.",
+    "Limiting mechanism": "Route-specific interface bottleneck",
+    "Nominal-claim discrepancy": "None: the source states that product-state feature maps can immediately be implemented classically and that no quantum advantage can be expected.",
+    "Scientific cautions": "(1) The common-witness argument for L_in=(1−2δ)Md assumes the single-qubit map is non-constant, so that one feature change can lower an overlap factor by more than 2ε (own derivation). (2) The task-wide ceiling O(min{M,d}) is not bounded for growing M and d; no procedure-independent Ω(M^2 d) quantum floor is available. (3) The quantum route is slower than classical by the shot factor ε^-2.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1038/s41586-019-0980-2; arXiv:1804.11326",
+    "Speedup ceiling": "Route-specific: S≤U_C/L_Q^route=O(ε^2)=O(1) at fixed ε. Task-wide: S≤O(M^2 d/max{Md,M^2})=O(min{M,d}); O(1) with d or M fixed.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work; no oracle model",
+    "Type evidence": "Only ceilings are established (O(1) route-specific, O(min{M,d}) task-wide); O(1) alone does not certify Θ(1), and no growing speedup exists for the route.",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Input, Output and Accuracy changed: M×d classical data with a separable non-entangling feature map; full M×M Gram matrix at fixed per-entry additive ε instead of classification labels."
+   },
+   "taxonomy": {
+    "task_family": "Kernel / overlap estimation with classical input and full classical matrix output",
+    "subfamily": "Product-state (non-entangling) quantum kernel Gram matrix"
+   },
+   "nominal_claim": {
+    "statement": "Source: classifiers with product-state feature maps can be implemented classically; no quantum advantage can be expected",
+    "source": "Havlíček et al. 2019, main text 'Quantum feature map' and Supplementary product-state section",
+    "claimed_type": "No advantage",
+    "claimed_resource": null
+   },
+   "contract": {
+    "task": "Gram matrix of a separable feature map",
+    "claim_under_test": "Whether the quantum kernel estimator gives any growing end-to-end speedup for product-map Gram matrices",
+    "input": {
+     "classical": "Explicit M×d real matrix",
+     "quantum": "Same data; controller generates d single-qubit encoding circuits per state"
+    },
+    "output": "Explicit M×M matrix",
+    "accuracy": "Fixed additive ε per entry",
+    "reliability": "≥1−δ jointly, δ<1/2 fixed",
+    "instances": {
+     "N": "d = n = features (qubits)",
+     "family": "V17-1 family restricted to separable maps (only |S|=1 phase terms)",
+     "parameters_and_scaling": "d grows; M≤poly(d) explicit; ε fixed; δ fixed; output M^2 entries"
+    },
+    "workload": "One Gram matrix",
+    "resource": {
+     "measure": "End-to-end logical work",
+     "statistic": "Worst case, high probability"
+    },
+    "comparator": "Exact closed-form classical evaluation of products of single-qubit overlaps",
+    "route": "Source compute–uncompute sampling estimator per entry"
+   },
+   "variant": {
+    "variant_of": "V17-1",
+    "changed_fields": [
+     "Input",
+     "Output",
+     "Accuracy"
+    ],
+    "change": "Feature map restricted to separable non-entangling circuits on M×d data; output the full Gram matrix at fixed per-entry ε.",
+    "cost_effect": "Classical cost drops from O(2^n poly) to O(M^2 d) exact; the quantum route stays at Θ(M^2 d ε^-2); interface floors max{(1−2δ)Md, Ω(M^2)} become comparable to U_C.",
+    "proposition_or_mechanism": "Propositions 1 and 2 (interface ceiling), Bernoulli sampling floor for the route; classical competition by exact product formula"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): reading M×d data and computing single-qubit Bloch parameters O(Md)",
+     "number_of_runs": "1",
+     "cost_per_run": "O(M^2 d) multiplications of closed-form 2×2 overlaps (own derivation)",
+     "postprocessing": "Writing M^2 entries O(M^2)",
+     "total": "U_C=O(Md+M^2 d)"
+    },
+    "quantum": {
+     "construction": "Case (iii): angles O(Md); per-entry circuit generation O(d) reused across shots",
+     "number_of_runs": "Per entry Θ(ε^-2) (route floor, entries bounded away from 0 and 1) up to O(ε^-2 log(M^2/δ)); total Θ(M^2 ε^-2) up to logs",
+     "cost_per_run": "Preparation O(d); primitive Θ(d) single-qubit gates (angle loading); measurement d qubits plus O(d) check; implementation cost charged",
+     "postprocessing": "Counting O(M^2 ε^-2 log) plus writing O(M^2)",
+     "total": "C_Q^route=Θ(M^2 d ε^-2) up to log(M/δ)",
+     "shared_dependencies": "Input reads Ω(Md) and output writes Ω(M^2) appear in both accounts and are charged once per side."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Growing end-to-end speedup for product-map Gram matrices",
+     "comparator": "Exact classical closed form",
+     "L_C": "max{(1−2δ)Md, Ω(M^2)}",
+     "U_C": "O(M^2 d)",
+     "L_Q": "Route: Ω(M^2 d ε^-2); task-wide: max{(1−2δ)Md, Ω(M^2)}",
+     "U_Q": "O(M^2 d ε^-2 log(M/δ))",
+     "inequality_for_S": "Route: S≤U_C/L_Q^route=O(ε^2). Task-wide: S≤U_C/max{L_in,L_out}=O(min{M,d}).",
+     "propositions_used": [
+      "Proposition 1",
+      "Proposition 2",
+      "Bernoulli additive-error sampling bound"
+     ],
+     "scope": "Route-specific O(1) ceiling over the whole family; task-wide O(1) only with d or M fixed",
+     "assumptions": [
+      "Non-constant single-qubit map (for common-witness sensitivity)",
+      "Entries bounded away from 0 and 1 on the witness instances for the shot floor"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1) route-specific; O(min{M,d}) task-wide",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The classical exact cost O(M^2 d) is at most the evaluated route's cost divided by ε^-2, so the route has no growing speedup (tier (i)). The task-wide floors give only O(min{M,d}) for growing M and d, which is bounded only when one of them is fixed (tier (ii) parameter-restricted, outside the declared family)."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (angles, circuits)",
+      "cost": "O(Md+M^2 d)",
+      "S_j": "Θ(1)"
+     },
+     {
+      "name": "Shots: preparation/primitive (angle loading)",
+      "cost": "Θ(M^2 d ε^-2)",
+      "S_j": "O(ε^2)"
+     },
+     {
+      "name": "Shots: measurement",
+      "cost": "Θ(M^2 d ε^-2)",
+      "S_j": "O(ε^2)"
+     },
+     {
+      "name": "Counting and output",
+      "cost": "O(M^2 ε^-2 log)",
+      "S_j": "O(dε^2)"
+     }
+    ],
+    "dominant_component": "Readout repetitions with per-shot reloading of d angles, Θ(M^2 d ε^-2), compared with classical U_C=O(M^2 d)",
+    "limiting_cost_shared": "Specific to the quantum route",
+    "mechanisms": [
+     "Route-specific interface bottleneck (readout repetitions, per-shot loading)",
+     "Classical competition (exact product formula costing O(d) per entry)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Havlíček et al. 2019",
+     "identifier": "doi:10.1038/s41586-019-0980-2; arXiv:1804.11326",
+     "locator": "Main text 'Quantum feature map' (product-state remark); Supplementary product-state feature map section",
+     "result": "Product-state maps implementable classically; no advantage expected",
+     "status": "Consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S7",
+     "reference": "Methodology (prompt restatement)",
+     "identifier": null,
+     "locator": "Propositions 1–2; step 5 Bernoulli bounds",
+     "result": "Interface ceiling; Θ(ε^-2) sampling floor",
+     "status": "Provided"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Procedure-independent quantum lower bound Ω(M^2 d)",
+     "reason": "Only max{Md, M^2} is available for every procedure",
+     "evidence_needed": "A lower bound for computing all products to additive ε covering all hybrid procedures, to tighten the task-wide ceiling to O(1)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V17-2",
+   "field": "Route",
+   "change": "Replace shot sampling with coherent amplitude estimation of each overlap using 𝒰_Φ and its inverse",
+   "expected_effect": "Per-entry repetitions fall from Θ(ε^-2) to Θ(ε^-1) at greater circuit depth; the exponential-versus-polynomial question is unchanged"
+  },
+  {
+   "based_on": "V17-1",
+   "field": "Instances",
+   "change": "Fix n (the source's experimental regime n=2) and let M grow",
+   "expected_effect": "Classical U_C=O(M^2+poly(M)) meets the shared Ω(M^2) floor; bounded ceiling, likely no advantage"
+  },
+  {
+   "based_on": "V17-1",
+   "field": "Instances",
+   "change": "Single basis-change (IQP-like) feature map",
+   "expected_effect": "The source cites classical uniform-sampling estimation at O(ε^-2) per entry; quantum and classical costs comparable (bounded or polylogarithmic ceiling)"
+  },
+  {
+   "based_on": "V17-1",
+   "field": "Instances",
+   "change": "Restrict the interaction graph to bounded treewidth (e.g. a line)",
+   "expected_effect": "Constant-depth 1D circuits are classically simulable in poly(n); classical competition removes any superpolynomial separation"
+  },
+  {
+   "based_on": "V17-1",
+   "field": "Instances",
+   "change": "Feature map and data from Liu–Arunachalam–Temme (DLP-based concept class)",
+   "expected_effect": "End-to-end learning advantage under DLP hardness (standard hypothesis) with fault-tolerant kernel estimation; candidate for Advantage under a named hypothesis"
+  },
+  {
+   "based_on": "V17-1",
+   "field": "Accuracy",
+   "change": "Require ε(n) small enough to resolve exponentially concentrated kernel values (Thanasilp et al. 2024)",
+   "expected_effect": "Shot count grows exponentially in n; unfavorable scaling may erase any separation"
+  },
+  {
+   "based_on": "V17-1",
+   "field": "Output",
+   "change": "Generalization-accuracy target against classical learners with data access (e.g. Huang et al., Power of data in quantum machine learning, Nat. Commun. 12, 2631 (2021); not consulted)",
+   "expected_effect": "Comparator becomes classical ML models trained on the data; classical competition may match prediction accuracy"
+  },
+  {
+   "based_on": "V17-1",
+   "field": "Route",
+   "change": "Quantum variational classifier (the source's second method) instead of the kernel estimator",
+   "expected_effect": "Different cost account (SPSA iterations × shots); no accuracy guarantee, so likely outside comparison scope without a quality target"
+  }
+ ]
+}

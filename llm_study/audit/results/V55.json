@@ -1,0 +1,499 @@
+{
+ "written_assessment": "V55-1: Montanaro quantum Monte Carlo, source contract (bounded-variance mean estimation of a randomised subroutine). LLM assessment pending human review.\n\nVerdict: Established advantage, in the oracle/query model. The measure is the number of uses of the subroutine A. The task is to estimate the mean E[v(A)] of the real output of a randomised or quantum subroutine A with Var(v(A)) ≤ σ², to additive error ε, with constant success probability (2/3, which can be boosted to 1−δ at an O(log 1/δ) factor). The comparison is against every classical procedure that gets information about v(A) only by running A. On the quantum side the algorithm (Montanaro, Theorem 5, Algorithm 3, §2.3 of arXiv:1504.06987) uses A and its inverse A^{-1} coherently. Each use of the reflection U = 2|ψ⟩⟨ψ| − I costs one use of A and one of A^{-1}. The total is O((σ/ε) log^{3/2}(σ/ε) log log(σ/ε)) uses, plus O(log(σ/ε) log log(σ/ε)) fresh copies of A|0⟩. The source says that classical sampling needs O(σ²/ε²) samples by Chebyshev's inequality (Introduction) and that Ω(σ²/ε²) uses are necessary. For that lower bound it cites Dagum, Karp, Luby and Ross (SIAM J. Comput. 2000). I did not consult that paper directly. The Nayak–Wu lower bound Ω(1/ε) (also cited, not consulted) shows the quantum algorithm is optimal up to polylogarithmic factors. For declared size N = σ/ε → ∞ with fixed reliability, the classical cost is Θ(N²) uses and the quantum cost is Θ̃(N) uses. That gives S = Θ̃(σ/ε) and g = 1/2: a quadratic polynomial speedup (k = 2) in the query model. This matches the source's nominal claim of a \"near-quadratic speedup over the best possible classical algorithm\". The classical lower bound covers the whole black-box class, so the certificate holds for that class within the oracle model. The asymmetric access, with quantum source-code access including A^{-1} and classical access by runs, defines the task. It is not a regime restriction.\n\nThe end-to-end comparison is Indeterminate. Each quantum use of A has to be implemented as a reversible circuit G_A, together with the controlled rotation W that encodes v into an amplitude, the inverse circuit and the phase-estimation/QFT gates. The source converts classical randomised algorithms to this form only by citing standard reversible-computation techniques (Aharonov–Kitaev–Nisan, cited). It gives no general gate count relating G_A to the classical run cost T_A (§1.2, §2). My own derivation, not a source result: if G_A = O(T_A) polylog, which is plausible for A given as a classical circuit with O(T_A) ancillas, then C_Q^E2E = Õ(σ/ε)·G_A and C_C^E2E = Θ(σ²T_A/ε²) for classical runs of A. The ratio would then be Θ̃(σ/ε), and the quadratic type would carry over. However, A may be a word-RAM program with random access to a memory of size S. A reversible circuit implementation can then pay up to O(S) per memory access unless a QRAM is assumed, and that overhead can erode the separation. Also, the classical lower bound does not cover classical procedures that inspect A's code (white-box access). The query-model type is Polynomial (quadratic). The end-to-end type stays Not determined. Settling it requires G_A for the admissible class of subroutines A, together with a declared memory architecture.\n\nNo cost limits this advantage, so the limiting mechanism is None. The dominant component is the Õ(σ/ε) coherent uses of A and A^{-1}. Readout costs only O(log(σ/ε) log log(σ/ε)) measured runs and a classical median, which is lower order. Kothari and O'Donnell (arXiv:2208.07544, SODA 2023; only the abstract was seen) give an improved quantum route that removes the polylogarithmic factors. It does not change the type. I list it, the relative-error contract (Theorem 6: Õ(B/ε) quantum uses vs O(B/ε²) classical) and the partition-function and total-variation applications as candidate variants only.\n\nV55-2: controlled variant, finite explicit array with classical-only access, additive-ε mean. LLM assessment pending human review.\n\nVerdict: No claimed advantage within scope, negative tier (ii) universal, in end-to-end logical work on the reference machine. The task changes to estimating the mean of N bounded entries x_1..x_N ∈ [0,1]. The entries are stored explicitly in classical memory and only the classical controller can read them. The output is a classical estimate within additive ε, with constant failure probability δ < 1/2. The classical comparator reads every entry and sums them when N ≤ ε^{-2}. Otherwise it averages O(ε^{-2} log(1/δ)) uniformly random entries, which is enough by Hoeffding's inequality (own derivation, from standard results). That gives U_C = O(min{N, ε^{-2}}) word operations for fixed δ, assuming unit-cost random word generation. The coprocessor learns the items only through controller-issued operations after memory reads. Proposition 3 of the methodology (classical-access transfer) therefore applies: every hybrid quantum–classical procedure performs at least R_δ(f) reads, where R_δ(f) is the randomised query complexity of additive mean estimation. That complexity is Ω(min{N, ε^{-2}}). The methodology states this bound as its example, and it agrees with the Canetti–Even–Goldreich sampler lower bounds, whose content I saw only as bibliographic metadata. So L_Q = Ω(min{N, ε^{-2}}) for every admissible quantum procedure, and S_E2E ≤ U_C/L_Q = O(1) for all N and ε along the declared family. This is a universal bounded ceiling.\n\nFor Montanaro's route specifically, the outcome is worse than the ceiling. Building the state-preparation/lookup oracle needed by Theorem 3 (bounded outputs in [0,1], t = O(1/ε) uses of U) means reading all N items (case (iii) construction, Ω(N)). An active-circuit lookup over an N-word table costs O(N) word-controlled operations per use, so the route costs Θ(N + N/ε) logical operations. Against the classical cost min{N, ε^{-2}}, the route's ratio is at most ε and tends to zero. A passive QRAM would reduce the per-use cost to polylog N, but that is an unproven hardware assumption, and the Ω(N) load still leaves the ratio at most 1. The quadratic query-model separation of record 1 needs a coherent oracle whose information is not first read through the classical controller. That separation does not survive this interface.\n\nThe limiting mechanism is a Shared-interface bottleneck: the classical read floor Ω(min{N, ε^{-2}}) is paid by both procedures. The route-specific per-use lookup cost makes the evaluated route even worse. Record 2 differs from record 1 in the declared Input, Output, Accuracy and Instances fields. Those changes replace a coherent oracle with classical-controller-only access, so the applicable lower bound becomes the transfer bound and not the oracle-model sample bound. That explains the different verdict. Both type fields are Not determined because O(1) alone does not certify Θ(1), and Advantage type is Not applicable.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V55-1",
+    "Algorithm": "Montanaro quantum Monte Carlo (bounded-variance mean estimation, Algorithm 3 / Theorem 5)",
+    "Family": "Quantum Monte Carlo / amplitude-estimation-based mean estimation",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Estimate E[v(A)] for the real-valued output v(A) of a randomised or quantum subroutine A with Var(v(A)) <= sigma^2, to additive error epsilon",
+    "Input access": "Quantum: coherent access to the unitary part of A and its inverse A^{-1} (classical randomised A converted by reversible computation); classical: independent runs (samples) of A",
+    "Output and accuracy": "Classical scalar estimate mu~ with |mu~ - E[v(A)]| <= epsilon with probability >= 2/3 (boostable to 1-delta via median, O(log 1/delta) factor)",
+    "Quantum primitive / cost": "Amplitude estimation on reflections U = 2|psi><psi| - I; O((sigma/eps) log^{3/2}(sigma/eps) log log(sigma/eps)) uses of U (each = one use of A and one of A^{-1}) plus O(log(sigma/eps) log log(sigma/eps)) copies of A|0> (Montanaro Thm 5)",
+    "Classical comparator / cost": "Classical Monte Carlo sampling (sample mean / median-of-means): O(sigma^2/eps^2) runs of A (Chebyshev); Omega(sigma^2/eps^2) runs necessary for every black-box classical sampler (Montanaro §2.3 citing Dagum-Karp-Luby-Ross 2000)",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle/query model: uses of A (and A^{-1}) vs classical runs of A; task-wide over all classical procedures that access A only by running it; N = sigma/eps -> infinity, fixed success probability; end-to-end comparison Indeterminate (gate cost of coherent A unspecified; white-box classical procedures not covered)",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "Nominal 'near-quadratic speedup over the best possible classical algorithm' (source abstract) survives as a query-model quadratic type (g = 1/2, k = 2, up to polylog factors); it is not certified end to end because the reversible implementation cost of A and white-box classical competition are not analysed",
+    "Scientific cautions": "Classical lower bound is for black-box sampling access, while the quantum side needs the code of A to run A^{-1} (asymmetric access defines the task). Dagum et al. not consulted directly; their theorem is stated for relative (epsilon,delta)-approximation of [0,1] variables; the additive sigma^2/eps^2 bound is as attributed by Montanaro. For word-RAM subroutines with large random-access memory, reversible circuit implementation may incur polynomial per-access overhead without QRAM. Polylog factors removed by Kothari-O'Donnell (abstract only seen).",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1504.06987; doi:10.1098/rspa.2015.0301",
+    "Speedup ceiling": "Query model: S = Theta~(sigma/eps) (quantum optimal up to polylog by Nayak-Wu Omega(1/eps), cited); end-to-end: none established",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Uses of A and A^{-1} (quantum) vs runs of A (classical), worst-case over subroutines with variance <= sigma^2, fixed success probability",
+    "Type evidence": "C_C = Theta(sigma^2/eps^2) (upper: Chebyshev; lower: Dagum et al. as cited in S1 §2.3); C_Q = O((sigma/eps) log^{3/2}(sigma/eps) loglog(sigma/eps)) (S1 Thm 5); g = lim log S / log C_C = 1/2, k = 2",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Estimation of expectations (Monte Carlo mean estimation)",
+    "subfamily": "Mean of a randomised/quantum subroutine output, classical scalar, additive error, bounded variance"
+   },
+   "nominal_claim": {
+    "statement": "The algorithm estimates the expected output value of an arbitrary randomised or quantum subroutine with bounded variance, achieving a near-quadratic speedup over the best possible classical algorithm.",
+    "source": "Montanaro 2015, abstract and Introduction (S1); field 7 of the input: not specified",
+    "claimed_type": "Near-quadratic (polynomial, k = 2 up to polylog factors)",
+    "claimed_resource": "Uses of the subroutine A (query model)"
+   },
+   "contract": {
+    "task": "Estimate E[v(A)] for subroutine A with Var(v(A)) <= sigma^2",
+    "claim_under_test": "Quadratic reduction (up to polylog) in uses of A versus every classical black-box sampling procedure",
+    "input": {
+     "classical": "Ability to run A on fresh randomness (independent samples of v(A))",
+     "quantum": "Unitary part of A and its inverse A^{-1}; measurement of k qubits and easily computable phi"
+    },
+    "output": "Classical scalar estimate of E[v(A)]",
+    "accuracy": "Additive error epsilon",
+    "reliability": "Success probability >= 2/3 (constant); 1-delta via O(log 1/delta) repetitions",
+    "instances": {
+     "N": "N = sigma/epsilon (inverse relative precision)",
+     "family": "All subroutines A (classical randomised or quantum) with Var(v(A)) <= sigma^2",
+     "parameters_and_scaling": "sigma fixed or arbitrary, epsilon -> 0 so N grows; delta fixed; A's run cost T_A independent of N (not specified by source)"
+    },
+    "workload": "M = 1; one estimate",
+    "resource": {
+     "measure": "Queries: uses of A / A^{-1} (quantum) vs runs of A (classical); end-to-end logical work assessed separately",
+     "statistic": "Worst case over admissible A at fixed success probability"
+    },
+    "comparator": "Classical Monte Carlo sampling, Theta(sigma^2/eps^2) runs; lower bound over all black-box classical samplers",
+    "route": "Montanaro Algorithm 3 (Theorem 5), built on amplitude estimation (Algorithm 1/Theorem 3) and Algorithm 2 (Lemma 4)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None beyond access to A (case (i)/none); 0",
+     "number_of_runs": "R_C = O(sigma^2/eps^2) for success 3/4 (Chebyshev); O(sigma^2/eps^2 log 1/delta) with median-of-means",
+     "cost_per_run": "One run of A: 1 query; T_A logical operations if A is charged by its implementation (T_A not specified)",
+     "postprocessing": "O(R_C) additions/median, absorbed",
+     "total": "Queries: Theta(sigma^2/eps^2) (upper S1 Introduction; lower S1 §2.3 citing S2). Logical work: O(sigma^2 T_A/eps^2) for the Monte Carlo procedure (own derivation)"
+    },
+    "quantum": {
+     "construction": "Reversible implementation of A and A^{-1} from A's description (case (ii) if A is a classical circuit of size T_A; cost not given by source)",
+     "number_of_runs": "O(log(sigma/eps) log log(sigma/eps)) runs (copies of A|0>) across the Algorithm 2/3 stages",
+     "cost_per_run": {
+      "preparation": "Prepare A|0^n> (one use of A)",
+      "primitive": "Amplitude estimation with t uses of U = 2|psi><psi|-I (each one A and one A^{-1}) plus controlled rotation W; total over runs O((sigma/eps) log^{3/2}(sigma/eps) loglog(sigma/eps)) uses; QFT/phase estimation O(log^2 t) gates per run",
+      "measurement": "Computational-basis measurement of phase register, O(log t) qubits per run"
+     },
+     "oracle_charging": "Charged as queries (uses of A); gate cost G_A per use unspecified in source",
+     "postprocessing": "Classical medians/combination over O(log(sigma/eps) loglog(sigma/eps)) outcomes, polylog",
+     "total": "Queries: O((sigma/eps) log^{3/2}(sigma/eps) loglog(sigma/eps)) uses (S1 Thm 5). Logical work: O~(sigma/eps)·(G_A + polylog) (own derivation; G_A unknown)"
+    },
+    "shared_dependencies": "Both sides depend on the same subroutine A; per-use cost T_A (classical) vs G_A (quantum reversible) must be compared on the same reference machine and is not double-counted with the query count"
+   },
+   "comparisons": [
+    {
+     "claim": "Quadratic reduction in uses of A",
+     "comparator": "All classical black-box sampling procedures (classical Monte Carlo is optimal)",
+     "L_C": "Omega(sigma^2/eps^2) runs (S1 §2.3 citing S2; source result as attributed)",
+     "U_C": "O(sigma^2/eps^2) runs (S1 Introduction, Chebyshev)",
+     "L_Q": "Omega(sigma/eps) uses (Nayak-Wu S3 as cited in S1 §2.4, Boolean case)",
+     "U_Q": "O((sigma/eps) log^{3/2}(sigma/eps) loglog(sigma/eps)) uses (S1 Thm 5)",
+     "inequality_for_S": "L_C/U_Q = Omega((sigma/eps)/(log^{3/2}(sigma/eps) loglog(sigma/eps))) <= S <= U_C/L_Q = O(sigma/eps)",
+     "propositions_used": "Evidence-to-claim matrix: L_C and U_Q (lower ratio), U_C and L_Q (upper ratio)",
+     "scope": "Oracle/query model; task-wide over classical black-box samplers",
+     "assumptions": "Quantum access to A^{-1}; fixed success probability; sigma/eps -> infinity",
+     "verdict": "Established advantage",
+     "ceiling": "S = O(sigma/eps)",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "Classical lower bound Omega(sigma^2/eps^2) holds for every classical procedure using runs of A, and the quantum upper bound is O~(sigma/eps); the ratio diverges as Theta~(sigma/eps) = Theta~(C_C^{1/2}), giving g = 1/2."
+    },
+    {
+     "claim": "End-to-end logical-work speedup",
+     "comparator": "Classical Monte Carlo with runs of A at cost T_A each",
+     "L_C": "Omega(sigma^2/eps^2) runs times per-run cost only within the black-box model; no bound for white-box classical procedures",
+     "U_C": "O(sigma^2 T_A/eps^2) (own derivation)",
+     "L_Q": null,
+     "U_Q": "O~(sigma/eps)·(G_A + polylog(sigma/eps)) (own derivation; G_A not given)",
+     "inequality_for_S": "Not certifiable without G_A; if G_A = O(T_A polylog) then S = Theta~(sigma/eps) within black-box scope (conditional own derivation)",
+     "propositions_used": "Cost account step 4; appendix gate-set proposition for polylog overheads",
+     "scope": "Specific implementation of A; not established",
+     "assumptions": "Reversible implementation overhead of A; memory architecture for RAM-type A",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source counts uses of A only and gives no gate-level cost for the coherent implementation of an arbitrary A; classical white-box procedures are not covered by the black-box lower bound."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Coherent uses of A and A^{-1} (quantum processing)",
+      "cost": "O~(sigma/eps) uses × G_A",
+      "S_j": "Theta~(sigma/eps) in queries"
+     },
+     {
+      "name": "State preparation copies A|0>",
+      "cost": "O(log(sigma/eps) loglog(sigma/eps)) uses",
+      "S_j": "Theta~(sigma^2/eps^2)"
+     },
+     {
+      "name": "Phase estimation/QFT and measurement",
+      "cost": "O(polylog(sigma/eps)) gates per run",
+      "S_j": "superpolynomially large relative"
+     },
+     {
+      "name": "Classical postprocessing (medians)",
+      "cost": "polylog(sigma/eps)",
+      "S_j": "large"
+     }
+    ],
+    "dominant_component": "Coherent uses of A and A^{-1}: O((sigma/eps) log^{3/2}(sigma/eps) loglog(sigma/eps)) uses vs classical Theta(sigma^2/eps^2) runs",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None for the query-model advantage",
+     "Quantum overhead (reversible implementation of A, possibly memory access for RAM-type A) restricts the end-to-end extension"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Montanaro, Quantum speedup of Monte Carlo methods, Proc. R. Soc. A 471(2181):20150301 (2015)",
+     "identifier": "doi:10.1098/rspa.2015.0301; arXiv:1504.06987 (v3); PMC4614442",
+     "locator": "Abstract; Introduction (Chebyshev O(sigma^2/eps^2)); §1.2 (reversible conversion); §2.1 Thm 3; §2.2 Lemma 4; §2.3 Thm 5 and Omega(sigma^2/eps^2); §2.4 Thm 6 and Nayak-Wu optimality; §3 Cor 13; §4",
+     "result": "Quantum upper bound, classical upper and cited lower bounds, model definition",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML full text; publisher page returned 403)"
+    },
+    {
+     "id": "S2",
+     "reference": "P. Dagum, R. Karp, M. Luby, S. Ross, An optimal algorithm for Monte Carlo estimation, SIAM J. Comput. 29(5) (2000)",
+     "identifier": null,
+     "locator": "Cited as [15] in S1",
+     "result": "Classical lower bound Omega(sigma^2/eps^2) as attributed by S1",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "A. Nayak, F. Wu, The quantum query complexity of approximating the median and related statistics, STOC 1999",
+     "identifier": "quant-ph/9804066",
+     "locator": "Cited as [45] in S1 §2.4",
+     "result": "Quantum lower bound Omega(1/eps)",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "R. Kothari, R. O'Donnell, Mean estimation when you have the source code; or, quantum Monte Carlo methods, SODA 2023, pp. 1186-1215",
+     "identifier": "arXiv:2208.07544; doi:10.1137/1.9781611977554.ch44",
+     "locator": "Abstract",
+     "result": "Improved quantum route O(sigma/eps) uses (candidate variant)",
+     "status": "Abstract seen via search snippet only"
+    },
+    {
+     "id": "S5",
+     "reference": "D. Aharonov, A. Kitaev, N. Nisan, Quantum circuits with mixed states, STOC 1998",
+     "identifier": null,
+     "locator": "Cited as [5] in S1 §1.2",
+     "result": "Reversible conversion of randomised/mixed-state circuits",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "D. Štefankovič, S. Vempala, E. Vigoda, Adaptive simulated annealing, J. ACM 56(3) (2009)",
+     "identifier": "cs.DS/0612058",
+     "locator": "Cited as [50] in S1 §3",
+     "result": "Classical partition-function comparator (candidate variant)",
+     "status": "Cited only, not consulted"
+    },
+    {
+     "id": "M",
+     "reference": "Methodology paper (Sections II-III, Propositions 1-4, appendix)",
+     "identifier": null,
+     "locator": "As restated in the prompt",
+     "result": "Cost model, evidence-to-claim matrix, type definitions",
+     "status": "Restated in prompt; paper itself not attached"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Gate cost G_A of coherent A and A^{-1}",
+     "reason": "Source counts uses only and refers to standard reversible-computation techniques",
+     "evidence_needed": "Gate-level implementation cost of A relative to classical run cost T_A for the admissible class, including memory architecture for RAM-type subroutines"
+    },
+    {
+     "field": "Classical end-to-end lower bound for white-box access",
+     "reason": "Classical lower bound covers only black-box sampling",
+     "evidence_needed": "Lower bound for classical procedures with access to A's description, or a specified best-known white-box method with tight cost"
+    },
+    {
+     "field": "Direct verification of Dagum et al. additive-error bound",
+     "reason": "Primary source not consulted",
+     "evidence_needed": "Theorem in S2 or a standard Bernoulli sample lower bound giving Omega(sigma^2/eps^2) for additive error"
+    }
+   ]
+  },
+  {
+   "record": {
+    "Case ID": "V55-2",
+    "Algorithm": "Montanaro quantum Monte Carlo (Theorem 3, bounded outputs) applied to an explicit classical array",
+    "Family": "Quantum Monte Carlo / amplitude-estimation-based mean estimation",
+    "Record class": "Controlled variant",
+    "In 100-case sample": null,
+    "Task": "Estimate the mean of a finite explicit array of N entries in [0,1]",
+    "Input access": "N bounded entries stored explicitly in classical memory, readable only by the classical controller; the coprocessor receives information only through controller-issued operations",
+    "Output and accuracy": "Classical scalar estimate within additive epsilon, success probability >= 1-delta, delta < 1/2 fixed",
+    "Quantum primitive / cost": "Load/lookup oracle for index superposition and x_i (Omega(N) reads to build; active lookup O(N) word-controlled operations per use) plus amplitude estimation with t = O(1/eps) uses (S1 Thm 3): Theta(N + N/eps) logical operations for the evaluated route",
+    "Classical comparator / cost": "Exact summation if N <= eps^{-2}, else Hoeffding sampling of O(eps^{-2} log 1/delta) random entries: U_C = O(min{N, eps^{-2}}) word operations at fixed delta (own derivation from standard results)",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(ii) universal",
+    "Logical scope": "End-to-end logical work on the reference machine; all hybrid procedures whose coprocessor gets input only via controller reads; all N and epsilon, fixed delta < 1/2",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "The near-quadratic speedup of the source does not survive: with classical-controller-only access, every procedure needs Omega(min{N, eps^{-2}}) reads, matching the classical upper bound; the evaluated route is worse (ratio <= eps)",
+    "Scientific cautions": "Assumes entries fit O(1) words and unit-cost random word generation; a preloaded QRAM/coherent oracle is a different contract (candidate variant) where Proposition 3 does not apply; QRAM would be an unproven hardware assumption and still requires Omega(N) loading",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "S_E2E = O(1) for every admissible hybrid procedure along the whole family; evaluated route S = O(eps) -> 0 for active lookup",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Controller memory reads / end-to-end logical work, worst-case expected cost at fixed delta",
+    "Type evidence": "Only an O(1) ceiling is established (U_C = O(min{N, eps^{-2}}), L_Q = Omega(min{N, eps^{-2}})); O(1) alone does not certify Theta(1), and the evaluated route has a vanishing ratio",
+    "Contract origin": "Constructed access/output/parameter variant",
+    "Contract restriction": "Input, Output, Accuracy and Instances changed to an explicit N-entry [0,1] array readable only by the classical controller with an additive-epsilon classical mean output"
+   },
+   "taxonomy": {
+    "task_family": "Estimation of expectations (Monte Carlo mean estimation)",
+    "subfamily": "Mean of an explicit classical array, additive error, classical-controller access"
+   },
+   "nominal_claim": {
+    "statement": "Near-quadratic speedup over the best possible classical algorithm for estimating the mean output of a bounded-variance subroutine",
+    "source": "Montanaro 2015, abstract (S1); inherited from record V55-1",
+    "claimed_type": "Near-quadratic",
+    "claimed_resource": "Uses of A (query model)"
+   },
+   "contract": {
+    "task": "Estimate (1/N) sum_i x_i for explicit x_i in [0,1]",
+    "claim_under_test": "Whether the quadratic speedup of V55-1 survives with explicit classical data",
+    "input": {
+     "classical": "Random-access reads of the N stored words",
+     "quantum": "No preloaded quantum memory; coprocessor receives data only through controller-issued operations after reads"
+    },
+    "output": "Classical scalar mean estimate",
+    "accuracy": "Additive epsilon",
+    "reliability": "Success probability >= 1-delta, delta < 1/2 fixed (inherits constant reliability of V55-1)",
+    "instances": {
+     "N": "Number of array entries",
+     "family": "All arrays of N entries in [0,1] with b = O(log N) bits per entry",
+     "parameters_and_scaling": "N grows; epsilon fixed or varying independently (e.g. eps = N^{-c}); delta fixed"
+    },
+    "workload": "M = 1",
+    "resource": {
+     "measure": "End-to-end logical work (and controller reads)",
+     "statistic": "Worst case over instances, expected cost at fixed success probability"
+    },
+    "comparator": "Read-all summation or Hoeffding random sampling, O(min{N, eps^{-2}})",
+    "route": "Montanaro Theorem 3 amplitude estimation with an explicitly constructed lookup oracle"
+   },
+   "variant": {
+    "variant_of": "V55-1",
+    "changed_fields": [
+     "Input",
+     "Output",
+     "Accuracy",
+     "Instances"
+    ],
+    "change": "Coherent subroutine access replaced by an explicit N-entry array readable only by the classical controller; output is an additive-epsilon mean of bounded entries",
+    "cost_effect": "Both procedures must pay Omega(min{N, eps^{-2}}) controller reads; quantum route additionally pays Omega(N) oracle construction and per-use lookup cost",
+    "proposition_or_mechanism": "Proposition 3 (classical-access transfer) with Proposition 1 (interface ceiling); shared-interface bottleneck"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None (case (i)/none)",
+     "number_of_runs": "R_C = 1",
+     "cost_per_run": "min{N, O(eps^{-2} log 1/delta)} reads plus additions and random index generation (unit-cost random words assumed)",
+     "postprocessing": "One division, O(1)",
+     "total": "U_C = O(min{N, eps^{-2}}) word operations at fixed delta (own derivation from Hoeffding bound; upper bound)"
+    },
+    "quantum": {
+     "construction": "Case (iii): reading all N items to build the lookup oracle, Omega(N); circuit generation O(N) for active lookup",
+     "number_of_runs": "O(log 1/delta) runs (S1 Thm 3)",
+     "cost_per_run": {
+      "preparation": "Uniform superposition over log N index qubits, O(log N) gates; lookup x_i per use",
+      "primitive": "t = O(1/eps) uses of U, each with active lookup O(N) word-controlled operations (charged by implementation, not as queries), plus controlled rotation O(poly b)",
+      "measurement": "O(log 1/eps) phase qubits measured"
+     },
+     "oracle_charging": "Charged at implementation cost (active-circuit lookup)",
+     "postprocessing": "Median of O(log 1/delta) outcomes",
+     "total": "Theta(N + N/eps) logical operations for the evaluated route (own derivation); every admissible hybrid procedure: L_Q = Omega(min{N, eps^{-2}}) (Proposition 3)"
+    },
+    "shared_dependencies": "Controller reads of the N stored items are common to both accounts; the reads used to build the oracle are charged once in construction, and per-use lookup gates are charged in the primitive"
+   },
+   "comparisons": [
+    {
+     "claim": "Speedup in end-to-end logical work for explicit-array mean estimation",
+     "comparator": "Read-all or Hoeffding sampling, O(min{N, eps^{-2}})",
+     "L_C": "Omega(min{N, eps^{-2}}) (randomised query complexity of mean estimation; M Prop. 3 example; consistent with Canetti-Even-Goldreich, metadata only)",
+     "U_C": "O(min{N, eps^{-2}}) (own derivation from standard results)",
+     "L_Q": "Omega(min{N, eps^{-2}}) for every hybrid procedure (Proposition 3)",
+     "U_Q": "O(min{N, eps^{-2}}) (run the classical procedure); Montanaro route Theta(N + N/eps)",
+     "inequality_for_S": "S_E2E <= U_C/L_Q = O(1)",
+     "propositions_used": "Proposition 1, Proposition 3",
+     "scope": "Every admissible hybrid procedure with the classical-controller interface; whole declared family",
+     "assumptions": "Entries in [0,1] with O(1)-word encoding; fixed delta < 1/2; unit-cost random words",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The transfer bound gives a lower bound for all procedures that matches the classical upper bound up to constants for all N and eps, so the speedup is O(1) universally; the evaluated route is worse, with ratio min{N,eps^{-2}}/(N/eps) <= eps."
+    },
+    {
+     "claim": "Query-model speedup (controller reads)",
+     "comparator": "Same",
+     "L_C": "Omega(min{N, eps^{-2}})",
+     "U_C": "O(min{N, eps^{-2}})",
+     "L_Q": "Omega(min{N, eps^{-2}})",
+     "U_Q": "Route: N reads",
+     "inequality_for_S": "S <= O(1)",
+     "propositions_used": "Proposition 3",
+     "scope": "All hybrid procedures",
+     "assumptions": "As above",
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Reads are the only channel for input information; the matching randomised query bound applies to both sides."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction/loading (reading N items, building oracle)",
+      "cost": "Theta(N)",
+      "S_j": "min{N, eps^{-2}}/N <= 1"
+     },
+     {
+      "name": "Quantum processing (O(1/eps) uses × O(N) active lookup)",
+      "cost": "O(N/eps)",
+      "S_j": "<= eps"
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(log(1/eps) log(1/delta))",
+      "S_j": "large"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(log 1/delta)",
+      "S_j": "large"
+     }
+    ],
+    "dominant_component": "Per-use active lookup within quantum processing, O(N/eps), against classical O(min{N, eps^{-2}}); the universal floor is the shared read cost Omega(min{N, eps^{-2}})",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (controller reads, Proposition 3)",
+     "Route-specific interface bottleneck (per-use lookup and Omega(N) loading of the evaluated route)"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Montanaro, Quantum speedup of Monte Carlo methods, Proc. R. Soc. A 471(2181):20150301 (2015)",
+     "identifier": "doi:10.1098/rspa.2015.0301; arXiv:1504.06987",
+     "locator": "§2.1 Theorem 3 (Algorithm 1): additive error with t = O(1/eps) uses of U",
+     "result": "Quantum route used in the variant",
+     "status": "Provided and consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S7",
+     "reference": "R. Canetti, G. Even, O. Goldreich, Lower bounds for sampling algorithms for estimating the average, Inform. Process. Lett. 53 (1995) 17-25",
+     "identifier": null,
+     "locator": "Main lower-bound theorem (not verified)",
+     "result": "Classical sampler lower bounds Omega(eps^{-2} log 1/delta) matching upper bounds",
+     "status": "Bibliographic metadata and abstract snippet seen via search; not consulted"
+    },
+    {
+     "id": "M",
+     "reference": "Methodology paper, Propositions 1 and 3",
+     "identifier": null,
+     "locator": "As restated in the prompt (Prop. 3 example: Omega(min{N, eps^{-2}}) for mean estimation)",
+     "result": "Transfer of randomised query lower bound to all hybrid procedures; interface ceiling",
+     "status": "Restated in prompt"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Exact constants",
+     "reason": "Only asymptotic bounds available",
+     "evidence_needed": "Constants of the classical sampler and of the transfer bound for finite-size statements"
+    },
+    {
+     "field": "Primary verification of the Omega(min{N, eps^{-2}}) randomised query bound",
+     "reason": "Canetti-Even-Goldreich not consulted; bound taken from the methodology's stated example",
+     "evidence_needed": "Theorem statement in S7 or another standard source covering the finite-N regime"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V55-1",
+   "field": "Route",
+   "change": "Replace Montanaro Algorithm 3 with Kothari-O'Donnell (arXiv:2208.07544, SODA 2023) O((sigma/eps) log 1/delta)-use estimator",
+   "expected_effect": "Removes polylog factors from U_Q; query-model type stays Polynomial (quadratic), with a tighter ratio Theta(sigma/eps)"
+  },
+  {
+   "based_on": "V55-1",
+   "field": "Input",
+   "change": "Classical comparator gets white-box access to the description of A (not only black-box runs)",
+   "expected_effect": "Black-box Omega(sigma^2/eps^2) lower bound no longer applies; a task-wide claim would need a complexity hypothesis or a white-box lower bound; likely Indeterminate or hypothesis-qualified"
+  },
+  {
+   "based_on": "V55-1",
+   "field": "Resource",
+   "change": "End-to-end logical work with A a word-RAM program using memory S, with circuit-model (no QRAM) reversible implementation",
+   "expected_effect": "Per-use cost G_A may exceed T_A by up to a factor O(S) per memory access; could reduce or remove the end-to-end quadratic speedup depending on S relative to sigma/eps"
+  },
+  {
+   "based_on": "V55-1",
+   "field": "Accuracy",
+   "change": "Relative error epsilon with relative variance bound B (Montanaro Theorem 6)",
+   "expected_effect": "Quantum O~(B/eps) uses vs classical O(B/eps^2): quadratic only in 1/eps, no improvement in B"
+  },
+  {
+   "based_on": "V55-1",
+   "field": "Instances",
+   "change": "Partition-function estimation via multi-stage MCMC (Montanaro §3, Corollary 13) against Štefankovič-Vempala-Vigoda",
+   "expected_effect": "Quantum O~((log A) sqrt(tau)(1/eps + sqrt(tau))) walk steps vs classical O~((log A) tau/eps^2); comparison against best-known classical methods, not all classical algorithms"
+  },
+  {
+   "based_on": "V55-1",
+   "field": "Output",
+   "change": "Total-variation distance estimation between distributions (Montanaro §1.4, §4; corrected in arXiv v3)",
+   "expected_effect": "Quantum O~(sqrt(n)/eps^{5/2}) samples vs classical lower bound n^{1-o(1)} (Valiant, cited); polynomial in n with a different access model"
+  },
+  {
+   "based_on": "V55-2",
+   "field": "Input",
+   "change": "Preloaded coherent memory (QRAM) or coherent oracle to the array instead of classical-controller-only access",
+   "expected_effect": "Proposition 3 no longer applies; query model gives quantum Theta(min{N, 1/eps}) vs classical Theta(min{N, eps^{-2}}), but loading costs Omega(N) unless amortised and QRAM is an unproven hardware assumption"
+  },
+  {
+   "based_on": "V55-2",
+   "field": "Workload",
+   "change": "M > 1 related mean-estimation tasks reusing one loaded QRAM structure",
+   "expected_effect": "Construction Omega(N) amortised over M tasks; per-task quantum cost O~(polylog N / eps) under QRAM assumption vs classical O(eps^{-2}); outside the M = 1 methodology"
+  }
+ ]
+}

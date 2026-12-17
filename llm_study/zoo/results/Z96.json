@@ -1,0 +1,363 @@
+{
+ "written_assessment": "Z96-1. Hastings' quantum spectral algorithm for spiked tensor PCA (Quantum 4:237, 2020; arXiv:1907.12724; Algorithm 7 with Theorem 6). Verdict: Indeterminate. The task is recovery of the planted vector v_sig, of norm √N, from an explicitly supplied order-p tensor T0 = λ v_sig^{⊗p} + G, where G is Gaussian noise. The resource is end-to-end logical work on the reference machine. The comparator is the best documented classical method for the same instances: the classical Kikuchi or boson spectral algorithm (power method or Lanczos on the level-n_bos matrix), with the sharp spectral-norm analysis of Kothari and Xu (arXiv:2510.03061, SODA 2026). The hypergraph-counting algorithm of Li (arXiv:2509.09904) was also considered. Hastings proves the following. His classical spectral algorithm costs about Õ(D) time and Õ(D) space, where D = D(N, n_bos) ≈ N^{n_bos}/n_bos! (Sec. 5.1). Theorem 6 bounds the expected runtime of the quantum algorithm by poly(N, n_bos, 1/(E0−E_max), log(D/ε)) · exp(O(n_bos)) · log(N)^{4n_bos} · (N^{−p/4}/λ)^{n_bos/p} · D^{1/4}. This holds under Assumption 1 and the gap condition E0 ≥ (1+c)E_max. Two quadratic factors produce the D^{1/4}: amplitude amplification over phase estimation, and an input state |T0⟩^{⊗n_bos/p} (with a Gaussian perturbation) whose overlap with the signal eigenspace is larger than random. When n_bos → ∞ with n_bos = N^{o(1)}, every factor other than D^{1/4} is D^{o(1)}. Writing one D-dimensional vector costs Ω(D) (SOKB, Sec. II.2.3), so this gives a lower bound on the cost of the classical spectral algorithm itself. Against that classical algorithm, analysed at the same level n_bos and with the same √log N-carrying threshold, the documented bounds support a quartic separation (g = 3/4, k = 4) relative to that procedure. This is the source of the nominal label \"Polynomial (up to quartic)\". Every input-dependent cost is polynomial in N, and so is D^{o(1)} in that regime: reading the N^p tensor entries, computing the input-state parameters, and implementing each sparse-Hamiltonian access by a lookup in the explicit tensor. The quantum account is therefore controlled by quantum processing, that is, phase estimation inside amplitude amplification, and not by an interface cost. The query model and the end-to-end account coincide up to these polynomial factors, because the source defines no separate oracle contract. The recovery readout is an own derivation. It requires estimating the single-particle density matrix by repeated successful runs, at a number of repetitions polynomial in N that the consulted text does not specify.\n\nThis historical comparison no longer certifies the claim for the record 1 contract, because the best documented classical analysis has changed. Hastings' thresholds (Theorems 1–5), and the classical and quantum theorems of SOKB for tensor PCA (Theorems 48 and 53, arXiv:2406.19378), all carry a √log N factor in signal strength. Equivalently, they need n_bos ≈ (√log N · N^{−p/4}/λ)^{4/(p−2)}. Kothari and Xu prove that the same classical Kikuchi spectral algorithm succeeds whenever λ ≥ Θ_p(1) · N^{−p/4} · ℓ^{1/2−p/4}. At a given λ, the classical level ℓ_KX is therefore smaller by a factor Θ((log N)^{2/(p−2)}). In the regime where Theorem 6 gives the 1/4 exponent, with N^{−p/4}/λ fixed, ℓ_KX is constant. The classical cost is then polynomial in N, consistent with Li's n^{C(λ)+o(1)} algorithm, while the documented quantum guarantee at Hastings' level is quasi-polynomial, N^{Θ((log N)^{2/(p−2)})}. For λN^{p/4} → 0 both costs grow, but the documented quantum exponent ℓ_H/4 exceeds the classical exponent ℓ_KX asymptotically for every fixed p. As a result, L_bk/U_Q → 0, and the best-known certificate fails. No valid lower bound on the quantum route (L_Q) exists, so no ceiling or negative verdict follows either. Only upper guarantees on both sides are available, which yields Indeterminate. The plausible repair is to substitute the Kothari–Xu norm bound into the quantum gap condition and the overlap argument (Hastings' Lemma 8; SOKB's Theorem 53). Kothari and Xu present their smooth trade-off as necessary for tensor PCA to be a candidate problem for quantum speedups. The repair would restore a nearly quartic separation relative to the Kikuchi algorithm when ℓ_KX → ∞. However, this transfer is not documented, and the assessment could not verify it from the consulted text.\n\nSeveral data would sharpen the result. First, a quantum guarantee at the Kothari–Xu level ℓ_KX, with its overlap and polylogarithmic losses. Second, the explicit cost exponent C(λ) of Li's algorithm in the regime λN^{p/4} → 0, together with a lower bound on its cost. Third, the repetition count of the quantum recovery readout. Low-degree and sum-of-squares lower bounds match the classical threshold only up to logarithmic factors and concern restricted algorithm classes. No lower bound valid for all classical algorithms exists, so an established (task-wide) advantage is out of reach in any case. Hastings' further classical and quantum accelerations (arXiv:2602.10366) depend on a density-of-states property. After the Kothari–Xu bound, the author states that this property is no longer known to hold, so they are recorded only as candidate variants. The claims of exponential space savings, and of a superpolynomial speedup over polynomial-space classical algorithms, concern a different resource and also appear as candidate variants. The nominal quartic speedup therefore survives only relative to a classical analysis that has since been superseded, and is conditional on an undocumented transfer of the sharp norm bound. The discrepancy source is the classical baseline. This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z96-1",
+    "Algorithm": "Hastings' quantum spectral algorithm for spiked tensor PCA (phase estimation on the boson/Kikuchi Hamiltonian H(T0) at level n_bos, with amplitude amplification and a tensor-power input state |T0>^{⊗n_bos/p} with Gaussian perturbation; Algorithm 7 / Theorem 6 of Hastings, Quantum 4:237 (2020), arXiv:1907.12724)",
+    "Family": "Tensor Principal Component Analysis and Planted Inference",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Spiked tensor PCA recovery. Given T0 = λ v_sig^{⊗p} + G (G a symmetrized Gaussian tensor; |v_sig| = √N; p fixed), output an estimate of v_sig with Ω(1) normalized correlation, then strong recovery via Hastings' Corollary 1. Detection (λ = 0 versus λ = λ̄) is a sub-task.",
+    "Input access": "Explicit classical tensor of N^p real entries at finite precision, stored in classical memory. The classical side reads it directly. The quantum side receives the data through controller-issued operations: classical computation of the input-state parameters (O(N^p)) and lookups that implement the sparse Hamiltonian H(T0), at poly(N) cost per access (own derivation).",
+    "Output and accuracy": "Classical vector with Ω(1) normalized overlap with v_sig, upgraded to strong recovery in poly time (Hastings Cor. 1). Success w.h.p. over the Gaussian ensemble. The quantum side reaches it by sampling ⟨a†_μ a_ν⟩ from successful runs to estimate the single-particle density matrix ρ1, followed by classical eigenvector extraction.",
+    "Quantum primitive / cost": "Phase estimation of H(T0) on the symmetric n_bos-boson space (dimension D ≈ N^{n_bos}/n_bos!), with amplitude amplification over an input state of enhanced overlap. Expected runtime (Theorem 6): poly(N, n_bos, 1/(E0−E_max), log(D/ε))·exp(O(n_bos))·log(N)^{4n_bos}·(N^{-p/4}/λ)^{n_bos/p}·D^{1/4} = D^{1/4+o(1)} when n_bos → ∞ with n_bos = N^{o(1)}, at Hastings' √log N-carrying threshold. Space poly(N, n_bos).",
+    "Classical comparator / cost": "Best documented: the classical Kikuchi/boson spectral algorithm (power method/Lanczos on the level-ℓ matrix), Õ(D(N,ℓ))·poly(N) time and Õ(D) space. Kothari–Xu (arXiv:2510.03061) prove it succeeds at λ ≥ Θ_p(1)·N^{-p/4}·ℓ^{1/2-p/4}, i.e. at level ℓ_KX smaller than Hastings' level by Θ((log N)^{2/(p−2)}). Also considered: Li (arXiv:2509.09904), hypergraph counting in time n^{C(λ)+o(1)} at λN^{p/4} = Ω(1), with C(λ) not verified. Hastings' 2020 classical spectral algorithm (Sec. 5.1) is the source's comparator and has been superseded in its threshold analysis.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work for recovery on explicit classical tensors with fixed p, in the average-case Gaussian spiked ensemble, w.h.p. Comparator: the best documented classical spectral (Kikuchi) analysis. Procedure-relative only, since no lower bound valid for all classical algorithms exists. Relative to the superseded equal-level classical analysis (Hastings Sec. 5.1), the documented bounds give D^{1/4+o(1)} versus Ω(D), a quartic separation (g = 3/4) with n_bos → ∞ and n_bos = N^{o(1)}. Against the Kothari–Xu analysis this certificate fails.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The Zoo label 'Polynomial (up to quartic)' holds only against classical spectral algorithms analysed at the same level n_bos with the same √log N-carrying threshold (Hastings 2020; SOKB Thms 48/53). After Kothari–Xu's sharp Kikuchi norm bound, the documented quantum guarantee needs a level larger by Θ((log N)^{2/(p−2)}). In Theorem 6's regime (fixed N^{-p/4}/λ), classical spectral recovery/detection becomes polynomial while the documented quantum bound is quasi-polynomial. The quartic claim survives only conditional on transferring the sharp bound to the quantum analysis (undocumented). Discrepancy source: classical baseline.",
+    "Scientific cautions": "(1) Quartic is a limit. It needs n_bos → ∞ with n_bos = N^{o(1)}; at fixed level the poly(N) factors (Hamiltonian simulation, tensor access, N^p loading) can dominate. Under Assumption 1 with n_bos = Θ(N^θ), the factor (N^{-p/4}/λ)^{n_bos/p} shifts the exponent by O(θ). (2) The overlap/expected-runtime argument of Sec. 5.2.2 is partly heuristic; Theorem 6 (Algorithm 7, Carbery–Wright anti-concentration) is the rigorous version. (3) Odd-p reductions (Lemma 6, Cor. 2) are sketched. (4) Recovery readout: the repetition count for estimating ρ1 is not given in the consulted text; poly(N) is an own derivation. (5) Low-degree and SoS lower bounds restrict only specific algorithm classes and match thresholds up to logarithmic factors; they give no task-wide classical lower bound. Low-degree heuristics translate degree into time only up to a log N factor in the exponent, which matters for polynomial-type claims. (6) Hastings 2026 classical and quantum accelerations depend on a density-of-states assumption that the author says is no longer known to hold after Kothari–Xu. (7) The space advantage (poly versus Õ(D)) is a separate resource and is not assessed here. (8) The quantum analysis was transferred to the Kothari–Xu threshold by assessor reasoning only; this transfer is not documented.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1907.12724; DOI 10.22331/q-2020-02-27-237; comparator sources arXiv:2510.03061, arXiv:2509.09904, arXiv:2406.19378",
+    "Speedup ceiling": "None certified. No valid lower bound L_Q on the quantum route or on all procedures with this interface is documented. An interface floor of Ω(N^p) reads is polynomial and non-binding against D-scale costs; common-witness sensitivity for Proposition 2 is not established for this Gaussian average-case task.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work on the reference machine (explicit classical tensor). The source defines no separate oracle model, so query and gate counts coincide up to poly(N) factors.",
+    "Type evidence": "Superseded procedure-relative comparison: U_Q = D^{1/4+o(1)} (Hastings Thm 6) and L_bk = Ω(D) (vector length; SOKB Sec. II.2.3) at equal level n_bos give g = 3/4, k = 4, with n_bos → ∞ and n_bos = N^{o(1)}. Against the Kothari–Xu-analysed classical algorithm, L_bk = Ω(D(N,ℓ_KX)) and U_Q = N^{ℓ_H/4+o(ℓ_H)}, with ℓ_H/ℓ_KX = Θ((log N)^{2/(p−2)}) → ∞, so L_bk/U_Q → 0. No type is certified.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Statistical inference: planted/spiked high-dimensional problems",
+    "subfamily": "Spiked tensor PCA recovery (spectral Kikuchi/boson hierarchy)"
+   },
+   "nominal_claim": {
+    "statement": "At suitable signal strengths, a quantum algorithm achieves a quartic speedup over classical spectral algorithms while using polynomial space (Hastings, Quantum 4:237). Zoo speedup label: 'Polynomial (up to quartic)'.",
+    "source": "Quantum Algorithm Zoo, entry 'Tensor Principal Component Analysis and Planted Inference', citing [424] Hastings 2020",
+    "claimed_type": "Polynomial (quartic)",
+    "claimed_resource": "Runtime (time) relative to the fastest classical spectral algorithm; space separately (exponentially smaller than the classical spectral algorithm)"
+   },
+   "contract": {
+    "task": "Recover v_sig (|v_sig| = √N) from T0 = λ v_sig^{⊗p} + G, with G symmetrized i.i.d. Gaussian (real ensemble; complex ensemble also in source)",
+    "claim_under_test": "Quartic (g = 3/4) end-to-end speedup of the quantum spectral algorithm over the best documented classical method for the same recovery task, as n_bos → ∞",
+    "input": {
+     "classical": "Explicit tensor T0 (N^p entries, b-bit precision) in classical memory",
+     "quantum": "Same explicit tensor. The controller computes the input-state parameters (O(N^p)) and implements H(T0) matrix-element/sparse access by classical-data lookups at poly(N) cost per call"
+    },
+    "output": "Classical estimate of v_sig (via the top eigenvector of the estimated single-particle density matrix ρ1)",
+    "accuracy": "Ω(1) normalized correlation (weak recovery), upgraded to strong recovery in poly time (Hastings Cor. 1). Phase-estimation projection error ε inside the poly factors.",
+    "reliability": "Success with high probability (1 − o(1)) over the Gaussian ensemble and the algorithm's randomness. The quantum bound is on expected runtime.",
+    "instances": {
+     "N": "Vector dimension N",
+     "family": "Gaussian spiked tensors, fixed order p (even p rigorous; odd p partly sketched), signal λ in Hastings' Assumption 1 regime: λ = O(N^{-p/4}), λ = Ω(N^{-θ'}), n_bos = O(N^θ)",
+     "parameters_and_scaling": "p fixed. λ varies with N (λN^{p/4} fixed or → 0). The level n_bos is chosen per side from λ: Hastings/SOKB analyses need n_bos ≈ (√log N·N^{-p/4}/λ)^{4/(p−2)}; Kothari–Xu needs ℓ_KX ≈ (Θ(1)·N^{-p/4}/λ)^{4/(p−2)}. D(N,n_bos) ≈ N^{n_bos}/n_bos!. Output length N. Precision b = O(log N) assumed. M = 1."
+    },
+    "workload": "One tensor instance, one recovery (M = 1)",
+    "resource": {
+     "measure": "End-to-end logical work (classical word operations plus logical gates and measurements)",
+     "statistic": "Expected cost (over the algorithm's randomness) on a typical instance, holding w.h.p. over the Gaussian ensemble"
+    },
+    "comparator": "Classical Kikuchi/boson spectral algorithm with the Kothari–Xu sharp norm analysis (best documented). Li 2025 hypergraph counting considered. Hastings 2020 Sec. 5.1 classical spectral algorithm as the source's comparator.",
+    "route": "Hastings 2020 Algorithm 7 (Theorem 6), run at the level prescribed by the source's threshold analysis, with recovery by sampling ⟨a†_μ a_ν⟩"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii). Read the N^p tensor entries and build implicit row access to H(T0) at level ℓ: O(N^p) word operations (own derivation).",
+     "number_of_runs": "R_C = 1 (deterministic spectral method up to a randomized start; Hastings Lemma 1 randomized rounding succeeds w.p. ≥ 1/2, repeated O(1) times)",
+     "cost_per_run": "Power method/Lanczos: O(log D / log(E0/E_max)) iterations × Õ(D·s) per mat-vec, with row sparsity s = poly(N, n_bos) (Hastings Sec. 5.1 gives Õ(D) per iteration). Space Õ(D). With Kothari–Xu, ℓ = ℓ_KX.",
+     "postprocessing": "Compute ρ1 (N×N) from the top eigenvector and its leading eigenvector, then strong-recovery cleanup: Õ(D·N^2) + O(N^3)·poly (own derivation)",
+     "total": "U_C = Õ(D(N,ℓ))·poly(N), with ℓ = ℓ_KX under Kothari–Xu (S3); L_bk = Ω(D(N,ℓ)) for this algorithm (writing one vector; S2 Sec. II.2.3). In Theorem 6's regime (N^{-p/4}/λ fixed), ℓ_KX = O(1) and U_C = poly(N). Li 2025 (S6): n^{C(λ)+o(1)} at λN^{p/4} = Ω(1) (abstract only)."
+    },
+    "quantum": {
+     "construction": "Case (iii). Classical reading of T0 and computation of the input-state parameters: O(N^p) (Hastings Sec. 5.2.2). Instance-dependent compilation of Hamiltonian-simulation circuits of polylog-width registers is case (ii) and absorbed.",
+     "number_of_runs": "Amplitude amplification is coherent inside one run, with an expected number of iterations ~ (overlap)^{-1}. Recovery needs R = poly(N) successful runs to estimate ρ1 (own derivation; count not given in consulted text).",
+     "cost_per_run": {
+      "preparation": "Input state |T0>^{⊗n_bos/p} with Gaussian perturbation (Algorithm 7): circuit depth O(N^p) per copy (Hastings Sec. 5.2.2), applied once per amplitude-amplification iteration",
+      "primitive": "Phase estimation of H(T0) via Hamiltonian simulation, cost poly(t‖H‖, n_bos, N, log(1/ε̃)) with ‖H‖ = poly(N) w.h.p. Oracle (matrix-element) calls are charged at implementation cost: lookup into the explicit tensor at poly(N) gates per call (own derivation; SOKB Lemma 61 bounds oracle gate cost by the classical entry-computation cost). Amplitude amplification multiplies by exp(O(n_bos))·log(N)^{4n_bos}·(N^{-p/4}/λ)^{n_bos/p}·D^{1/4} (Theorem 6).",
+      "measurement": "Phase-estimation success flag plus measurement of a†_μ a_ν. Repetitions for the ρ1 estimate: poly(N) (own derivation)"
+     },
+     "postprocessing": "Classical aggregation of samples into an estimate of ρ1 and its top eigenvector: O(R·N^2 + N^3)",
+     "total": "U_Q = poly(N, n_bos, 1/(E0−E_max), log(D/ε))·exp(O(n_bos))·log(N)^{4n_bos}·(N^{-p/4}/λ)^{n_bos/p}·D(N,n_bos)^{1/4}, i.e. D^{1/4+o(1)} with n_bos → ∞ and n_bos = N^{o(1)}, at Hastings' level n_bos ≈ ℓ_KX·Θ((log N)^{2/(p−2)}). Expected-time statistic. Shared dependencies: the N^p tensor reading is counted once in construction; per-call tensor lookups are inside the primitive. Space poly(N, n_bos)."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "End-to-end quartic speedup for recovery versus the best documented classical method",
+     "comparator": "Kikuchi/boson spectral algorithm with Kothari–Xu analysis (S3); Li 2025 (S6) considered",
+     "L_C": null,
+     "U_C": "Õ(D(N,ℓ_KX))·poly(N); poly(N) when N^{-p/4}/λ is fixed",
+     "L_Q": null,
+     "U_Q": "N^{ℓ_H/4 + o(ℓ_H)} with ℓ_H = Θ(ℓ_KX·(log N)^{2/(p−2)}) (Hastings Thm 6)",
+     "inequality_for_S": "Only upper bounds on both sides; L_bk(Kikuchi, Kothari–Xu level) = Ω(D(N,ℓ_KX)) gives L_bk/U_Q → 0, so no certificate",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone give Indeterminate"
+     ],
+     "scope": "Procedure-relative (specified classical spectral algorithm); average-case Gaussian ensemble; fixed p",
+     "assumptions": "n_bos chosen per each side's proven threshold; the quantum route's guarantee is not re-derived at the Kothari–Xu level",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Kothari–Xu prove the classical spectral algorithm succeeds at a level smaller by Θ((log N)^{2/(p−2)}) than the level the documented quantum guarantees require (Hastings Thms 1–6; SOKB Thms 48/53 carry a ln n factor). The documented U_Q therefore grows faster than the classical algorithm's tight cost scale. No L_Q exists to turn this into a negative verdict. The decisive missing datum is a quantum guarantee at ℓ_KX."
+    },
+    {
+     "claim": "Quartic speedup over the classical spectral algorithm analysed at the same level (source's comparison)",
+     "comparator": "Hastings 2020 classical spectral algorithm (Sec. 5.1) / SOKB Thm 48 analysis with ln n factor (superseded)",
+     "L_C": "L_bk = Ω(D(N,n_bos)) (vector length; S2 Sec. II.2.3)",
+     "U_C": "Õ(D(N,n_bos))·poly(N) (S1 Sec. 5.1)",
+     "L_Q": null,
+     "U_Q": "D(N,n_bos)^{1/4+o(1)} for n_bos → ∞, n_bos = N^{o(1)} (S1 Thm 6)",
+     "inequality_for_S": "S ≥ L_bk/U_Q = D^{3/4−o(1)}",
+     "propositions_used": [
+      "Evidence-to-claim matrix: best-known L_bk with quantum U_Q"
+     ],
+     "scope": "Relative to a superseded classical threshold analysis; not the record verdict",
+     "assumptions": "Equal level n_bos on both sides with √log N-carrying thresholds",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": "3/4 (procedure-relative, superseded analysis)",
+     "k": "4",
+     "justification": "Historically, Theorem 6 against the Õ(D) classical spectral cost at equal level gave a quartic procedure-relative separation, which is the basis of the nominal claim. Kothari–Xu's analysis is the more competitive documented method, so this comparison cannot carry the verdict. It is reported for traceability."
+    },
+    {
+     "claim": "Query-model status",
+     "comparator": "n/a",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "No designated oracle contract in the source; costs are runtime with poly(N) factors",
+     "propositions_used": [],
+     "scope": "n/a",
+     "assumptions": "SOKB's sparse-oracle formulation (O_H, O_F) is a route-level detail with gate cost bounded by classical entry computation",
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The query and gate models coincide up to poly(N) factors for an explicit tensor, so the query-model type stays Not determined together with the end-to-end type."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (read tensor, input-state parameters)",
+      "cost": "O(N^p)",
+      "S_j": "Not determined (poly(N) term, negligible against D-scale costs)"
+     },
+     {
+      "name": "Loading (input-state preparation per amplitude-amplification iteration)",
+      "cost": "O(N^p) depth × number of iterations",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Quantum processing (phase estimation × amplitude amplification)",
+      "cost": "D(N,n_bos)^{1/4+o(1)} at Hastings' level (upper bound)",
+      "S_j": "Not determined (only upper bounds; against the Kothari–Xu classical cost the upper-bound ratio vanishes)"
+     },
+     {
+      "name": "Extraction (repetitions for ρ1 estimate)",
+      "cost": "poly(N) × per-run cost (own derivation)",
+      "S_j": "Not determined"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(R·N^2 + N^3)",
+      "S_j": "Not determined"
+     }
+    ],
+    "dominant_component": "Quantum processing: phase estimation inside amplitude amplification, upper bound D(N,n_bos)^{1/4+o(1)}, compared with the classical Kikuchi cost Õ(D(N,ℓ_KX))·poly(N)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Candidate classical competition: Kothari–Xu's sharp Kikuchi norm bound (and Li 2025) lower the classical level by Θ((log N)^{2/(p−2)}) relative to the documented quantum analysis; undecided without a quantum guarantee at that level",
+     "Unfavorable scaling: the quartic exponent appears only as n_bos → ∞ with n_bos = N^{o(1)}; at fixed level the poly(N) factors can dominate"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "M. B. Hastings, Classical and Quantum Algorithms for Tensor Principal Component Analysis, Quantum 4:237 (2020)",
+     "identifier": "arXiv:1907.12724; DOI 10.22331/q-2020-02-27-237",
+     "locator": "Sec. 1.1 Assumption 1; Thms 1–5 (thresholds with √log N); Cor. 1; Sec. 5.1 (classical Õ(D)); Sec. 5.2.1–5.2.3, Algorithms 3–7, Lemma 8, Theorem 6 (quantum runtime)",
+     "supports": "Quantum route, U_Q, source comparator, thresholds",
+     "status": "Consulted (abstract; full text via ar5iv rendering, read through tool summaries; exact parenthesization of Theorem 6 not verified)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Schmidhuber, R. O'Donnell, R. Kothari, R. Babbush, Quartic quantum speedups for planted inference, Phys. Rev. X 15, 021077 (2025)",
+     "identifier": "arXiv:2406.19378",
+     "locator": "Sec. II.2.3 (Ω(n^ℓ) vector cost); Sec. III.1 (n^{ℓ/4}·poly(n) versus Õ(n^ℓ); caution on hypothetical improved classical algorithms); App. D Thm 48 (classical, ln n factor), Thm 53 (quantum tensor PCA detection), App. E Lemma 61 (oracle gate cost)",
+     "supports": "L_bk for the Kikuchi method; framework version of the quartic claim; log-factor thresholds",
+     "status": "Consulted (HTML, read through tool summaries)"
+    },
+    {
+     "id": "S3",
+     "reference": "P. K. Kothari, J. Xu, Smooth Trade-off for Tensor PCA via Sharp Bounds for Kikuchi Matrices, SODA 2026, pp. 2617–2632",
+     "identifier": "arXiv:2510.03061",
+     "locator": "Abstract (main theorem: success at λ ≥ Θ_r(1)·n^{-r/4}·ℓ^{1/2−r/4}, removing √log n)",
+     "supports": "Best documented classical analysis; threshold gap with the quantum guarantees",
+     "status": "Consulted (abstract only; body not readable through the fetch tool)"
+    },
+    {
+     "id": "S4",
+     "reference": "M. B. Hastings, Accelerating Classical and Quantum Tensor PCA (2026)",
+     "identifier": "arXiv:2602.10366",
+     "locator": "Abstract; Sec. II Algorithm 2; Eqs. 8–9 (density-of-states assumption); note on Ref. [4]; Sec. VI–VII",
+     "supports": "Conditional classical quadratic and quantum eighth-power accelerations; loss of provability after Kothari–Xu",
+     "status": "Consulted (abstract and HTML, read through tool summaries)"
+    },
+    {
+     "id": "S5",
+     "reference": "E. Fontana et al., End-to-end quantum algorithms for tensor problems (2025)",
+     "identifier": "arXiv:2510.07273",
+     "locator": "Abstract (900 logical qubits, ~10^15 gates for a problem needing ~10^23 classical FLOPs)",
+     "supports": "Finite-size resource estimates (candidate variant)",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S6",
+     "reference": "Z. Li, A Smooth Computational Transition in Tensor PCA (2025)",
+     "identifier": "arXiv:2509.09904",
+     "locator": "Abstract (n^{C(λ)+o(1)} at SNR λn^{-p/4}, λ = Ω(1))",
+     "supports": "Alternative classical comparator",
+     "status": "Consulted (abstract only; found by search; not cited by the Zoo entry)"
+    },
+    {
+     "id": "S7",
+     "reference": "A. Schmidhuber, A. Zlokapa, Quartic quantum speedups for community detection (2025)",
+     "identifier": "arXiv:2510.08494",
+     "locator": null,
+     "supports": "Other problem in the entry (not assessed)",
+     "status": "Provided/cited only, not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "M. Gupta, W. He, R. O'Donnell, N. G. Singer, A Classical Quadratic Speedup for Planted kXOR, SODA 2026",
+     "identifier": "arXiv:2508.09422",
+     "locator": null,
+     "supports": "kXOR classical competition (not this contract)",
+     "status": "Provided/cited only, not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "A. S. Wein, A. El Alaoui, C. Moore, The Kikuchi Hierarchy and Tensor PCA (FOCS 2019)",
+     "identifier": "arXiv:1904.03858",
+     "locator": null,
+     "supports": "Original classical Kikuchi algorithm",
+     "status": "Cited by S1 and S3; not consulted"
+    },
+    {
+     "id": "S10",
+     "reference": "Quantum Algorithm Zoo entry 'Tensor Principal Component Analysis and Planted Inference'",
+     "identifier": null,
+     "locator": "Entry text supplied in the input",
+     "supports": "Nominal claim",
+     "status": "Provided in the input"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "U_Q at the Kothari–Xu level",
+     "reason": "Documented quantum guarantees (S1 Thm 6, S2 Thm 53) use thresholds with √log N; it is unverified whether the gap and overlap arguments hold when E_max is replaced by the sharp norm bound",
+     "evidence_needed": "A proof that Hastings' Lemma 8 / Theorem 6 (or SOKB Thm 53) need only a valid spectral-norm bound on the noise Kikuchi matrix, giving U_Q = D(N,ℓ_KX)^{1/4+o(1)}"
+    },
+    {
+     "field": "Classical comparator cost (Li 2025)",
+     "reason": "Only the abstract was available; C(λ) and its growth as λN^{p/4} → 0 are unknown",
+     "evidence_needed": "An explicit C(λ), and a lower bound on that algorithm's cost, in the regime ℓ → ∞"
+    },
+    {
+     "field": "Kothari–Xu body",
+     "reason": "Not readable through the tools; coverage of recovery (versus detection), the allowed range of ℓ and runtime constants are unverified",
+     "evidence_needed": "The main theorem statement and its runtime analysis"
+    },
+    {
+     "field": "Quantum readout repetitions for recovery",
+     "reason": "The consulted text gives no sample count for estimating ρ1",
+     "evidence_needed": "A sample-complexity bound for estimating ρ1 to the accuracy needed by Cor. 1"
+    },
+    {
+     "field": "Oracle/gate implementation",
+     "reason": "Hastings states poly(N) Hamiltonian-simulation cost without an explicit gate count for tensor access",
+     "evidence_needed": "An explicit gate count (e.g., from S2 App. E or S5)"
+    },
+    {
+     "field": "Classical lower bound for all algorithms",
+     "reason": "Only restricted-class (low-degree, SoS) evidence, matching up to log factors",
+     "evidence_needed": "An unconditional or hypothesis-based lower bound for the whole classical class (not expected)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z96-1",
+   "field": "Route",
+   "change": "Quantum route re-analysed at the Kothari–Xu level ℓ_KX (sharp norm bound substituted into the gap and guiding-state overlap arguments of Hastings Thm 6 / SOKB Thm 53)",
+   "expected_effect": "If the transfer holds, U_Q = D(N,ℓ_KX)^{1/4+o(1)} against L_bk = Ω(D(N,ℓ_KX)). This would restore a procedure-relative nearly quartic separation relative to the Kikuchi algorithm for λN^{p/4} → 0 (ℓ_KX → ∞)."
+  },
+  {
+   "based_on": "Z96-1",
+   "field": "Output",
+   "change": "Detection (λ = 0 versus λ = λ̄) instead of recovery",
+   "expected_effect": "Removes the ρ1-readout repetitions. SOKB Thm 53 gives a rigorous quantum guarantee and Kothari–Xu directly cover the noise-norm bound, but the same threshold gap applies."
+  },
+  {
+   "based_on": "Z96-1",
+   "field": "Comparator",
+   "change": "Hastings 2026 classical Algorithm 2 (about quadratically faster than the original classical spectral algorithm)",
+   "expected_effect": "Under the density-of-states assumption (Eqs. 8–9 of arXiv:2602.10366, no longer known to hold after Kothari–Xu), the separation from Hastings 2020's quantum route drops from quartic to quadratic. This would be a named-premise comparison."
+  },
+  {
+   "based_on": "Z96-1",
+   "field": "Route",
+   "change": "Hastings 2026 accelerated quantum algorithm (eighth-power faster than the original classical algorithm; quartic versus the new classical one)",
+   "expected_effect": "The speedup is conditional on the same density-of-states assumption, and only detection is proven."
+  },
+  {
+   "based_on": "Z96-1",
+   "field": "Comparator",
+   "change": "Li 2025 hypergraph-counting algorithm (arXiv:2509.09904)",
+   "expected_effect": "The cost n^{C(λ)+o(1)} could narrow or remove the separation, depending on how C(λ) grows."
+  },
+  {
+   "based_on": "Z96-1",
+   "field": "Resource",
+   "change": "Classical comparator restricted to polynomial space (path-integral or recursive-halving methods, Hastings Sec. 5.1)",
+   "expected_effect": "Hastings claims a superpolynomial speedup over polynomial-space classical algorithms. Space would become part of the contract."
+  },
+  {
+   "based_on": "Z96-1",
+   "field": "Instances",
+   "change": "Odd p",
+   "expected_effect": "Different thresholds (E_max ∝ n_bos^{p/2}N^{p/2}); proofs are partly sketched (Lemma 6, Cor. 2)."
+  },
+  {
+   "based_on": "Z96-1",
+   "field": "Instances",
+   "change": "Fixed λN^{p/4} (Theorem 6's regime) versus λN^{p/4} → 0",
+   "expected_effect": "At fixed λN^{p/4}, the Kothari–Xu classical algorithm is polynomial while the documented quantum bound is quasi-polynomial. A growing level, required for quartic, needs λN^{p/4} → 0."
+  },
+  {
+   "based_on": "Z96-1",
+   "field": "Resource",
+   "change": "Finite-size logical gate counts and depth (Fontana et al. arXiv:2510.07273: ~900 logical qubits, ~10^15 gates versus ~10^23 classical FLOPs)",
+   "expected_effect": "A finite-size crossover statement would require matched constants, the classical comparator at the Kothari–Xu level, and FLOP-to-operation conversion."
+  }
+ ]
+}

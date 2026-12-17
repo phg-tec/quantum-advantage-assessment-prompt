@@ -1,0 +1,369 @@
+{
+ "written_assessment": "Z20-1 — Abelian hidden subgroup algorithm (standard Fourier sampling over a finite Abelian group, first stated in full generality by Boneh and Lipton, CRYPTO '95). Verdict: Established advantage in the query model, with a Superpolynomial query-model type (g = 1). The task is to find a generating set of the hidden subgroup H of a finite Abelian group G. G is supplied through its cyclic decomposition Z_{N1}×…×Z_{Nk} with known orders, N bounds |G|, and the hiding function f is available only through oracle access: a coherent, reversible oracle U_f for the quantum procedure and black-box evaluations for the classical one. The comparison is against every bounded-error classical randomized algorithm. Measured in worst-case oracle queries, the quantum route uses O(log N + log(1/δ)) queries. Each Fourier-sampling round costs one query plus a QFT over G and returns a uniformly random element of the annihilator H^⊥. Every sample that lies outside the subgroup generated so far enlarges it at least twofold, and this happens with probability at least 1/2. So O(log|G|) rounds generate H^⊥ with constant probability, and H then follows by classical linear algebra over the cyclic factors. This count is the Zoo's statement. It is checkable from that sampling property, but I did not verify it in the full text of Boneh–Lipton or Nielsen–Chuang (Ch. 5). For the Boneh–Lipton paper I only read the abstract, which claims quantum polynomial time for hidden linear forms. The classical side is tight at Θ(√N) queries. The lower bound comes from Simon's problem, the special case G = Z_2^k. Simon (SIAM J. Comput. 1997) proved Ω(2^{k/2}), and Nayak (arXiv:2104.14436, §1–2) gives a sharpened form of at least 2^{k/2−1} queries for error ≤ 1/4. A birthday-collision algorithm matches it at O(2^{k/2}), and Nayak's Corollary 3.6 gives a deterministic algorithm with at most 4√|G| queries for every finite Abelian group. I took this lower bound through Nayak's account of Simon's theorem, because the PDF of Simon's paper could not be read. The instance family takes the worst case over all Abelian groups of order at most N, so this lower bound applies to the whole admissible classical class. Hence S_queries ≥ L_C/U_Q = Ω(√N/log N). With the trivial quantum lower bound of one query, S_queries ≤ O(√N), so log S/log C_C → 1.\n\nThe nominal claim is partly wrong. The Zoo states that classical algorithms need Ω(|G|) queries. The documented tight bound for bounded-error randomized and deterministic algorithms is Θ(√|G|), and for the subgroup-dependent case O(√(|G|/|H|)) (Nayak Thm 5.2; Ye and Li, cited by Nayak). The Superpolynomial label survives as a query-model type because quantum cost is polylogarithmic in the classical cost. The size of the classical baseline is overstated quadratically, and the discrepancy comes from the classical baseline. The access model also decides the result. The separation holds for a black-box f. If f is given to the classical side as an explicit circuit (white box), or as an explicit table in memory, the query lower bound no longer applies. With an explicit table, the classical-access transfer (Proposition 3) forces any hybrid procedure to read Ω(√N) entries, the same order as the classical cost. These cases are listed as candidate variants.\n\nThe end-to-end type is Not determined. The contract does not specify how the oracle is implemented, so the result stays in the query model. The quantum route's gate-level cost would be O(log N)·G_f + O(log N)·G_QFT + poly(log N) post-processing. Here G_QFT = poly(log N) for an approximate QFT over cyclic groups with arbitrary moduli (Hales–Hallgren, cited only), and the post-processing is a Smith-normal-form or Gaussian-elimination solve over Z_{Ni}. A gate-level or end-to-end certificate needs a declared implementation cost G_f for the oracle. It also needs a classical comparator that is restricted to black-box use of the same implementation, or, for white-box instances such as factoring and discrete logarithms, a named complexity hypothesis. In the query model the controlling cost is the O(log N) oracle calls, which are specific to the quantum route. No limiting mechanism applies, because the advantage is supported. The single-query exact algorithm of de Beaudrap, Cleve and Watrous, the relaxed-periodicity setting of Hales–Hallgren, the approximate-oracle setting of Shparlinski–Winterhof and the XOR-periodicity tester of Buhrman et al. are different contracts. They are listed as candidate variants and not assessed.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z20-1",
+    "Algorithm": "Abelian hidden subgroup algorithm by quantum Fourier sampling (Boneh–Lipton, 'Quantum cryptanalysis of hidden linear functions', CRYPTO '95, doi:10.1007/3-540-44750-4_34), as described in the Quantum Algorithm Zoo entry 'Abelian Hidden Subgroup'",
+    "Family": "Algebraic and number theoretic algorithms (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given a finite Abelian group G = Z_{N1}×…×Z_{Nk} (known decomposition, |G| ≤ N) and a function f on G that is constant on cosets of a subgroup H and distinct on different cosets, output a generating set of H.",
+    "Input access": "Oracle model. The quantum side has a coherent reversible oracle U_f|g,y> = |g,y⊕f(g)>; the classical side has black-box evaluations of f. The oracle implementation is not specified. The group decomposition is given explicitly as O(log N) bits.",
+    "Output and accuracy": "An exact classical generating set of H, with at most log2|G| generators; bounded error.",
+    "Quantum primitive / cost": "Fourier sampling: per round, prepare a uniform superposition over G, make 1 query to U_f, apply the QFT over G, and measure to obtain a uniform element of H^⊥. O(log N + log(1/δ)) rounds (queries), then poly(log N) classical linear algebra. Gate cost O(log N)·(G_f + poly(log N)), with G_f unspecified.",
+    "Classical comparator / cost": "All bounded-error classical randomized algorithms. Θ(√N) worst-case queries: Ω(2^{k/2}) lower bound on Simon instances G = Z_2^k (Simon 1997; at least 2^{k/2−1} for error ≤ 1/4 per Nayak 2021). Matching upper bounds: O(√N) birthday-collision algorithm, and a deterministic algorithm with ≤ 4√|G| queries (Nayak 2021, Cor. 3.6).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model with a black-box oracle; worst case over all finite Abelian groups with |G| ≤ N given by their cyclic decomposition; bounded error; separation against every classical randomized query algorithm; M = 1. No end-to-end or gate-level claim is certified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo states a classical requirement of Ω(|G|) queries. The documented tight bound is Θ(√|G|) (Simon 1997; Nayak 2021), and O(√(|G|/|H|)) when it depends on the subgroup. The Superpolynomial type survives in the query model, since O(log N) quantum queries are polylogarithmic in Θ(√N) classical queries. The quantitative classical baseline is overstated quadratically. The end-to-end type is not established.",
+    "Scientific cautions": "(1) The separation depends on black-box access. With a white-box f, for example the modular-exponentiation circuit in factoring or discrete log, the classical query lower bound does not transfer, and an advantage then rests on named complexity hypotheses. (2) With f supplied as an explicit table, Proposition 3 gives every hybrid procedure Ω(√N) reads, which removes the separation. (3) The O(log|G|) query count was not verified in the full primary text; it is supported by the catalogue, the cited textbook and a checkable sampling argument. (4) For infinite G (e.g., Z^k, as in Shor's period finding), the query bound depends on an a priori bound on |G/H| and the QFT is approximate; such groups are outside this restricted record. (5) A polylogarithmic-depth QFT over arbitrary cyclic moduli uses approximate QFTs (Hales–Hallgren), which introduces an error budget that this record does not account for.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "S_queries = O(√N), from U_C = O(√N) (Nayak 2021, Cor. 3.6) and the trivial L_Q ≥ 1; together with S_queries = Ω(√N/log N). End-to-end ceiling not determined.",
+    "Query-model speedup type": "Superpolynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Worst-case number of oracle queries (bounded error) on the hybrid reference machine, oracle charged as one query",
+    "Type evidence": "C_C = Θ(√N) (lower bound: Simon 1997 via Nayak 2021 §1–2; upper bound: Nayak 2021 Cor. 3.6). C_Q = O(log N) (own derivation from the Fourier-sampling property; Zoo; Nielsen–Chuang Ch. 5). log S/log C_C ≥ log(√N/log N)/log(c√N) → 1, so g = 1. k is not defined (superpolynomial).",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "G is restricted to finite Abelian groups with a known cyclic decomposition and |G| ≤ N (worst case over this class), and f is accessed only as a black-box oracle with its implementation unspecified."
+   },
+   "taxonomy": {
+    "task_family": "Algebraic structure finding from oracles (hidden structure / period finding)",
+    "subfamily": "Abelian hidden subgroup problem; output is a classical generating set"
+   },
+   "nominal_claim": {
+    "statement": "Solvable on a quantum computer using O(log|G|) queries, whereas classically Ω(|G|) queries are required; speedup label 'Superpolynomial'.",
+    "source": "Quantum Algorithm Zoo, entry 'Abelian Hidden Subgroup' (citing Boneh–Lipton [14], Nielsen–Chuang [76] Ch. 5, Simon [108])",
+    "claimed_type": "Superpolynomial",
+    "claimed_resource": "Queries to f"
+   },
+   "contract": {
+    "task": "Find a generating set of the hidden subgroup H ≤ G for a finite Abelian G given by its cyclic decomposition.",
+    "claim_under_test": "Quantum O(log|G|) queries versus a classical query requirement that grows polynomially in |G| (the Zoo claims Ω(|G|)), giving a superpolynomial query separation.",
+    "input": {
+     "classical": "The decomposition (N1,…,Nk) as explicit integers; black-box classical evaluation of f: G → S, where S is a set of bit strings; each evaluation costs one query.",
+     "quantum": "The same decomposition; coherent oracle U_f|g>|y> = |g>|y ⊕ f(g)>; each application costs one query. Implementation cost G_f not specified."
+    },
+    "output": "Explicit classical list of generators of H (≤ log2|G| elements of G).",
+    "accuracy": "Exact: the output must generate exactly H.",
+    "reliability": "Success probability ≥ 2/3 (bounded error), amplifiable to 1 − δ with O(log(1/δ)) extra rounds.",
+    "instances": {
+     "N": "Upper bound on the group order |G|; instance size in bits is O(log N).",
+     "family": "All finite Abelian groups G with |G| ≤ N and known cyclic decomposition, all subgroups H, all functions f hiding H; worst case. Includes Simon instances G = Z_2^k, H = {0,s}.",
+     "parameters_and_scaling": "N grows; ε = 0 (exact output); δ fixed constant; output length ≤ log2 N group elements of O(log N) bits each; M = 1; |H| free (the worst case is taken over it)."
+    },
+    "workload": "One instance (M = 1); repetitions of Fourier sampling counted inside the run budget.",
+    "resource": {
+     "measure": "Oracle queries (query model); gate or end-to-end work recorded as not determined",
+     "statistic": "Worst case over instances with |G| ≤ N, bounded error (expected count for the quantum route is also O(log N))"
+    },
+    "comparator": "All classical bounded-error randomized query algorithms, with lower bound Ω(√N) from Simon instances; best documented upper bounds are randomized birthday O(√N) and deterministic ≤ 4√|G| (Nayak 2021).",
+    "route": "Standard Fourier sampling (Boneh–Lipton; Nielsen–Chuang Ch. 5): uniform superposition, one U_f query, QFT over G, measure; repeat O(log N) times; classical Smith normal form / linear algebra to recover H from H^⊥."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract, audit-restricted to finite G with known decomposition and black-box oracle).",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0 (no instance-dependent construction; the oracle is given)",
+      "case": "Not applicable",
+      "evidence": "Contract definition"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (single adaptive or nonadaptive query strategy with bounded error)",
+      "evidence": "S9 §1"
+     },
+     "cost_per_run": {
+      "expression": "Θ(√N) queries in the worst case; at least 2^{k/2−1} queries on Z_2^k for error ≤ 1/4; ≤ 4√|G| deterministic queries. Classical time per query (collision detection by hashing, group arithmetic) is poly(log N) operations, but no source analyses it.",
+      "unit": "oracle queries",
+      "conditions": "worst case, bounded error",
+      "evidence": "S4 (lower bound, via S9's account), S9 §1, Thm 2.1, Cor. 3.6, Thm 5.2, Thm 6.1"
+     },
+     "postprocessing": {
+      "expression": "Recovering generators of H from collisions: poly(log N) group operations per collision (own estimate, not sourced); 0 queries",
+      "evidence": "Own derivation; S9 Thm 6.1 gives O((log m)√(n/m)) queries to find the whole subgroup"
+     },
+     "total": {
+      "expression": "C_C = Θ(√N) queries (tight in the worst case); classical time not analysed",
+      "unit": "queries",
+      "evidence": "S4, S9"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "QFT circuit over G given the decomposition: instance-independent per group size and shape, case (i); compiling it for the given (N1,…,Nk) is case (ii), O(poly(log N)). Oracle construction is not charged (oracle given).",
+      "case": "(i)/(ii)",
+      "evidence": "S3 Ch. 5 (cited, not consulted); S6 (cited, not consulted)"
+     },
+     "number_of_runs": {
+      "expression": "R_Q = O(log N + log(1/δ)) Fourier-sampling rounds",
+      "evidence": "Own derivation: each sample is uniform on H^⊥, so it lies outside any proper subgroup K < H^⊥ with probability ≥ 1/2; the subgroup chain has length ≤ log2|G|. Consistent with the S1 statement and S3 Ch. 5."
+     },
+     "cost_per_run": {
+      "preparation": "Uniform superposition over G: O(log N) gates for power-of-two factors; poly(log N) for general moduli (approximate)",
+      "primitive": "1 query to U_f (charged as one query; gate cost G_f unspecified) plus a QFT over G, poly(log N) gates (approximate QFT for arbitrary moduli, S6)",
+      "measurement": "Measure O(log N) qubits; one sample from H^⊥",
+      "oracle_charging": "Charged as queries (implementation unspecified)"
+     },
+     "postprocessing": {
+      "expression": "Compute generators of H from O(log N) samples of H^⊥ via Smith normal form / linear algebra over Z_{Ni}: poly(log N) word operations",
+      "evidence": "Own derivation; standard (S3 Ch. 5, not consulted)"
+     },
+     "total": {
+      "expression": "C_Q = O(log N + log(1/δ)) queries; gate-level O(log N)·(G_f + poly(log N)) + poly(log N)",
+      "unit": "queries (certified); gates (not determined, G_f unknown)",
+      "evidence": "S1, S3, own derivation"
+     },
+     "shared_dependencies": "The group decomposition is read by both procedures at O(log N) cost, negligible for both. Oracle calls are counted once per round on the quantum side and once per evaluation on the classical side; the QFT and post-processing are not oracle calls and are not counted in the query measure."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial query separation for the Abelian HSP",
+     "comparator": "All classical bounded-error randomized query algorithms",
+     "L_C": "Ω(√N) worst-case queries (Simon 1997 lower bound on Z_2^k; at least 2^{k/2−1} for error ≤ 1/4 per Nayak 2021) — lower bound, valid for every admissible classical procedure",
+     "U_C": "O(√N): randomized birthday algorithm and deterministic ≤ 4√|G| (Nayak 2021 Cor. 3.6) — upper bound, specific algorithms",
+     "L_Q": "≥ 1 query (trivial); a stronger Ω(log N) bound for Simon's problem is reported in the literature but was not consulted",
+     "U_Q": "O(log N + log(1/δ)) queries — upper bound, Fourier-sampling route",
+     "inequality_for_S": "Ω(√N/log N) ≤ S_queries ≤ O(√N)",
+     "propositions_used": [
+      "Evidence-to-claim matrix: L_C/U_Q (lower ratio), U_C/L_Q (ceiling)"
+     ],
+     "scope": "Query model, worst case over finite Abelian groups with |G| ≤ N, bounded error, black-box oracle",
+     "assumptions": [
+      "Black-box access to f on both sides",
+      "Known cyclic decomposition of G",
+      "Promise that f separates cosets"
+     ],
+     "verdict": "Established advantage",
+     "ceiling": "O(√N) queries",
+     "type": "Superpolynomial",
+     "g": 1,
+     "k": null,
+     "justification": "The classical lower bound applies to every randomized algorithm on the Simon subfamily, which lies inside the worst case. The quantum upper bound O(log N) follows from Fourier sampling. The lower ratio √N/log N grows, and log S/log C_C → 1, so g = 1."
+    },
+    {
+     "claim": "End-to-end (gate-level) speedup",
+     "comparator": "Classical algorithms with the same oracle implementation",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": "O(log N)·(G_f + poly(log N)) + poly(log N), with G_f unspecified",
+     "inequality_for_S": "Not available",
+     "propositions_used": [],
+     "scope": "End-to-end work on the reference machine",
+     "assumptions": [
+      "Oracle implementation unspecified"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "Not determined",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "With the oracle implementation cost unspecified, the comparison stays in the query model. An end-to-end statement needs G_f and a decision on whether the classical comparator may use the oracle's implementation (white box), in which case query lower bounds do not apply."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Oracle queries (quantum processing, query model)",
+      "cost": "O(log N) queries",
+      "S_j": "Ω(√N/log N)"
+     },
+     {
+      "name": "State preparation and QFT (gates, not counted in the query measure)",
+      "cost": "O(log N)·poly(log N) gates",
+      "S_j": "Not comparable in the query measure"
+     },
+     {
+      "name": "Measurement",
+      "cost": "O(log N) rounds × O(log N) qubit measurements",
+      "S_j": "Not comparable in the query measure"
+     },
+     {
+      "name": "Classical post-processing",
+      "cost": "poly(log N) word operations",
+      "S_j": "Not comparable in the query measure"
+     }
+    ],
+    "dominant_component": "Oracle queries, O(log N), compared with the classical Θ(√N) queries",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting in the query model",
+     "End-to-end extension depends on the oracle implementation (interface) and on black-box versus white-box access"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Abelian Hidden Subgroup'",
+     "identifier": "https://quantumalgorithmzoo.org",
+     "locator": "Entry 'Abelian Hidden Subgroup'",
+     "supports": "Nominal claim: O(log|G|) quantum queries vs Ω(|G|) classical; Superpolynomial label",
+     "status": "Provided in input (text supplied); not fetched"
+    },
+    {
+     "id": "S2",
+     "reference": "D. Boneh and R. J. Lipton, Quantum cryptanalysis of hidden linear functions, CRYPTO '95, LNCS 963, pp. 424–437",
+     "identifier": "doi:10.1007/3-540-44750-4_34",
+     "locator": "Abstract (crypto.stanford.edu/~dabo/pubs/abstracts/quantum.html)",
+     "supports": "Defining paper: hidden-linear-form problems solvable in quantum polynomial time with a Shor-like method; 'junk bits' for non-injective f",
+     "status": "Consulted (abstract only; Springer full text blocked)"
+    },
+    {
+     "id": "S3",
+     "reference": "M. A. Nielsen and I. L. Chuang, Quantum Computation and Quantum Information, CUP 2000",
+     "identifier": "ISBN 978-0521635035",
+     "locator": "Chapter 5 (QFT and applications, hidden subgroup problem)",
+     "supports": "Fourier-sampling algorithm for the Abelian HSP; QFT over Abelian groups",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "D. R. Simon, On the power of quantum computation, SIAM J. Comput. 26(5):1474–1483, 1997 (FOCS 1994)",
+     "identifier": "doi:10.1137/S0097539796298637",
+     "locator": "Classical lower bound for Simon's problem (exact theorem not read: PDF unreadable)",
+     "supports": "Classical randomized lower bound Ω(2^{k/2}) for G = Z_2^k",
+     "status": "Bibliography confirmed; content verified only through S9's account"
+    },
+    {
+     "id": "S5",
+     "reference": "J. N. de Beaudrap, R. Cleve, J. Watrous, Sharp quantum versus classical query complexity separations, Algorithmica 34(4):449–461, 2002",
+     "identifier": "arXiv:quant-ph/0011065",
+     "locator": "Abstract",
+     "supports": "Exact single-query quantum algorithm vs exponential classical bounded-error queries for a finite-field black-box problem",
+     "status": "Consulted (abstract)"
+    },
+    {
+     "id": "S6",
+     "reference": "L. Hales and S. Hallgren, An improved quantum Fourier transform algorithm and applications, FOCS 2000, pp. 515–525",
+     "identifier": "IEEE Xplore (FOCS 2000)",
+     "locator": null,
+     "supports": "Approximate QFT over arbitrary cyclic groups; period finding under relaxed promise",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S7",
+     "reference": "I. Shparlinski and A. Winterhof, Quantum period reconstruction of approximate sequences, Inf. Process. Lett. 103:211–215, 2007",
+     "identifier": "doi:10.1016/j.ipl.2007.02.019",
+     "locator": null,
+     "supports": "Period finding from approximate (most-significant-bit) oracles",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "H. Buhrman, L. Fortnow, I. Newman, H. Röhrig, Quantum property testing, SIAM J. Comput. 37(5):1387–1400, 2008",
+     "identifier": "arXiv:quant-ph/0201117",
+     "locator": null,
+     "supports": "XOR-periodicity testing: O(n log n) quantum vs Ω(2^{n/2}) classical queries (as stated by the Zoo)",
+     "status": "Cited only; not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "A. Nayak, Deterministic algorithms for the hidden subgroup problem, 2021",
+     "identifier": "arXiv:2104.14436",
+     "locator": "§1 (birthday upper bound; Simon lower bound, at least 2^{k/2−1} for error ≤ 1/4), Thm 2.1 (deterministic Simon bounds), Thm 3.5/Cor. 3.6 (≤ 4√n deterministic queries for Abelian HSP), Thm 5.2 (O(√(n/m))), Thm 6.1 (O((log m)√(n/m)))",
+     "supports": "Tight classical Θ(√|G|) worst-case query complexity; best documented classical algorithms",
+     "status": "Consulted (ar5iv HTML)"
+    },
+    {
+     "id": "S10",
+     "reference": "Z. Ye and L. Li, deterministic query complexity of the hidden subgroup problem (as cited in S9 [14])",
+     "identifier": null,
+     "locator": null,
+     "supports": "Deterministic O(√(n/m)) algorithms for Abelian groups",
+     "status": "Seen cited in S9 only"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "End-to-end / gate cost",
+     "reason": "Oracle implementation cost G_f unspecified; classical time of collision-based algorithms not analysed in S9",
+     "evidence_needed": "A declared implementation of f (circuit size G_f) and a rule on whether the classical comparator may use it as a white box; for white-box instances, a named hardness hypothesis or classical lower bound"
+    },
+    {
+     "field": "Primary verification of U_Q",
+     "reason": "Full texts of Boneh–Lipton and Nielsen–Chuang Ch. 5 not consulted",
+     "evidence_needed": "Theorem locator for O(log|G|) query bound and success probability in S2 or S3"
+    },
+    {
+     "field": "Primary verification of L_C",
+     "reason": "Simon 1997 PDF unreadable; lower bound taken from S9's account",
+     "evidence_needed": "Theorem number and exact statement in S4"
+    },
+    {
+     "field": "Quantum query lower bound L_Q",
+     "reason": "Not consulted; only trivial L_Q ≥ 1 used",
+     "evidence_needed": "Ω(log N) quantum query lower bound for Simon/Abelian HSP (e.g., Koiran–Nesme–Portier) to tighten the ceiling to O(√N/log N)"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z20-1",
+   "field": "Input",
+   "change": "f supplied to both sides as an explicit poly(log N)-size classical circuit (white box), e.g., modular exponentiation as in factoring and discrete logarithm.",
+   "expected_effect": "The black-box classical lower bound no longer applies. The quantum end-to-end cost becomes O(log N)·poly(log N) gates. Any separation then depends on named complexity hypotheses (hardness of factoring or discrete log) rather than on a proven bound."
+  },
+  {
+   "based_on": "Z20-1",
+   "field": "Input",
+   "change": "f supplied as an explicit table of N values in classical memory.",
+   "expected_effect": "Proposition 3 transfers the Θ(√N) randomized query bound to memory reads for every hybrid procedure. Quantum end-to-end cost becomes Ω(√N), giving a bounded or polylogarithmic ceiling: no growing advantage."
+  },
+  {
+   "based_on": "Z20-1",
+   "field": "Resource",
+   "change": "End-to-end gate count with a declared oracle cost G_f = poly(log N) and a classical comparator that is restricted to black-box evaluation of the same circuit.",
+   "expected_effect": "Quantum O(log N)·poly(log N) operations versus classical Ω(√N) operations would extend the superpolynomial type to end-to-end work in this relativized setting."
+  },
+  {
+   "based_on": "Z20-1",
+   "field": "Instances",
+   "change": "Restrict to instances with |G/H| bounded by polylog N (a large hidden subgroup).",
+   "expected_effect": "Classical O(√(|G|/|H|)·log|H|) queries (S9 Thm 5.2/6.1) become polylogarithmic, which shrinks the separation to at most polylogarithmic."
+  },
+  {
+   "based_on": "Z20-1",
+   "field": "Instances",
+   "change": "Infinite finitely generated G (e.g., Z or Z^k, as in Shor's period finding), with an a priori bound on |G/H|.",
+   "expected_effect": "Query bound depends on the bound on |G/H| and on approximate-QFT error. The classical order-finding lower bound (e.g., Cleve's Ω(N^{1/3}/√log N)) would be the comparator, and the type may differ."
+  },
+  {
+   "based_on": "Z20-1",
+   "field": "Reliability",
+   "change": "Exact (zero-error) output with quantum exact algorithms versus deterministic classical algorithms.",
+   "expected_effect": "Exact quantum Simon/HSP algorithms against the deterministic Θ(√|G|) bound (S9 Thm 2.1, Cor. 3.6) would likely preserve a superpolynomial query separation."
+  },
+  {
+   "based_on": "Z20-1",
+   "field": "Instances",
+   "change": "Finite-field black-box problem of de Beaudrap–Cleve–Watrous [S5].",
+   "expected_effect": "One quantum query (exact) versus exponentially many classical bounded-error queries: a sharper query separation for a different task."
+  },
+  {
+   "based_on": "Z20-1",
+   "field": "Output",
+   "change": "Decision task: XOR-periodicity property testing [S8].",
+   "expected_effect": "Per the Zoo, O(n log n) quantum vs Ω(2^{n/2}) classical queries, a superpolynomial query separation for a different output contract."
+  },
+  {
+   "based_on": "Z20-1",
+   "field": "Input",
+   "change": "Relaxed periodicity promise [S6] or approximate most-significant-bit oracles [S7].",
+   "expected_effect": "Changes the oracle promise. The query counts and classical lower bounds must be re-derived for the new access model."
+  }
+ ]
+}

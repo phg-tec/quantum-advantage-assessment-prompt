@@ -1,0 +1,320 @@
+{
+ "written_assessment": "V72-1. Random circuit sampling (Bouland, Fefferman, Nirkhe, Vazirani, arXiv:1803.04402; Nature Physics 15, 159–163, 2019). Verdict: Advantage under a named hypothesis, of kind (a), a standard complexity hypothesis.\n\nTask and verdict. The task is to output, from the classical description of a circuit C with m = poly(n) gates, one n-bit sample whose distribution is within total variation distance ε of the ideal output distribution of C. Each two-qubit gate is drawn from the Haar measure on a fixed architecture A. The source names the 2D grid of depth O(n) as an anti-concentrating candidate (Definitions 2–3 and Section A.5 of S1). The comparison is in end-to-end logical work on the reference machine. The best documented classical methods for this noiseless contract are:\n- Schrödinger state-vector simulation followed by sampling, with upper bound O(m·2^n·poly(n, log 1/ε)) word operations.\n- Tensor-network contraction (Markov–Shi, S2), with cost poly(m)·exp(O(tw)). For a √n×√n grid of depth O(n) the treewidth is Θ(n) (own derivation), so this is also exp(O(n)).\n- The polynomial-space algorithm of Aaronson–Chen (S3), with time m^{O(n)}.\n\nOther algorithms do not apply to this contract. Napp et al. (S4) covers only constant-depth 2D families. Aharonov–Gao–Landau–Liu–Vazirani (S5) samples polynomially only from the noisy output distribution with a constant noise rate per gate, which is not the ideal distribution at accuracy ε that the contract requires.\n\nThe favourable conclusion rests on two premises. The first is the paper's Conjecture 6: for some fixed architecture, average-case approximation of p0(C) to additive error ε/2^n is #P-hard (Definition 20). The second is that the polynomial hierarchy does not collapse to its third level. Under both, Theorem 22 (via Stockmeyer counting, BPP^NP ⊆ Σ3 and Toda's theorem) rules out any classical probabilistic polynomial-time sampler at accuracy ε. Meanwhile the quantum route uses poly(n, log 1/ε) logical work per sample. The hypothesis-qualified type is therefore Superpolynomial, read as a limsup over the family. Both certified type fields stay Not determined.\n\nHow access, output and accuracy affect the costs. Both procedures receive the same explicit classical input: m gate descriptions, each a 4×4 unitary given to O(log(m/ε)) bits. Both pay Θ(m·log(m/ε)) reads to take it in, so input loading is a shared polynomial cost and does not limit the comparison.\n\nThe quantum route works as follows:\n- Each Haar gate is compiled into a fixed universal set by a two-qubit decomposition plus Solovay–Kitaev, at per-gate error ε/(2m). This is case (ii) of the construction rules: nearly linear and absorbed. It is not the exponential exception, because each unitary acts on two qubits.\n- The run prepares |0^n⟩, applies O(m·polylog(m/ε)) gates and measures n qubits.\n- One shot gives one sample, so R_Q = 1, and writing the output costs O(n/w).\n- Total: U_Q = O(m·polylog(m/ε) + n). This is my own derivation from standard synthesis results, not a statement in S1.\n\nThe output is a single sample at accuracy measured in total variation distance. No readout repetitions or tomography are needed, so there is no interface penalty on the quantum side. A trivial ceiling S_E2E ≤ U_C/L_Q = O(2^n·poly(n, log 1/ε)) follows from L_Q = Ω(m + n), which is again an own derivation. It does not restrict g.\n\nWhat is proven and what is conditional. What S1 proves unconditionally is a statement about a different output: computing p0(C) to additive precision 2^{-poly(n)} with probability 8/9 over random circuits is #P-hard (Theorem 1). The authors call this necessary but not sufficient for hardness of sampling.\n\nThere is no unconditional classical lower bound L_C for the sampling contract. There is also no published lower bound L_bk on the cost of a specified best-known classical method. The Ω(2^n) cost of the Schrödinger method follows from that method's structure and so does not qualify as L_bk. The unconditional end-to-end comparison is therefore Indeterminate; only the hypothesis-qualified statement is supported. There is no oracle in this contract, so no query-model separation exists.\n\nNo limiting cost restricts the supported claim, so the limiting mechanism is None. Two diagnostic cautions apply:\n- The verdict assumes noiseless logical gates. A physical device with a constant noise rate per gate is classically simulable in polynomial time (S5).\n- S1 itself shows that cross-entropy scores do not certify closeness in total variation distance. Verifying the output is therefore a separate task with its own premises.\n\nLater work narrows the robustness gap but does not remove Conjecture 6. Movassagh (S6) reaches roughly 2^{-Õ(n^3)} on √n×√n grids of depth √n, and Krovi (S7) reaches 2^{-O(m)} for Haar circuits.\n\nNo nominal claim was supplied, so the source's own claim was recorded: hardness evidence on par with the strongest supremacy proposals, with average-case #P-hardness of computing output probabilities. That claim is already conditional in S1, so it survives unchanged as a hypothesis-qualified claim, not as a certified type. Two pieces of evidence would sharpen the result:\n- a proof of approximate average-case hardness at precision 2^{-n}/poly(n), which would leave only the non-collapse of the polynomial hierarchy as a premise;\n- an unconditional or procedure-relative lower bound on the best-known classical simulators.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V72-1",
+    "Algorithm": "Random circuit sampling (RCS) of Haar-random circuits on a fixed architecture; Bouland, Fefferman, Nirkhe, Vazirani (arXiv:1803.04402; Nature Physics 15, 159-163, 2019)",
+    "Family": "Quantum supremacy / sampling",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given the classical description of a circuit C drawn from H_A (Haar-random two-qubit gates on a fixed architecture A with m = poly(n) gates on n qubits), output one n-bit sample from a distribution within total variation distance epsilon of the ideal output distribution p_C(y) = |<y|C|0^n>|^2",
+    "Input access": "Explicit classical circuit description (m gates, each a 4x4 unitary given to O(log(m/epsilon)) bits) in the controller's memory, read by both procedures; no oracle and no quantum data access",
+    "Output and accuracy": "One classical n-bit sample; total variation distance <= epsilon from the ideal distribution; epsilon >= 1/poly(n) admissible, with runtime required to be poly(n, 1/epsilon)",
+    "Quantum primitive / cost": "Compile each Haar gate to a fixed universal set (two-qubit decomposition plus Solovay-Kitaev, per-gate error epsilon/(2m)), prepare |0^n>, run the circuit, measure n qubits. U_Q = O(m polylog(m/epsilon) + n) logical operations per sample, R_Q = 1 (own derivation from standard synthesis results; noiseless logical gates)",
+    "Classical comparator / cost": "Best documented methods: Schroedinger state-vector simulation plus sampling, U_C = O(m 2^n poly(n, log 1/epsilon)) word operations (own derivation); tensor-network contraction (Markov-Shi) poly(m) exp(O(tw)), exp(O(n)) for a 2D grid of depth O(n); Aaronson-Chen polynomial-space algorithm with m^{O(n)} time. No unconditional lower bound and no published L_bk",
+    "Verdict": "Advantage under a named hypothesis",
+    "Advantage type": "Superpolynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the reference machine (classical word-RAM plus noiseless logical coprocessor), one sample per task (M = 1). Hypothesis kind (a): Conjecture 6 of S1 (average-case #P-hardness of additively approximating p0(C) to error epsilon/2^n for most C ~ H_A, for some fixed architecture A; anti-concentration is taken from prior work cited by S1) together with non-collapse of the polynomial hierarchy to its third level. Under these premises no classical probabilistic poly(n, 1/epsilon)-time sampler exists (S1, Theorem 22), whereas the quantum route uses poly(n, log 1/epsilon) work. The comparator scope is the whole class of classical polynomial-time samplers, conditional on the premises",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "No catalogue claim was supplied. The source claims hardness evidence on par with the strongest supremacy proposals, proving average-case #P-hardness only for computing p0(C) to 2^{-poly(n)} precision (Theorem 1) and making sampling hardness conditional on Conjecture 6 plus PH non-collapse. The assessment agrees: the claim survives only under the named hypothesis, not as a certified query-model or end-to-end type",
+    "Scientific cautions": "(1) The proven result (Theorem 1) concerns computing near-exact output probabilities, a different output from approximate sampling; the authors call it necessary but not sufficient. (2) The verdict assumes noiseless logical gates. With a constant noise rate per gate, polynomial-time classical sampling of the noisy distribution exists (S5), so physical noisy devices do not inherit the claim. (3) Constant-depth 2D random circuits can be efficiently simulable (S4), so the architecture and depth regime matter; S1 names a 2D grid of depth O(n). (4) Cross-entropy does not certify closeness in total variation distance (S1, Section 3), so verification is a separate task. (5) The Superpolynomial label follows the limsup convention for a hypothesis that excludes only polynomial-time classical algorithms. (6) Robustness improvements (S6 roughly 2^{-O~(n^3)}, S7 2^{-O(m)}) do not reach the 2^{-n}/poly(n) precision required. (7) LLM assessment pending human review",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1803.04402; doi:10.1038/s41567-018-0318-2",
+    "Speedup ceiling": "No nontrivial ceiling: S_E2E <= U_C/L_Q = O(2^n poly(n, log 1/epsilon)) with L_Q = Omega(m + n) (own derivation), consistent with g up to 1",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (classical word operations plus logical gates and measurements); the type is hypothesis-qualified. No oracle exists, so no query model applies",
+    "Type evidence": "Hypothesis-qualified only: under Conjecture 6 plus PH non-collapse, classical cost is superpolynomial along a subsequence (limsup) while U_Q = poly(n, log 1/epsilon), so Superpolynomial with g = 1 in the limsup sense. No certified type: no L_C and no published L_bk",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None (audit promises: explicit classical circuit description as input for both sides, single-sample output at total variation distance epsilon, noiseless logical quantum gates, architecture A as in the source's Conjecture 6 / Section A.5)"
+   },
+   "taxonomy": {
+    "task_family": "Sampling from quantum output distributions",
+    "subfamily": "Random circuit sampling (sample within total variation distance)"
+   },
+   "nominal_claim": {
+    "statement": "RCS has complexity-theoretic evidence of classical hardness on par with the strongest quantum supremacy proposals: computing output probabilities of typical random circuits is #P-hard (average-case), RCS anti-concentrates, and approximate classical sampling would collapse PH to its third level under Conjecture 6",
+    "source": "S1 (abstract; Section 2; Theorems 1 and 22; Conjecture 6)",
+    "claimed_type": "Not stated explicitly; implied superpolynomial (no efficient classical sampler) under conjecture",
+    "claimed_resource": "Classical probabilistic polynomial time versus efficient quantum sampling (implied end-to-end runtime)"
+   },
+   "contract": {
+    "task": "Approximate sampling from the output distribution of a Haar-random circuit C ~ H_A",
+    "claim_under_test": "Quantum logical work poly(n, log 1/epsilon) versus no classical poly(n, 1/epsilon)-time sampler",
+    "input": {
+     "classical": "Explicit circuit description in memory: m = poly(n) gates on architecture A, each a 4x4 unitary to O(log(m/epsilon)) bits",
+     "quantum": "Same explicit description, read by the classical controller and turned into compiled gate sequences sent to the coprocessor"
+    },
+    "output": "One classical n-bit sample",
+    "accuracy": "Total variation distance <= epsilon from p_C; runtime allowed poly(n, 1/epsilon)",
+    "reliability": "Distributional guarantee (the total variation bound includes failure events); the hardness reduction requires the sampler on a fixed architecture, with average-case approximation over circuits with failure probability delta (Definition 20)",
+    "instances": {
+     "N": "n = number of qubits",
+     "family": "Haar-random two-qubit-gate circuits on a fixed architecture A with m = poly(n) gates; the source's candidate is a 2D grid of depth O(n) (m = O(n^2)), which anti-concentrates",
+     "parameters_and_scaling": "m = poly(n) grows with n; epsilon fixed or inverse-polynomial in n; output length n bits; M = 1; no oracle, sparsity or conditioning parameters"
+    },
+    "workload": "One sample on one circuit (M = 1)",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine",
+     "statistic": "Worst case over C in the family for the upper bounds; the hardness premise concerns average-case approximation over C ~ H_A"
+    },
+    "comparator": "Best documented classical simulators (Schroedinger, tensor-network contraction, Aaronson-Chen) and, under the hypothesis, all classical probabilistic poly-time samplers",
+    "route": "Noiseless logical circuit: per-gate synthesis, n-qubit preparation, circuit execution, n measurements"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Read the circuit description: Theta(m log(m/epsilon)) word operations; case (iii) data reading, shared with the quantum route",
+     "number_of_runs": "R_C = 1 (exact-arithmetic simulation to precision epsilon; sampling uses classical randomness)",
+     "cost_per_run": "Schroedinger: O(m 2^n) arithmetic operations on amplitudes of O(n + log(m/epsilon)) bits, i.e. O(m 2^n poly(n, log 1/epsilon)) word operations, plus O(2^n) to form cumulative probabilities and draw one sample (own derivation, standard). Alternative: tensor network poly(m) exp(O(tw)) per marginal times n marginals for chain-rule sampling (S2 plus own derivation), exp(O(n)) for a 2D grid of depth O(n); Aaronson-Chen m^{O(n)} time, poly space (S3)",
+     "postprocessing": "O(n/w) to write the sample",
+     "total": "U_C = O(m 2^n poly(n, log 1/epsilon)) = 2^{O(n)} for m = poly(n), an upper bound for a selected implementation. No unconditional L_C. L_bk not available from published analyses"
+    },
+    "quantum": {
+     "construction": "Controller reads the description (Theta(m log(m/epsilon)), shared) and compiles each Haar two-qubit gate (KAK decomposition plus Solovay-Kitaev to error epsilon/(2m)): O(m polylog(m/epsilon)) classical work; case (ii), nearly linear and absorbed (two-qubit synthesis, not the exponential exception)",
+     "number_of_runs": "R_Q = 1 shot per sample",
+     "cost_per_run": "prep: O(n) qubit initializations to |0^n>; prim: O(m polylog(m/epsilon)) logical gates (noiseless); meas: n single-qubit measurements. No oracle calls: input enters through compiled gates",
+     "postprocessing": "O(n/w) to write the sample",
+     "total": "U_Q = O(m polylog(m/epsilon) + n) = poly(n, log 1/epsilon) (own derivation from S1's task definition plus standard synthesis; S8 cited-only). L_Q = Omega(m + n) from reading every gate and writing n output bits (own derivation)"
+    },
+    "shared_dependencies": "Reading the circuit description (Theta(m log(m/epsilon))) is charged once on each side as construction and is not repeated in the run costs; compilation output is reused within the single run"
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end separation for approximate sampling (hypothesis-qualified)",
+     "comparator": "All classical probabilistic polynomial-time samplers (under hypothesis); best documented: Schroedinger / tensor network / Aaronson-Chen",
+     "L_C": "None unconditional; under Conjecture 6 plus PH non-collapse, not polynomial in (n, 1/epsilon) (S1, Theorem 22)",
+     "U_C": "O(m 2^n poly(n, log 1/epsilon)) (own derivation); poly(m) exp(O(tw)) (S2)",
+     "L_Q": "Omega(m + n) (own derivation)",
+     "U_Q": "O(m polylog(m/epsilon) + n) (own derivation)",
+     "inequality_for_S": "Under the hypothesis: limsup S_E2E grows superpolynomially, since C_C is not poly and C_Q is poly. Ceiling: S_E2E <= U_C/L_Q = O(2^n poly(n, log 1/epsilon))",
+     "propositions_used": [
+      "Evidence-to-claim matrix (named hypothesis)",
+      "Construction case (ii)"
+     ],
+     "scope": "Class of all classical polynomial-time samplers, conditional; noiseless logical quantum route",
+     "assumptions": [
+      "Conjecture 6 of S1 (complexity hypothesis)",
+      "Non-collapse of PH to the third level (complexity hypothesis)",
+      "Anti-concentration for the architecture (prior results cited by S1)",
+      "Noiseless logical gates"
+     ],
+     "verdict": "Advantage under a named hypothesis",
+     "ceiling": "O(2^n poly(n, log 1/epsilon)); no nontrivial restriction on g",
+     "type": "Superpolynomial (hypothesis-qualified, limsup)",
+     "g": "1 (limsup, hypothesis-qualified)",
+     "k": null,
+     "justification": "S1, Theorem 22: an approximate classical sampler implies an average-case approximate solution for p0(C) in BPP^{NP^S}. With Conjecture 6 (#P-hardness) and Toda's theorem this collapses PH to Sigma_3. The quantum route samples with poly(n, log 1/epsilon) logical work. The favourable result therefore depends on the named complexity premises"
+    },
+    {
+     "claim": "Unconditional end-to-end certification",
+     "comparator": "Best documented classical simulators",
+     "L_C": null,
+     "U_C": "2^{O(n)}",
+     "L_Q": "Omega(m + n)",
+     "U_Q": "poly(n, log 1/epsilon)",
+     "inequality_for_S": "Only upper guarantees on both sides; no L_C or L_bk, so no lower ratio",
+     "propositions_used": [
+      "Evidence-to-claim matrix (upper guarantees alone)"
+     ],
+     "scope": "End-to-end logical work",
+     "assumptions": [
+      "Noiseless logical gates"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "O(2^n poly(n, log 1/epsilon))",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Without the hypothesis only classical and quantum upper bounds exist. The Schroedinger Omega(2^n) cost is derived from the algorithm's structure and is not a published L_bk. The query model does not apply (no oracle)"
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Input reading and gate compilation (construction)",
+      "cost": "O(m polylog(m/epsilon))",
+      "S_j": "Under the hypothesis superpolynomial; against U_C, 2^n/polylog"
+     },
+     {
+      "name": "State preparation",
+      "cost": "O(n)",
+      "S_j": "Superpolynomial (hypothesis-qualified)"
+     },
+     {
+      "name": "Quantum processing",
+      "cost": "O(m polylog(m/epsilon))",
+      "S_j": "Superpolynomial (hypothesis-qualified)"
+     },
+     {
+      "name": "Measurement / extraction",
+      "cost": "n measurements, one shot",
+      "S_j": "Superpolynomial (hypothesis-qualified)"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(n/w)",
+      "S_j": "Superpolynomial (hypothesis-qualified)"
+     }
+    ],
+    "dominant_component": "Quantum processing (compiled circuit execution, O(m polylog(m/epsilon))), tied with construction, compared with classical 2^{O(n)} (best known) or super-poly (hypothesis)",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting under the contract",
+     "Caution: noise on physical devices (S5) and constant-depth classical simulability (S4) lie outside this contract",
+     "Caution: verification cost (exponential classical time for computing ideal probabilities, S1 Section 3) is a separate task"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "A. Bouland, B. Fefferman, C. Nirkhe, U. Vazirani, On the complexity and verification of quantum random circuit sampling, Nature Physics 15(2), 159-163 (2019)",
+     "identifier": "doi:10.1038/s41567-018-0318-2; arXiv:1803.04402",
+     "locator": "Definitions 2-3, 19, 20; Theorem 1 (Section 2, formal in A.3); Theorem 12; Fact 14; Conjecture 6 (Section 2 and A.4); Theorem 22; Section A.5; Section 3 (verification)",
+     "supports": "Task definition, average-case #P-hardness of computing p0(C), conditional hardness of approximate sampling under Conjecture 6 plus PH non-collapse, cross-entropy counterexample",
+     "status": "Provided and consulted (arXiv abstract page and ar5iv HTML of v1; Nature Physics version not consulted)"
+    },
+    {
+     "id": "S2",
+     "reference": "I. L. Markov, Y. Shi, Simulating quantum computation by contracting tensor networks, SIAM J. Comput. (2008)",
+     "identifier": "arXiv:quant-ph/0511069",
+     "locator": "Abstract / main theorem: T-gate circuit of treewidth d simulable in poly(T) exp(O(d))",
+     "supports": "Classical tensor-network upper bound",
+     "status": "Consulted at abstract level via search results"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Aaronson, L. Chen, Complexity-theoretic foundations of quantum supremacy experiments, CCC 2017",
+     "identifier": "arXiv:1612.05903; doi:10.4230/LIPIcs.CCC.2017.22",
+     "locator": "Abstract: polynomial-space m^{O(n)}-time simulation; HOG/QUATH",
+     "supports": "Alternative classical upper bound; verification-based variant",
+     "status": "Consulted at abstract level via search results"
+    },
+    {
+     "id": "S4",
+     "reference": "J. Napp, R. La Placa, A. Dalzell, F. Brandao, A. Harrow, Efficient classical simulation of random shallow 2D quantum circuits, Phys. Rev. X 12, 021021 (2022)",
+     "identifier": "arXiv:2001.00021; doi:10.1103/PhysRevX.12.021021",
+     "locator": "Abstract",
+     "supports": "Efficient approximate classical simulation for certain constant-depth 2D families (not applicable to depth O(n))",
+     "status": "Consulted at abstract level via search results"
+    },
+    {
+     "id": "S5",
+     "reference": "D. Aharonov, X. Gao, Z. Landau, Y. Liu, U. Vazirani, A polynomial-time classical algorithm for noisy random circuit sampling, STOC 2023",
+     "identifier": "arXiv:2211.03999",
+     "locator": "Abstract",
+     "supports": "Polynomial-time classical sampling for noisy RCS with constant noise rate (noisy-route variant only)",
+     "status": "Consulted at abstract level via search results"
+    },
+    {
+     "id": "S6",
+     "reference": "R. Movassagh, Quantum supremacy and random circuits (earlier title: Cayley path and quantum computational supremacy)",
+     "identifier": "arXiv:1909.06210",
+     "locator": "Abstract",
+     "supports": "Improved robustness of average-case hardness (about 2^{-O~(n^3)} for a sqrt(n)xsqrt(n) grid of depth sqrt(n))",
+     "status": "Consulted at abstract level via search results"
+    },
+    {
+     "id": "S7",
+     "reference": "H. Krovi, Average-case hardness of estimating probabilities of random quantum circuits with a linear scaling in the error exponent",
+     "identifier": "arXiv:2206.05642",
+     "locator": "Abstract",
+     "supports": "coC=P-hardness of average-case additive approximation to 2^{-O(m)} for Haar circuits",
+     "status": "Consulted at abstract level via search results"
+    },
+    {
+     "id": "S8",
+     "reference": "C. M. Dawson, M. A. Nielsen, The Solovay-Kitaev algorithm",
+     "identifier": "arXiv:quant-ph/0505030",
+     "locator": null,
+     "supports": "Polylogarithmic gate synthesis cost per gate, used in U_Q",
+     "status": "Cited only; not consulted in this run"
+    },
+    {
+     "id": "S9",
+     "reference": "A. Bouland, B. Fefferman, Z. Landau, Y. Liu, Noise and the frontier of quantum supremacy",
+     "identifier": "arXiv:2102.01738",
+     "locator": null,
+     "supports": "Context on robustness barriers",
+     "status": "Seen in search results; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C (unconditional classical lower bound)",
+     "reason": "No unconditional superpolynomial lower bound for classical approximate sampling is known",
+     "evidence_needed": "An unconditional lower bound, or a proof of Conjecture 6 that leaves only PH non-collapse as the premise"
+    },
+    {
+     "field": "L_bk",
+     "reason": "No published lower bound or tight cost analysis for the best-known simulators at this contract's accuracy",
+     "evidence_needed": "A published tight cost of the best tensor-network or Schroedinger-type sampler for the chosen architecture and depth"
+    },
+    {
+     "field": "Explicit quantum gate count",
+     "reason": "S1 gives no compiled gate count; U_Q is an own derivation from standard synthesis results",
+     "evidence_needed": "An explicit compilation of Haar two-qubit gates into a declared gate set with error budget epsilon/m"
+    },
+    {
+     "field": "Precision in Conjecture 6",
+     "reason": "The formal conjecture does not fix the precision beyond Definition 20 (epsilon/2^n)",
+     "evidence_needed": "Formal statement verification in the journal version"
+    },
+    {
+     "field": "Nature Physics version",
+     "reason": "Only arXiv v1 (ar5iv) was consulted",
+     "evidence_needed": "Check the journal version's theorem numbering and statements"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V72-1",
+   "field": "Route / Instances",
+   "change": "Physical noisy device with constant noise rate per gate in place of noiseless logical gates; output distribution is the noisy one",
+   "expected_effect": "Polynomial-time classical sampling exists for anti-concentrating noisy RCS (S5), so classical cost becomes polynomial and a scalable advantage would be excluded for this route"
+  },
+  {
+   "based_on": "V72-1",
+   "field": "Instances",
+   "change": "Constant-depth 2D architectures in place of a 2D grid of depth O(n)",
+   "expected_effect": "Efficient approximate classical simulation for certain shallow families (S4) could reduce classical cost to nearly linear and remove the advantage in that regime"
+  },
+  {
+   "based_on": "V72-1",
+   "field": "Output",
+   "change": "Verification-based task: produce samples achieving a target linear cross-entropy or HOG score instead of total variation closeness",
+   "expected_effect": "Different hardness premise (for example QUATH/XHOG, S3) and possible classical spoofing; verification itself needs exponential classical time to compute ideal probabilities (S1, Section 3)"
+  },
+  {
+   "based_on": "V72-1",
+   "field": "Output / Accuracy",
+   "change": "Compute p0(C) to additive precision 2^{-poly(n)} (the task of Theorem 1) instead of sampling",
+   "expected_effect": "Average-case #P-hard for both sides; the quantum route cannot compute it efficiently either, so no quantum advantage is expected"
+  },
+  {
+   "based_on": "V72-1",
+   "field": "Instances / Resource",
+   "change": "Fixed finite size (for example n = 53, depth 20) with physical time as the resource and modern tensor-network comparators",
+   "expected_effect": "Finite-size statement requires constants and hardware data; published large-scale tensor-network simulations narrow or remove the claimed finite-size gap"
+  },
+  {
+   "based_on": "V72-1",
+   "field": "Accuracy",
+   "change": "Exact or multiplicative-error sampling instead of total variation distance epsilon",
+   "expected_effect": "Worst-case hardness under PH non-collapse alone would apply classically, but the logical quantum route with finite gate synthesis also samples only approximately, so the outputs are no longer matched"
+  }
+ ]
+}

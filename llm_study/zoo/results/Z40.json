@@ -1,0 +1,302 @@
+{
+ "written_assessment": "Z40-1 — Brassard–Høyer–Tapp (BHT) collision algorithm for two-to-one functions (arXiv:quant-ph/9705002; ACM SIGACT News 28:14–19, 1997). LLM assessment pending human review.\n\nVerdict: Established advantage, Polynomial type, in the black-box query model. The task is to find a collision, meaning a pair x ≠ y with f(x) = f(y), in a function f on a domain of size N that is promised to be two-to-one. f is accessed only through an oracle: classical evaluation queries on the classical side and the standard reversible oracle on the quantum side. The answer must be exact, and it can be checked with two queries. The cost statistic is the expected number of queries on the worst-case input. The comparator is the whole class of classical randomized query algorithms, not one selected method. BHT Theorem 1 (with k = N^{1/3}, confirmed in the full text through the ar5iv rendering of the arXiv version) gives an expected O(k + √(N/k)) = O(N^{1/3}) evaluations of f. That is k queries to build a table, an expected O(√(N/k)) queries for the Boyer–Brassard–Høyer–Tapp version of Grover search, and one final query. BHT Section 1 states that every classical algorithm, even a probabilistic one, needs an expected Θ(√N) evaluations; the birthday-type sampling algorithm reaches this. The paper gives the bound as a known fact and does not prove it in detail. So S_queries ≥ L_C/U_Q = Ω(√N)/O(N^{1/3}) = Ω(N^{1/6}) against every classical procedure. The ratio is also tight. The quantum lower bound Ω((N/r)^{1/3}) is due to Aaronson and Shi; Kutin (Theory of Computing 1:29–36, 2005, abstract consulted) and, independently, Ambainis removed the 3N/2 range condition. That bound is stated for distinguishing one-to-one from r-to-one functions. It carries over to collision finding with only O(1) extra queries (own derivation: run the finder, then verify its output with two queries). Together with the classical upper bound O(√N), this gives S_queries = Θ(N^{1/6}). Since C_C = Θ(N^{1/2}), g = (1/6)/(1/2) = 1/3 and k = 1/(1−g) = 3/2: the quantum query cost is the classical cost raised to the power 2/3. The Zoo's 'Polynomial' label therefore holds as a query-model type, and the oracle model is part of the contract, not a restriction on the parameter regime.\n\nThe end-to-end comparison is not determined. The source does not say how the oracle f is implemented, so the result stays in the query model. The time analysis in BHT Section 3 also rests on an assumption about memory access that the reference machine does not provide. BHT give the expected time as O((k + √(N/k))(T + log k)), where T is the time of one evaluation of f. This requires that every coherent membership test of F(x) against the classical table L of k entries runs in O(log k) time. The authors point to read-only quantum memory for this and note that sorting is negligible only if computing F takes Ω(log k) time. The reference machine is a word-RAM controller issuing O(1)-qubit gates, without QRAM. On it, a coherent membership test against an arbitrary k-entry table has an output whose light cone covers all k entries, so it costs Ω(k) gates per Grover iteration (own derivation). The BHT route then costs Θ(kT + √(N/k)(T + k·polylog N)) gates. When f is a circuit of polylogarithmic size, this is at least Ω(√(Nk)) ≥ Ω(√N) for every choice of the trade-off parameter k. That matches the classical birthday cost Õ(√N) up to polylogarithmic factors, so in this regime the BHT route has only a polylogarithmic route-specific ceiling. When f is expensive, with T ≥ N^{1/3}, the lookup cost is absorbed and the N^{1/6} ratio survives end to end. Bernstein (SHARCS 2009; seen only through secondary summaries and not consulted directly) makes the related claim that BHT does not beat van Oorschot–Wiener parallel rho once memory and hardware are counted. That claim uses a different resource measure, area-time cost, which is outside this contract.\n\nDiagnosis: in the query model the two query components are balanced, table construction (N^{1/3}) and Grover search (expected N^{1/3}), and each has S_j = Θ(N^{1/6}). The limiting-mechanism label is therefore None. What restricts the end-to-end extension is (a) the unspecified cost of the oracle and (b) per-iteration access to the classical table, a route-specific interface cost that a QRAM assumption or a better quantum route would change. Neither caveat affects the verdict in the query model. Three pieces of evidence would sharpen the end-to-end result: a declared gate-level implementation of f with its cost T(N); a declared memory architecture (QRAM with O(log k) access, or none); and, for task-wide statements, a lower bound for hybrid procedures under the chosen data access. Several further contracts are listed as candidate variants and were not assessed: explicit table input (where Proposition 3 transfers the classical Ω(√N) read bound), the QRAM assumption, polylogarithmic-size versus expensive oracles, the area-time resource, the r-to-one generalization, and element distinctness.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z40-1",
+    "Algorithm": "Brassard–Høyer–Tapp (BHT) collision algorithm, Collision(F,k) with k = N^{1/3} (Brassard, Høyer, Tapp, 'Quantum algorithm for the collision problem', ACM SIGACT News 28:14–19, 1997, arXiv:quant-ph/9705002)",
+    "Family": "Collision Finding and Element Distinctness (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given oracle access to a function f on a domain of size N that is promised to be two-to-one, output a pair x ≠ y with f(x) = f(y).",
+    "Input access": "Black-box oracle for f. Classical side: evaluation queries x -> f(x). Quantum side: standard reversible oracle |x,y> -> |x, y XOR f(x)>. The oracle implementation is not specified, so costs are counted as queries.",
+    "Output and accuracy": "An exact colliding pair, checkable with two queries. Las Vegas guarantee with an expected query bound; bounded error by Markov truncation.",
+    "Quantum primitive / cost": "Classical table of k = N^{1/3} values (k queries), sorting, then BBHT Grover search for x with F(x) in the table (expected O(√(N/k)) queries), one final query: expected O(N^{1/3}) queries (BHT Theorem 1). Matching lower bound Ω(N^{1/3}) (Aaronson–Shi; Kutin; Ambainis). Time O(N^{1/3}(T + log N)) only if each table lookup costs O(log k) (BHT Section 3, read-only quantum memory).",
+    "Classical comparator / cost": "All classical randomized query algorithms: expected Θ(√N) queries (BHT Section 1 statement; birthday-type sampling algorithm, BHT Section 2). Word-RAM birthday sampling with hashing/sorting: O(√N(T + log N)).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Black-box query model (the oracle defines the task); comparison against every classical randomized query algorithm; two-to-one promise (r-to-one with constant r gives the same type); expected queries on the worst-case input; exact output. S_queries = Θ(N^{1/6}). The end-to-end comparison is not determined.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The Zoo label 'Polynomial' (O(N^{1/3}) vs Θ(√N) queries) is confirmed as a query-model type with g = 1/3, k = 3/2, and the query bounds are tight on both sides. It is not certified end to end: the oracle implementation is unspecified, and BHT's time bound assumes O(log k)-time coherent table lookup (QRAM-like read-only quantum memory).",
+    "Scientific cautions": "(1) Without QRAM on the reference machine, the coherent membership test against the k-entry classical table costs Ω(k) gates per Grover iteration (own light-cone derivation). For f with polylog-size circuits, the BHT route then costs Ω(√N) for every k, so the route ceiling is polylogarithmic. (2) For expensive oracles (T ≥ N^{1/3}) the query speedup survives end to end. (3) In area-time or parallel cost models, Bernstein (2009, not consulted directly) argues that classical parallel rho (van Oorschot–Wiener) is more cost-effective. (4) The classical Ω(√N) lower bound is asserted in BHT Section 1 and is the folklore birthday bound; no formal proof was consulted. (5) The quantum lower bound is stated for the 1-to-1 vs r-to-one decision problem; the transfer to finding is an own reduction with O(1) overhead.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "Query model: S = Θ(N^{1/6}) (U_C/L_Q = O(√N)/Ω(N^{1/3})). End to end: no task-wide ceiling. Route-specific ceiling O(polylog N) for BHT on the reference machine without QRAM when f has a polylog-size circuit (own derivation).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle queries to f (expected count, worst-case input); classical randomized vs quantum query complexity",
+    "Type evidence": "C_C = Θ(N^{1/2}) (BHT Sec. 1), C_Q = Θ(N^{1/3}) (BHT Thm 1 upper; Aaronson–Shi/Kutin/Ambainis lower). S = Θ(N^{1/6}), g = 1/3, k = 3/2 (C_Q = C_C^{2/3}).",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Search and structure finding in oracle-given functions",
+    "subfamily": "Collision finding in r-to-one functions (output: a colliding pair)"
+   },
+   "nominal_claim": {
+    "statement": "Classical randomized query complexity of finding a collision in a two-to-one function is Θ(√N); Brassard et al. achieve O(N^{1/3}) queries.",
+    "source": "Quantum Algorithm Zoo, entry 'Collision Finding and Element Distinctness', citing [18] Brassard–Høyer–Tapp 1997 and [315] LATIN'98",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Queries"
+   },
+   "contract": {
+    "task": "Collision finding for a two-to-one function f with domain size N",
+    "claim_under_test": "Expected O(N^{1/3}) quantum queries vs Θ(√N) classical randomized queries (polynomial speedup in the query model)",
+    "input": {
+     "classical": "Black-box evaluation oracle x -> f(x); each query is charged as one unit; implementation unspecified",
+     "quantum": "Standard reversible oracle O_f |x,y> = |x, y XOR f(x)>; each query is charged as one unit; implementation unspecified"
+    },
+    "output": "A classical pair (x, y), x ≠ y, f(x) = f(y)",
+    "accuracy": "Exact (the output can be checked with two queries)",
+    "reliability": "Las Vegas with expected query bound; bounded error (e.g. 2/3) by Markov truncation at a constant-factor cost",
+    "instances": {
+     "N": "Domain size |X| of f",
+     "family": "All two-to-one functions f: X -> Y (|Y| ≥ N/2); range values encoded in O(log N) bits",
+     "parameters_and_scaling": "r = 2 fixed (the r-to-one case gives (N/r)^{1/3} vs √(N/r)); table size k = N^{1/3} chosen by the algorithm; oracle cost T unspecified (it cancels in the query model)"
+    },
+    "workload": "M = 1: one collision for one function",
+    "resource": {
+     "measure": "Oracle queries (query complexity)",
+     "statistic": "Expected cost on the worst-case input"
+    },
+    "comparator": "All classical randomized query algorithms (lower bound Ω(√N)); achieved by birthday-type random sampling",
+    "route": "BHT Collision(F, k), k = N^{1/3}, with BBHT Grover search for an unknown number of solutions"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": "None; case not applicable (oracle given)",
+     "number_of_runs": "1 (Las Vegas; repeat until a collision is found, already included in the expected count)",
+     "cost_per_run": "Query model: expected Θ(√N) queries (BHT Sec. 1–2). Word-RAM: O(√N) oracle calls plus O(√N) hashing or O(√N log N) sorting to detect repeats; O(√N·(T + log N)) with T the unspecified evaluation cost",
+     "postprocessing": "Duplicate detection O(√N log N) word operations (included above); 0 in the query model",
+     "total": "Query model: Θ(√N) expected, tight over all randomized algorithms (L_C = Ω(√N), U_C = O(√N)). End to end: U_C = O(√N(T + log N)); T unspecified",
+     "evidence": "S1 (BHT Sec. 1: 'most efficient classical algorithm possible ... requires an expected Θ(√N) evaluations'; Sec. 2: classical birthday algorithm, success probability ≥ 1/2, Θ(√N) space)"
+    },
+    "quantum": {
+     "construction": "Classical table L of k = N^{1/3} pairs (x, F(x)): k queries plus O(k log k) sorting (case (iii): data-dependent construction, charged once and reused across Grover iterations)",
+     "number_of_runs": "1 (expected count includes BBHT restarts)",
+     "cost_per_run": {
+      "preparation": "Uniform superposition over X: O(log N) gates per iteration",
+      "primitive": "Expected O(√(N/k)) = O(N^{1/3}) Grover iterations of BBHT; each uses one oracle call to f (charged as a query) plus a coherent membership test against L. Membership test: O(log k) time under BHT's read-only quantum memory assumption (S1 Sec. 3); Ω(k) gates per iteration on the reference machine without QRAM (own derivation, light cone over all k table entries)",
+      "measurement": "Measure the candidate x1 (O(log N)); one classical query/lookup to recover x0"
+     },
+     "postprocessing": "Lookup of (x0, F(x1)) in the sorted table: O(log k); one extra query",
+     "total": "Query model: expected k + O(√(N/k)) + 1 = O(N^{1/3}) queries (S1 Thm 1), tight by L_Q = Ω(N^{1/3}) (S3, S4, S5; transfer to finding is an own derivation). End to end: O(N^{1/3}(T + log N)) only under the QRAM assumption (S1 Sec. 3); Θ(N^{1/3}T + N^{2/3} polylog N) gates on the reference machine without QRAM (own derivation); T unspecified",
+     "shared_dependencies": "The oracle cost T appears on both sides per query and is counted once per query. The table queries are part of the k + √(N/k) count and are not charged again in the lookup term."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial query-complexity speedup for collision finding in two-to-one functions",
+     "comparator": "All classical randomized query algorithms",
+     "L_C": "Ω(√N) expected queries (S1 Sec. 1, stated as known; folklore birthday bound) — lower bound for every procedure",
+     "U_C": "O(√N) expected queries (birthday sampling, S1 Sec. 2) — upper bound for a selected procedure",
+     "L_Q": "Ω(N^{1/3}) queries for every quantum algorithm (S3 Aaronson–Shi with range ≥ 3N/2; S4 Kutin and S5 Ambainis for any range; decision-to-finding transfer with O(1) queries is an own derivation)",
+     "U_Q": "O(N^{1/3}) expected queries (S1 Theorem 1, k = N^{1/3})",
+     "inequality_for_S": "Ω(N^{1/6}) = L_C/U_Q ≤ S_queries ≤ U_C/L_Q = O(N^{1/6})",
+     "propositions_used": "Evidence-to-claim matrix (both-sided bounds); Proposition 3 not applicable (coherent oracle contract)",
+     "scope": "Task-wide in the black-box query model: every classical randomized algorithm vs the BHT route; tight for every quantum algorithm",
+     "assumptions": "Two-to-one promise; oracle queries charged at unit cost; expected cost on the worst-case input",
+     "verdict": "Established advantage",
+     "ceiling": "Θ(N^{1/6})",
+     "type": "Polynomial",
+     "g": "1/3",
+     "k": "3/2",
+     "justification": "The classical lower bound holds for every randomized algorithm and the quantum upper bound is explicit (BHT Thm 1), so the ratio is at least Ω(N^{1/6}) against the whole class. The quantum lower bound and the classical upper bound bound the ratio by O(N^{1/6}). With C_C = Θ(N^{1/2}), g = 1/3 and C_Q = C_C^{2/3}."
+    },
+    {
+     "claim": "End-to-end (logical work on the reference machine) speedup",
+     "comparator": "Classical birthday sampling with hashing on the word-RAM",
+     "L_C": null,
+     "U_C": "O(√N(T + log N)) (own derivation from S1 Sec. 2)",
+     "L_Q": "For the BHT route without QRAM: Ω(min_k [kT + √(N/k)(T + k)]) ≥ Ω(√N) when T = polylog N (own derivation); no lower bound valid for all quantum procedures under gate-level access",
+     "U_Q": "O(N^{1/3}(T + log N)) assuming O(log k)-time quantum table lookup (S1 Sec. 3); otherwise O(N^{1/3}T + N^{2/3} polylog N)",
+     "inequality_for_S": "Only upper guarantees on both sides for the general case; S ≤ U_C/L_Q = O(polylog N) for the BHT route without QRAM and with T = polylog N",
+     "propositions_used": "Evidence-to-claim matrix (upper guarantees alone give Indeterminate); route-specific ceiling",
+     "scope": "BHT route only; oracle implementation unspecified",
+     "assumptions": "Reference machine without QRAM unless stated; T unspecified",
+     "verdict": "Indeterminate",
+     "ceiling": "Route-specific O(polylog N) when T = polylog N and there is no QRAM; none task-wide",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source gives no oracle implementation and its time bound relies on fast quantum table lookup, which the reference machine does not provide. Without that lookup, the per-iteration table access dominates for cheap oracles. The end-to-end type therefore depends on T(N) and on the memory architecture, neither of which is specified."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Table construction (classical queries to f)",
+      "cost": "N^{1/3} queries",
+      "S_j": "Θ(N^{1/6}) (query model)"
+     },
+     {
+      "name": "Grover search (coherent queries to f)",
+      "cost": "Expected O(N^{1/3}) queries",
+      "S_j": "Θ(N^{1/6}) (query model)"
+     },
+     {
+      "name": "Coherent table lookup per Grover iteration (end-to-end only)",
+      "cost": "O(N^{1/3} log N) with QRAM; Ω(N^{2/3}) gates without QRAM",
+      "S_j": "With QRAM: Ω̃(N^{1/6}) if T = polylog; without QRAM: O(N^{-1/6} polylog N), the ratio tends to zero"
+     },
+     {
+      "name": "Sorting and final lookup (classical)",
+      "cost": "O(N^{1/3} log N)",
+      "S_j": "Ω̃(N^{1/6})"
+     }
+    ],
+    "dominant_component": "Query model: table construction and Grover search are balanced (Θ(N^{1/3}) each). End to end without QRAM and with a cheap oracle: coherent table lookup, Ω(N^{2/3}) gates vs classical Õ(√N).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None for the query-model verdict",
+     "End-to-end restriction: route-specific interface bottleneck (per-iteration coherent access to the classical table without QRAM)",
+     "End-to-end restriction: unspecified oracle implementation cost T(N)",
+     "Outside the contract (area-time resource): classical competition from parallel rho (S6, not consulted)"
+    ],
+    "nominal_discrepancy_source": "None"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "G. Brassard, P. Høyer, A. Tapp, Quantum algorithm for the collision problem, ACM SIGACT News 28:14–19 (1997)",
+     "identifier": "arXiv:quant-ph/9705002",
+     "locator": "Abstract; Sec. 1 (classical Θ(√N)); Sec. 2 algorithm Collision(F,k); Theorem 1 (expected O(k + √(N/k)) evaluations, space Θ(k)); Theorem 2 (r-to-one); Corollary 3 (space-time tradeoff); Sec. 3 (time O((k + √(N/(rk)))(T + log k)), read-only quantum memory, sorting remark)",
+     "result": "Quantum upper bound O(N^{1/3}); classical Θ(√N) statement; time and memory assumptions",
+     "status": "Provided and consulted (arXiv abstract page and full text via ar5iv)"
+    },
+    {
+     "id": "S2",
+     "reference": "G. Brassard, P. Høyer, A. Tapp, Quantum cryptanalysis of hash and claw-free functions, LATIN'98, LNCS 1380, pp. 163–169",
+     "identifier": "doi:10.1007/BFb0054319",
+     "locator": null,
+     "result": "Conference version of S1",
+     "status": "Provided, not consulted"
+    },
+    {
+     "id": "S3",
+     "reference": "S. Aaronson and Y. Shi, Quantum lower bounds for the collision and the element distinctness problems, J. ACM 51(4):595–605 (2004); Y. Shi preprint arXiv:quant-ph/0112086",
+     "identifier": "doi:10.1145/1008731.1008735",
+     "locator": "Abstract (seen via search snippets)",
+     "result": "Ω((N/r)^{1/3}) quantum queries for the r-to-one collision problem (range ≥ 3N/2)",
+     "status": "Not in provided list; seen only via search-result summaries"
+    },
+    {
+     "id": "S4",
+     "reference": "S. Kutin, Quantum lower bound for the collision problem with small range, Theory of Computing 1:29–36 (2005)",
+     "identifier": "doi:10.4086/toc.2005.v001a002",
+     "locator": "Abstract",
+     "result": "Removes the range condition; Ω((n/r)^{1/3}), tight",
+     "status": "Consulted (abstract page)"
+    },
+    {
+     "id": "S5",
+     "reference": "A. Ambainis, Polynomial degree and lower bounds in quantum complexity: collision and element distinctness with small range, Theory of Computing 1:37–46 (2005)",
+     "identifier": "arXiv:quant-ph/0305179",
+     "locator": "Abstract (seen via search)",
+     "result": "Independent small-range Ω(N^{1/3}) bound",
+     "status": "Seen via search only"
+    },
+    {
+     "id": "S6",
+     "reference": "D. J. Bernstein, Cost analysis of hash collisions: Will quantum computers make SHARCS obsolete? SHARCS 2009",
+     "identifier": null,
+     "locator": null,
+     "result": "Argues that BHT is not more cost-effective than classical parallel rho in hardware/area-time cost",
+     "status": "Not consulted; known only via secondary summaries (postquantum.com, cr.yp.to blog references)"
+    },
+    {
+     "id": "S7",
+     "reference": "Quantum Algorithm Zoo, entry 'Collision Finding and Element Distinctness'",
+     "identifier": "https://quantumalgorithmzoo.org",
+     "locator": "Entry text as supplied in INPUT",
+     "result": "Nominal claim (Polynomial)",
+     "status": "Provided in INPUT"
+    },
+    {
+     "id": "S8",
+     "reference": "A. Ambainis, Quantum walk algorithm for element distinctness, SIAM J. Comput. 37:210–239 (2007) and other Zoo references [21], [374], [535], [154], [172], [173], [363], [464], [364], [365], [277]",
+     "identifier": "arXiv:quant-ph/0311001 etc.",
+     "locator": null,
+     "result": "Related tasks (element distinctness, k-distinctness, claw finding); not used for Z40-1",
+     "status": "Provided, not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation cost T(N)",
+     "reason": "The source works in the black-box model",
+     "evidence_needed": "A gate-level circuit for f (e.g. a hash function) with its gate count and width"
+    },
+    {
+     "field": "Coherent table-lookup cost",
+     "reason": "BHT Sec. 3 assumes O(log k) read-only quantum memory access; the reference machine has no QRAM",
+     "evidence_needed": "A declared memory architecture and its access cost, or a quantum route without large coherent table access"
+    },
+    {
+     "field": "Task-wide end-to-end quantum lower bound",
+     "reason": "Query lower bounds do not bound gate-level work with table lookup",
+     "evidence_needed": "A lower bound for hybrid procedures under the declared oracle implementation"
+    },
+    {
+     "field": "Formal proof locator for the classical Ω(√N) bound",
+     "reason": "BHT states it without proof; the standard birthday argument was not consulted in a primary source",
+     "evidence_needed": "Citable proof of the randomized query lower bound for 2-to-1 collision finding"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z40-1",
+   "field": "Input",
+   "change": "f given as an explicit N-entry table in classical memory (explicit data) instead of an oracle",
+   "expected_effect": "Proposition 3 transfers the classical randomized bound Ω(√N) reads to every hybrid procedure. With classical U_C = O(√N log N), this gives a polylogarithmic ceiling (expected tier (iii) conditional), shared interface bottleneck."
+  },
+  {
+   "based_on": "Z40-1",
+   "field": "Input",
+   "change": "Declare a QRAM / read-only quantum memory with O(log k) access, as BHT Sec. 3 suggests, and f as a polylog-size circuit",
+   "expected_effect": "End-to-end Õ(N^{1/3}) vs classical Õ(√N): polynomial type under a named hardware assumption (type (b))."
+  },
+  {
+   "based_on": "Z40-1",
+   "field": "Route",
+   "change": "BHT on the reference machine without QRAM, with f a polylog-size reversible circuit",
+   "expected_effect": "Per-iteration table membership costs Ω(k) gates, so the route costs Ω(√N) for every k: route-specific polylogarithmic ceiling, (i) route-specific negative."
+  },
+  {
+   "based_on": "Z40-1",
+   "field": "Instances",
+   "change": "Expensive oracles with T(N) ≥ N^{1/3}",
+   "expected_effect": "Lookup cost is absorbed; end-to-end ratio Θ(N^{1/6}) is preserved on the reference machine."
+  },
+  {
+   "based_on": "Z40-1",
+   "field": "Resource",
+   "change": "Area-time / parallel hardware cost (Bernstein 2009) with classical parallel rho (van Oorschot–Wiener) as comparator",
+   "expected_effect": "Classical competition is expected to remove or reverse the advantage."
+  },
+  {
+   "based_on": "Z40-1",
+   "field": "Instances",
+   "change": "r-to-one functions with r growing with N (BHT Theorem 2)",
+   "expected_effect": "Quantum Θ((N/r)^{1/3}) vs classical Θ(√(N/r)); same g = 1/3 measured against the classical cost."
+  },
+  {
+   "based_on": "Z40-1",
+   "field": "Instances",
+   "change": "Remove the two-to-one promise (element distinctness; Ambainis quantum walk, Θ(N^{2/3}) vs Θ(N) queries)",
+   "expected_effect": "Different task with a polynomial query speedup (g = 1/3); the Zoo entry's time-efficiency claims depend on QRAM assumptions."
+  }
+ ]
+}

@@ -1,0 +1,306 @@
+{
+ "written_assessment": "Record V15-1. Quantum generative adversarial network (Lloyd and Weedbrook, Phys. Rev. Lett. 121, 040502 (2018), arXiv:1804.09139), classical-data moment-matching contract. Verdict: No claimed advantage within scope, negative tier (iii) conditional. The record is an LLM assessment pending human review. It holds for the task that carries the source's only claim of advantage over classical computation (Section IV and the abstract). In that task, an N-dimensional classical data ensemble is summarised by the moments tr(R_l^k σ) of r sparse or low-rank Hermitian N×N observables R_l, k ≤ K, and a generator must reproduce these statistics. The source works with quantum access to the data: copies of R/tr R used for density-matrix exponentiation, Hamiltonian-simulation access to sparse R, and |v_j⟩ encoded on log N qubits. It also outputs a quantum state ρ. Step 1(d) therefore requires record 1 to fix the minimal classical interface as audit promises. The input is explicit classical data: sparse row lists or low-rank factors of the R_l, plus the target moments m_lk. The output is a self-contained generator description whose state satisfies |tr(R_l^k ρ) − m_lk| ≤ ε for every (l,k), together with the moment estimates. The failure probability δ < 1/2 is constant, the cost statistic is worst case, and N grows with s, r, K, ε and the MMW width/dual-size parameter held fixed. The source gives no accuracy target, success probability, iteration count, convergence rate or data-loading cost. Its quantum cost statement is qualitative: O(log N) qubits and O(poly(log N)) quantum logic operations to evaluate and follow the gradients. Its classical comparator is explicit gradient descent over N×N covariance matrices, costing O(N²) bits and time. The source itself concedes that a much smaller classical network might achieve the same result implicitly, and that it is unverified whether quantum networks can follow the gradients at scale.\n\nThe negative verdict follows from an interface ceiling, not from a quantum upper bound. Take the instance family R = diag(x), where x ∈ {0,1}^N has exactly one 1, with r = K = s = 1, ‖R‖ = 1, target moment 1 and ε < 1/2. Every admissible generator must place probability at least 1/2 on the unknown index. Sampling from it and checking one entry would solve unique-item search, which needs Ω(N) classical randomized queries. Under Proposition 3, any hybrid procedure that receives the explicit data only through controller-issued reads must therefore perform L_in = Ω(N) reads in the worst case. This is my own derivation from a standard search lower bound. The same instance is rank one, so the bound also covers the low-rank branch of the source.\n\nOn the classical side, the problem is an SDP-feasibility problem: find a density matrix that meets 2rK+1 linear constraints to ε. The matrix-multiplicative-weights primal–dual method of Arora and Kale (J. ACM 63(2), 2016) solves it. Brandão and Svore (arXiv:1609.05537, Sect. 1.1) quote its running time as Õ(nms(Rr/δ)^4 + ns(Rr/δ)^7). With m = 2rK+1, sparsity s^K, δ = ε and fixed parameters, this gives U_C = Õ(N) = O(N polylog N). This U_C is assembled from published methods, not a best-known certificate. Two links were not checked in Arora and Kale's full text: the cost of computing the exponential, and the feasibility-version width bound. By Proposition 1, S_E2E ≤ U_C / L_in = O(polylog N). Since log C_C^E2E = Ω(log N), this excludes any polynomial speedup type and the claimed exponential type for every quantum procedure with this interface, not just for the authors' route. It does not exclude polylogarithmic gains.\n\nThe claimed speedup holds at none of the levels assessed. In the query model of this contract, counting memory reads, both sides must make Θ(N) reads up to fixed parameters, so the read ceiling is O(1). Because no quantum upper bound exists, the query-model and end-to-end types both remain \"Not determined\"; only the ceiling is certified. The controlling cost is a shared-interface bottleneck. Reading the N explicitly supplied entries is paid by the classical solver and bounds every admissible quantum procedure, and this cost is absent from the source's poly(log N) count. A secondary factor is classical competition: the source's O(N²) baseline is weaker than near-linear MMW solvers. If the source's coherent access is kept instead (a sparse oracle or copies of R as density matrices), the comparison moves to a different contract, listed as a candidate variant. Under that variant, the search-based Ω(√n + √m) quantum lower bound of Brandão and Svore (Sect. 2.3, constant s, R, r, δ) and its adaptation here suggest that even query-model polylog(N) cost is impossible. For low-rank inputs with sampling access, quantum-inspired SDP solvers are the relevant comparators. Two data would sharpen the result: a theorem-level locator for the classical feasibility bound, including the width/dual parameter, and a quantum convergence and iteration analysis with error and loading costs.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V15-1",
+    "Algorithm": "Quantum generative adversarial network (QuGAN), Lloyd & Weedbrook 2018, Section IV classical-data setting",
+    "Family": "Quantum machine learning (generative adversarial learning)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Moment matching. Given r sparse or low-rank Hermitian N×N observables R_l (‖R_l‖ ≤ 1) and the target moments m_lk = tr(R_l^k σ), k ≤ K, of a classical high-dimensional data ensemble σ, produce a generator whose state ρ satisfies |tr(R_l^k ρ) − m_lk| ≤ ε for all l and k. A feasible state is promised.",
+    "Input access": "Audit promise (step 1(d)): explicit classical data in word-RAM memory, consisting of the sparse row lists or low-rank factors of the R_l and the target moments; the quantum coprocessor receives the data only through controller-issued operations. The source's quantum access (density-matrix copies of R/tr R, sparse Hamiltonian simulation, log N-qubit encodings of the data vectors) is replaced by this classical input.",
+    "Output and accuracy": "A self-contained classical generator description (one that does not read the input when run) whose state meets every moment to additive error ε, plus moment estimates within ε. Failure probability δ < 1/2 is constant. The source states no accuracy or success target.",
+    "Quantum primitive / cost": "Source: O(log N) qubits and O(poly(log N)) quantum logic operations per gradient evaluation or step, via density-matrix exponentiation [13] or sparse-matrix methods [14]. No iteration count, convergence rate, error analysis, measurement-repetition count or loading cost is given. Under the audit interface, every procedure needs at least Ω(N) reads (Proposition 3); U_Q is unknown.",
+    "Classical comparator / cost": "Matrix-multiplicative-weights primal–dual SDP feasibility (Arora–Kale, J. ACM 2016), costing Õ(nms(Rr/δ)^4 + ns(Rr/δ)^7) as quoted by Brandão–Svore Sect. 1.1. With m = 2rK+1, sparsity s^K, δ = ε and fixed parameters, this is Õ(N). It is an assembled upper bound U_C, not L_bk. The source's own baseline is explicit gradient descent over covariance matrices at O(N²) time and bits, which is weaker.",
+    "Verdict": "No claimed advantage within scope",
+    "Advantage type": "Not applicable",
+    "Negative tier": "(iii) conditional",
+    "Logical scope": "Every hybrid quantum–classical procedure with the explicit classical-data interface; end-to-end logical work on the word-RAM-plus-coprocessor machine; worst-case statistic; fixed s (or rank), r, K, ε, δ and MMW width/dual-size parameter, with N growing. The ceiling S_E2E ≤ O(polylog N) excludes the claimed exponential (superpolynomial) type and any polynomial type (g > 0); it does not exclude polylogarithmic gains.",
+    "Limiting mechanism": "Shared-interface bottleneck",
+    "Nominal-claim discrepancy": "The source claims a potential exponential advantage: poly(log N) quantum operations against O(N²) classical. Under the classical-data interface, the nominal speedup survives neither as a query-model type nor as an end-to-end type. Three factors produce the difference: (1) the interface cost Ω(N) to read the explicit data, omitted from the source's count; (2) the classical baseline, since near-linear MMW SDP-feasibility solvers replace O(N²) gradient descent; (3) the contract, since no accuracy, convergence or iteration analysis supports the poly(log N) quantum figure.",
+    "Scientific cautions": "(1) The Ω(N) lower bound is my own derivation: a unique-index diagonal instance reduced to classical randomized search, then Proposition 3. It assumes the output generator is self-contained. (2) U_C is assembled from Arora–Kale as quoted by Brandão–Svore; the feasibility-version width/dual parameter is assumed constant, and the matrix-exponential cost was not checked in the Arora–Kale full text. (3) The ceiling is polylogarithmic, not O(1), so subpolynomial gains are not excluded. (4) Under the source's coherent-access model, a separate contract applies (see candidate variants); there, Brandão–Svore Sect. 2.3 gives a quantum Ω(√n + √m) lower bound for constant parameters in an SDP setting, which suggests that polylog(N) query cost is impossible, but this was not assessed here. (5) The source frames the advantage as 'potential' and leaves gradient-tracking at scale and the existence of poly(log N)-size networks open. (6) The fixed-point uniqueness argument in the source is informal.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "S_E2E ≤ U_C/L_in = Õ(N)/Ω(N) = O(polylog N) in end-to-end logical work. In memory reads, the ceiling is O(s r K) = O(1) for fixed parameters. Both hold for every procedure with the explicit classical-data interface.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (word-RAM instructions plus logical gates and measurements); also memory reads in the classical-access query model",
+    "Type evidence": "No quantum upper bound U_Q exists: the source gives no iteration count, accuracy, repetition count or loading cost. Only a ceiling is certified, with g = 0 excluded from being positive: S = O(polylog N) and log C_C = Ω(log N) imply g = 0 if S diverges at all. A Bounded type cannot be certified without U_Q.",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Classical explicit input and a self-contained generator output with additive moment accuracy ε are fixed as audit promises (step 1(d)); s or rank, r, K, ε, δ and the MMW width/dual parameter are held constant while N grows."
+   },
+   "taxonomy": {
+    "task_family": "Learning and generative modelling",
+    "subfamily": "Moment-matching generative model (density-matrix/SDP-feasibility type)"
+   },
+   "nominal_claim": {
+    "statement": "For data consisting of samples of measurements made on high-dimensional spaces, quantum adversarial networks may exhibit an exponential advantage over classical adversarial networks. A quantum generator uses O(log N) qubits and O(poly(log N)) quantum logic operations, against O(N²) bits and time for a classical generator doing gradient descent over covariance matrices.",
+    "source": "Lloyd & Weedbrook, PRL 121, 040502 (2018), abstract, Section IV and conclusion (arXiv:1804.09139)",
+    "claimed_type": "Exponential (superpolynomial), stated as potential",
+    "claimed_resource": "Quantum logic operations and qubits versus classical time and bits (logical work); no end-to-end loading cost is included"
+   },
+   "contract": {
+    "task": "Produce a generator whose state matches the given moments tr(R_l^k σ), l ≤ r and k ≤ K, of a high-dimensional classical data ensemble, to additive ε.",
+    "claim_under_test": "Exponential (superpolynomial) reduction of end-to-end logical work in N relative to the best documented classical method.",
+    "input": {
+     "classical": "Explicit sparse row lists (s nonzeros per row) or low-rank factors of the R_l, with ‖R_l‖ ≤ 1, plus the target moments m_lk, all stored in word-RAM memory.",
+     "quantum": "The same explicit data, reaching the coprocessor only through controller-issued operations; the source's density-matrix copies and sparse oracle must be built from it."
+    },
+    "output": "A self-contained classical description of the generator (classical model parameters, or quantum-circuit parameters for the quantum route) plus moment estimates. The readout is the justified conversion from the source's quantum-state output.",
+    "accuracy": "|tr(R_l^k ρ) − m_lk| ≤ ε for all (l,k), with ε a fixed constant (audit promise; not specified in the source).",
+    "reliability": "Success probability ≥ 1 − δ with δ < 1/2 constant (audit promise; not specified in the source).",
+    "instances": {
+     "N": "Dimension of the data space and of the R_l (number of rows); the input size is Θ(N s r) words.",
+     "family": "Instances where a feasible state exists (the data covariance σ), with R_l s-sparse or low-rank, Hermitian and ‖R_l‖ ≤ 1. The R_l^k are positive as assumed in the source. The hard family is R = diag(e_i) with r = K = s = 1.",
+     "parameters_and_scaling": "N grows. s (or rank), r, K, ε, δ and the MMW width/dual-size parameter are fixed. The output length is O(T·rK) classical numbers for MMW, with T = O(log N/ε²) iterations; q = O(log N) data qubits in the source's encoding."
+    },
+    "workload": "M = 1: one training task on one data instance.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine; memory reads as the query measure under classical access.",
+     "statistic": "Worst case over admissible instances (expected cost on the worst-case input for randomized procedures)."
+    },
+    "comparator": "Best documented classical method for this contract: the Arora–Kale matrix-multiplicative-weights SDP solver applied to the feasibility formulation. Also considered: the source's O(N²) gradient-descent baseline, which is weaker, and interior-point methods at Õ(m(m² + n^ω + mns)), which are slower in N.",
+    "route": "The source's QuGAN route: a quantum generator and discriminator following moment gradients via density-matrix exponentiation or sparse-matrix (HHL-type) methods, with the data and observables loaded from classical memory."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1, audit-restricted source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Proposition 1 (interface ceiling) with Proposition 3 (classical-access transfer)"
+   },
+   "costs": {
+    "classical": {
+     "construction": "Case (iii): read and store the explicit sparse data, O(N s r K) words; form the constraint list from R_l^k with m = 2rK+1 constraints.",
+     "number_of_runs": "R_C = O(log(1/δ)) repetitions for the randomized trace/exponential estimation; O(1) for constant δ.",
+     "cost_per_run": "Õ(N m s^K (Rr/ε)^4 + N s^K (Rr/ε)^7) [S2 Sect. 1.1 quoting S4], which is Õ(N) for fixed parameters. Own derivation from identified results.",
+     "postprocessing": "Output the dual weights or exponent description (O(T·m) numbers) and the moment estimates: O(T m), which is polylog for fixed parameters.",
+     "total": "U_C = Õ(N) = O(N polylog N) logical operations: an upper bound for a selected, assembled implementation. Lower bound L_C = Ω(N) reads (Proposition 3 with search)."
+    },
+    "quantum": {
+     "construction": "Case (iii): data-dependent construction of state-preparation circuits for R/tr R copies or of the sparse-access circuits from explicit memory. Not specified in the source; bounded below by the Ω(N) reads required of every procedure.",
+     "number_of_runs": "Not specified: the gradient-step count, convergence rate and discriminator measurement repetitions (O(ε^-2) samples, or O(ε^-1) with coherent estimation) are absent.",
+     "cost_per_run": "Preparation: unspecified (density-matrix copies or sparse oracle built from classical data; an active-circuit lookup over N words costs O(N) per call). Primitive: O(poly(log N)) logical operations per gradient evaluation according to the source, without an error analysis. Measurement: discriminator POVM estimates, repetition count unspecified. Oracle calls are charged by implementation under this contract; the source counts only the primitive.",
+     "postprocessing": "Not specified (classical parameter updates and extraction of the generator description).",
+     "total": "L_Q = Ω(N) reads for every admissible procedure (Proposition 3; own derivation). U_Q is not established. The shared read cost is counted once: in construction on the quantum side and in construction on the classical side."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Exponential end-to-end logical-work advantage over classical generators",
+     "comparator": "Arora–Kale MMW SDP-feasibility solver (assembled admissible U_C)",
+     "L_C": "Ω(N) reads (Proposition 3, unique-index instance)",
+     "U_C": "Õ(N) for fixed s, r, K, ε and width/dual parameter",
+     "L_Q": "Ω(N) for every hybrid procedure with explicit classical data (Proposition 3)",
+     "U_Q": null,
+     "inequality_for_S": "S_E2E ≤ U_C / L_in = Õ(N)/Ω(N) = O(polylog N)",
+     "propositions_used": [
+      "Proposition 1 (interface ceiling)",
+      "Proposition 3 (classical-access transfer)"
+     ],
+     "scope": "Every procedure satisfying the explicit classical-data interface; worst case; fixed parameters",
+     "assumptions": [
+      "The generator output is self-contained and does not read the input when run",
+      "The MMW width/dual-size parameter is bounded by a constant for the feasibility formulation",
+      "‖R_l‖ ≤ 1 and a feasible state exists"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(polylog N)",
+     "type": "Not determined",
+     "g": "0 if S diverges; a positive g is excluded",
+     "k": null,
+     "justification": "Outputting any valid generator for R = diag(e_i) reveals i through sampling plus one check. Unique-item search needs Ω(N) randomized queries, so by Proposition 3 every hybrid procedure makes Ω(N) reads. A near-linear classical MMW solver meets the same contract, so the ratio is at most polylogarithmic. Because log C_C = Ω(log N), polynomial and superpolynomial types are excluded for all procedures with this interface."
+    },
+    {
+     "claim": "Reduction in memory reads (query model under classical access)",
+     "comparator": "Same MMW solver, which reads each stored entry O(1) times when building its sparse representation",
+     "L_C": "Ω(N)",
+     "U_C": "O(N s r K)",
+     "L_Q": "Ω(N)",
+     "U_Q": null,
+     "inequality_for_S": "S_reads ≤ O(s r K) = O(1)",
+     "propositions_used": [
+      "Proposition 3"
+     ],
+     "scope": "All hybrid procedures with explicit classical data; fixed parameters",
+     "assumptions": [
+      "Fixed s, r, K"
+     ],
+     "verdict": "No claimed advantage within scope",
+     "ceiling": "O(1) in reads",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The read counts match up to fixed parameters, giving a bounded ceiling in reads. The type is not certified Θ(1) because no quantum read upper bound is given."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction/loading (reading explicit data, building state preparations or the sparse oracle)",
+      "cost": "Ω(N) for every procedure; the source's route leaves it unspecified",
+      "S_j": "≤ Õ(N)/Ω(N) = O(polylog N)"
+     },
+     {
+      "name": "Quantum processing (gradient steps via density-matrix exponentiation or sparse methods)",
+      "cost": "O(poly(log N)) per step according to the source; step count unknown",
+      "S_j": "Unclassified (step count missing)"
+     },
+     {
+      "name": "Measurement/extraction (discriminator estimates; readout of the generator description)",
+      "cost": "Unspecified; at least Ω(ε^-1) to Ω(ε^-2) repetitions per moment estimate",
+      "S_j": "Unclassified"
+     },
+     {
+      "name": "Classical control and parameter updates",
+      "cost": "Unspecified",
+      "S_j": "Unclassified"
+     }
+    ],
+    "dominant_component": "Construction/loading: Ω(N) explicit reads, compared with classical C_C^E2E = Õ(N)",
+    "limiting_cost_shared": "Shared by both procedures",
+    "mechanisms": [
+     "Shared-interface bottleneck (controlling)",
+     "Classical competition (MMW solvers versus the source's O(N²) baseline)",
+     "Unfavorable scaling is possible through ε and the width/dual parameter if they vary with N (not assessed)"
+    ],
+    "nominal_discrepancy_source": "Interface cost"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. Lloyd and C. Weedbrook, Quantum Generative Adversarial Learning, Phys. Rev. Lett. 121, 040502 (2018)",
+     "identifier": "doi:10.1103/PhysRevLett.121.040502; arXiv:1804.09139",
+     "locator": "Abstract; Sect. II (fixed point, Kakutani); Sect. III (quantum data, classical generator, supremacy assumption); Sect. IV (classical data: O(log N) qubits, O(poly(log N)) operations, classical O(N²)); conclusion",
+     "result": "Task, quantum route, nominal claim, source classical baseline, stated caveats",
+     "status": "Provided and consulted: arXiv abstract page and ar5iv HTML rendering; the PDF binary was not readable"
+    },
+    {
+     "id": "S2",
+     "reference": "F. G. S. L. Brandão and K. M. Svore, Quantum Speed-ups for Solving Semidefinite Programs (FOCS 2017)",
+     "identifier": "arXiv:1609.05537",
+     "locator": "Abstract; Sect. 1.1 (Arora–Kale classical time Õ(nms(Rr/δ)^4 + ns(Rr/δ)^7)); Sect. 1.2 (sparse oracle model); Sect. 2.3 (Ω(√n + √m) quantum lower bound via search, constant s, R, r, δ)",
+     "result": "Classical comparator cost as quoted; quantum lower bound relevant to the coherent-access candidate variant",
+     "status": "Consulted (abstract and ar5iv HTML)"
+    },
+    {
+     "id": "S3",
+     "reference": "J. van Apeldoorn, A. Gilyén, S. Gribling, R. de Wolf, Quantum SDP-Solvers: Better upper and lower bounds, Quantum 4, 230 (2020); FOCS 2017",
+     "identifier": "arXiv:1705.01843",
+     "locator": "Abstract",
+     "result": "Improved quantum SDP solvers; worst-case lower bounds linear in mn when m ≈ n",
+     "status": "Consulted (abstract only)"
+    },
+    {
+     "id": "S4",
+     "reference": "S. Arora and S. Kale, A combinatorial, primal-dual approach to semidefinite programs, J. ACM 63(2) (2016); STOC 2007",
+     "identifier": "J. ACM 63(2), 2016 (dblp record consulted)",
+     "locator": "Full-text locator not verified; running time taken from S2 Sect. 1.1",
+     "result": "Classical MMW SDP solver used for U_C",
+     "status": "Seen cited; the bibliographic record was consulted but the full text was unreadable"
+    },
+    {
+     "id": "S5",
+     "reference": "S. Lloyd, M. Mohseni, P. Rebentrost, Quantum principal component analysis, Nat. Phys. 10, 631 (2014) (ref. [13] of S1)",
+     "identifier": null,
+     "locator": null,
+     "result": "Density-matrix exponentiation primitive used by the route",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "S6",
+     "reference": "A. W. Harrow, A. Hassidim, S. Lloyd, Quantum algorithm for linear systems of equations, PRL 103, 150502 (2009) (ref. [14] of S1)",
+     "identifier": "arXiv:0811.3171",
+     "locator": null,
+     "result": "Sparse-matrix methods used by the route",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "S7",
+     "reference": "P.-L. Dallaire-Demers and N. Killoran, Quantum generative adversarial networks (ref. [15] of S1)",
+     "identifier": "arXiv:1804.08641",
+     "locator": null,
+     "result": "Small-network gradient-tracking study",
+     "status": "Seen cited only"
+    },
+    {
+     "id": "D1",
+     "reference": "Own derivation: the classical randomized query lower bound Ω(N) for unique-item search, reduced from the moment-matching instance R = diag(e_i) and transferred by Proposition 3",
+     "identifier": null,
+     "locator": "Methodology Proposition 3 (as restated in the prompt)",
+     "result": "L_in = Ω(N) for every hybrid procedure",
+     "status": "Own derivation"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "U_Q (quantum upper bound)",
+     "reason": "The source gives no iteration count, convergence rate, accuracy, success probability, measurement-repetition count or data-loading cost",
+     "evidence_needed": "An end-to-end quantum complexity theorem for QuGAN moment matching at accuracy ε, including the construction of R copies or the sparse oracle from classical data"
+    },
+    {
+     "field": "Classical U_C locator",
+     "reason": "The Arora–Kale cost is taken from the S2 quotation; the feasibility-version width/dual bound and the matrix-exponential implementation were not verified in S4's full text",
+     "evidence_needed": "A theorem-level locator in Arora–Kale (or Arora–Hazan–Kale) for ε-feasibility with ‖A_j‖ ≤ 1 and its near-linear-time implementation"
+    },
+    {
+     "field": "Accuracy and reliability",
+     "reason": "Not specified in the source; fixed here as audit promises",
+     "evidence_needed": "The source's intended error notion and tolerance"
+    },
+    {
+     "field": "Parameter scaling (s, rank, r, K, ε versus N)",
+     "reason": "Not specified; the ceiling assumes they are fixed",
+     "evidence_needed": "The dependence of these parameters on N in the intended application"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V15-1",
+   "field": "Input",
+   "change": "Replace explicit classical data with the source's coherent access (a sparse oracle for R_l, or copies of R/tr R as density matrices) on the quantum side, and give the classical side the matching classical sparse query access.",
+   "expected_effect": "The Proposition 3 floor no longer applies. The search-based quantum lower bound of Brandão–Svore Sect. 2.3 (Ω(√n + √m), constant parameters), adapted to the feasibility output, would suggest Ω(√N) quantum queries against Θ(N) classical. That would give at most a quadratic query-model ceiling and exclude the claimed exponential, subject to verification."
+  },
+  {
+   "based_on": "V15-1",
+   "field": "Input",
+   "change": "For low-rank R_l, give the classical side ℓ2-norm sampling and query access, matching QRAM-style quantum loading.",
+   "expected_effect": "Quantum-inspired low-rank SDP solvers (e.g. Chia, Li, Lin, Wang, a quantum-inspired sublinear low-rank SDP algorithm; to be verified) would make the classical cost polylog(N), so the comparison would be decided by classical competition."
+  },
+  {
+   "based_on": "V15-1",
+   "field": "Instances",
+   "change": "Use quantum data (S1 Sect. III): σ produced by a quantum process exhibiting supremacy, with a classical generator and a quantum or classical discriminator.",
+   "expected_effect": "The favourable result would rest on a named complexity hypothesis (a), namely hardness of classically sampling quantum-supremacy distributions, together with conjectures about optimal discriminators. Gaussian (classically simulable) sources are excluded."
+  },
+  {
+   "based_on": "V15-1",
+   "field": "Output",
+   "change": "Use a quantum-state output with quantum data and fully quantum players (S1 Sect. II) and no classical readout.",
+   "expected_effect": "The source makes no classical comparison for this task, so it would fall outside comparison scope."
+  },
+  {
+   "based_on": "V15-1",
+   "field": "Comparator",
+   "change": "Use the source's own classical baseline: explicit gradient descent over N×N covariance matrices at O(N²).",
+   "expected_effect": "The interface ceiling would become O(N²)/Ω(N) = O(N), which permits at most a linear-in-N speedup and still excludes the exponential claim."
+  },
+  {
+   "based_on": "V15-1",
+   "field": "Accuracy",
+   "change": "Let ε shrink with N, e.g. ε = 1/poly(N).",
+   "expected_effect": "The classical MMW cost grows as poly(1/ε) (factor (Rr/ε)^7) and the quantum ε-dependence is unknown, so the ceiling may change; unfavourable scaling would need to be assessed on both sides."
+  },
+  {
+   "based_on": "V15-1",
+   "field": "Instances",
+   "change": "Let the sparsity s, the number of observables r, or the moment order K grow with N.",
+   "expected_effect": "Classical cost would grow as s^K·r and quantum Hamiltonian-simulation costs would grow polynomially in s and K, which changes the ceiling's parameter restriction."
+  }
+ ]
+}

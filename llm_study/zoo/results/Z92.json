@@ -1,0 +1,306 @@
+{
+ "written_assessment": "Z92-1 — Lloyd–Garnerone–Zanardi (LGZ) quantum algorithm for Betti numbers of a clique (Vietoris–Rips) complex (Nature Communications 7, 10138 (2016); arXiv:1408.3106). Verdict: Indeterminate. The contract is the source task restated with the classical interface that the methodology requires. The input is n data points whose pairwise distances are stored explicitly in classical memory, together with a scale and a homology dimension k. The quantum side does not get preloaded QRAM; it reaches the data only through operations issued by the controller. The output is a classical estimate of the normalized Betti number c_k = β_k/|S_k|, with additive error ε and failure probability δ. The comparator is the best documented classical method for that output. The verdict holds in both the query/oracle model and end-to-end logical work. The LGZ abstract claims \"an exponential speedup over classical algorithms\" [S1]. The Zoo label is \"polynomial to superpolynomial, depending on the problem and promises\". Schmidhuber and Lloyd re-derive the LGZ procedure [S4, Sec. II.3, Eq. 16]. They show that it returns an additive estimate of c_k, not the multiplicative estimate the original paper described. Its cost is O((n³κ + n k² ζ_k^(-1/2))/ε²) distance-oracle steps, where κ = λ_max/λ_min for the combinatorial Laplacian and ζ_k = |S_k|/C(n,k+1) is the fraction of (k+1)-subsets that are simplices. Replacing QRAM with an explicit classical interface raises the cost of each membership test to the cost of a compiled edge-list check: 6|E| Toffolis, i.e. O(n²) [S2, Lemma 1]. This is my own substitution. The quantum cost therefore stays polynomial in n whenever κ, 1/ζ_k and 1/ε are at most polynomial. The QRAM-to-explicit change moves the cost by a polynomial factor and does not decide the comparison.\n\nWhat decides the comparison is the classical side, and there the evidence is incomplete in both directions. Apers, Gribling, Sen and Szabó estimate normalized Betti numbers to additive precision ε by path-integral Monte Carlo [S3]. Their running time is n^(O(log(1/ε)/√γ)), where γ is the normalized spectral gap, and for clique complexes it improves to (n/λ_max)^(O(log(1/ε)/√γ)). Berry et al. give a further randomized algorithm for the clique-dense case that is polynomial under Markov-chain-gap assumptions [S2, Sec. IV.4, Eq. 90]. Exact rank computation over the listed simplices costs poly(|S_k|+|S_{k+1}|) = n^(O(k)). These are upper bounds only. With constant gap and constant ε, or with k = O(1), the classical cost is polynomial in n. The LGZ route already uses Ω(n) gates per run on its n-qubit simplex register. In those regimes the bounds therefore give only a route-specific, parameter-restricted polynomial ceiling, and they exclude the claimed exponential separation. In the remaining regime, a superpolynomial separation is still possible: polynomially small gap and precision, growing k, and ζ_k ≥ 1/poly(n). However, no classical lower bound and no published hardness result covers this task. The DQC1-hardness results apply to general chain complexes or to the more general low-lying spectral density problem [S7; S4, Sec. VII]. Schmidhuber and Lloyd state that whether this hardness carries over to clique complexes is open [S4, Sec. VII]. The 2026 hardness results for clique complexes (DQC1, BQP₁) concern normalized persistence, a different task [S8, S9]. So no named complexity premise yet covers this contract either. Berry et al. note that the Apers et al. method cannot reach inverse-polynomial additive error on the family K(m,k) [S2, Sec. IV.4]. That family has closed-form Betti numbers, however, so the observation does not certify a separation against the best classical method for that family. Schmidhuber and Lloyd add that normalized Betti numbers are often exponentially small, so an inverse-polynomial additive estimate cannot tell them from zero [S4, Secs. II.4, VII]. This is an unfavorable-scaling caution on the usefulness of the output.\n\nNothing in the queries or in end-to-end work certifies a speedup type. Two items would sharpen the result. One is a classical lower bound, or a published hardness reduction (for example DQC1- or BQP-hardness), for additive estimation of normalized Betti numbers of clique complexes under inverse-polynomial gap and precision. The other is a tight cost analysis of the strongest classical Monte Carlo methods in that regime [S3, S6]. Because no comparison is decided, there is no limiting-mechanism label. Classical competition (path-integral Monte Carlo) caps the speedup in the constant-gap, constant-precision regime. The parameters κ, ζ_k and ε control where an advantage could arise. The nominal exponential or superpolynomial claim is not certified. The original LGZ claim of exponential speedup compares against classical computation over all simplices. Its discrepancy with this record comes from that classical baseline and from the change of output contract (a normalized additive estimate rather than a Betti number). Polynomial speedups (quadratic for nearly all random Rips inputs [S4, Sec. V], quartic for Erdős–Rényi instances [S2, Sec. IV.2]) are stated for multiplicative estimation of the unnormalized Betti number. Those are separate contracts and are listed as candidate variants. Scope of sources: I read the full text of the LGZ paper only through the reconstruction in [S4], because the PDF, Nature and PMC fetches failed. For S3 and S5–S9 I consulted only the abstracts. Sources [488], [489], [487] and [656] were seen only as citations. This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z92-1",
+    "Algorithm": "Lloyd–Garnerone–Zanardi (LGZ) quantum algorithm for (persistent) Betti numbers of Vietoris–Rips/clique complexes via Grover-based simplex-state preparation and phase estimation of the Dirac/combinatorial-Laplacian operator (Lloyd, Garnerone, Zanardi, Nat. Commun. 7, 10138 (2016), arXiv:1408.3106)",
+    "Family": "Topological Data Analysis (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given n points with pairwise distances, a scale and a dimension k, estimate the k-th normalized Betti number c_k = β_k/|S_k| of the clique (Vietoris–Rips) complex at that scale (one k, one scale; M = 1).",
+    "Input access": "Audit promise: distance matrix (n(n−1)/2 entries of b bits) stored explicitly in classical memory; the coprocessor receives data only via controller-issued operations (source assumes QRAM access to pairwise distances, giving O(k^2) distance queries per membership test). Classical side reads the same memory.",
+    "Output and accuracy": "Classical estimate of c_k = β_k/|S_k| with additive error ε and failure probability δ < 1/2 (the procedure's actual guarantee per [S4, Sec. II.3]; the original paper's 'multiplicative' description is corrected there).",
+    "Quantum primitive / cost": "Grover/amplitude-amplified preparation of the uniform mixture over k-simplices (ζ_k^(-1/2) iterations), phase estimation of the Laplacian with resolution set by λ_min, ε^(-2) repetitions: O((n^3 κ + n k^2 ζ_k^(-1/2))/ε^2) distance-oracle steps [S4, Eq. 16]; with explicit classical data each membership test is a compiled edge-list check of O(|E|) = O(n^2) gates [S2, Lemma 1] (own substitution), so U_Q is polynomial in n when κ, 1/ζ_k, 1/ε ≤ poly(n).",
+    "Classical comparator / cost": "Best documented methods (upper bounds only): path-integral Monte Carlo (Apers–Gribling–Sen–Szabó) n^(O(log(1/ε)/√γ)), for clique complexes (n/λ_max)^(O(log(1/ε)/√γ)) [S3]; Berry et al. randomized algorithm, polynomial under Markov-chain-gap assumptions, clique-dense case [S2, Sec. IV.4, Eq. 90]; exact rank over listed simplices poly(|S_k|+|S_{k+1}|) = n^(O(k)) [S2, Sec. III.6, IV]. No classical lower bound or hardness result for this clique-complex task.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Source task with classical-interface audit promises; query/oracle model and end-to-end logical work on the reference machine; worst-case cost with fixed failure probability; parameters κ (or γ), ζ_k, k, ε kept explicit. Route-specific, parameter-restricted polynomial ceiling for γ = Ω(1), ε = Ω(1), or k = O(1); undecided for κ = poly(n), ε = 1/poly(n), growing k, ζ_k ≥ 1/poly(n).",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "LGZ claims an exponential speedup and the Zoo states 'polynomial to superpolynomial'. For this contract neither a superpolynomial nor a polynomial type is certified. The exponential claim compares against exact classical computation over all simplices, whereas for normalized additive estimation the competitive baseline is path-integral Monte Carlo, which is polynomial at constant gap and precision. Stated polynomial speedups (quadratic [S4], quartic [S2]) belong to the multiplicative, unnormalized-Betti-number contract.",
+    "Scientific cautions": "(1) Normalized Betti numbers are often exponentially small, so an inverse-polynomial additive estimate cannot distinguish them from zero [S4, Secs. II.4, VII]. (2) DQC1-hardness is established for general chain complexes / LLSD [S7; S4, Sec. VII] but is open for clique complexes. (3) The 2026 DQC1/BQP1-hardness results concern normalized persistence, not this task [S8, S9]. (4) Gunn et al. contradicted some of LGZ's original scaling claims (cited in [S2, Sec. I]; not consulted). (5) The original QRAM assumption is replaced by an explicit classical interface; this changes costs only polynomially. (6) I could not read the LGZ full text and used the reconstruction in [S4].",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1408.3106; DOI:10.1038/ncomms10138",
+    "Speedup ceiling": "Route-specific, parameter-restricted: S_E2E ≤ U_C/L_Q^route = n^(O(1))/Ω(n), i.e. at most polynomial (superpolynomial excluded for the LGZ route) when γ = Ω(1) and ε = Ω(1) [S3], or when k = O(1) (exact n^(O(k)) classical computation). No ceiling outside these regimes.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Query model (distance/membership oracle calls) and end-to-end logical work on the reference machine",
+    "Type evidence": "Only upper bounds on both sides: U_Q from [S4, Eq. 16] (plus [S2, Lemma 1] for oracle implementation) and U_C from [S3], [S2, Eq. 90] and exact rank. No L_C, no L_bk for the best-known method, and no named complexity premise for this task, so g is undetermined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None beyond the audit promises: explicit classical distance data instead of QRAM, classical additive estimate of the normalized Betti number for one (k, scale) pair, and parameters κ, ζ_k, ε, k kept explicit."
+   },
+   "taxonomy": {
+    "task_family": "Topological data analysis / spectral estimation of combinatorial Laplacians",
+    "subfamily": "Normalized Betti number estimation (additive error) for clique complexes"
+   },
+   "nominal_claim": {
+    "statement": "Zoo: 'Polynomial to superpolynomial, depending on the problem and promises'; LGZ abstract: 'The algorithms provide an exponential speedup over classical algorithms for topological data analysis.'",
+    "source": "Quantum Algorithm Zoo, entry 'Topological Data Analysis'; Lloyd, Garnerone, Zanardi, Nat. Commun. 7, 10138 (2016) [S1]",
+    "claimed_type": "Superpolynomial (exponential) in the source; polynomial to superpolynomial in the catalogue",
+    "claimed_resource": "Running time (not specified as queries vs gates in the abstract)"
+   },
+   "contract": {
+    "task": "Estimate c_k = β_k/|S_k| for the clique complex of the threshold graph defined by n points at a given scale",
+    "claim_under_test": "Exponential/superpolynomial (catalogue: polynomial to superpolynomial) speedup over the best classical method",
+    "input": {
+     "classical": "Explicit n×n distance matrix (or the derived edge list) in word-RAM memory; threshold graph built in O(n^2)",
+     "quantum": "Same memory; information reaches the coprocessor via controller-issued gates (compiled edge-list membership test, O(|E|) gates per call) in place of the source's QRAM distance oracle"
+    },
+    "output": "Classical value: estimate of the normalized Betti number c_k",
+    "accuracy": "Additive error ε on c_k",
+    "reliability": "Success probability ≥ 1−δ, fixed δ < 1/2 (amplified by median of O(log 1/δ) runs)",
+    "instances": {
+     "N": "n = number of data points (vertices)",
+     "family": "Clique (Vietoris–Rips) complexes of n-vertex graphs; dimension k",
+     "parameters_and_scaling": "n grows; k may be fixed or grow with n; κ = λ_max/λ_min (or normalized gap γ) unspecified, kept explicit; ζ_k = |S_k|/C(n,k+1) unspecified, kept explicit; ε, δ unspecified (fixed or inverse-polynomial); b bits per distance; output length O(log 1/ε) bits; M = 1"
+    },
+    "workload": "One (k, scale) pair, one input (M = 1); repetitions for ε and δ included",
+    "resource": {
+     "measure": "Oracle queries (source model) and end-to-end logical work on the reference machine",
+     "statistic": "Worst case over admissible instances at fixed failure probability"
+    },
+    "comparator": "Best documented classical methods: path-integral Monte Carlo [S3], Berry et al. randomized algorithm [S2, Sec. IV.4], exact rank computation; classical Monte Carlo variants [S6]",
+    "route": "LGZ: Grover-based simplex-state preparation, phase estimation of the Dirac/Laplacian operator, sampling the zero-eigenvalue frequency, as reconstructed in [S4, Sec. II.3]"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1)",
+    "cost_effect": "Not applicable",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": "(iii) Read the n(n−1)/2 distances and build the threshold graph: O(n^2) word operations (own derivation).",
+     "number_of_runs": "PIMC: O(ε^(-2) log(1/δ)) samples of path integrals (folded into the bound of [S3]); exact method: 1",
+     "cost_per_run": "Included in the totals",
+     "postprocessing": "Averaging/median of samples, O(R)",
+     "total": "Upper bounds: n^(O(log(1/ε)/√γ)), or (n/λ_max)^(O(log(1/ε)/√γ)) for clique complexes [S3, abstract]; poly(n) under Markov-chain-gap assumptions [S2, Eq. 90]; exact poly(|S_k|+|S_{k+1}|) ≤ n^(O(k)). Lower bound: none for the class. The Ω(|Cl_k|) listing bound [S2, Eq. 65] applies only to listing-based methods. Unit: word-RAM operations (arithmetic-model bounds with polylog overhead)."
+    },
+    "quantum": {
+     "construction": "(iii) O(n^2) to build the edge list; (ii) instance-dependent compilation of the membership-test circuit, O(|E|) gates, reused across runs and charged once.",
+     "number_of_runs": "R_Q = O(ε^(-2) log(1/δ)) shots in the [S4, Eq. 16] form (amplitude estimation could give ε^(-1), not certified for LGZ)",
+     "cost_per_run": "Preparation: Grover simplex-state preparation, O(ζ_k^(-1/2)) membership tests, each O(k^2) distance queries in the source model or O(|E|) gates with explicit data. Primitive: phase estimation of the Dirac/Laplacian operator, O(n^3 κ) steps in [S4]'s accounting, each step involving membership tests. Measurement: one eigenvalue-register readout (zero vs nonzero).",
+     "postprocessing": "Frequency count and median, O(R_Q)",
+     "total": "U_Q = O((n^3 κ + n k^2 ζ_k^(-1/2)) ε^(-2) log(1/δ)) oracle steps [S4, Eq. 16]; end-to-end U_Q ≤ poly(n)·(κ + ζ_k^(-1/2))·ε^(-2)·log(1/δ), with O(|E|) gates per membership test (own substitution using [S2, Lemma 1]). Oracle calls are charged as queries in the source model and by implementation in the end-to-end account. Route lower bound L_Q^route = Ω(n) gates per run (n-qubit simplex register). Shared dependency: the O(n^2) read of the distances appears once in each account."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial (exponential) speedup; catalogue polynomial-to-superpolynomial",
+     "comparator": "Path-integral Monte Carlo [S3]; Berry et al. randomized algorithm [S2]; exact rank",
+     "L_C": null,
+     "U_C": "n^(O(log(1/ε)/√γ)) [S3]; n^(O(k)) exact",
+     "L_Q": "Ω(n) per run, route-specific (own derivation)",
+     "U_Q": "O((n^3 κ + n k^2 ζ_k^(-1/2)) ε^(-2)) oracle steps [S4, Eq. 16]",
+     "inequality_for_S": "Only upper guarantees on both sides; S ≤ U_C/L_Q^route for the LGZ route",
+     "propositions_used": "Evidence-to-claim matrix (upper guarantees alone → Indeterminate); route-specific ceiling U_C/L_Q",
+     "scope": "Query model; LGZ route; clique complexes; parameters explicit",
+     "assumptions": "Source distance/membership oracle; gap and ζ_k promises as in [S4]",
+     "verdict": "Indeterminate",
+     "ceiling": "Polynomial (superpolynomial excluded) for the LGZ route when γ, ε = Ω(1) or k = O(1)",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "There is no classical lower bound, no tight cost for the best-known classical method, and no published hardness result for normalized-Betti estimation on clique complexes (open per [S4, Sec. VII]). The evidence therefore supports only upper bounds plus a regime-restricted ceiling from the polynomial-time PIMC bound [S3]."
+    },
+    {
+     "claim": "End-to-end superpolynomial speedup with explicit classical data",
+     "comparator": "Same",
+     "L_C": null,
+     "U_C": "Same as above plus O(n^2) input read",
+     "L_Q": "Ω(n) per run (route); no Proposition 2 bound, since c_k lacks common-witness sensitivity at constant additive error",
+     "U_Q": "poly(n)·(κ + ζ_k^(-1/2))·ε^(-2)·log(1/δ) logical operations (own substitution)",
+     "inequality_for_S": "Upper guarantees only",
+     "propositions_used": "Proposition 1 not activated (no valid task-wide L_in/L_out beyond trivial)",
+     "scope": "End-to-end logical work, reference machine",
+     "assumptions": "Compiled edge-list membership test replaces QRAM; compilation is case (ii)",
+     "verdict": "Indeterminate",
+     "ceiling": "Same route-specific, parameter-restricted polynomial ceiling",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "Replacing QRAM with an explicit interface multiplies the oracle cost by at most O(n^2), so quantum polynomiality is preserved. The end-to-end comparison is decided by the same missing classical lower bound."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (threshold graph, circuit compilation)",
+      "cost": "O(n^2)",
+      "S_j": "Undetermined (C_C^E2E has no lower bound)"
+     },
+     {
+      "name": "Loading/oracle access (membership tests)",
+      "cost": "O(|E|) gates per test × O(ζ_k^(-1/2) + n^3 κ) tests per run × R_Q",
+      "S_j": "Undetermined"
+     },
+     {
+      "name": "Quantum processing (phase estimation of Laplacian)",
+      "cost": "O(n^3 κ) steps per run [S4]",
+      "S_j": "Undetermined"
+     },
+     {
+      "name": "Extraction (repetitions for additive ε)",
+      "cost": "R_Q = O(ε^(-2) log(1/δ))",
+      "S_j": "Undetermined"
+     },
+     {
+      "name": "Classical postprocessing",
+      "cost": "O(R_Q)",
+      "S_j": "Undetermined"
+     }
+    ],
+    "dominant_component": "Per-run simplex preparation and phase estimation (n^3 κ vs ζ_k^(-1/2) terms) multiplied by ε^(-2) repetitions; which term dominates depends on the unspecified κ, ζ_k and ε",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Classical competition: PIMC [S3] is polynomial for γ, ε = Ω(1), capping the claim there",
+     "Unfavorable scaling: dependence on κ, ζ_k and ε, and exponentially small c_k [S4]",
+     "Interface: QRAM replaced by an explicit edge-list oracle (polynomial overhead only)"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. Lloyd, S. Garnerone, P. Zanardi, Quantum algorithms for topological and geometric analysis of data, Nat. Commun. 7, 10138 (2016)",
+     "identifier": "arXiv:1408.3106; DOI:10.1038/ncomms10138",
+     "locator": "Abstract (arXiv page)",
+     "result": "Defines the algorithm; claims exponential speedup. Consulted: abstract only (full-text PDF unreadable, publisher and PMC pages blocked)."
+    },
+    {
+     "id": "S2",
+     "reference": "D. W. Berry et al., Analyzing prospects for quantum advantage in topological data analysis, PRX Quantum 5, 010319 (2024)",
+     "identifier": "arXiv:2209.13581; DOI:10.1103/PRXQuantum.5.010319",
+     "locator": "Sec. I; Sec. III.2, III.6; Lemma 1, Eqs. 12, 60, 64, 65; Sec. IV.1–IV.4, Eq. 90",
+     "result": "Compiled edge-list membership test (6|E| Toffolis); improved quantum costs; classical listing bound Ω(|Cl_k|); randomized classical algorithm polynomial under assumptions; PIMC fails at inverse-polynomial ε on K(m,k); quartic/superpolynomial regimes for the multiplicative task. Consulted (arXiv HTML; Appendix G not read)."
+    },
+    {
+     "id": "S3",
+     "reference": "S. Apers, S. Gribling, S. Sen, D. Szabó, A (simple) classical algorithm for estimating Betti numbers, Quantum 7, 1202 (2023)",
+     "identifier": "arXiv:2211.09618; DOI:10.22331/q-2023-12-06-1202",
+     "locator": "Abstract",
+     "result": "Classical PIMC for normalized Betti numbers at additive ε: n^(O(log(1/ε)/√γ)), clique complexes (n/λ_max)^(O(log(1/ε)/√γ)); matches quantum algorithms when e.g. γ = Ω(1), k = Ω(n). Consulted: abstract only."
+    },
+    {
+     "id": "S4",
+     "reference": "A. Schmidhuber, S. Lloyd, Complexity-theoretic limitations on quantum algorithms for topological data analysis, PRX Quantum 4, 040349 (2023)",
+     "identifier": "arXiv:2209.14286; DOI:10.1103/PRXQuantum.4.040349",
+     "locator": "Sec. II.3 (Eq. 16), II.4 (Eq. 20), III (Thm 1), IV (Thm 2), V, VII",
+     "result": "LGZ outputs an additive estimate of β_k/|S_k| at cost O((n^3κ + nk^2ζ_k^(-1/2))/ε^2); multiplicative version; #P- and NP-hardness for clique-dense complexes; quadratic speedup for almost all random Rips complexes; DQC1-hardness for clique complexes open. Consulted (arXiv HTML v2, first 100k characters)."
+    },
+    {
+     "id": "S5",
+     "reference": "R. Hayakawa, K.-C. Chen, M.-H. Hsieh, Quantum walks on simplicial complexes and harmonic homology, Quantum 10, 2138 (2026) [655]",
+     "identifier": "arXiv:2404.15407",
+     "locator": "Abstract",
+     "result": "Explicit quantum-walk circuits for clique complexes from classical graphs; apparent superpolynomial speedups under gap and sampling promises. Consulted: abstract only."
+    },
+    {
+     "id": "S6",
+     "reference": "I. Y. Akhalwaya et al., Comparing quantum and classical Monte Carlo algorithms for estimating Betti numbers of clique complexes, Quantum 9, 1901 (2025) [654]",
+     "identifier": "arXiv:2408.16934",
+     "locator": "Abstract",
+     "result": "Modular comparison of quantum and classical Monte Carlo sample complexities; new quantum algorithm with exponentially improved sample-complexity dependence. Consulted: abstract only."
+    },
+    {
+     "id": "S7",
+     "reference": "C. Gyurik, C. Cade, V. Dunjko, Towards quantum advantage via topological data analysis, Quantum 6, 855 (2022)",
+     "identifier": "arXiv:2005.02607; DOI:10.22331/q-2022-11-10-855",
+     "locator": "Abstract",
+     "result": "A generalization of the LGZ problem is DQC1-hard. Consulted: abstract only."
+    },
+    {
+     "id": "S8",
+     "reference": "C. Xin, Exact kernel transfer to clique complexes and the hardness of normalized persistence (preprint, 2026)",
+     "identifier": "arXiv:2610.00075",
+     "locator": "Abstract",
+     "result": "BQP1-hardness of normalized persistence on clique complexes (a different task). Consulted: abstract only."
+    },
+    {
+     "id": "S9",
+     "reference": "D. Lowe, M. S. Kim, R. Bondesan, R. Hayakawa, Complexity of normalized persistence problems for TDA and local Hamiltonians (preprint, 2026)",
+     "identifier": "arXiv:2607.03278",
+     "locator": "Abstract",
+     "result": "A variant of normalized persistence on clique complexes is DQC1-hard (a different task). Consulted: abstract only."
+    },
+    {
+     "id": "S10",
+     "reference": "Cited only, not consulted: [488] Ameneyro–Maroulas–Siopsis (arXiv:2202.12965); [489] Hayakawa (arXiv:2111.00433); [487] McArdle–Gilyén–Berta (arXiv:2209.12887); [656] Gyurik et al. (arXiv:2410.21258, seen only in a search snippet); Cade–Crichigno and Gunn et al. (cited in S2/S4)",
+     "identifier": null,
+     "locator": null,
+     "result": "Context only; no bounds taken from these sources"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Classical lower bound / hardness",
+     "reason": "No L_C, L_bk or published hardness reduction for additive estimation of normalized Betti numbers of clique complexes",
+     "evidence_needed": "DQC1/BQP-hardness for the clique-complex normalized-Betti task under inverse-polynomial gap and precision, or a classical lower bound"
+    },
+    {
+     "field": "Best-known classical cost at inverse-polynomial ε",
+     "reason": "PIMC and the Berry et al. randomized algorithm have only upper bounds, which depend on gap assumptions",
+     "evidence_needed": "Tight cost analysis of the strongest classical Monte Carlo methods [S3, S6] in the regime κ = poly(n), ε = 1/poly(n)"
+    },
+    {
+     "field": "Parameter scaling",
+     "reason": "The source does not specify how κ, ζ_k, k and ε scale with n",
+     "evidence_needed": "An instance family with documented κ(n), ζ_k(n) and c_k(n)"
+    },
+    {
+     "field": "LGZ original locators",
+     "reason": "Full text not accessible in this run",
+     "evidence_needed": "LGZ main text: runtime statement and QRAM assumption"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z92-1",
+   "field": "Output, Accuracy",
+   "change": "Estimate the unnormalized Betti number β_k to multiplicative (relative) error r instead of c_k to additive ε",
+   "expected_effect": "Quantum cost becomes O((1/r)(n^2√(C(n,k+1)/β_k) + nκ√(|S_k|/β_k))) [S4, Eq. 20], or Õ(n|E|/(rλ_min)√(C(n,k)/β_{k−1})) [S2, Eq. 64]. Against listing-based classical methods (Ω(|Cl_k|), [S2, Eq. 65]) this gives quadratic speedups for almost all random Rips inputs [S4], quartic for Erdős–Rényi instances and superpolynomial for K(m,k) with k = c ln²n [S2]. The worst case is NP-hard or #P-hard [S4]."
+  },
+  {
+   "based_on": "Z92-1",
+   "field": "Route",
+   "change": "Replace the LGZ route with Berry et al.'s Dicke-state / Kaiser-window / Chebyshev-projector algorithm [S2], McArdle–Gilyén–Berta [487], or Hayakawa–Chen–Hsieh quantum walks on a classically specified graph [S5]",
+   "expected_effect": "Polynomially lower quantum cost (ε^(-1) instead of ε^(-2), fewer qubits, explicit edge-list circuits); the classical side and the missing lower bound are unchanged."
+  },
+  {
+   "based_on": "Z92-1",
+   "field": "Instances",
+   "change": "Restrict to normalized gap γ = Ω(1) and ε = Ω(1), or to k = O(1)",
+   "expected_effect": "The classical PIMC [S3] or exact rank computation becomes polynomial in n, giving an at-most-polynomial ceiling. A bounded ceiling would need a matching quantum lower bound."
+  },
+  {
+   "based_on": "Z92-1",
+   "field": "Instances",
+   "change": "Restrict to κ = poly(n), ε = 1/poly(n), k growing, ζ_k ≥ 1/poly(n), with documented instance families",
+   "expected_effect": "The regime where a superpolynomial separation could arise. It would be decidable only with a hardness result or classical lower bound for clique complexes."
+  },
+  {
+   "based_on": "Z92-1",
+   "field": "Input",
+   "change": "Keep the source's preloaded QRAM distance oracle (coherent access) instead of explicit classical data",
+   "expected_effect": "The comparison stays in the query model (O(k^2) distance queries per membership test) and adds an unproven interface/hardware assumption; the end-to-end cost changes only polynomially."
+  },
+  {
+   "based_on": "Z92-1",
+   "field": "Output, Workload",
+   "change": "Persistent Betti numbers between two scales ([488], [489]) or normalized persistence / harmonic persistence ([656], S8, S9)",
+   "expected_effect": "A different task; DQC1- or BQP1-hardness results exist for normalized/harmonic persistence on clique complexes, so an 'Advantage under a named hypothesis' verdict is plausible there."
+  },
+  {
+   "based_on": "Z92-1",
+   "field": "Comparator",
+   "change": "Use the classical Monte Carlo algorithms of Akhalwaya et al. [S6] as comparator",
+   "expected_effect": "Could tighten U_C in sample-complexity terms; no lower bound is expected."
+  }
+ ]
+}

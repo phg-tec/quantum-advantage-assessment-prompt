@@ -1,0 +1,320 @@
+{
+ "written_assessment": "V03-1 — Quantum counting (Brassard, Høyer, Mosca and Tapp, approximate counting with relative error, Theorems 15 and 18). Verdict: Established advantage, in the query model only. The task is to estimate t = |f^{-1}(1)| for a Boolean function f:{0,…,N−1}→{0,1}, returning t̃ with |t̃ − t| ≤ εt with probability at least 2/3, for a fixed constant ε in (0,1). The quantum side reaches f only through the sign-flip operator S_f. The classical side may evaluate f at points of its choice. The resource is the expected number of evaluations of f on the worst-case input of size N. The comparison covers all classical randomized query algorithms, not only the best-known method. The source quotes the quantum cost as a function of t. Record 1 adds one audit restriction: it fixes the cost statistic to the worst case over all f, keeping the source's own regime of fixed ε. Under Theorem 18 the expected number of evaluations is O(√(N/(⌊εt⌋+1)) + √(t(N−t))/(⌊εt⌋+1)). For a fixed ε this is O(√N) for every t. The bound is reached near t ≈ 1/ε or at t = 0, where Theorem 15 needs Θ(√N) evaluations and returns 0 with certainty. On the classical side, deterministic exhaustive evaluation of f gives the exact count with N evaluations, so U_C = N. The best documented sampling method, listed in the Section 5 table of the source as O(ε^{-2} N/(t+1)), is no better in the worst case. The classical lower bound is my own derivation, using the common-witness argument of Proposition 2 applied to oracle evaluations. Take the all-zero function as the witness. Because ε < 1, the answer t̃ = 0 is correct for t = 0 and is not correct for any function with a single 1. A randomized algorithm that succeeds with probability at least 2/3 must therefore make at least (1 − 2δ)N = N/3 expected evaluations on that input. This gives L_C = N/3 for every classical procedure. The ratio L_C/U_Q = Ω(√N) grows without bound, so S_query = Ω(√N). An upper limit comes from the matching quantum lower bound Ω(√N), which follows from the Nayak–Wu bounds that the source cites for its optimality claim (Corollary 1.2 and Theorem 1.13) and from the search lower bound. With it, S_query ≤ U_C/L_Q = O(√N). The speedup is therefore S = Θ(√N) = Θ((C_C)^{1/2}), so g = 1/2 and k = 2: a quadratic, Polynomial query-model type.\n\nWhat the record proves holds in the oracle model only. The source gives no implementation of S_f, so the end-to-end type is Not determined. Suppose f were computed by a reversible circuit of size G_f. Each Grover iterate would then cost G_f + O(log N) gates: Walsh–Hadamard preparation, the reflection about |0⟩ and controlled versions of both. The final inverse QFT on the O(log M)-qubit counting register adds O(log² M) gates. The quantum circuit would total O(√N (G_f + log N) + log² N) gates, against a classical Θ(N·G_f^cl). The quadratic type would survive end to end up to polylogarithmic factors when G_f = polylog(N). The source states no such assumption, so this remains a candidate variant. The interface changes the picture if f is an explicit N-entry table in classical memory. Then the common-witness sensitivity shown above activates Propositions 2 and 3: every hybrid procedure must read Ω(N) items. That shared interface bottleneck would give a bounded ceiling. Per-query table lookup (active O(N) lookup, or QRAM under architecture assumptions) would also have to be charged. In the query model the dominant quantum component is the set of O(√N) controlled applications of S_f inside amplitude estimation. Preparation, the inverse QFT and the classical post-processing (median, choice of M) contribute no oracle calls. Since the verdict is a supported advantage, the limiting-mechanism label is None.\n\nComparison with the nominal claim. The source states (Section 5) that its 'optimal quantum algorithm is quadratically faster than the best known classical algorithm for fixed ε'. The audit keeps the quadratic type in the query model. Under the worst-case-expected statistic it strengthens the comparator scope from best-known methods to all classical algorithms, because the Ω(N) classical lower bound at t = 0 is elementary. Two parts of the claim are not certified here. (a) The per-t comparison, quantum Θ((1/ε)√(N/t)) against classical O(ε^{-2} N/(t+1)), would need a classical per-t lower bound. The consulted sources do not document one, and the table's classical entry is an unattributed upper bound. (b) Any end-to-end or gate-level statement needs an implementation of S_f. The advantage also depends on keeping ε fixed. If ε shrinks with N, the worst-case quantum cost rises to about √(N/ε) and the ratio falls to about √(Nε). At ε = Θ(1/N) the task becomes exact counting, where quantum (Theorem 17 together with the Beals et al. lower bound) and classical both cost Θ(N) in the worst case. Sources consulted: the arXiv abstract and the ar5iv HTML full text of the source (Theorems 12, 13, 15, 16, 17, 18, the Section 5 table and the closing sentence), and the arXiv abstract of Nayak and Wu. Beals et al. and the 1998 ICALP 'Quantum counting' paper were seen only as citations. This is an LLM assessment pending human review.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "V03-1",
+    "Algorithm": "Quantum counting (approximate counting by amplitude estimation; Basic_Approx_Count / Approx_Count, Brassard–Høyer–Mosca–Tapp 2002, Theorems 15 and 18)",
+    "Family": "Oracular (amplitude amplification / amplitude estimation)",
+    "Record class": "Documented",
+    "In 100-case sample": "not documented",
+    "Task": "Given f:{0,…,N−1}→{0,1}, output an estimate t̃ of t = |f^{-1}(1)| with relative error |t̃ − t| ≤ εt",
+    "Input access": "Black-box f. Quantum side: coherent sign-flip oracle S_f, with A = Walsh–Hadamard (or QFT_N) preparing the uniform superposition. Classical side: evaluations of f at chosen points. Oracle implementation not specified.",
+    "Output and accuracy": "Classical integer t̃ with |t̃ − t| ≤ εt for a fixed constant 0 < ε < 1, success probability ≥ 2/3; exact output when t = 0 (or t = N for Theorem 18)",
+    "Quantum primitive / cost": "Amplitude estimation over the Grover iterate Q = −A S_0 A^{-1} S_f with the M-doubling strategy. Expected O(√(N/(⌊εt⌋+1)) + √(t(N−t))/(⌊εt⌋+1)) evaluations of f (Thm 18), and Θ(√N) when t = 0 (Thm 15). Worst case over f for fixed ε: O(√N) expected evaluations. Gate cost not specified (S_f unimplemented).",
+    "Classical comparator / cost": "Best documented: exhaustive evaluation, N deterministic queries for the exact count (worst-case optimal), or sampling with O(ε^{-2} N/(t+1)) evaluations (source table, unattributed upper bound). Lower bound for every randomized classical algorithm: ≥ (1−2δ)N = N/3 expected evaluations on the all-zero instance (own derivation, common-witness sensitivity). Worst-case expected classical query complexity: Θ(N).",
+    "Verdict": "Established advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Oracle/query model; all classical randomized query algorithms; fixed constant ε in (0,1); success probability ≥ 2/3; statistic: worst case over all f on N points of the expected number of evaluations of f. S_query = Θ(√N), from L_C/U_Q = Ω(√N) and U_C/L_Q = O(√N). The per-t (instance-parameterized) comparison and any end-to-end/gate-level comparison are not certified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "The source claims a quadratic speedup over the best known classical algorithm for fixed ε. The quadratic type survives as a query-model type, and under the worst-case-expected statistic the comparator scope extends to all classical algorithms. The per-t version, quantum Θ((1/ε)√(N/t)) against classical O(ε^{-2}N/(t+1)), is not certified: the consulted sources give no classical per-t lower bound. The end-to-end type is not determined (no oracle implementation). The speedup erodes when ε decreases with N (varying parameter).",
+    "Scientific cautions": "(1) Query-model result only: S_f has no circuit or data-access implementation in the source. With explicit table data, Propositions 2 and 3 impose Ω(N) reads on every hybrid procedure, giving a bounded ceiling. (2) ε must be strictly below 1: at ε = 1 the output t̃ = 0 is always correct and the task is trivial. (3) If ε = N^{-a}, the worst-case quantum cost is about √(N/ε) and the speedup about √(Nε); it becomes bounded at ε = Θ(1/N), where exact counting is Θ(N) for both sides (Thm 17 together with the Beals et al. lower bound). (4) With t/N and ε both fixed, both costs are O(1) in N and the speedup is in ε only (Θ(1/ε) vs O(1/ε²)). (5) The classical lower bound is my own derivation, not a source result. (6) The quantum lower bound comes from Nayak–Wu as invoked by the source, not directly verified. (7) Costs are expected counts; converting to a worst-case count needs Markov truncation, which loses a constant factor only.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "doi:10.1090/conm/305/05215; arXiv:quant-ph/0005055",
+    "Speedup ceiling": "S_query = O(√N) for fixed ε (U_C = N, L_Q = Ω(√N)); end-to-end ceiling not determined; bounded ceiling (O(1)) if f is an explicit N-entry table under classical-access transfer (candidate variant)",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Oracle queries (evaluations of f via S_f on the quantum side; classical evaluations of f), worst-case expected count",
+    "Type evidence": "C_C = Θ(N) (U_C = N exhaustive; L_C = N/3 by common-witness sensitivity), C_Q = Θ(√N) for fixed ε (U_Q from BHMT Thm 18 / Thm 15; L_Q = Ω(√N) from Nayak–Wu as cited in BHMT App. A, and the search lower bound). S = Θ(C_C^{1/2}), so g = 1/2 and k = 2 (quadratic).",
+    "Contract origin": "Audit-restricted source-linked contract",
+    "Contract restriction": "Fixes the cost statistic to the worst case over all f of the expected number of evaluations, and keeps the source's regime of a fixed constant ε, restricted to 0 < ε < 1."
+   },
+   "taxonomy": {
+    "task_family": "Scalar estimation from oracle access (counting / amplitude estimation)",
+    "subfamily": "Approximate counting of marked items with relative error, classical scalar output"
+   },
+   "nominal_claim": {
+    "statement": "'our optimal quantum algorithm is quadratically faster than the best known classical algorithm for fixed ε' (approximate counting); Section 5 table: counting with accuracy ε, quantum Θ(√(N/(⌊εt⌋+1)) + √(t(N−t))/(⌊εt⌋+1)) vs classical O((1/ε²)·N/(t+1))",
+    "source": "S1 (Brassard, Høyer, Mosca, Tapp 2002), Section 5 and table; Theorem 18 (Appendix A)",
+    "claimed_type": "Polynomial (quadratic) for fixed ε",
+    "claimed_resource": "Evaluations of f (oracle queries), expected"
+   },
+   "contract": {
+    "task": "Approximate counting: estimate t = |{x ∈ {0,…,N−1} : f(x) = 1}|",
+    "claim_under_test": "Quadratic reduction in the number of evaluations of f compared with classical algorithms, for fixed ε",
+    "input": {
+     "classical": "Query access to f: evaluate f(x) at chosen x at unit query cost; implementation of f unspecified",
+     "quantum": "Coherent oracle S_f (phase flip on f(x) = 1) together with its controlled use inside the Grover iterate; A = W (Walsh–Hadamard) or QFT_N; implementation of S_f unspecified"
+    },
+    "output": "Classical integer estimate t̃",
+    "accuracy": "Relative error |t̃ − t| ≤ εt, ε a fixed constant in (0,1)",
+    "reliability": "Success probability ≥ 2/3 (δ = 1/3); exact with certainty at t = 0",
+    "instances": {
+     "N": "Domain size of f (number of items)",
+     "family": "All Boolean functions f on {0,…,N−1}, 0 ≤ t ≤ N",
+     "parameters_and_scaling": "N → ∞; ε fixed in (0,1); δ = 1/3 fixed; t free (worst case taken); q = ⌈log2 N⌉ data qubits plus an O(log M) = O(log N) counting register; output length O(log N) bits"
+    },
+    "workload": "M = 1 (one function, one estimate); the repetitions of Approx_Count/Basic_Approx_Count (doubling M, median trick) are included in the expected count",
+    "resource": {
+     "measure": "Oracle queries (evaluations of f)",
+     "statistic": "Worst case over inputs of the expected number of queries"
+    },
+    "comparator": "All classical randomized query algorithms (lower bound), with exhaustive evaluation (N queries) as the matching upper bound; the source's classical O(ε^{-2}N/(t+1)) sampling bound was also considered",
+    "route": "BHMT Approx_Count (Theorem 18) / Basic_Approx_Count (Theorem 15), based on Est_Amp (Theorem 12)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (record 1; audit restriction on cost statistic and ε range declared in Contract restriction)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "Not applicable"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "Not applicable (no instance-dependent construction in the oracle model)",
+      "unit": "queries",
+      "evidence": "Contract"
+     },
+     "number_of_runs": {
+      "expression": "R_C = 1 (exhaustive deterministic); the sampling alternative uses a single adaptive run",
+      "evidence": "Own derivation"
+     },
+     "cost_per_run": {
+      "expression": "U_C = N queries for the exact count. Sampling alternative: O(ε^{-2}N/(t+1)) expected queries, unattributed upper bound in the S1 table. Lower bound L_C = (1−2δ)N = N/3 expected queries on the all-zero instance for every randomized algorithm.",
+      "unit": "evaluations of f",
+      "conditions": "0 < ε < 1, δ = 1/3",
+      "evidence": "U_C: own (trivial); sampling bound: S1 Section 5 table; L_C: own derivation by common-witness sensitivity (the Proposition 2 argument applied to oracle evaluations): for ε < 1, t̃ = 0 is correct for t = 0 and incorrect for every single-1 function"
+     },
+     "postprocessing": {
+      "expression": "O(N) word operations to sum (not counted in the query measure)",
+      "evidence": "Own"
+     },
+     "total": {
+      "expression": "Θ(N) worst-case expected queries",
+      "unit": "queries",
+      "evidence": "L_C (own derivation) and U_C (exhaustive)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "0 in the query model; circuit generation for the Grover iterate and the QFT is instance-independent apart from S_f (case (i)); the implementation of S_f is unspecified (case (iii) if f is data-defined)",
+      "case": "(i) for the fixed circuit skeleton; (iii) unknown for S_f",
+      "evidence": "S1 Section 4"
+     },
+     "number_of_runs": {
+      "expression": "O(1) expected runs per stage of the M-doubling loop; the total over stages is included in the expected query count of Thm 18 / Thm 15",
+      "evidence": "S1 Thm 15, Thm 18"
+     },
+     "cost_per_run": {
+      "preparation": "A = W on ⌈log2 N⌉ qubits: O(log N) gates, no oracle calls; counting register in uniform superposition: O(log M) gates",
+      "primitive": "M controlled applications of Q = −A S_0 A^{-1} S_f, i.e. M oracle calls per run; gate cost M·(G_f + O(log N)) with G_f unspecified; oracle calls are charged as queries (implementation unspecified)",
+      "measurement": "Inverse QFT on the O(log M)-qubit register, O(log² M) gates, and measurement of O(log M) qubits; no oracle calls",
+      "oracle_charging": "Charged as queries (source query model); no implementation cost available",
+      "evidence": "S1 Thm 12 (Est_Amp uses exactly M evaluations), Thm 13, Thm 15, Thm 18"
+     },
+     "postprocessing": {
+      "expression": "O(1) classical arithmetic per run (t̃ = N sin²(πy/M)), median/stopping logic; polylog(N) word operations",
+      "evidence": "S1 Section 4"
+     },
+     "total": {
+      "expression": "Expected O(√(N/(⌊εt⌋+1)) + √(t(N−t))/(⌊εt⌋+1)) queries per instance; worst case over t for fixed ε: O(√N). Lower bound Ω(√N) for every quantum algorithm.",
+      "unit": "oracle queries",
+      "conditions": "1/(3N) < ε ≤ 1 (Thm 18); here 0 < ε < 1 fixed",
+      "evidence": "S1 Thm 18 (upper), S1 Thm 15 (t = 0 case); L_Q from S2 as invoked in S1 Appendix A, and the search lower bound"
+     },
+     "shared_dependencies": "Both sides are charged per evaluation of f. The gate cost G_f of an implementation would multiply both accounts (classical G_f^cl per evaluation, quantum G_f per controlled reversible evaluation, possibly with ancilla uncomputation), and is not counted twice. Preparation, QFT and measurement contribute gates but no queries."
+    }
+   },
+   "comparisons": [
+    {
+     "resource": "Oracle queries, worst-case expected",
+     "claim": "Quadratic query reduction for approximate counting at fixed ε",
+     "comparator": "All classical randomized query algorithms",
+     "L_C": "(1−2δ)N = N/3 expected queries on the all-zero instance (own derivation; lower; every admissible classical procedure)",
+     "U_C": "N queries (exhaustive; upper; selected implementation)",
+     "L_Q": "Ω(√N) (source result S2 via S1 App. A, plus the search lower bound; lower; every quantum query algorithm)",
+     "U_Q": "O(√N) expected for fixed ε (S1 Thm 18 / Thm 15; upper; BHMT route)",
+     "inequality_for_S": "Ω(√N) = L_C/U_Q ≤ S_query ≤ U_C/L_Q = O(√N)",
+     "propositions_used": "Common-witness sensitivity argument (Proposition 2 logic applied to oracle evaluations) for L_C; evidence-to-claim matrix (L_C with U_Q; U_C with L_Q)",
+     "scope": "Task-wide in the classical query model; the quantum route is optimal up to constants",
+     "assumptions": "Fixed 0 < ε < 1; δ = 1/3; unit cost per evaluation of f; worst-case expected statistic",
+     "verdict": "Established advantage",
+     "ceiling": "O(√N)",
+     "type": "Polynomial",
+     "g": "1/2",
+     "k": "2",
+     "justification": "For fixed ε, Theorem 18 bounds the expected quantum query count by O(√N) on every input. Any classical randomized algorithm must make at least N/3 expected queries on the all-zero function, because flipping any single entry changes the set of correct outputs. The lower ratio Ω(√N) therefore diverges. Matching bounds on both sides give S = Θ(√N) = Θ(C_C^{1/2}), hence g = 1/2."
+    },
+    {
+     "resource": "End-to-end logical work (reference machine)",
+     "claim": "Quadratic end-to-end reduction",
+     "comparator": "Classical evaluation of f by its implementation",
+     "L_C": null,
+     "U_C": "O(N·G_f^cl) if f has classical cost G_f^cl (not specified)",
+     "L_Q": null,
+     "U_Q": "O(√N (G_f + log N) + log² N) if S_f has gate cost G_f (not specified)",
+     "inequality_for_S": "Not available: G_f and the input interface are not specified",
+     "propositions_used": "Proposition 2/3 would apply only to an explicit-data variant (candidate)",
+     "scope": "Not determined",
+     "assumptions": "None adopted",
+     "verdict": "Indeterminate",
+     "ceiling": "Not determined",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The source defines f as a black box and gives no circuit or data-access implementation of S_f. Without G_f or an interface, neither a quantum lower bound nor matched end-to-end costs exist, so the comparison stays in the query model."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Construction (circuit skeleton; S_f synthesis)",
+      "cost": "0 queries; gate cost not specified",
+      "S_j": "Not applicable (no queries)"
+     },
+     {
+      "name": "Preparation (A = W, counting register)",
+      "cost": "0 queries; O(log N) gates per Q application in the gate model",
+      "S_j": "Not applicable (no queries)"
+     },
+     {
+      "name": "Quantum processing (controlled S_f inside Q, summed over all M-doubling stages)",
+      "cost": "O(√N) expected queries for fixed ε",
+      "S_j": "Θ(N)/O(√N) = Ω(√N)"
+     },
+     {
+      "name": "Extraction (inverse QFT and measurement)",
+      "cost": "0 queries; O(log² N) gates",
+      "S_j": "Not applicable (no queries)"
+     },
+     {
+      "name": "Classical post-processing",
+      "cost": "0 queries; polylog(N) word operations",
+      "S_j": "Not applicable (no queries)"
+     }
+    ],
+    "dominant_component": "Quantum processing: O(√N) expected oracle calls, against classical Θ(N) queries",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "None limiting in the query model (supported advantage)",
+     "Unfavorable scaling if ε decreases with N (speedup about √(Nε), bounded at ε = Θ(1/N))",
+     "Interface: an explicit-table implementation of f would create a shared-interface bottleneck (Ω(N) reads, Propositions 2–3) – candidate variant only"
+    ],
+    "nominal_discrepancy_source": "Contract or model"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "G. Brassard, P. Høyer, M. Mosca, A. Tapp, 'Quantum amplitude amplification and estimation', in Quantum Computation and Quantum Information (S. J. Lomonaco Jr., ed.), AMS Contemporary Mathematics 305:53–74, 2002",
+     "identifier": "doi:10.1090/conm/305/05215; arXiv:quant-ph/0005055",
+     "locator": "Theorem 12 (Est_Amp, exactly M evaluations); Theorem 13 and Corollary 14 (Count); Theorem 15 (Basic_Approx_Count: Θ((1/ε)√(N/t)) expected, Θ(√N) when t = 0, success ≥ 2/3); Theorem 17 (Exact_Count Θ(√((t+1)(N−t+1)))); Theorem 18, Appendix A (Approx_Count, 1/(3N) < ε ≤ 1, O(S) expected; optimality via Nayak–Wu Cor. 1.2 and Thm 1.13); Section 5 sentence and table (classical O(ε^{-2}N/(t+1)))",
+     "supports": "Task definition, quantum upper bounds, nominal claim, classical upper bound as listed",
+     "status": "Provided and consulted (arXiv abstract page; full text via ar5iv HTML rendering; the direct PDF could not be parsed)"
+    },
+    {
+     "id": "S2",
+     "reference": "A. Nayak, F. Wu, 'The quantum query complexity of approximating the median and related statistics', STOC 1999",
+     "identifier": "arXiv:quant-ph/9804066",
+     "locator": "Corollary 1.2 and Theorem 1.13 (as cited in S1 Appendix A); only the abstract was consulted",
+     "supports": "Quantum lower bound for approximate counting (L_Q), via S1's optimality claim",
+     "status": "Cited in S1; abstract consulted; theorem statements not directly verified"
+    },
+    {
+     "id": "S3",
+     "reference": "R. Beals, H. Buhrman, R. Cleve, M. Mosca, R. de Wolf, 'Quantum lower bounds by polynomials', J. ACM 48(4), 2001",
+     "identifier": "arXiv:quant-ph/9802049",
+     "locator": "Theorem 4.10 (as cited in S1 for exact counting)",
+     "supports": "Exact-counting quantum lower bound (candidate variant on small ε); search/OR quantum lower bound Ω(√N)",
+     "status": "Cited in S1 only; not consulted"
+    },
+    {
+     "id": "S4",
+     "reference": "G. Brassard, P. Høyer, A. Tapp, 'Quantum counting', ICALP 1998, LNCS 1443",
+     "identifier": null,
+     "locator": "Reference [5] of S1",
+     "supports": "Origin of the Fourier-based counting approach",
+     "status": "Cited in S1 only; not consulted"
+    },
+    {
+     "id": "M1",
+     "reference": "Methodology paper (Sections II–III, Propositions 1–4) as restated in the assessment prompt",
+     "identifier": null,
+     "locator": "Proposition 2 (common-witness sensitivity), Proposition 3, evidence-to-claim matrix",
+     "supports": "Inference rules; L_C derivation pattern",
+     "status": "Restated in the prompt; paper not attached"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation (G_f, input interface)",
+     "reason": "The source treats f as a black box accessed through S_f",
+     "evidence_needed": "A circuit or data-access model for f (e.g. a polylog(N)-size reversible circuit, or an explicit table with active lookup or QRAM costs) to obtain end-to-end costs"
+    },
+    {
+     "field": "Classical per-t lower bound",
+     "reason": "The source's classical entry O(ε^{-2}N/(t+1)) is an unattributed upper bound, and no per-t classical lower bound appears in the consulted sources",
+     "evidence_needed": "A published randomized query lower bound of order min{N, N/(ε²t)} (or N/t at fixed ε) for approximate counting, to certify the instance-parameterized quadratic claim"
+    },
+    {
+     "field": "Direct verification of the Nayak–Wu theorem statements",
+     "reason": "Only the abstract was consulted",
+     "evidence_needed": "The text of Corollary 1.2 and Theorem 1.13 of Nayak–Wu (STOC 1999)"
+    },
+    {
+     "field": "Nominal catalogue claim",
+     "reason": "Field 7 was not specified in the input",
+     "evidence_needed": "Catalogue entry, if any; the source's Section 5 statement was used instead"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "V03-1",
+   "field": "Accuracy",
+   "change": "ε decreasing with N, e.g. ε = N^{-a} with 0 < a ≤ 1",
+   "expected_effect": "The worst-case quantum cost rises to about √(N/ε) (from the second term of Thm 18 near t ≈ 1/ε), while the classical cost stays Θ(N). The speedup becomes about √(Nε), and is bounded at ε = Θ(1/N), where exact counting costs Θ(N) for both sides (S1 Thm 17, S3)."
+  },
+  {
+   "based_on": "V03-1",
+   "field": "Output",
+   "change": "Exact counting (S1 Theorem 17) instead of relative-error approximation",
+   "expected_effect": "Worst-case quantum Θ(√((t+1)(N−t+1))) = Θ(N) at t ≈ N/2 against classical Θ(N): bounded worst-case speedup. A speedup appears only on instance families with t or N−t small."
+  },
+  {
+   "based_on": "V03-1",
+   "field": "Resource",
+   "change": "Instance-parameterized statistic: expected queries on inputs with given t (per-t comparison as in the source table)",
+   "expected_effect": "Quantum Θ((1/ε)√(N/t)) against classical O(ε^{-2}N/(t+1)). A quadratic per-t certificate needs a classical per-t lower bound. With t/N fixed, both costs are O(1) in N and the speedup appears only in ε."
+  },
+  {
+   "based_on": "V03-1",
+   "field": "Input",
+   "change": "f given as an explicit N-entry Boolean table in classical memory (classical data access on both sides)",
+   "expected_effect": "Common-witness sensitivity holds, so Propositions 2 and 3 force Ω(N) reads for every hybrid procedure. With U_C = N this gives a bounded ceiling and a shared-interface bottleneck."
+  },
+  {
+   "based_on": "V03-1",
+   "field": "Route",
+   "change": "S_f implemented by a reversible circuit of size G_f = polylog(N)",
+   "expected_effect": "End-to-end quantum O(√N·polylog N) gates against classical Θ(N·polylog N) operations; the quadratic type would likely extend to logical work up to polylogarithmic factors."
+  },
+  {
+   "based_on": "V03-1",
+   "field": "Output",
+   "change": "Amplitude estimation with additive error ε (S1 Theorem 12) against classical i.i.d. sampling of the Bernoulli outcome",
+   "expected_effect": "Θ(1/ε) coherent calls against Θ(1/ε²) samples: quadratic in 1/ε, in a different access model (coherent preparation unitary and its inverse vs. samples)."
+  },
+  {
+   "based_on": "V03-1",
+   "field": "Accuracy",
+   "change": "Counting with additive error O(√t) (S1 Corollary 14 / table row)",
+   "expected_effect": "Quantum Θ(√N) evaluations; the source gives no classical entry, so a classical bound would have to be established."
+  }
+ ]
+}

@@ -1,0 +1,374 @@
+{
+ "written_assessment": "Z13-1. Hadamard-test estimation of matrix elements of irreducible representations of S_n, using the Beals quantum Fourier transform over S_n or the equivalent direct Young–Yamanouchi circuit (Jordan, arXiv:0811.0562v2, Problem 1 and Sections 2, 3, 5 and 8.2; QFT from Beals, STOC 1997). Verdict: Indeterminate. This is an LLM assessment pending human review. The task is Jordan's Problem 1. The input is a Young diagram λ ⊢ n, a permutation π ∈ S_n and two standard Young tableaux T and T', all written explicitly in classical memory with O(n log n) bits each. The output is a classical number within ±ε of the matrix element ⟨T|ρ_λ(π)|T'⟩ in the Young–Yamanouchi (Young's orthogonal form) basis. The tolerance ε is polynomially small, the success probability is at least 1−δ, and the statistic is worst case over all admissible (λ, π, T, T'). The resource is end-to-end logical work on the reference machine. No oracle is involved, so the query-model type is undefined. The comparator is the best documented classical method for this contract. The quantum upper bound is supported. A controlled ρ_λ(π) is built from at most O(n²) neighbour transpositions found by bubblesort. In the Young–Yamanouchi basis each transposition acts as a two-level rotation that poly(n) gates can implement (Jordan, Sec. 8.2). Beals' QFT gives an alternative with the same polylog|S_n| = poly(n) cost (Sec. 3). The Hadamard test needs O(ε⁻² log(1/δ)) one-qubit-readout runs (Sec. 2). Off-diagonal elements need O(1) further tests by polarization, which is my own standard extension. The total is U_Q = poly(n)·ε⁻²·log(1/δ), which is poly(n) at ε = 1/poly(n) (Sec. 5). The source gives no explicit gate counts. Loading the input costs only poly(n), because the data are an explicit description of polynomial size and not an N-item table. No interface or readout cost limits the route.\n\nThe comparison is not decided on the classical side. Jordan states that no polynomial-time classical algorithm appears to be known. The documented classical methods compute whole representation matrices in exponential time, and there appears to be no literature on computing or approximating individual matrix elements (Sec. 5). Two documented results narrow the claimed gap. First, Havlíček and Strelchuk (arXiv:1801.04795) give a classical algorithm that runs in time poly(n, bits of precision). It estimates permutational-quantum-computing and Schur-sampling amplitudes, which are matrix elements of S_n irreducible representations in the Young–Yamanouchi basis, to inverse-polynomial additive error. Their model uses n qubits, so by SU(2) Schur–Weyl duality (my own inference) this covers only Young diagrams with at most two rows. Second, Jordan shows that average-case instances are trivial: the RMS matrix element is 1/√d_λ, so answering 0 meets the tolerance (Sec. 5). For diagrams with many rows, my own checkable upper bound is exact propagation of the basis vector e_{T'} through the O(n²) two-sparse transposition matrices. It costs U_C = O(r(π)·min{d_λ, 2^{r(π)}}·poly(n)) word operations, which is 2^{O(n log n)} in the worst case. This is an admissible classical upper bound, but it provides no L_bk. No lower bound on any classical procedure exists, and no published tight cost exists for a specified best-known algorithm on the hard family. BQP-hardness is not shown: Jordan notes that the density arguments used for Jones polynomials do not apply to a finite group. Jordan's Hypothesis 1 conjectures that diagonal elements with s(π) = O(1), l(π) = Ω(n) and r(π) = Ω(n) are classically hard, for example for the transposition (1 n). That conjecture is neither a standard complexity hypothesis nor an interface or hardware assumption, so it cannot support \"Advantage under a named hypothesis\". The evidence therefore consists of upper guarantees on both sides, and the verdict is Indeterminate. The end-to-end speedup type and the query-model speedup type are both Not determined. No task-wide ceiling below exponential follows: U_C/L_Q is exponential because L_Q is only trivial. On the two-row subfamily the Havlíček–Strelchuk algorithm bounds the speedup by a polynomial in n and 1/ε.\n\nDiagnosis and nominal claim. No limiting mechanism is assigned, because the comparison is undecided. The cost that controls the question is the missing classical necessary-cost bound, not any quantum component. On the quantum side the dominant component is the incoherent Hadamard-test repetition count, poly(n)·ε⁻², which amplitude estimation could reduce to poly(n)·ε⁻¹. That repetition count is a polynomial factor that does not decide the comparison. The Zoo's \"Superpolynomial\" label, and Jordan's \"exponential worst-case speedup over the fastest known classical algorithms\", survive only as an uncertified statement relative to the best-known methods. They hold for diagrams with a growing number of rows and do not hold for two-row diagrams, where the classical baseline has since improved (classical competition: Havlíček–Strelchuk). The discrepancy therefore lies in the classical baseline. To decide the claim, one of the following is needed: a hardness reduction under a standard hypothesis (for example BQP-hardness of Problem 1, which would make it a named-hypothesis advantage over BPP); a published tight-cost analysis of a specified best-known classical algorithm on the Hypothesis-1 family; or a classical polynomial-time algorithm for many-row diagrams, which would remove the speedup. Sources consulted: the Zoo entry (summary), Jordan arXiv:0811.0562v2 via ar5iv, Havlíček–Strelchuk arXiv:1801.04795 (abstract and ar5iv), and the abstracts or full text of arXiv:2302.11454, 2407.17649 and 2502.20253. Beals (STOC 1997) and Bacon–Chuang–Harrow were seen only as citations. The journal venue of Havlíček–Strelchuk could not be verified, and its v3 notes a corrected precision error.",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z13-1",
+    "Algorithm": "Hadamard-test estimation of S_n irreducible-representation matrix elements via the Beals quantum Fourier transform over S_n / direct Young–Yamanouchi circuit (Jordan, arXiv:0811.0562v2, Problem 1; QFT: Beals, STOC 1997)",
+    "Family": "Matrix Elements and Multiplicity Coefficients of Group Representations (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given a Young diagram λ ⊢ n, a permutation π ∈ S_n and standard Young tableaux T, T', output ⟨T|ρ_λ(π)|T'⟩ in the Young–Yamanouchi basis (Young's orthogonal form) to within ±ε.",
+    "Input access": "Explicit classical description (λ, π, T, T') of O(n log n) bits in classical memory on both sides; the quantum circuit is generated by the controller from this description; no oracle.",
+    "Output and accuracy": "Classical real number; additive error ε = 1/poly(n); success probability ≥ 1−δ (fixed constant, e.g. δ = 1/3; the cost scales as log(1/δ)); worst case over admissible inputs.",
+    "Quantum primitive / cost": "Hadamard test (plus O(1) polarization tests for off-diagonal elements) on controlled ρ_λ(π), implemented as ≤ O(n²) neighbour-transposition two-level rotations of poly(n) gates each (or via the Beals QFT, poly(n)); R = O(ε⁻² log(1/δ)) runs; U_Q = poly(n)·ε⁻²·log(1/δ) = poly(n) logical operations at ε = 1/poly(n) [S2 Secs. 2, 3, 5, 8.2]. The degree of the polynomial is not stated.",
+    "Classical comparator / cost": "For general λ: no polynomial-time classical algorithm documented [S2 Sec. 5]. Admissible upper bound by own derivation (exact sparse propagation in Young's orthogonal form): U_C = O(r(π)·min{d_λ, 2^{r(π)}}·poly(n)) = 2^{O(n log n)} in the worst case. For two-row λ: Havlíček–Strelchuk classical estimator, poly(n, bits of precision) [S4]. On average, answering 0 suffices [S2 Sec. 5]. No classical lower bound and no L_bk.",
+    "Verdict": "Indeterminate",
+    "Advantage type": "Not applicable",
+    "Negative tier": "Not applicable",
+    "Logical scope": "End-to-end logical work on the word-RAM + coprocessor, worst case over all (λ, π, T, T') with ε = 1/poly(n) and constant δ; comparator = best documented classical methods (exact full-matrix or propagation methods for many-row λ; Havlíček–Strelchuk for two-row λ). Only upper guarantees exist on both sides; Jordan's Hypothesis 1 is an unproven problem-specific conjecture, not a standard complexity hypothesis.",
+    "Limiting mechanism": "Not applicable",
+    "Nominal-claim discrepancy": "The Zoo 'Superpolynomial' label and Jordan's 'exponential worst-case speedup over fastest known classical algorithms' are not certified. No published lower bound or tight cost exists for a specified best-known classical algorithm, and no hardness reduction exists. For two-row Young diagrams (PQC / qubit Schur sampling amplitudes) the claimed separation is removed by a later polynomial-time classical algorithm [S4]. Average-case instances are classically trivial [S2]. The claim survives only as an uncertified best-known-relative statement for diagrams with a growing number of rows.",
+    "Scientific cautions": "(1) Jordan's Hypothesis 1 (diagonal elements, s(π)=O(1), l(π)=Ω(n), r(π)=Ω(n), e.g. the transposition (1 n)) is explicitly a proposal; BQP-hardness is not shown, and Jones-polynomial density arguments do not transfer to a finite group [S2 Sec. 5]. (2) The two-row scope of S4 is the analyst's inference from its n-qubit (SU(2)) setting; S4 v3 reports a corrected precision error, and its journal venue was not verified. (3) Larocca–Havlicek [S6] describe Jordan's result as concerning characters; Jordan's character algorithm (Problem 2) is classically easy via Roichman's rule [S2 Sec. 6], which is a different output contract. (4) Gate counts for the Beals QFT and the Young–Yamanouchi circuit were not verified (S3 not consulted). (5) The incoherent Hadamard test scales as ε⁻²; amplitude estimation would give ε⁻¹, a polynomial change only. (6) The vector-propagation classical bound is the analyst's construction: it is an admissible U_C, not L_bk.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": null,
+    "Speedup ceiling": "No task-wide ceiling below exponential: S_E2E ≤ U_C/L_Q with U_C = 2^{O(n log n)} and only trivial L_Q. On the two-row-diagram subfamily, S_E2E ≤ poly(n, 1/ε) (S4 classical polynomial algorithm), excluding superpolynomial speedup there for the evaluated comparison.",
+    "Query-model speedup type": "Not determined",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "End-to-end logical work (word-RAM instructions + logical gates/measurements); the query model is not applicable (explicit input, no oracle), so the query-model type remains undetermined.",
+    "Type evidence": "Upper bounds only: U_Q = poly(n)ε⁻² log(1/δ) [S2]; U_C = 2^{O(n log n)} for general λ (own derivation), poly(n) for two-row λ [S4]. No L_C, no L_bk, no hardness reduction; g undefined.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Representation-theoretic quantities: estimation of a scalar (classical value) defined by a group representation",
+    "subfamily": "Additive approximation of an individual matrix element of an S_n irreducible representation (Young–Yamanouchi basis)"
+   },
+   "nominal_claim": {
+    "statement": "Superpolynomial: the efficient QFT over S_n together with the Hadamard test yields a fast quantum algorithm for additively approximating individual matrix elements of arbitrary S_n irreps; instances that appear exponentially hard for known classical algorithms are identified in [106]. Jordan's abstract states exponential worst-case speedups over the fastest known classical methods, with average case classically easy.",
+    "source": "Quantum Algorithm Zoo entry 'Matrix Elements and Multiplicity Coefficients of Group Representations' [S1]; Jordan arXiv:0811.0562 [S2]",
+    "claimed_type": "Superpolynomial (exponential worst case relative to known classical algorithms)",
+    "claimed_resource": "Running time (polynomial-time quantum vs best known classical); not specified as queries or gates"
+   },
+   "contract": {
+    "task": "Problem 1 of Jordan: estimate ⟨T|ρ_λ(π)|T'⟩ for λ ⊢ n, π ∈ S_n, standard Young tableaux T, T' of shape λ, Young–Yamanouchi basis.",
+    "claim_under_test": "A polynomial-time quantum algorithm with a superpolynomial (exponential) worst-case speedup over classical computation for this task.",
+    "input": {
+     "classical": "Explicit description of λ, π, T, T' (O(n log n) bits) in classical memory.",
+     "quantum": "Same explicit description; the controller generates the Hadamard-test circuit (tableau register of O(n log n) qubits + one control qubit) from it."
+    },
+    "output": "Classical real number approximating the matrix element (real part; the matrix is real orthogonal in Young's orthogonal form).",
+    "accuracy": "Additive ±ε with ε = 1/poly(n).",
+    "reliability": "Success probability ≥ 1−δ, δ a fixed constant < 1/2 (cost ∝ log(1/δ)).",
+    "instances": {
+     "N": "n, the degree of the symmetric group (input length Θ(n log n) bits)",
+     "family": "All Young diagrams λ ⊢ n, all π ∈ S_n, all pairs of standard tableaux of shape λ; worst case.",
+     "parameters_and_scaling": "d_λ (irrep dimension) varies with λ and can be superexponential in n (d_λ ≤ √(n!)); r(π) ≤ n(n−1)/2 neighbour transpositions; ε = 1/poly(n) decreasing with n; δ fixed; output length fixed (one scalar); M = 1."
+    },
+    "workload": "One matrix element for one input (M = 1), with O(ε⁻² log(1/δ)) Hadamard-test repetitions.",
+    "resource": {
+     "measure": "End-to-end logical work on the reference machine (classical word operations + logical gates/measurements); query model not applicable.",
+     "statistic": "Worst case over admissible inputs (expected cost for the randomized procedures)."
+    },
+    "comparator": "Best documented classical method: exact computation in Young's orthogonal form (full matrices per S2 Sec. 5; sparse-vector propagation as the analyst's admissible upper bound); Havlíček–Strelchuk estimator for two-row diagrams [S4].",
+    "route": "Hadamard test on a controlled ρ_λ(π) realized by bubblesort into neighbour transpositions acting as Young–Yamanouchi two-level rotations [S2 Sec. 8.2], or via the Beals QFT over S_n [S2 Sec. 3, S3]; incoherent repetition."
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract).",
+    "cost_effect": "None.",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "O(n log n) to read λ, π, T, T'; compute the bubblesort decomposition of π, O(n²)",
+      "case": "(iii) data-dependent, polynomial",
+      "unit": "word operations",
+      "evidence": "own derivation"
+     },
+     "number_of_runs": {
+      "expression": "1 (deterministic exact propagation); R = O(ε⁻² log(1/δ)) samples for the S4 estimator (two-row λ)",
+      "evidence": "own derivation; S4 (Chernoff–Hoeffding, T = (2/ε²) log(2/δ))"
+     },
+     "cost_per_run": {
+      "expression": "General λ: O(r(π)·min{d_λ, 2^{r(π)}}·poly(n)) by propagating e_{T'} through r(π) ≤ n(n−1)/2 two-sparse transposition matrices (worst case 2^{O(n log n)}); two-row λ: poly(n, m) per sample with m bits of precision [S4]",
+      "unit": "word operations",
+      "conditions": "Exact arithmetic on square-root entries to poly(n) bits of precision suffices for an additive ε = 1/poly(n) answer (own assumption, polylog overhead)",
+      "evidence": "own derivation from Young's orthogonal form [S2 Sec. 8.1]; S4"
+     },
+     "postprocessing": {
+      "expression": "O(1) (read one entry) or O(R) averaging for S4",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_C = 2^{O(n log n)} worst case for general λ (upper bound, selected implementation); U_C = poly(n, 1/ε) for two-row λ (upper bound, S4); no lower bound",
+      "unit": "word operations",
+      "evidence": "own derivation; S4; S2 Sec. 5 (no poly-time classical method known)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "poly(n): controller computes the bubblesort decomposition and emits a circuit of O(n²)·poly(n) gates",
+      "case": "(ii) instance-dependent circuit generation, nearly linear in circuit size, absorbed by execution",
+      "evidence": "S2 Sec. 8.2; own accounting"
+     },
+     "number_of_runs": {
+      "expression": "R = O(ε⁻² log(1/δ)) per Hadamard test; ×O(1) tests for off-diagonal elements (polarization)",
+      "evidence": "S2 Sec. 2 (O(1/ε²) measurements); polarization is the analyst's standard extension"
+     },
+     "cost_per_run": {
+      "preparation": "Encode T' (and the T/T' superposition for polarization) and the control qubit: O(n log n) gates",
+      "primitive": "Controlled ρ_λ(π): ≤ O(n²) controlled two-level rotations with axial distances computed reversibly, poly(n) gates each [S2 Sec. 8.2]; or the Beals QFT route, polylog|S_n| = poly(n) [S2 Sec. 3, S3]",
+      "measurement": "One control-qubit measurement per run",
+      "oracle_charging": "No oracle: all gates are charged at implementation cost (poly(n), exact degree unspecified)",
+      "evidence": "S2"
+     },
+     "postprocessing": {
+      "expression": "O(R) averaging of outcomes",
+      "evidence": "own derivation"
+     },
+     "total": {
+      "expression": "U_Q = poly(n)·ε⁻²·log(1/δ) = poly(n) for ε = 1/poly(n); L_Q only trivial",
+      "unit": "logical gates/measurements + word operations",
+      "evidence": "S2 Sec. 5 (poly(n, 1/ε, log 1/δ))"
+     },
+     "shared_dependencies": "Reading the O(n log n)-bit description and computing the transposition decomposition are common to both accounts and are charged once per side; the Young–Yamanouchi transposition rule is the same algebraic object on both sides (vector propagation classically, unitary rotation quantumly)."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Superpolynomial end-to-end speedup for worst-case additive-ε matrix elements of S_n irreps",
+     "comparator": "Best documented classical methods (exact Young's orthogonal form computation; S4 for two-row λ)",
+     "L_C": null,
+     "U_C": "2^{O(n log n)} general λ (own derivation); poly(n, 1/ε) for two-row λ (S4)",
+     "L_Q": "trivial (Ω(1)); no interface lower bound beyond reading O(n log n) bits",
+     "U_Q": "poly(n)·ε⁻²·log(1/δ) (S2)",
+     "inequality_for_S": "Only S_E2E ≤ U_C/L_Q (exponential, uninformative) available; no lower ratio L_C/U_Q or L_bk/U_Q",
+     "propositions_used": [
+      "Evidence-to-claim matrix: upper guarantees alone → Indeterminate"
+     ],
+     "scope": "End-to-end logical work, worst case, ε = 1/poly(n), constant δ",
+     "assumptions": [
+      "Jordan's Hypothesis 1 not used as a premise (problem-specific, not a standard complexity hypothesis)",
+      "two-row coverage of S4 inferred from its n-qubit setting"
+     ],
+     "verdict": "Indeterminate",
+     "ceiling": "None task-wide below exponential; S ≤ poly(n, 1/ε) on two-row subfamily",
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The quantum route has a source upper bound poly(n, 1/ε, log 1/δ). The classical side has only upper bounds: exponential for many-row diagrams (own propagation bound; S2 states no polynomial algorithm is known) and polynomial for two-row diagrams (S4). Without a classical lower bound, a published tight cost of a specified best-known algorithm, or a hardness reduction under a standard hypothesis, no speedup can be certified, and none is excluded for many-row diagrams."
+    },
+    {
+     "claim": "Query-model speedup",
+     "comparator": "n/a",
+     "L_C": null,
+     "U_C": null,
+     "L_Q": null,
+     "U_Q": null,
+     "inequality_for_S": "Not defined: explicit input, no designated oracle",
+     "propositions_used": [],
+     "scope": "Query model not applicable to this contract",
+     "assumptions": [],
+     "verdict": "Indeterminate",
+     "ceiling": null,
+     "type": "Not determined",
+     "g": null,
+     "k": null,
+     "justification": "The task supplies an explicit description of polynomial size; there is no oracle whose calls could be counted, so the query-model type stays undetermined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "construction (circuit generation)",
+      "cost": "poly(n)",
+      "S_j": "U_C/poly(n); undecided (no L_C)"
+     },
+     {
+      "name": "loading (tableau encoding)",
+      "cost": "O(n log n)·R",
+      "S_j": "undecided"
+     },
+     {
+      "name": "quantum processing (controlled ρ_λ(π) over R runs)",
+      "cost": "poly(n)·ε⁻² log(1/δ)",
+      "S_j": "undecided; dominant quantum component"
+     },
+     {
+      "name": "extraction (one-qubit readouts)",
+      "cost": "O(R) = O(ε⁻² log(1/δ))",
+      "S_j": "undecided"
+     },
+     {
+      "name": "classical post-processing",
+      "cost": "O(R)",
+      "S_j": "undecided"
+     }
+    ],
+    "dominant_component": "Quantum processing repeated R = O(ε⁻² log(1/δ)) times: poly(n)·ε⁻², compared with a classical cost known only through upper bounds (2^{O(n log n)} for general λ, poly(n) for two-row λ).",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "No limiting mechanism assigned (comparison undecided)",
+     "Classical competition removes the separation on the two-row subfamily (S4)",
+     "Average-case instances classically trivial (S2 Sec. 5)",
+     "Missing classical necessary-cost bound / hardness reduction"
+    ],
+    "nominal_discrepancy_source": "Classical baseline"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "Quantum Algorithm Zoo, entry 'Matrix Elements and Multiplicity Coefficients of Group Representations'",
+     "identifier": "https://quantumalgorithmzoo.org/",
+     "locator": "entry text (summary obtained by fetch)",
+     "result": "Nominal 'Superpolynomial' label and entry description",
+     "status": "consulted"
+    },
+    {
+     "id": "S2",
+     "reference": "S. P. Jordan, Fast quantum algorithms for approximating some irreducible representations of groups",
+     "identifier": "arXiv:0811.0562v2",
+     "locator": "Sec. 2 (Hadamard test, O(1/ε²)); Sec. 3 (QFT over S_n, polylog|G|); Sec. 5 (Problem 1, poly(n,1/ε,log 1/δ), no known polynomial classical algorithm, average-case RMS 1/√d_λ, Hypothesis 1, BQP-hardness discussion); Sec. 6 (characters classically easy); Sec. 8.1–8.2 (Young–Yamanouchi circuit, O(n²) transpositions)",
+     "result": "Quantum route, its cost, and the state of classical knowledge in 2009",
+     "status": "consulted (ar5iv rendering and arXiv abstract)"
+    },
+    {
+     "id": "S3",
+     "reference": "R. Beals, Quantum computation of Fourier transforms over symmetric groups, STOC 1997, pp. 48–53",
+     "identifier": "doi:10.1145/258533.258548",
+     "locator": null,
+     "result": "Efficient QFT over S_n (poly(n)); exact gate count not verified",
+     "status": "cited only (bibliographic record seen via search)"
+    },
+    {
+     "id": "S4",
+     "reference": "V. Havlíček, S. Strelchuk, Quantum Schur Sampling Circuits can be Strongly Simulated (v1 title: Quantum Schur Sampling is Classically Tractable)",
+     "identifier": "arXiv:1801.04795 (v1–v3; journal venue not verified)",
+     "locator": "Abstract; Eqs. (2), (3), (5); Definitions 1–2; Supplemental Material on CG coefficients",
+     "result": "Classical polynomial-time additive-error estimation of PQC/Schur-sampling amplitudes = S_n irrep matrix elements in the Young–Yamanouchi basis for the n-qubit (two-row) case",
+     "status": "consulted (arXiv abstract page and ar5iv rendering)"
+    },
+    {
+     "id": "S5",
+     "reference": "S. Bravyi, A. Chowdhury, D. Gosset, V. Havlíček, G. Zhu, Quantum complexity of the Kronecker coefficients, PRX Quantum 5, 010329",
+     "identifier": "arXiv:2302.11454",
+     "locator": "Abstract",
+     "result": "Kronecker-coefficient algorithms; no statement about matrix elements",
+     "status": "consulted (abstract)"
+    },
+    {
+     "id": "S6",
+     "reference": "M. Larocca, V. Havlicek, Quantum Algorithms for Representation-Theoretic Multiplicities, PRL 135, 010602",
+     "identifier": "arXiv:2407.17649",
+     "locator": "Discussion; Kronecker/Plethysm sections, Conjectures 1–2",
+     "result": "Multiplicity algorithms; describes Jordan's result as characters, later classically matched",
+     "status": "consulted (HTML v2, partial)"
+    },
+    {
+     "id": "S7",
+     "reference": "G. Panova, Polynomial time classical versus quantum algorithms for representation theoretic multiplicities, Computational Complexity 35, Article 1",
+     "identifier": "arXiv:2502.20253",
+     "locator": "Abstract",
+     "result": "Classical polynomial algorithms for many multiplicity families; refutes some conjectures of S6",
+     "status": "consulted (abstract)"
+    },
+    {
+     "id": "S8",
+     "reference": "D. Bacon, I. L. Chuang, A. W. Harrow, The quantum Schur transform: I. efficient qudit circuits, SODA 2007",
+     "identifier": "arXiv:quant-ph/0601001",
+     "locator": null,
+     "result": "Schur transform (SU(n) matrix-element route; not assessed)",
+     "status": "cited only"
+    },
+    {
+     "id": "S9",
+     "reference": "S. P. Jordan, Permutational Quantum Computing",
+     "identifier": "arXiv:0906.2508",
+     "locator": null,
+     "result": "PQC model whose amplitudes S4 simulates",
+     "status": "seen in search results only"
+    },
+    {
+     "id": "D1",
+     "reference": "Own derivation",
+     "identifier": null,
+     "locator": null,
+     "result": "Classical U_C = O(r(π)·min{d_λ, 2^{r(π)}}·poly(n)) by sparse propagation in Young's orthogonal form; off-diagonal elements via O(1) polarization Hadamard tests; S4 covers two-row diagrams via SU(2) Schur–Weyl duality",
+     "status": "analyst derivation"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "L_C / hardness premise",
+     "reason": "No classical lower bound and no reduction from a standard complexity hypothesis (e.g. BQP-hardness of Problem 1) exists; Hypothesis 1 is an unproven problem-specific conjecture.",
+     "evidence_needed": "BQP-hardness (or similar) of worst-case additive-ε S_n matrix-element estimation for many-row diagrams, or an unconditional classical lower bound in a restricted model."
+    },
+    {
+     "field": "L_bk",
+     "reason": "No published tight-cost analysis of a specified best-known classical algorithm for individual matrix elements of many-row diagrams; S2 reports only 'exponential-time' full-matrix methods from quantum chemistry.",
+     "evidence_needed": "A published cost analysis (lower bound) of the most competitive classical method on the Hypothesis-1 family."
+    },
+    {
+     "field": "Classical comparator for many-row diagrams",
+     "reason": "S4 covers only the qubit/two-row case; whether its CG/Racah-based sampling extends to SU(d) with d growing is open.",
+     "evidence_needed": "A classical algorithm (or a proof of obstruction) for diagrams whose number of rows grows with n."
+    },
+    {
+     "field": "Explicit quantum gate count",
+     "reason": "S2 states poly(n) gates without a degree; the Beals QFT cost was not verified from S3.",
+     "evidence_needed": "Explicit gate and qubit counts for the Young–Yamanouchi transposition rotations or the Beals QFT."
+    },
+    {
+     "field": "S4 publication status and correctness",
+     "reason": "Journal venue not verified; v3 reports a corrected precision error.",
+     "evidence_needed": "Published version and its precision analysis."
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z13-1",
+   "field": "Instances",
+   "change": "Restrict to two-row Young diagrams (n-qubit PQC / SU(2) Schur-sampling amplitudes).",
+   "expected_effect": "The Havlíček–Strelchuk classical estimator gives U_C = poly(n, 1/ε), so S_E2E ≤ poly(n, 1/ε): a superpolynomial speedup is excluded for this comparison (classical competition)."
+  },
+  {
+   "based_on": "Z13-1",
+   "field": "Instances",
+   "change": "Restrict to Jordan's Hypothesis-1 family: diagonal elements, s(π)=O(1), l(π)=Ω(n), r(π)=Ω(n) (e.g. the transposition (1 n)), with λ having a growing number of rows.",
+   "expected_effect": "The quantum cost stays poly(n)ε⁻². The classical upper bound from sparse propagation is ≤ 2^{O(n)} because r(π)=O(n). The record stays undecided unless a hardness result or a classical algorithm appears."
+  },
+  {
+   "based_on": "Z13-1",
+   "field": "Instances",
+   "change": "Restrict to diagrams with d_λ ≤ poly(n) (e.g. λ = (n−k, μ) with fixed k), or to permutations with r(π) = O(log n).",
+   "expected_effect": "Exact classical propagation costs poly(n), so the speedup is at most polynomial (likely bounded or classical-favourable)."
+  },
+  {
+   "based_on": "Z13-1",
+   "field": "Accuracy",
+   "change": "Exponentially small additive error, or relative error on exponentially small elements.",
+   "expected_effect": "The Hadamard-test cost ε⁻² (or ε⁻¹ with amplitude estimation) becomes exponential, which erodes the quantum upper bound (unfavourable scaling)."
+  },
+  {
+   "based_on": "Z13-1",
+   "field": "Output",
+   "change": "Normalized character χ_λ(π)/d_λ instead of a matrix element (Jordan Problem 2).",
+   "expected_effect": "A classical randomized poly(n) algorithm exists (hook walk + Roichman rule, S2 Sec. 6); no speedup is expected."
+  },
+  {
+   "based_on": "Z13-1",
+   "field": "Route",
+   "change": "Replace incoherent Hadamard-test repetitions with amplitude estimation.",
+   "expected_effect": "The ε dependence improves from ε⁻² to ε⁻¹; this is a polynomial factor only and does not decide the comparison."
+  },
+  {
+   "based_on": "Z13-1",
+   "field": "Output",
+   "change": "Other headline contracts of the same Zoo entry: normalized Kronecker coefficients to inverse-polynomial additive error (Bravyi et al., arXiv:2302.11454) and multiplicity coefficients (Larocca–Havlicek, arXiv:2407.17649) against Panova's classical algorithms (arXiv:2502.20253).",
+   "expected_effect": "Different task and comparator; Panova's results remove the speedup for several families, while other families (e.g. Kronecker with d_ν ≤ poly(n) and many parts) remain conjectural."
+  },
+  {
+   "based_on": "Z13-1",
+   "field": "Instances",
+   "change": "Matrix elements of polynomial-weight irreps of U(n), SU(n), SO(n) (Schur transform / Jordan Sec. 7) or of A_n (Jordan Sec. 8.3).",
+   "expected_effect": "Quantum cost poly(n, 1/ε). The classical best-known methods work with matrices of the representation's dimension, so the comparison is likely undecided in the same way unless a classical algorithm or hardness result exists."
+  }
+ ]
+}

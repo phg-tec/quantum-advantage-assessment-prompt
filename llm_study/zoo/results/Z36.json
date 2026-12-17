@@ -1,0 +1,338 @@
+{
+ "written_assessment": "Record Z36-1: Apers–de Wolf quantum spectral sparsification (SIAM J. Comput. 51(6), 2022; arXiv:1911.07306v4, Theorem 1). LLM assessment, pending human review.\n\nVerdict: Conditional advantage, in the query model only. The task is to output, with high probability, an explicit classical list of Õ(n/ε²) reweighted edges forming an ε-spectral sparsifier of a weighted undirected graph with n vertices and m edges. The input is given through the adjacency-list model (degree, k-th neighbour and edge-weight queries). The quantum algorithm has coherent access to these lists. The comparator is the whole class of bounded-error randomized classical algorithms with classical access to the same lists. The quantum upper bound is U_Q = Õ(√(mn)/ε) queries for √(n/m) ≤ ε < 1 [S1, Thm 1]. The quantum lower bound is L_Q = Ω̃(√(mn)/ε) queries for every quantum algorithm that outputs even an ε-cut sparsifier [S1, Thm 2/Thm 14]. Any ε-cut sparsifier with ε < 1 has exactly the same zero cuts as G, so it decides whether G is connected. Eden and Rosenbaum [S2, Thm 4.9 with k = 1] prove that this needs Ω(m) degree, neighbour or pair queries whenever m ≥ 2n, even with random-edge samples. Their model is stronger than adjacency-list access and their hard graphs are unweighted (a sub-family of weighted graphs), so L_C = Ω(m) holds for every classical procedure; [S1, §6] uses the same argument. Classically, the matching upper bound U_C = O(n + m) = O(m) is immediate: read all lists, then do the offline computation, which costs no queries. The classical query cost is therefore Θ(m), and the query speedup is S = Θ̃(ε√(m/n)), tight up to polylogarithmic factors. This ratio grows only when ε√(m/n) diverges. At the boundary ε = √(n/m), which the source allows, the two costs coincide up to polylogarithmic factors. The advantage is therefore conditional on the regime ε√(m/n) = m^{Ω(1)}, for example fixed ε with m = n^{1+a}, a > 0. In that regime the query-model type is polynomial, with g = a/(2(1+a)) and degree k = 2(1+a)/(2+a). Because m ≤ n²/2 and ε < 1, g ≤ 1/4 and k ≤ 4/3 (reached for dense graphs at fixed ε). If ε√(m/n) grows only polylogarithmically, the speedup is subpolynomial.\n\nThe end-to-end type is Not determined. The time bound Õ(√(mn)/ε) in [S1, Thm 1] counts elementary gates, input queries, and QRAM reads and writes as unit operations. It assumes coherent adjacency-list oracle access to the input and a QRAM of Õ(√(mn)/ε) classical bits, with O(log n) actual qubits. The source does not say how the input oracle is implemented. It also says that dropping the QRAM costs a polynomial increase in gate count [S1, §2.1], without giving the polynomial. On the reference machine an oracle call must be charged at its implementation cost, and none is given, so the comparison stays in the query model. The output requirement does not limit the quantum route: writing Õ(n/ε²) edges costs no more than Õ(√(mn)/ε) whenever ε ≥ √(n/m). Within the evaluated route the controlling component is the primitive, Õ(√(mn)/ε) oracle queries, which is optimal by [S1, Thm 2].\n\nThe input interface is the controlling issue beyond the query model. Suppose the graph is stored explicitly in classical memory and reaches the coprocessor only through controller-issued reads. Then Proposition 3 carries the classical randomized Ω(m) bound over to every hybrid procedure, provided each word of the stored adjacency lists reveals at most one degree, neighbour or weight value. The speedup would then be capped by U_C/Ω(m). Loading a QRAM with the graph is data-dependent construction of type (iii), which also costs Ω(m). Both of these are candidate variants and are not assessed here.\n\nOn the time side, the best classical comparator documented in the consulted sources is Koutis–Xu spanner-based sparsification at Õ(m/ε²) [S1, §2.3]. [S1] also states an Õ(m) classical bound (Spielman–Teng; Benczúr–Karger for cut sparsifiers), but the ε-dependence of the best classical spectral-sparsification time was not verified.\n\nComparison with the Zoo's nominal claim (\"Polynomial\"; Õ(√(mn)/ε) queries against Ω(m) classical): the claim holds as a query-model statement, but it is polynomial only when ε√(m/n) grows polynomially, and its degree is at most 4/3 relative to the classical query cost. The discrepancy comes from a varying parameter, namely ε relative to √(n/m). The running-time statement holds only under the QRAM and coherent-oracle architecture assumptions; it is not an end-to-end certificate. The related algorithms cited by the entry are separate algorithms and were not assessed: hypergraph sparsification [567], triangle-cut sparsification [568] and interior-point linear programming [461].\n\nSources consulted:\n- [S1] arXiv:1911.07306v4 HTML (Theorems 1 and 2, §2.1, §2.3, §6, Tables 1–2).\n- [S2] arXiv:1709.04262 via ar5iv (Theorem 4.9).\n\nSeen only in search results or cited by S1, not consulted:\n- Spielman–Srivastava (arXiv:0803.0929), Koutis–Xu, Spielman–Teng, Benczúr–Karger.\n- [567], [568] and [461].",
+ "cases": [
+  {
+   "record": {
+    "Case ID": "Z36-1",
+    "Algorithm": "Apers–de Wolf quantum spectral sparsification (quantum spanner-packing / Koutis–Xu-style iterative sparsification with quantum shortest-path spanners and k-wise independent random strings), Theorem 1 of arXiv:1911.07306 (SIAM J. Comput. 51(6):1703–1742, 2022)",
+    "Family": "Graph Sparsification (Quantum Algorithm Zoo)",
+    "Record class": "Documented",
+    "In 100-case sample": null,
+    "Task": "Given adjacency-list access to a weighted undirected graph G with n vertices and m edges, and ε with √(n/m) ≤ ε < 1, output an explicit classical list of Õ(n/ε²) edges with weights forming an ε-spectral sparsifier H of G (1−ε)x^T L_G x ≤ x^T L_H x ≤ (1+ε)x^T L_G x for all x.",
+    "Input access": "Adjacency-list model: degree of a vertex, k-th neighbour of a vertex, weight of an edge. The quantum route uses coherent (superposition) queries to this oracle plus a QRAM of Õ(√(mn)/ε) classical bits as working memory; the classical comparator uses classical queries to the same lists. Oracle implementation not specified by the source.",
+    "Output and accuracy": "Explicit classical description of an ε-spectral sparsifier with Õ(n/ε²) edges and new weights; multiplicative spectral error ε; success probability 1−O(1/n) (high probability).",
+    "Quantum primitive / cost": "Õ(√(mn)/ε) adjacency-list queries (S1 Thm 1); time Õ(√(mn)/ε) counting elementary gates, queries and QRAM reads/writes as unit cost; O(log n) qubits; query-optimal up to polylog factors (S1 Thm 2: Ω̃(√(mn)/ε) for ε-cut sparsifiers).",
+    "Classical comparator / cost": "All bounded-error randomized classical algorithms with adjacency-list access: Θ(m) queries (lower bound Ω(m) via connectivity, Eden–Rosenbaum Thm 4.9 with k=1, m ≥ 2n, in a stronger model; upper bound O(m+n) by reading the whole graph). Best documented classical time: Õ(m/ε²) (Koutis–Xu, as reported in S1 §2.3); S1 also states Õ(m) classical time (Spielman–Teng), ε-dependence not verified.",
+    "Verdict": "Conditional advantage",
+    "Advantage type": "Polynomial",
+    "Negative tier": "Not applicable",
+    "Logical scope": "Query model (adjacency-list oracle), task-wide against all randomized classical query algorithms; S_query = Θ̃(ε√(m/n)), tight up to polylog factors. Improvement holds in the regime ε√(m/n) → ∞; polynomial type when ε√(m/n) = m^{Ω(1)} (e.g. fixed ε, m = n^{1+a}, a>0); bounded up to polylog at ε = Θ(√(n/m)). No end-to-end certificate: oracle implementation and QRAM cost are unspecified.",
+    "Limiting mechanism": "None",
+    "Nominal-claim discrepancy": "Zoo label 'Polynomial' survives as a query-model type only in the regime ε√(m/n) = m^{Ω(1)}; the degree relative to classical query cost is at most k = 4/3 (g ≤ 1/4, dense graphs, fixed ε). At the allowed boundary ε ≈ √(n/m) the speedup is only polylogarithmic. The running-time claim relies on a QRAM with unit-cost access and on a coherent adjacency-list oracle with unspecified implementation, so it is not an end-to-end certificate on the reference machine. Discrepancy source: varying parameter (ε relative to √(n/m)); secondarily the interface model.",
+    "Scientific cautions": "(1) Ω(m) classical lower bound is obtained via connectivity (zero cuts preserved by any ε<1 cut sparsifier) from Eden–Rosenbaum Thm 4.9 (k=1, m ≥ 2n, success prob ≥ 2/3 convention); this reduction is stated in S1 §6/footnote and re-checked here. (2) If the graph is supplied explicitly in classical memory, Proposition 3 transfers the Ω(m) randomized bound to every hybrid procedure and the speedup disappears up to U_C/m; QRAM loading of the graph is Ω(m) construction. (3) Without QRAM, S1 states only a polynomial gate increase, unquantified. (4) Polylog factors hidden in Õ prevent finite-size crossover statements. (5) Whether unweighted graphs admit a faster quantum algorithm is left open by S1. (6) Classical time comparator's exact ε-dependence (Õ(m) vs Õ(m/ε²)) not verified from primary classical sources. LLM assessment pending human review.",
+    "Audit status": "LLM assessment pending human review",
+    "Source case ID": null,
+    "BibTeX citation keys": null,
+    "Machine-readable identifiers": "arXiv:1911.07306; doi:10.1137/20M1387493 (SICOMP 51(6), not verified); arXiv:1709.04262",
+    "Speedup ceiling": "Query model: S ≤ U_C/L_Q = O(m)/Ω̃(√(mn)/ε) = Õ(ε√(m/n)) ≤ Õ(m^{1/4}) for simple graphs; end-to-end: no ceiling established for the coherent-oracle contract; under explicit classical input (candidate variant) Prop. 3 would give S ≤ U_C/Ω(m).",
+    "Query-model speedup type": "Polynomial",
+    "End-to-end speedup type": "Not determined",
+    "Type resource model": "Adjacency-list oracle queries (classical randomized vs quantum bounded-error), worst-case instances, fixed ε with m = n^{1+a}, a>0 (or generally ε√(m/n) = m^{Ω(1)}).",
+    "Type evidence": "C_C^query = Θ(m) (L_C from S2 Thm 4.9 via connectivity; U_C trivial read-all), C_Q^query = Θ̃(√(mn)/ε) (S1 Thm 1 and Thm 2). g = lim log(ε√(m/n))/log m; for fixed ε, m = n^{1+a}: g = a/(2(1+a)), k = 2(1+a)/(2+a); dense (a=1): g = 1/4, k = 4/3.",
+    "Contract origin": "Source-derived task with stated audit promises",
+    "Contract restriction": "None"
+   },
+   "taxonomy": {
+    "task_family": "Graph problems with explicit classical output",
+    "subfamily": "Spectral/cut sparsification with explicit edge-list output under adjacency-list oracle"
+   },
+   "nominal_claim": {
+    "statement": "Given adjacency-list oracle access, a quantum algorithm outputs an explicit list of Õ(n/ε²) edges and weights of an ε-spectral sparsifier using Õ(√(mn)/ε) queries for √(n/m) ≤ ε < 1; optimal up to log factors, whereas randomized classical algorithms require Ω(m) queries; running time Õ(√(mn)/ε) with QRAM.",
+    "source": "Quantum Algorithm Zoo, entry 'Graph Sparsification', citing [566] Apers & de Wolf",
+    "claimed_type": "Polynomial",
+    "claimed_resource": "Queries (adjacency-list oracle); running time under QRAM unit-cost assumption"
+   },
+   "contract": {
+    "task": "Output an ε-spectral sparsifier (explicit Õ(n/ε²) weighted edges) of a weighted undirected graph",
+    "claim_under_test": "Quantum query complexity Õ(√(mn)/ε) vs classical randomized Ω(m) gives a polynomial speedup",
+    "input": {
+     "classical": "Classical adjacency-list queries (degree, k-th neighbour, edge weight)",
+     "quantum": "Coherent adjacency-list oracle queries; QRAM of Õ(√(mn)/ε) bits as working memory (writes and reads counted as unit operations in the source's time measure)"
+    },
+    "output": "Explicit classical list of Õ(n/ε²) edges with weights",
+    "accuracy": "Multiplicative spectral approximation ε, √(n/m) ≤ ε < 1",
+    "reliability": "Quantum: 1−O(1/n); classical lower bound for bounded error (≥2/3)",
+    "instances": {
+     "N": "m (number of edges), with n vertices; both procedures compared on the same family",
+     "family": "Weighted undirected (simple) graphs with m ≥ n/ε² (and m ≥ 2n for the classical bound)",
+     "parameters_and_scaling": "n, m vary; m ≤ n²/2; ε free in [√(n/m),1) — decides the comparison; weights arbitrary nonnegative (no weight-ratio dependence stated); output length Õ(n/ε²) ≤ Õ(m)"
+    },
+    "workload": "M = 1, single graph, one sparsifier",
+    "resource": {
+     "measure": "Oracle queries (primary); time with QRAM unit cost reported; end-to-end logical work not determined",
+     "statistic": "Worst-case over instances, bounded error"
+    },
+    "comparator": "All randomized classical query algorithms (query model); Koutis–Xu Õ(m/ε²) time as best documented classical time method in consulted sources",
+    "route": "Apers–de Wolf algorithm (S1 Thm 1)"
+   },
+   "variant": {
+    "variant_of": null,
+    "changed_fields": [],
+    "change": "None (source contract)",
+    "cost_effect": "None",
+    "proposition_or_mechanism": "None"
+   },
+   "costs": {
+    "classical": {
+     "construction": {
+      "expression": "0",
+      "case": "none; input supplied as oracle",
+      "evidence": "contract"
+     },
+     "number_of_runs": "1 (deterministic read-all suffices for queries)",
+     "cost_per_run": {
+      "queries": "O(n+m) = O(m) degree/neighbour/weight queries (own derivation: read all lists)",
+      "time": "Õ(m/ε²) Koutis–Xu (S1 §2.3, source result as reported); S1 intro states Õ(m) (Spielman–Teng) – ε-dependence unverified"
+     },
+     "postprocessing": "Offline sparsification computation; 0 queries; included in time bound above",
+     "total": {
+      "queries": "Θ(m): lower bound Ω(m) (S2 Thm 4.9, k=1, via connectivity; all randomized algorithms), upper O(m)",
+      "time": "Ω(m) (from query lower bound), U_C = Õ(m/ε²)"
+     }
+    },
+    "quantum": {
+     "construction": {
+      "expression": "QRAM writes of Õ(√(mn)/ε) bits counted in time bound; instance-dependent oracle construction not specified",
+      "case": "(iii) data-dependent construction of the input oracle unspecified — unknown, not zero",
+      "evidence": "S1 Thm 1, §2.1"
+     },
+     "number_of_runs": "1 (success probability 1−O(1/n) within the algorithm)",
+     "cost_per_run": {
+      "preparation": "O(log n) qubits initialisation; access to input via oracle calls (charged in primitive as queries)",
+      "primitive": "Õ(√(mn)/ε) adjacency-list queries + Õ(√(mn)/ε) gates and QRAM operations (unit-cost QRAM); oracle calls charged as queries, implementation cost not specified",
+      "measurement": "Measurements inside quantum subroutines (minimum finding, shortest-path/spanner construction); outputs Õ(n/ε²) edges ≤ Õ(√(mn)/ε) since ε ≥ √(n/m)"
+     },
+     "postprocessing": "Classical reweighting and output writing Õ(n/ε²), absorbed",
+     "total": {
+      "queries": "Θ̃(√(mn)/ε) (U_Q S1 Thm 1; L_Q S1 Thm 2)",
+      "time_QRAM_model": "Õ(√(mn)/ε) with QRAM and oracle at unit cost",
+      "end_to_end_reference_machine": "Not determined: oracle implementation and QRAM-free gate count (polynomial overhead, unquantified) missing"
+     },
+     "shared_dependencies": "Output writing Õ(n/ε²) is common to both sides and dominated by each total; no operation charged twice."
+    }
+   },
+   "comparisons": [
+    {
+     "claim": "Polynomial query speedup for ε-spectral sparsification",
+     "comparator": "All randomized classical algorithms with adjacency-list (or stronger general-graph) access",
+     "L_C": "Ω(m) queries, m ≥ 2n, bounded error (S2 Thm 4.9, k=1, via connectivity reduction; S1 §6)",
+     "U_C": "O(m) queries (read-all; own derivation)",
+     "L_Q": "Ω̃(√(mn)/ε) queries (S1 Thm 2/Thm 14), ε ≥ √(n/m)",
+     "U_Q": "Õ(√(mn)/ε) queries (S1 Thm 1)",
+     "inequality_for_S": "Ω̃(ε√(m/n)) = L_C/U_Q ≤ S_query ≤ U_C/L_Q = Õ(ε√(m/n))",
+     "propositions_used": "Evidence-to-claim matrix (L_C/U_Q and U_C/L_Q); reduction sparsifier → connectivity",
+     "scope": "Query model, task-wide on both sides, worst case",
+     "assumptions": "Simple weighted undirected graphs; ε in [√(n/m),1); regime ε√(m/n) = m^{Ω(1)} for polynomial type",
+     "verdict": "Conditional advantage",
+     "ceiling": "Õ(ε√(m/n)) ≤ Õ(m^{1/4})",
+     "type": "Polynomial (in regime)",
+     "g": "a/(2(1+a)) for fixed ε, m = n^{1+a}; ≤ 1/4",
+     "k": "2(1+a)/(2+a); ≤ 4/3",
+     "justification": "Both classical and quantum query complexities are tight up to polylog factors, so S_query = Θ̃(ε√(m/n)). It diverges polynomially iff ε√(m/n) grows polynomially in m; at ε = Θ(√(n/m)) it is polylogarithmic. Hence a supported improvement within a regime relating ε, m and n."
+    },
+    {
+     "claim": "Running-time speedup Õ(√(mn)/ε) vs Õ(m) classical",
+     "comparator": "Koutis–Xu Õ(m/ε²) / Spielman–Teng Õ(m) (as reported in S1)",
+     "L_C": "Ω(m) (time ≥ queries)",
+     "U_C": "Õ(m/ε²) (S1 §2.3)",
+     "L_Q": "Ω̃(√(mn)/ε) (time ≥ queries)",
+     "U_Q": "Õ(√(mn)/ε) only with unit-cost QRAM and unit-cost oracle",
+     "inequality_for_S": "Under the QRAM/oracle assumption: Ω̃(ε√(m/n)) ≤ S_time ≤ Õ(√(m/n)/ε)",
+     "propositions_used": "Evidence-to-claim matrix",
+     "scope": "QRAM architecture model, not the reference machine",
+     "assumptions": "(b) unproven interface/hardware assumption: QRAM with O(polylog) cost per access and coherent oracle at unit cost",
+     "verdict": "Not certified end to end (status recorded; main verdict concerns queries)",
+     "ceiling": null,
+     "type": "Not determined end to end",
+     "g": null,
+     "k": null,
+     "justification": "The source's time measure counts QRAM operations and oracle queries as unit cost; without QRAM only an unquantified polynomial gate overhead is stated; the oracle implementation is unspecified. On the reference machine the end-to-end comparison therefore remains undetermined."
+    }
+   ],
+   "diagnosis": {
+    "components": [
+     {
+      "name": "Quantum processing (oracle queries + gates + QRAM ops)",
+      "cost": "Θ̃(√(mn)/ε) queries; Õ(√(mn)/ε) time under QRAM",
+      "S_j": "Θ̃(ε√(m/n)) in queries"
+     },
+     {
+      "name": "Output extraction (explicit edge list)",
+      "cost": "Õ(n/ε²) ≤ Õ(√(mn)/ε)",
+      "S_j": "Ω̃(ε²m/n) ≥ S_primitive"
+     },
+     {
+      "name": "Input oracle implementation / data loading",
+      "cost": "Unknown (not specified); Ω(m) if QRAM must be loaded from explicit data",
+      "S_j": "Unclassified"
+     }
+    ],
+    "dominant_component": "Quantum processing: Õ(√(mn)/ε) adjacency-list queries vs classical Θ(m) queries (query model); end-to-end dominance undetermined because the oracle implementation is unspecified",
+    "limiting_cost_shared": "Not applicable",
+    "mechanisms": [
+     "Unfavorable scaling: speedup Θ̃(ε√(m/n)) collapses as ε → √(n/m) or m → Õ(n)",
+     "Interface (potential): explicit-data input or QRAM loading would impose Ω(m) on every hybrid procedure (Prop. 3) — candidate variant",
+     "Quantum overhead: QRAM-free gate count increases polynomially (unquantified)"
+    ],
+    "nominal_discrepancy_source": "Varying parameter"
+   },
+   "sources": [
+    {
+     "id": "S1",
+     "reference": "S. Apers, R. de Wolf, Quantum Speedup for Graph Sparsification, Cut Approximation, and Laplacian Solving, SIAM J. Comput. 51(6):1703–1742, 2022",
+     "identifier": "arXiv:1911.07306 (v4)",
+     "locator": "Theorem 1 (upper bound, QRAM, O(log n) qubits, ε ≥ √(n/m)); Theorem 2 / Theorem 14 §6 (Ω̃(√(mn)/ε) quantum lower bound); §2.1 (computational model, QRAM can be dropped at polynomial gate increase); §2.3 (Koutis–Xu classical Õ(m/ε²)); §6 / footnote 1 (classical Ω(m) via connectivity, citing [ER18, Thm 4.9, k=1]); Tables 1–2",
+     "supports": "U_Q, L_Q, model, classical time comparator, reduction to connectivity",
+     "status": "provided and consulted (arXiv HTML v4)"
+    },
+    {
+     "id": "S2",
+     "reference": "T. Eden, W. Rosenbaum, Lower Bounds for Approximating Graph Parameters via Communication Complexity, APPROX/RANDOM 2018, LIPIcs 116, 11:1–11:18",
+     "identifier": "arXiv:1709.04262; doi:10.4230/LIPIcs.APPROX-RANDOM.2018.11",
+     "locator": "Theorem 4.9 (k ≥ 1, m ≥ 2kn: distinguishing k-edge-connected from disconnected requires Ω(m/k) degree, neighbour or pair queries, even with random edge queries)",
+     "supports": "L_C = Ω(m) for all randomized classical algorithms",
+     "status": "cited by S1; consulted (ar5iv)"
+    },
+    {
+     "id": "S3",
+     "reference": "I. Koutis, S. C. Xu, Simple parallel and distributed algorithms for spectral graph sparsification (TOPC 2016)",
+     "identifier": null,
+     "locator": "as reported in S1 §2.3",
+     "supports": "Classical time Õ(m/ε²)",
+     "status": "cited in S1; not consulted directly"
+    },
+    {
+     "id": "S4",
+     "reference": "D. A. Spielman, N. Srivastava, Graph Sparsification by Effective Resistances, SIAM J. Comput. 2011",
+     "identifier": "arXiv:0803.0929",
+     "locator": null,
+     "supports": "Classical nearly-linear-time spectral sparsification (ε-dependence not verified)",
+     "status": "seen in search results; not consulted"
+    },
+    {
+     "id": "S5",
+     "reference": "D. A. Spielman, S.-H. Teng, spectral sparsification / nearly-linear-time solvers",
+     "identifier": null,
+     "locator": "as reported in S1 introduction",
+     "supports": "Classical Õ(m) construction claim",
+     "status": "cited in S1; not consulted"
+    },
+    {
+     "id": "S6",
+     "reference": "Quantum Algorithm Zoo, entry 'Graph Sparsification'",
+     "identifier": null,
+     "locator": "entry text supplied in input",
+     "supports": "Nominal claim",
+     "status": "provided"
+    },
+    {
+     "id": "S7",
+     "reference": "C. Liu, M. Gao, Z. Ji, M. Ying, Quantum Speedup for Hypergraph Sparsification, ICML 2025",
+     "identifier": "arXiv:2505.01763",
+     "locator": null,
+     "supports": "Extension (not assessed)",
+     "status": "provided; not consulted"
+    },
+    {
+     "id": "S8",
+     "reference": "S. Jiang, P. Peng, Quantum Algorithms for Triangle Cut Sparsification, ICML 2026",
+     "identifier": "arXiv:2606.06287",
+     "locator": null,
+     "supports": "Extension (not assessed)",
+     "status": "provided; not consulted"
+    },
+    {
+     "id": "S9",
+     "reference": "S. Apers, S. Gribling, Quantum speedups for linear programming via interior point methods, SIAM J. Comput. 55(1), 2026",
+     "identifier": "arXiv:2311.03215",
+     "locator": null,
+     "supports": "Related application (not assessed)",
+     "status": "provided; not consulted"
+    }
+   ],
+   "missing_data": [
+    {
+     "field": "Oracle implementation cost",
+     "reason": "Source assumes coherent adjacency-list query access without implementation",
+     "evidence_needed": "Gate/QRAM cost per adjacency-list query from a declared data representation, including construction cost"
+    },
+    {
+     "field": "QRAM-free gate complexity",
+     "reason": "S1 §2.1 states only a polynomial increase",
+     "evidence_needed": "Explicit gate count of the algorithm without QRAM (or with an active-lookup QRAM implementation)"
+    },
+    {
+     "field": "Best classical time ε-dependence",
+     "reason": "Consulted sources give Õ(m/ε²) (Koutis–Xu) and an unqualified Õ(m)",
+     "evidence_needed": "Primary classical source with explicit ε-dependent nearly-linear time bound for Õ(n/ε²)-edge spectral sparsifiers"
+    },
+    {
+     "field": "Constants and polylog factors",
+     "reason": "Õ notation on both sides",
+     "evidence_needed": "Explicit constants for finite-size crossover"
+    },
+    {
+     "field": "End-to-end speedup type",
+     "reason": "Oracle and QRAM costs unspecified on the reference machine",
+     "evidence_needed": "Implementation account of the input interface"
+    }
+   ]
+  }
+ ],
+ "candidate_variants": [
+  {
+   "based_on": "Z36-1",
+   "field": "Input",
+   "change": "Graph supplied explicitly as adjacency lists in classical memory; coprocessor receives data only through controller-issued reads",
+   "expected_effect": "Proposition 3 transfers the randomized Ω(m) query lower bound to every hybrid procedure (assuming each memory word reveals at most one degree/neighbour/weight value); quantum end-to-end ≥ Ω(m), ceiling S ≤ U_C/m = Õ(1/ε²) or polylog if an Õ(m) classical bound holds; shared-interface bottleneck"
+  },
+  {
+   "based_on": "Z36-1",
+   "field": "Route",
+   "change": "Coherent oracle implemented by a QRAM loaded from explicit classical data, charging the loading as data-dependent construction (iii)",
+   "expected_effect": "Construction Ω(m) dominates Õ(√(mn)/ε); speedup bounded up to polylog factors for this route"
+  },
+  {
+   "based_on": "Z36-1",
+   "field": "Instances",
+   "change": "Audit restriction to fixed ε and m = n^{1+a}, a>0",
+   "expected_effect": "Query-model speedup Θ̃(m^{a/(2(1+a))}) for every instance in the family; would support a polynomial query-model advantage (g = a/(2(1+a)), k ≤ 4/3) without regime qualification"
+  },
+  {
+   "based_on": "Z36-1",
+   "field": "Instances",
+   "change": "ε = Θ(√(n/m)) or sparse graphs m = n·polylog n",
+   "expected_effect": "Query costs coincide up to polylog factors; at most subpolynomial speedup, possibly a negative-tier record"
+  },
+  {
+   "based_on": "Z36-1",
+   "field": "Resource",
+   "change": "Running time with unit-cost QRAM and unit-cost oracle (source time model)",
+   "expected_effect": "Quantum Õ(√(mn)/ε) vs classical Õ(m/ε²) (or Õ(m)); favorable comparison would depend on QRAM hardware premise (b)"
+  },
+  {
+   "based_on": "Z36-1",
+   "field": "Comparator",
+   "change": "Newest classical nearly-linear-time spectral sparsification with explicit ε-dependence (e.g. Õ(m) independent of ε)",
+   "expected_effect": "Affects time-model ceiling U_C/L_Q only; query-model verdict unchanged since classical query complexity is already Θ(m)"
+  },
+  {
+   "based_on": "Z36-1",
+   "field": "Output",
+   "change": "Laplacian solving L_G x = b with full classical solution vector (S1 Thm 3), or ε-min-cut / sparsest-cut values (S1 Table 1)",
+   "expected_effect": "Quantum Õ(√(mn)/ε) vs classical Õ(m log(1/ε)) for solving; needs classical lower bounds for these outputs; 2-norm accuracy adds κ-dependence (Õ(√(mnκ)/δ))"
+  },
+  {
+   "based_on": "Z36-1",
+   "field": "Instances",
+   "change": "Restrict to unweighted graphs",
+   "expected_effect": "S1 leaves open whether faster quantum algorithms exist; quantum lower bound Thm 2 may not apply, changing the query-model ceiling"
+  },
+  {
+   "based_on": "Z36-1",
+   "field": "Route",
+   "change": "Hypergraph sparsification algorithm [567] or triangle-cut sparsification [568] (separate algorithms in the same Zoo entry)",
+   "expected_effect": "Separate records needed; [567] reports same √(mn)/ε-type query scaling for bounded hyperedge size, runtime under QRAM"
+  }
+ ]
+}
