@@ -1,0 +1,6 @@
+__pycache__/
+*.raw.json
+.venv/
+# Rebuilt by scripts/build_zoo_entries.py from the Internet Archive (Zoo content is not redistributed)
+llm_study/zoo/snapshot/
+llm_study/zoo/entries.csv
