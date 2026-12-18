@@ -4,6 +4,16 @@ title: "Quantum-advantage assessment prompt: frozen prompt, scripts and study"
 type: software
 version: 1.0.0
 date-released: 2026-12-17
+doi: 10.5281/zenodo.25330082
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25330082
+    description: "Version 1.0.0"
+  - type: doi
+    value: 10.5281/zenodo.25330081
+    description: "All versions (resolves to the latest)"
+repository-code: "https://github.com/phg-tec/quantum-advantage-assessment-prompt"
+url: "https://doi.org/10.5281/zenodo.25330082"
 license:
   - CC-BY-4.0
   - MIT

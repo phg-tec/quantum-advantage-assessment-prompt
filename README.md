@@ -1,5 +1,7 @@
 # Quantum-advantage assessment prompt
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25330082.svg)](https://doi.org/10.5281/zenodo.25330082)
+
 A prompt that writes the end-to-end cost model and assessment framework of the
 article *An End-to-End Cost Model and Evidence Framework for Quantum Advantage*
 (Herrero Gómez, Jimeno Morenilla, Pujol-López and Mora) as instructions for a
@@ -142,6 +144,14 @@ result.
 
 If you use the prompt or the study, please cite the article and this
 repository. Citation metadata is in `CITATION.cff`.
+
+> Herrero Gómez, P., Jimeno Morenilla, A., Pujol-López, F., & Mora, H. (2026).
+> *Quantum-advantage assessment prompt: frozen prompt, scripts and study*
+> (Version 1.0.0) [Computer software]. Zenodo.
+> https://doi.org/10.5281/zenodo.25330082
+
+Version 1.0.0 is the frozen prompt and study reported in the article. The DOI
+10.5281/zenodo.25330081 refers to all versions and resolves to the latest.
 
 ## License
 
